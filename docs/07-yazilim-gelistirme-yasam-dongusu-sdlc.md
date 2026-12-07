@@ -126,3 +126,80 @@ FR-CAP-05..07, FR-REM-01..03 ve FR-SEC-02..04 gereksinimlerini tamamla:
 2. Mobil Share Sheet (expo-share-intent) entegrasyonunu ve Telegram Bot yakalama Edge Function webhook'unu bağla.
 3. Biyometrik kilitli (expo-local-authentication / PIN) Gizli Kasa görünümünü ve tüm zihin dünyasını Markdown + JSON ZIP olarak dışa aktaran Export servisini tamamla.
 ```
+
+---
+
+## 6. Çok Makineli Ajan Devir Protokolü (GitHub + `PROJECT_STATE.md`)
+
+MindLoom iki Windows geliştirme makinesi ve birden fazla kodlama ajanı ile geliştirilir. Bu süreçte tek doğruluk kaynağı **GitHub**; güncel devir kaydı **`PROJECT_STATE.md`** dosyasıdır.
+
+### 6.1. Session başlangıç protokolü
+
+OpenCode kullanıcısı `/session-start` komutunu, diğer ajanlar ise aşağıdaki adımları uygular:
+
+1. `git status --short --branch` ile bilinmeyen değişiklikleri kontrol et; kullanıcıya ait olabilecek dosyaları silme veya üzerine yazma.
+2. `git fetch origin` çalıştır.
+3. `AGENTS.md`, `README.md` ve `PROJECT_STATE.md` dosyalarını oku.
+4. `PROJECT_STATE.md` içindeki aktif Issue ve PR bağlantılarını aç.
+5. Yerel branch, uzak branch ve state dosyası arasında tutarsızlık varsa dur ve rapor ver.
+6. Çalışma ağacı temizse ve branch upstream’e bağlıysa `git pull --ff-only` uygula.
+7. State dosyasındaki doğrulama sonuçlarını körü körüne kabul etme; Git geçmişi ve değişen dosyalarla karşılaştır.
+8. Kullanıcıya güncel milestone, aktif Issue/PR, doğrulama durumu ve sıradaki ilk atomik adımı raporla.
+
+Windows makinelerde aynı kontroller şu betikle çalıştırılabilir:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1
+```
+
+### 6.2. Handoff protokolü
+
+Oturum sonunda `/handoff` komutu şu akışı uygular:
+
+1. Tüm diff’leri gözden geçir.
+2. Değişen dosyalara göre zorunlu kontrolleri çalıştır.
+3. Çalıştırılmayan testi asla `PASSED` yazma; `NOT_RUN` ve gerekçesini belirt.
+4. GitHub Issue ve PR açıklamalarını güncelle.
+5. `PROJECT_STATE.md` dosyasını güncelle:
+   - aktif durum, milestone, branch, Issue ve PR,
+   - tamamlanan işler,
+   - doğrulama tablosu,
+   - sıradaki en fazla 3 atomik adım,
+   - blokajlar ve yeni makine gereksinimleri.
+6. Secret, kişisel not içeriği veya makineye özel mutlak yol yazma.
+7. Değişiklikleri commit et ve feature branch’i push’la.
+8. Aşağıdaki doğrulamayı çalıştır ve tüm hataları düzelt:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1
+   ```
+
+9. `git status --porcelain` boş değilse handoff hazır değildir.
+10. Kullanıcıya branch, commit, PR URL ve kalan blokajları raporla.
+
+### 6.3. GitHub Free güvenlik disiplini
+
+GitHub Free üzerindeki private depoda branch protection/ruleset özelliği kullanılamaz. Bu nedenle M01’de şu kurallar geçerlidir:
+
+- `main` dalına doğrudan push yapılmaz; her iş kısa ömürlü bir branch ve PR ile taşınır.
+- PR, CI kontrolleri geçmeden merge edilmez.
+- Force push, `git reset --hard`, `git clean -fd`, `git branch -D` gibi yıkıcı işlemler agent izniyle engellenir veya kullanıcı onayı ister.
+- Production deploy veya gerçek kullanıcı verisi kabulünden önce GitHub planı yeniden değerlendirilir.
+- CI'da gitleaks secret taraması zorunludur; `.env` ve credential dosyaları Git'e alınmaz.
+
+### 6.4. Mevcut CI kapıları
+
+M01 sonrası her PR ve `main` push’unda şu kontroller çalışır:
+
+| Kapı | Amaç |
+| :--- | :--- |
+| **Markdown quality** | README, AGENTS, state ve docs dosyalarında tutarlı biçim |
+| **SQL and RLS policy** | RLS kapsamı, UPDATE politikaları, view güvenliği ve `SECURITY DEFINER` kuralları |
+| **Whitespace check** | Satır sonu bozuklukları ve çakışma işaretleri |
+| **Secret scan** | Git geçmişinde credential sızıntısı taraması |
+
+Uygulama kodu eklendiğinde bu kapılara `typecheck`, `lint`, `unit test`, Supabase migration testleri, AI privacy testleri ve native build kontrolleri eklenir.
+
+### 6.5. Sesli asistan iş paketleri
+
+Sesli asistan gereksinimleri `docs/08-mobil-asistan-yakalama-mimarisi.md` ile yönetilir. Bu iş paketleri çekirdek capture omurgası hazır olmadan önce uygulama koduna alınmaz. iOS cihaz bulunana kadar Siri kabul testi kod düzeyinde tamamlansa bile `BLOCKED_DEVICE_REQUIRED` olarak izlenir.
