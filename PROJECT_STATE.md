@@ -12,7 +12,7 @@
 - Aktif issue: [#2 — M01: Add SDLC, agent handoff commands and initial CI](https://github.com/cgportakal/mindloom/issues/2)
 - M00 issue: [#1 — M00: Create GitHub baseline and agent continuity protocol](https://github.com/cgportakal/mindloom/issues/1)
 - M00 PR: [#3 — chore: bootstrap agent continuity](https://github.com/cgportakal/mindloom/pull/3); merge edildiğinde bu kayıt `main` üzerinde geçerli olur
-- Son güncelleme: `2026-12-07 20:51 UTC`
+- Son güncelleme: `2026-12-07 20:52 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -35,6 +35,7 @@
 - Bu makinede `supabase`, `docker` ve `pnpm` bulunmadığı doğrulandı.
 - `opencode.jsonc` dosyası başlangıç baseline'ında korundu; ancak geçerli JSONC değil ve M01'de düzeltilmelidir.
 - Mevcut SQL/RLS tasarımında production öncesi düzeltilmesi gereken kritik güvenlik bulguları var.
+- GitHub Free üzerindeki private depoda ruleset ve branch protection kullanılamıyor; depo public yapılmamalı ve onay olmadan plan yükseltilmemelidir.
 
 ## 4. Doğrulama sonuçları
 
@@ -44,6 +45,7 @@
 | Private GitHub deposu | `PASSED` | `cgportakal/mindloom` |
 | `main` ve `origin/main` eşitliği | `PASSED` | Başlangıç commit'i pushlandı |
 | Baseline etiketi | `PASSED` | `baseline/antigravity` başlangıç commit'ine işaret ediyor |
+| `main` branch koruması | `BLOCKED_BY_PLAN` | GitHub Free private depo ruleset/branch protection desteklemiyor; M01'de karar verilecek |
 | Secret incelemesi | `MANUAL_REVIEW` | Otomatik tarama M01'de eklenecek; incelenen dosyalarda açık secret görülmedi |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Lint | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -59,7 +61,7 @@
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
-- M01 için bilinen bir blokaj yok.
+- M01 başlangıcında `main` branch koruması için GitHub Pro'ya geçiş veya mevcut planda CI/PR disiplini seçeneklerinden biri kararlaştırılmalıdır.
 - iPhone ve Apple Developer Program hesabı bulunmadığından Siri fiziksel cihaz kabul testi daha sonraki milestone'da blokeli olacaktır.
 - Gemini AppFunctions uçtan uca testi için Google Play ve Connected Apps developer preview erişimi gerekecektir.
 - Production veritabanı hiçbir geliştirme veya test adımında kullanılmamalıdır.
