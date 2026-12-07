@@ -11,8 +11,8 @@
 - Aktif branch: `main`
 - Aktif issue: [#2 — M01: Add SDLC, agent handoff commands and initial CI](https://github.com/cgportakal/mindloom/issues/2)
 - M00 issue: [#1 — M00: Create GitHub baseline and agent continuity protocol](https://github.com/cgportakal/mindloom/issues/1)
-- M00 PR: M00 PR'ı merge edildiğinde bu kayıt `main` üzerinde geçerli olur
-- Son güncelleme: `2026-12-07 20:50 UTC`
+- M00 PR: [#3 — chore: bootstrap agent continuity](https://github.com/cgportakal/mindloom/pull/3); merge edildiğinde bu kayıt `main` üzerinde geçerli olur
+- Son güncelleme: `2026-12-07 20:51 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
