@@ -73,6 +73,75 @@ mindloom/
 - **Tip Güvenliği:** TypeScript `any` kullanımı yasaktır. Veritabanı şeması değiştiğinde `supabase gen types typescript` ile `packages/db` tipleri güncellenmelidir.
 - **Hata Yönetimi:** Mobil yakalama akışında ağ hatası olursa veri asla kaybedilmemeli; önce yerel `expo-sqlite` kuyruğuna yazılıp bağlantı geldiğinde arka planda senkronize edilmelidir.
 - **Değişiklik Sonrası Zorunlu Kontroller:**
-  1. `pnpm turbo run typecheck lint test` hatasız geçmelidir.
-  2. Veritabanı değişikliği yapıldıysa `supabase/tests/rls_and_schema_smoke_test.sql` senaryoları doğrulanmalıdır.
-  3. Detaylı mimari kararlar için her zaman `docs/01` - `docs/07` arasındaki ilgili dokümana başvur.
+  1. `pnpm turbo run typecheck lint test` hatasız geçmelidir (uygulama kodu mevcut olduğunda).
+  2. `node scripts/verify_sql_policy.mjs` her SQL/migration değişikliğinde hatasız geçmelidir.
+  3. Veritabanı değişikliği yapıldıysa `supabase/tests/rls_and_schema_smoke_test.sql` senaryoları da doğrulanmalıdır.
+  4. Markdown değişikliklerinde `npx markdownlint-cli` kontrolü hatasız geçmelidir.
+  5. Detaylı mimari kararlar için her zaman `docs/01` - `docs/08` arasındaki ilgili dokümana başvur.
+
+---
+
+## 6. Çok Makineli Ajan Devir ve Git Protokolü
+
+MindLoom iki Windows makinesi ve birden fazla kodlama ajanı ile geliştirilir. Tek doğruluk kaynağı **GitHub**, güncel devir kaydı **`PROJECT_STATE.md`** dosyasıdır.
+
+### 6.1. Oturum Başlangıcı Zorunludur
+
+Kod yazmaya başlamadan önce ajan şu adımları eksiksiz uygular:
+
+1. `git status --short --branch` çalıştır ve mevcut değişiklikleri raporla. Sahibi bilinmeyen değişiklikleri silme, taşıma veya üzerine yazma.
+2. `git fetch origin` çalıştır.
+3. `AGENTS.md`, `README.md` ve `PROJECT_STATE.md` dosyalarını oku.
+4. `PROJECT_STATE.md` içindeki aktif GitHub Issue ve PR bağlantılarını oku.
+5. Yerel branch, uzak branch ve state dosyası arasında tutarsızlık varsa kod yazma; kullanıcıya tutarsızlığı raporla.
+6. Temiz çalışma ağacında ve upstream bağlı branch'te `git pull --ff-only` uygula. Çakışma varsa çözümü kullanıcıya sormadan zorla uygulama.
+7. `PROJECT_STATE.md` içindeki doğrulama iddialarını Git geçmişi ve gerçek dosyalarla karşılaştır.
+8. Kullanıcıya aktif milestone, Issue/PR, doğrulama durumu ve sıradaki ilk atomik adımı raporla.
+
+OpenCode’ta `/session-start`, Windows’ta ise şu komut kullanılır:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1
+```
+
+### 6.2. Handoff Zorunludur
+
+Oturum sonunda ajan:
+
+1. Tüm diff’leri gözden geçirir.
+2. Değişen dosyalara göre zorunlu kontrolleri çalıştırır. Çalıştırılmayan her kontrol için `NOT_RUN` yazar; asla `PASSED` deme.
+3. GitHub Issue ve PR açıklamalarını günceller.
+4. `PROJECT_STATE.md` içinde şu alanları günceller:
+   - aktif durum, milestone, branch, Issue ve PR,
+   - tamamlanan işler,
+   - doğrulama tablosu,
+   - sıradaki en fazla 3 atomik adım,
+   - blokajlar ve yeni makine gereksinimleri.
+5. Devir dosyasına **secret**, **kişisel not içeriği** veya **makineye özel mutlak yol** yazmaz.
+6. Değişiklikleri mantıklı atomik commit’lere böler ve feature branch’ini push’lar.
+7. Aşağıdaki doğrulamayı hatasız geçene kadar tekrar çalıştır ve `git status --porcelain` boş değilse handoff hazır değildir:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1
+   ```
+
+OpenCode’ta `/handoff` komutu bu akışı uygular.
+
+### 6.3. Git Güvenlik Kuralları
+
+- `main` dalına doğrudan push yapma; her iş için kısa ömürlü bir feature branch ve PR aç.
+- GitHub Free private depoda branch protection desteklenmediği için bu kural teknik zorunluluk değil süreç zorunluluğudur; ihlal edilemez.
+- Force push, `git reset --hard`, `git clean -fd`, `git clean -df` ve `git branch -D` gibi yıkıcı komutlar kullanıcı onayı olmadan çalıştırılmaz.
+- PR merge işlemi yalnızca CI kontrolleri başarılı olduktan sonra yapılır.
+- Geçici branch’ler merge sonrası yerelden ve uzaktan temizlenir.
+- Git geçmişine `.env`, API anahtarı, service key, sertifika veya kullanıcı notu ekleme.
+- Secret taraması (gitleaks) CI’de zorunludur.
+
+### 6.4. Sesli Asistan (Siri/Gemini) Kuralı
+
+- Sistem asistanı entegrasyonları yalnızca [`docs/08-mobil-asistan-yakalama-mimarisi.md`](./docs/08-mobil-asistan-yakalama-mimarisi.md) içindeki offline-first ve idempotent sözleşmeye göre geliştirilir.
+- Asistan komutu, mevcut capture kuyruğunun dışında ikinci bir kayıt yolu açmaz.
+- Asistan kaydı Vault moduna alınmaz.
+- Not içeriği native log, analytics, crash report veya CI çıktısına yazılmaz.
+- Native invocation acknowledge işlemi yalnızca yerel kalıcı yazım tamamlandıktan sonra yapılır.
+- iOS cihaz testi yoksa kod tamamlandı denilir ama Siri kabul testi `BLOCKED_DEVICE_REQUIRED` olarak raporlanır.

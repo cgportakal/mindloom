@@ -87,7 +87,22 @@ flowchart LR
 
 ---
 
-## 3. Hızlı Prototiplemede Kaçınılması Gereken 5 Mimari Tuzak
+## 3. Sistem Asistanı Fazları (M04–M07)
+
+Sesli asistan, 14 günlük çekirdek prototipin yerine geçmez; capture omurgası sağlamlaştıktan sonra aşağıdaki ayrı fazlarla eklenir. Ayrıntılı sözleşme [`docs/08-mobil-asistan-yakalama-mimarisi.md`](./08-mobil-asistan-yakalama-mimarisi.md) içinde tanımlıdır.
+
+| Faz | Hedef | Kapsam | Kabul kriteri |
+| :--- | :--- | :--- | :--- |
+| **M04** | Android AppFunctions | `createMindNote(text)` fonksiyonu, offline kuyruk, invocation dedupe, kısayol/widget yedekleri | Android 16+ cihazda offline ve tekrar teslim testleri geçer |
+| **M05** | Gemini uçtan uca | Connected Apps Platform, internal test track, Türkçe örnek komutlar | Gerçek Gemini komutu cihazda bir node üretir |
+| **M06** | iOS Siri | `SaveMindNoteIntent`, Türkçe/İngilizce shortcut ifadeleri, pending invocation işleyicisi, EAS Build | iPhone varsa fiziksel test; yoksa `BLOCKED_DEVICE_REQUIRED` olarak raporlanır |
+| **M07** | Tam arka plan | Native kalıcı kuyruk ve uygulama açılmadan kayıt | Uygulama kapalıyken kayıt kalıcı; cihaz yeniden başlatınca kaybolmuyor |
+
+Bu fazların tamamında asistan, mevcut offline capture kuyruğunu kullanır. Ayrı bir kayıt veri yolu veya sunucu sözleşmesi tanımlanmaz.
+
+---
+
+## 4. Hızlı Prototiplemede Kaçınılması Gereken 5 Mimari Tuzak
 
 1. **Tuzak 1 — Erken Aşamada Özel (Custom) Rich-Text Motoru Yazmak:** Sıfırdan metin editörü yazmak haftalar yutar; Web'de hazır `TipTap` Markdown uzantısını, mobilde hafif Markdown/zengin metin bileşenini kullanın.
 2. **Tuzak 2 — Uzun YZ Görevlerini Normal HTTP İsteğinde Bekletmek:** Bölge araştırması 25 saniye sürdüğünde Vercel/mobil bağlantı zaman aşımına (`timeout`) düşer. İlk günden `ai_analyses` tablosuna `'queued'` yazıp arka plan işçisi + Supabase Realtime kullanın.
