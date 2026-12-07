@@ -1,0 +1,98 @@
+# MindLoom (ZihinOS) 🧠✨
+
+> **"Dağınık düşünceleri 1 saniyede yakalayan, versiyonlayarak büyüten, yapay zeka ajanlarıyla araştırıp somut projelere dönüştüren ve zihin dünyasındaki tüm medya içeriklerini anlamlandıran Yaşayan İkinci Beyin Sistemi."**
+
+**MindLoom** (Türkçe arayüz kimliğiyle **ZihinOS**), klasik not alma uygulamalarının yarattığı *"klasör seçme, başlık bulma ve unutulmuş not mezarlığı"* sorununu ortadan kaldırmak üzere tasarlanmış; **Web (Next.js)** ve **Mobil (Expo React Native)** tabanlı, ilk günden canlıya (online) ve **çok kullanıcılı SaaS (Multi-Tenant)** ölçeğine hazır bir **Fikir Kuluçkası & Kişisel Bilgi/Medya İşletim Sistemidir**.
+
+---
+
+## 🎯 Temel Değer Önerisi
+
+1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram/WhatsApp botu üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
+2. **Evrimsel Yaşam Döngüsü ve Zaman Makinesi (Git-DAG Versiyonlama):** Notlar statik metinler değildir. `Tohum (Seed)` → `Filiz (Sprout)` → `Aktif Proje (Project)` → `Arşiv` evrelerinden geçer. Eklenen her ses, görsel ve metin kronolojik **Gelişim Akışı (Timeline)** içinde tutulur; yapay zeka bunları en üstteki **Canlı Ana Dokümana** sentezleyerek `v1, v2, v3...` versiyonları üretir. Ayrıca fikirler **A Planı / B Planı** şeklinde dallanabilir (*Branching / Pivot*).
+3. **İki Katmanlı Yapay Zeka Fikir Laboratuvarı:**
+   - **Katman 1 (Otomatik & Hızlı):** Not kaydedildiği anda sesi yazıya döker, görseli okur, akıllı kart şablonunu seçer, `pgvector` ile 6 ay önceki ilgili düşüncelerle otomatik bağ kurar ve ilk Sokratik soruları üretir.
+   - **Katman 2 (İstek Üzerine Derin Ajanlar):** **5N1K Sokratik Fikir Koçu**, gerçek zamanlı web ve harita verileriyle çalışan **Bölge/Pazar Araştırma Ajanı** (*örn. belirli bir semtte dükkan açma fizibilitesi, rakip yoğunluğu ve müşteri şikayet analizi*) ve **Sanal Danışma Kurulu / Şeytanın Avukatı** (SWOT & Lean Canvas).
+4. **Uygulama İçi Medya Okuma, Dinleme ve Zaman Damgalı Fikir Bağlama:** Film/dizi (TMDB) ve kitap (Google Books/OpenLibrary) zengin kartları; web makaleleri için reklamsız **Temiz Okuma Modu (Reader View)**, satır altı çizme (*Highlight*) ve **Sesli Okuma (TTS)**; YouTube, Spotify ve Podcast'ler için gömülü oynatıcı ve *"14:20 dakikasında aklıma şu iş fikri geldi"* diyerek saniye bazlı fikir çapalama.
+5. **Akıllı Hatırlatma ve Zihin Canlandırma (Smart Resurfacing):** Doğal dilli hatırlatıcılar (*"Cumartesi sabah 10'da hatırlat"*), unutulmaya yüz tutmuş yüksek potansiyelli fikirleri haftalık yüzeye çıkaran *Serendipity Motoru* ve *"Şu an 15 dk boşum / Akşam dinleniyorum"* mod asistanı.
+6. **Gizli Kasa (Vault) ve Tam Veri Özgürlüğü:** Biyometrik kilitli (FaceID/PIN) mahrem notlar, harici YZ API'lerine veri çıkışını veritabanı seviyesinde engelleyen `allow_ai_processing = false` anahtarı ve tek tıkla tam `Markdown + JSON` dışa aktarım.
+
+---
+
+## 🏗️ Üst Düzey Sistem Mimarisi
+
+```mermaid
+flowchart LR
+    subgraph Giris["Yakalama Kanalları"]
+        Mob["📱 Mobil Hızlı Yakala & Widget"]
+        Shr["🔗 Mobil Share Sheet"]
+        Bot["🤖 Telegram / WhatsApp Bot"]
+        Web["💻 Web Atölyesi (Ctrl+K)"]
+    end
+
+    subgraph Uygulama["Turborepo Uygulama Katmanı"]
+        Expo["Expo React Native\n(Offline SQLite + Medya Oynatıcı)"]
+        Next["Next.js 15+ App Router\n(3 Panelli Fikir Atölyesi & Graph)"]
+        Shared["packages/shared + db + ai\n(Zod, Tipler, Orkestrasyon)"]
+    end
+
+    subgraph VeriVeIs["Supabase & Asenkron Motor"]
+        SB_Auth["Supabase Auth & Vault"]
+        SB_PG[("PostgreSQL 15+\npgvector + JSONB + RLS")]
+        SB_St["Supabase Storage\n(Ses, Görsel, Reader)"]
+        Queue["Edge Functions & İş Kuyruğu\n(Trigger.dev / pgmq)"]
+    end
+
+    subgraph Zeka["YZ & Zenginleştirme"]
+        AI_Gw["AI Gateway (OpenRouter + BYOK)"]
+        Search["Web & Harita Araştırma\n(Tavily + Google Places)"]
+        Media["TMDB + Books + Readability + TTS"]
+    end
+
+    Giris --> Uygulama
+    Bot --> Queue
+    Expo <--> SB_PG
+    Next <--> SB_PG
+    Queue <--> SB_PG
+    Queue <--> SB_St
+    Queue --> AI_Gw
+    AI_Gw --> Search
+    Queue --> Media
+```
+
+---
+
+## 📚 Baş Mimar Dokümantasyon Haritası
+
+Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü dokümanları aşağıdaki sırayla okunacak şekilde yapılandırılmıştır:
+
+| Sıra | Doküman / Dizin | Açıklama |
+| :--- | :--- | :--- |
+| **00** | [`AGENTS.md`](./AGENTS.md) | Antigravity, OpenCode ve Claude Code ajanları için bağlayıcı mimari, kodlama ve güvenlik kuralları. |
+| **01** | [`docs/01-urun-vizyonu-ve-fikir-taslagi.md`](./docs/01-urun-vizyonu-ve-fikir-taslagi.md) | Ürün vizyonu, kullanıcı yolculukları, iş yeri açma senaryosu, polimorfik kartlar ve SaaS modeli. |
+| **02** | [`docs/02-sistem-mimarisi-ve-katmanlar.md`](./docs/02-sistem-mimarisi-ve-katmanlar.md) | 7 katmanlı altyapı mimarisi, Turborepo yapısı, Offline-First senkronizasyon ve medya oynatıcı tasarımı. |
+| **03** | [`docs/03-fonksiyonel-ve-teknik-gereksinimler.md`](./docs/03-fonksiyonel-ve-teknik-gereksinimler.md) | Modül bazlı fonksiyonel gereksinimler (`FR-*`), performans/güvenlik kriterleri (`NFR-*`) ve API matrisi. |
+| **04** | [`docs/04-yapay-zeka-ajan-ve-arastirma-mimarisi.md`](./docs/04-yapay-zeka-ajan-ve-arastirma-mimarisi.md) | İki katmanlı YZ orkestrasyonu, 6 uzman ajan kurgusu, sistem promptları, Zod şemaları ve BYOK. |
+| **05** | [`docs/05-veritabani-ve-versiyonlama-mimarisi.md`](./docs/05-veritabani-ve-versiyonlama-mimarisi.md) | Git-DAG versiyonlama ve senaryo dallanması (branching), ER diyagramı, `pgvector` ve RLS tasarımı. |
+| **SQL** | [`supabase/migrations/`](./supabase/migrations/) | İlk günden canlıya hazır 6 sıralı PostgreSQL migration dosyası ve [`rls_and_schema_smoke_test.sql`](./supabase/tests/rls_and_schema_smoke_test.sql). |
+| **06** | [`docs/06-hizli-prototipleme-sureci.md`](./docs/06-hizli-prototipleme-sureci.md) | İlk günden online çalışacak 14 günlük / 4 fazlı Hızlı Prototipleme uygulama planı. |
+| **07** | [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) | Uzman SDLC süreçleri, CI/CD, YZ Eval testleri ve **Antigravity / OpenCode Sprint Prompt Rehberi**. |
+
+---
+
+## 🛠️ Teknoloji Yığını Özeti
+
+- **Monorepo & Paket Yönetimi:** `pnpm` + `Turborepo` + `TypeScript 5.x (strict)`
+- **Web Uygulaması (`apps/web`):** `Next.js 15+ (App Router)`, `React 19`, `Tailwind CSS v4`, `shadcn/ui`, `TanStack Query`, `React Flow` (Zihin Ağı / Graph View), `TipTap` (Canlı Doküman Editörü)
+- **Mobil Uygulama (`apps/mobile`):** `Expo SDK 52+ (React Native)`, `Expo Router`, `NativeWind`, `expo-sqlite` (Offline-First kuyruk), `expo-audio` / `react-native-track-player`, `expo-share-intent`, `expo-local-authentication` (Biyometrik Gizli Kasa)
+- **Veritabanı & Backend:** `Supabase` (`PostgreSQL 15+`, `pgvector`, `Auth`, `Storage`, `Realtime`, `Edge Functions`) + `Trigger.dev` veya `Supabase Queues (pgmq)` (Uzun süren YZ araştırma görevleri için)
+- **Yapay Zeka & Veri Zenginleştirme:** `Vercel AI SDK`, `OpenRouter` (Gemini, Claude, OpenAI tek kapıdan + BYOK), `Deepgram / Groq Whisper` (Sesten yazıya), `Tavily / Perplexity + Google Places API` (Web ve lokasyon pazar araştırması), `TMDB API` & `Google Books / OpenLibrary API`, `@mozilla/readability` (Temiz makale okuma)
+- **Uluslararasılaştırma (i18n):** `next-intl` (Web) + `i18next` / `expo-localization` (Mobil) — Türkçe (`tr-TR`) öncelikli, İngilizce (`en-US`) ve küresel para birimi/lokasyon hazır.
+
+---
+
+## 🚀 Geliştirmeye Nasıl Başlanır?
+
+1. Mimari ve ürün bağlamını tam kavramak için önce [`docs/01-urun-vizyonu-ve-fikir-taslagi.md`](./docs/01-urun-vizyonu-ve-fikir-taslagi.md) ve [`docs/02-sistem-mimarisi-ve-katmanlar.md`](./docs/02-sistem-mimarisi-ve-katmanlar.md) dosyalarını inceleyin.
+2. Veritabanını ayağa kaldırmak için [`supabase/`](./supabase/) dizininde `supabase start` veya `supabase db push` komutlarıyla migration şemalarını canlı Supabase projenize uygulayın.
+3. Antigravity veya OpenCode ile kodlamaya başlamak için [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) içindeki **Faz Bazlı Başlangıç Promptlarını** sırasıyla çalıştırın; ajanlar [`AGENTS.md`](./AGENTS.md) kurallarını otomatik olarak takip edecektir.
