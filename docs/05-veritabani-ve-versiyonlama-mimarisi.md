@@ -1,0 +1,134 @@
+# 05 — Veritabanı, Git-DAG Versiyonlama ve Anlamsal Zihin Ağı Mimarisi
+
+Bu doküman, [`supabase/migrations/`](../supabase/migrations/) dizininde yer alan üretime hazır PostgreSQL şemasının arkasındaki Baş Mimar veri modelleme kararlarını, **Git-benzeri Versiyonlama ve Senaryo Dallanması (DAG)** mekanizmasını, **Hibrit Arama (`pgvector` + Tam Metin)** yapısını ve **Çok Kiracılı (Multi-Tenant) RLS Güvenlik Modelini** açıklar.
+
+---
+
+## 1. Neden Bu Veri Modeli? (Mimari Karar Kayıtları — ADR)
+
+1. **ADR-01: Neden Ayrı Tablolar Yerine Birleşik `mind_nodes` Çekirdeği?**
+   - İş fikri, uygulama fikri, kitap/makale ve kişi notu ayrı tablolarda tutulsaydı; bir podcast'in `18:42` saniyesini bir iş fikrine, o iş fikrini de bir kişi notuna bağlayan **Zihin Ağı (`node_links`)** ve **Evrensel Anlamsal Arama (`node_embeddings`)** onlarca karmaşık polimorfik tablo birleştirmesi (JOIN) gerektirecekti.
+   - Çözüm: Tüm zihin varlıkları ortak `mind_nodes` tablosunu paylaşır (`node_type`, `stage`, `title`, `current_content`, `metadata jsonb`); ağır ve tipe özgü alt veriler ise bire-bir/bire-çok uzantı tablolarında (`media_items`, `project_tasks`, `ai_analyses`) tutulur. Böylece hem grafik bütünlüğü %100 korunur hem de şema temiz kalır.
+
+2. **ADR-02: Neden `UUIDv4` Yerine Zaman Sıralı `UUIDv7`?**
+   - Mobil uygulama çevrimdışı (*Offline-First*) çalışırken sunucuya sormadan benzersiz ID üretebilmelidir (`bigint identity` bunu tek başına çözmez). Ancak standart rastgele `UUIDv4` (`gen_random_uuid()`) PostgreSQL B-tree indekslerinde rastgele sayfalara yazma (*page split & index bloat*) yaratarak tablo büyüdüğünde yazma hızını düşürür.
+   - Çözüm: İlk 48 bitinde milisaniye zaman damgası taşıyan **RFC-9562 `UUIDv7`** (`public.uuid_generate_v7()`), hem çevrimdışı istemcide üretilebilir hem de veritabanı diskinde kronolojik sırayla dizilerek `bigint` hızına yakın indeks performansı sunar.
+
+3. **ADR-03: Neden Git-Benzeri Dallanma (`node_branches` + `node_versions`)?**
+   - Düz bir `version_number = 1, 2, 3` listesi, kullanıcı *"A Planı: Fiziksel Kafe"* ve *"B Planı: Sadece Paket Servis"* şeklinde iki alternatif stratejiyi paralel geliştirmek istediğinde yetersiz kalır.
+   - Çözüm: Her fikir oluştuğunda otomatik bir `main` (`Ana Senaryo`) dalı açılır. Her versiyon (`node_versions`) kendisinden önceki `parent_version_id` kaydına işaret eder (Yönlü Çevrimsiz Graf — DAG). Kullanıcı herhangi bir versiyondan yeni bir dal (`node_branches`) açabilir; iki dalın güncel `head_version_id` içerikleri ve YZ analizleri yan yana kıyaslanabilir.
+
+---
+
+## 2. Varlık-İlişki (ER) Diyagramı
+
+```mermaid
+erDiagram
+    PROFILES ||--o{ WORKSPACE_MEMBERS : "üye olur"
+    WORKSPACES ||--o{ WORKSPACE_MEMBERS : "kapsar"
+    WORKSPACES ||--o{ USER_AI_CREDENTIALS : "BYOK saklar"
+    WORKSPACES ||--o{ EXTERNAL_IDENTITIES : "Telegram/Bot bağlar"
+    WORKSPACES ||--o{ MIND_NODES : "barındırır"
+
+    MIND_NODES ||--o{ NODE_BRANCHES : "senaryo dalları"
+    NODE_BRANCHES ||--o{ NODE_VERSIONS : "versiyon geçmişi"
+    MIND_NODES ||--o{ TIMELINE_ENTRIES : "kronolojik eklemeler"
+    TIMELINE_ENTRIES ||--o{ ATTACHMENTS : "ses / görsel / dosya"
+
+    MIND_NODES ||--o{ NODE_EMBEDDINGS : "pgvector 1536d"
+    MIND_NODES ||--o{ NODE_LINKS : "kaynak / hedef bağ"
+    MIND_NODES ||--o{ AI_SESSIONS : "5N1K sohbetleri"
+    MIND_NODES ||--o{ AI_ANALYSES : "pazar / SWOT / kurul"
+
+    MIND_NODES ||--o| MEDIA_ITEMS : "film / kitap / makale / podcast"
+    MEDIA_ITEMS ||--o{ MEDIA_HIGHLIGHTS : "alıntı & saniye damgası"
+
+    MIND_NODES ||--o{ PROJECT_TASKS : "uygulama adımları"
+    MIND_NODES ||--o{ REMINDERS : "zamanlayıcı & erteleme"
+```
+
+---
+
+## 3. Git-DAG Versiyonlama ve Gelişim Akışı Mantığı
+
+Bir fikrin zaman içindeki evrimi aşağıdaki gibi işler:
+
+```mermaid
+flowchart LR
+    subgraph Timeline["Kronolojik Gelişim Akışı (timeline_entries)"]
+        E1["Ses Kaydı #1\n(İlk Dükkan Fikri)"]
+        E2["Fotoğraf #2\n(Kiralık İlanı OCR)"]
+        E3["YZ Bölge Raporu #3\n(Yeldeğirmeni Analizi)"]
+        E4["Metin Notu #4\n(Bulut Mutfak Fikri)"]
+    end
+
+    subgraph MainBranch["Dal: main (A Planı: Cadde Dükkanı)"]
+        V1["v1: Ham Tohum"] --> V2["v2: Fotoğraf + 5N1K Sentezi"]
+        V2 --> V3["v3: Cadde Mağazası Fizibilitesi"]
+    end
+
+    subgraph PivotBranch["Dal: cloud-kitchen (B Planı: Paket Servis)"]
+        V2 -.->|"Dal Ayır (Branch)"| V2_B1["v1 (B): Sadece Paket Servis Konsepti"]
+    end
+
+    E1 --> V1
+    E2 --> V2
+    E3 --> V3
+    E4 --> V2_B1
+```
+
+- **Geri Alma (Non-Destructive Rollback):** Kullanıcı `v3`'ten `v1`'e geri dönmek istediğinde sistem `v2` ve `v3` kayıtlarını **asla silmez**! Bunun yerine `v1` içeriğini kopyalayarak `v4 (Rollback to v1)` adında yeni bir tepe versiyon (`head_version_id`) oluşturur. Böylece hiçbir düşünce tarihten kazara silinmez.
+
+---
+
+## 4. Polimorfik `metadata JSONB` Sözleşmeleri
+
+`mind_nodes.metadata` sütunu GIN indeksi (`jsonb_path_ops`) ile indekslenir ve kart türüne göre `packages/shared` içindeki Zod şemalarıyla doğrulanır:
+
+### A. `business_idea` / `app_idea`
+```json
+{
+  "completeness_score": 65,
+  "location": { "city": "İstanbul", "district": "Kadıköy - Yeldeğirmeni", "country_code": "TR", "lat": 40.995, "lng": 29.028 },
+  "capital_estimate": { "min": 750000, "max": 1100000, "currency": "TRY" },
+  "collaboration_mode": "solo_with_hire",
+  "five_w_one_h": {
+    "what": "Taze günlük İtalyan makarnası al-götür noktası",
+    "why": "Bölgede hızlı ama sağlıklı/nitelikli sıcak öğün açığı",
+    "who": "Öğrenciler, genç profesyoneller ve turistler",
+    "where": "Karakolhane Cd. çevresi 25-40m2 köşe dükkan",
+    "when": "3 ay içinde prototip menü ve lokasyon doğrulaması",
+    "how": "Açık mutfak ekstrüder + 4 imza sos ile 4 dakikada servis"
+  }
+}
+```
+
+### B. `person_note`
+```json
+{
+  "person_name": "Selim Kaya",
+  "relationship": "Üniversite arkadaşı / Gıda Tedarik Uzmanı",
+  "expertise_tags": ["soğuk zincir", "endüstriyel mutfak", "ithal un"],
+  "contact_handle": "@selimk"
+}
+```
+
+---
+
+## 5. Hibrit Arama ve Otomatik Zihin Ağı (`pgvector` + `tsvector`)
+
+Kullanıcı bazen tam kelime hatırlar (*"Yeldeğirmeni"*), bazen ise sadece kavramı hatırlar (*"geçen kış düşündüğüm ayaküstü yemek işi"*). Bu nedenle `match_related_nodes` RPC fonksiyonu iki motoru birleştirir:
+
+1. **Anlamsal Vektör Benzerliği (`node_embeddings.embedding <=> query_embedding`):** `vector(1536)` üzerinde `HNSW (m = 16, ef_construction = 64)` indeksi kullanır. Türkçe yazılmış bir not ile İngilizce kaydedilmiş bir makale arasındaki kavramsal yakınlığı yakalar.
+2. **Tam Metin & Bulanık Eşleşme (`search_vector @@ websearch_to_tsquery('simple', ...)` + `pg_trgm`):** Özel isimleri, semt adlarını ve kişi adlarını tam isabetle bulur.
+3. **Mahremiyet Filtresi:** Sorgu içinde `allow_ai_processing = true` ve kullanıcı kasayı açmadıysa `is_vault = false` koşulları doğrudan SQL seviyesinde uygulanır.
+
+---
+
+## 6. Çok Kiracılı (Multi-Tenant) RLS ve Performans Standartları
+
+Migration dosyalarındaki tüm güvenlik politikaları Supabase'in en güncel performans ve güvenlik kurallarına göre yazılmıştır:
+
+- **Sıfır Satır Başı Fonksiyon Yükü:** `auth.uid()` ve `private.is_workspace_member(workspace_id)` çağrıları daima `(select ...)` alt sorgusu içine alınarak PostgreSQL'in sonucu sorgu başında bir kez hesaplayıp önbelleğe alması (*InitPlan caching*) sağlanır.
+- **Özel Güvenlik Şeması (`private`):** Çoklu kullanıcı/ekip üyeliği kontrolü yapan `private.is_workspace_member(uuid)` fonksiyonu `public` şeması dışında tutulur; böylece PostgREST Data API üzerinden dışarıya doğrudan RPC olarak açılmaz (`REVOKE EXECUTE FROM PUBLIC, anon, authenticated`).
+- **Depolama (Storage) İzolasyonu:** Tüm ses ve görsel dosyaları `workspace_id/...` klasör önekiyle saklanır ve Storage RLS politikaları kullanıcının yalnızca üyesi olduğu çalışma alanının dosyalarını okuyup yazmasına (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) izin verir.

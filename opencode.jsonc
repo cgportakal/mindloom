@@ -1,0 +1,122 @@
+{
+  $schema httpsopencode.aiconfig.json,
+   Varsayılan ana model Go $200 tavanlı, uzun çok turlu kodlama motoru
+   (Not %29 aylık tüketim temponuzda UIfrontend ağırlıklı sprintlerde models ile opencode-gominimax-m4 seçebilirsiniz)
+  model opencode-goglm-5.3,
+   $10 Go planında boşta token yakmaması için cache warming KAPALI
+  warming false,
+   Her editwritepatch sonrası Prettier veya Biome otomatik çalışır
+  formatter true,
+   Otomatik arka plan bağlam sıkıştırma (Context Compaction)
+  compaction {
+    auto true,
+    background true,
+    buffer 15%,
+    keep { tokens 15000 }
+  },
+   OpenCode V2 uyumlu temel eklentiler
+  plugins [
+    opencode-supabase,
+    envsitter-guard
+  ],
+   V2 sıralı izin kuralları (son eşleşen kural kazanır)
+  permissions [
+     Proje dışı dosyalara erişim ve tüm shell komutları insan onayı ister
+    { action external_directory, resource , effect ask },
+    { action shell, resource , effect ask },
+     Salt-okunur git ve yerel doğrulama komutları onay beklemeden hızla çalışır
+    { action shell, resource git status , effect allow },
+    { action shell, resource git diff , effect allow },
+    { action shell, resource git log , effect allow },
+    { action shell, resource pnpm typecheck, effect allow },
+    { action shell, resource pnpm lint, effect allow },
+    { action shell, resource pnpm test, effect allow },
+     Kritik güvenlik sınırları push, yıkıcı silme ve .env okumaları kesin engelli
+    { action shell, resource git push , effect deny },
+    { action shell, resource rm -rf , effect deny },
+    { action read, resource .env, effect deny },
+    { action read, resource .env., effect deny },
+    { action read, resource .env.example, effect allow },
+     Context7 dokümantasyon MCP'si ana bağlamı şişirmesin diye varsayılan kapalı
+    { action context7_, resource , effect deny },
+    { action opencode_list_mcp_resources, resource context7, effect deny },
+    { action opencode_read_mcp_resource, resource context7, effect deny }
+  ],
+   Yalın MCP sunucuları (V2 Code Mode varsayılan olarak açık ve katalogları sıkıştırır)
+   NOT GitHub MCP eklenmemiştir — GitHub işlemleri çok daha ucuz olan 'gh' CLI ile yapılır
+  mcp {
+    servers {
+      context7 {
+        type remote,
+        url httpsmcp.context7.commcp
+      },
+      expo {
+        type remote,
+        url httpsmcp.expo.devmcp
+      },
+      next-devtools {
+        type local,
+        command [npx, -y, next-devtools-mcp@latest]
+      },
+      supabase {
+        type remote,
+         DEV_PROJE_REF değerini kendi GELİŞTİRME (devbranch) Supabase projenizle değiştirin
+        url httpsmcp.supabase.commcpproject_ref=DEV_PROJE_REF&read_only=true
+      }
+    }
+  },
+   Ekran Görüntünüze Göre Özelleştirilmiş 3 Katmanlı Hibrit Ajan Orkestrası
+  agents {
+    plan {
+      model opencode-gokimi-k3.1-pro,
+      description Mimari tasarım, spesifikasyon, görsel inceleme ve görev planlama (salt okunur)
+    },
+    build {
+      model opencode-goglm-5.3,
+      description Onaylanan plandan adım adım yüksek kaliteli çok dosyalı kodlama
+    },
+    explore {
+      model opencode-gohy4-flash,
+      description Arka planda hızlı kod tarama, log inceleme ve test çıktısı özetleme (60.700 istek5s, yoğun saat 2x tarifesi yok)
+    },
+    compaction {
+      model opencode-gohy4-flash
+    },
+    ui-architect {
+      mode subagent,
+      model opencode-gominimax-m4,
+      description ReactNext.jsExpo arayüz tasarımı, erişilebilirlik ve görsel düzen incelemesi,
+      permissions [
+        { action edit, resource , effect deny },
+        { action shell, resource , effect deny }
+      ]
+    },
+    fast-builder {
+      mode subagent,
+      model opencode-godeepseek-v4.1-flash,
+      description Yoğun saat dışında (1300 TSİ sonrası) yüksek hacimli CRUD, test ve hızlı prototipleme
+    },
+    docs-reader {
+      mode subagent,
+      model opencode-gohy4-flash,
+      description Context7 üzerinden güncel kütüphane dokümantasyonu sorgulama,
+      permissions [
+        { action context7_, resource , effect allow },
+        { action opencode_list_mcp_resources, resource context7, effect allow },
+        { action opencode_read_mcp_resource, resource context7, effect allow },
+        { action edit, resource , effect deny },
+        { action shell, resource , effect deny },
+        { action subagent, resource , effect deny }
+      ]
+    },
+    security-reviewer {
+      mode subagent,
+      model opencode-gokimi-k3.1-pro,
+      description Diff, Supabase RLS, yetkilendirme ve OWASP güvenlik açığı denetimi (salt okunur),
+      permissions [
+        { action edit, resource , effect deny },
+        { action shell, resource , effect deny }
+      ]
+    }
+  }
+}
