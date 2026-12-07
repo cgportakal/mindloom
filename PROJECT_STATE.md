@@ -6,66 +6,66 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
+- Durum: `IN_PROGRESS`
 - Aktif milestone: `M01`
-- Aktif branch: `main`
+- Aktif branch: `chore/m01-sdlc-ci-handoff`
 - Aktif issue: [#2 — M01: Add SDLC, agent handoff commands and initial CI](https://github.com/cgportakal/mindloom/issues/2)
-- M00 issue: [#1 — M00: Create GitHub baseline and agent continuity protocol](https://github.com/cgportakal/mindloom/issues/1)
-- M00 PR: [#3 — chore: bootstrap agent continuity](https://github.com/cgportakal/mindloom/pull/3) — `MERGED`
-- Son güncelleme: `2026-12-07 20:53 UTC`
+- Aktif PR: Henüz açılmadı; commit ve push sonrası oluşturulacak
+- Son güncelleme: `2026-12-07 21:09 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
 ## 2. Bu oturumda tamamlananlar
 
-- Mevcut 19 dosya değiştirilmeden başlangıç commit'ine alındı.
-- `cgportakal/mindloom` private GitHub deposu oluşturuldu.
-- Başlangıç commit'i `main` branch'ine pushlandı.
-- Özgün Antigravity başlangıcı `baseline/antigravity` etiketiyle korundu.
-- M00 ve M01 GitHub Issue'ları oluşturuldu.
-- Secret ve üretilmiş dosyalar için temel `.gitignore` eklendi.
-- Windows makineler arasında deterministik satır sonları için `.gitattributes` eklendi.
-- Bu continuity dosyası oluşturuldu.
-- M00 PR'ı `main` branch'ine merge edildi.
-- Temiz geçici clone üzerinde 22 izlenen dosya, state dosyası ve baseline etiketi doğrulandı.
+- `opencode.jsonc` geçerli OpenCode V2 JSON şemasına taşındı.
+- `git push` için tam `deny` yerine `ask` izni tanımlandı; force push ve yıkıcı Git komutları hâlâ engelli.
+- `/session-start` ve `/handoff` OpenCode komutları eklendi.
+- `scripts/session-start.ps1` ile iki Windows makinesi için oturum doğrulama betiği eklendi.
+- `scripts/verify-handoff.ps1` ile temiz çalışma ağacı, upstream eşitliği, state güncelliği ve izlenen `.env` denetimi eklendi.
+- `scripts/verify_sql_policy.mjs` ile RLS, UPDATE politikası, view ve `SECURITY DEFINER` statik denetimi eklendi.
+- Markdown lint yapılandırması ve CI workflow’ları eklendi.
+- gitleaks secret taraması CI’ya eklendi.
+- GitHub Free kararı olarak `main` güvenliği **CI + PR disipliniyle** sağlanacak; depo public yapılmayacak ve plan yükseltilmeyecek.
+- README, AGENTS ve SDLC dokümanları güncel proje durumuna göre yeniden yazıldı.
+- Siri/App Intents ve Gemini/AppFunctions mimarisi `docs/08-mobil-asistan-yakalama-mimarisi.md` içinde tanımlandı.
+- Gereksinim dokümanına `FR-CAP-08..10`, `FR-SEC-05` ve asistan NFR’leri eklendi.
 
 ## 3. Mevcut çalışma durumu
 
-- Uygulama kodu henüz yok; depo planlama dokümanları ve Supabase şemasından oluşuyor.
-- M00 kod değişikliği içermez; yalnızca depo ve süreç altyapısıdır.
-- Mevcut SQL migration'ları ve smoke testi bu oturumda çalıştırılmadı.
-- Bu makinede `supabase`, `docker` ve `pnpm` bulunmadığı doğrulandı.
-- `opencode.jsonc` dosyası başlangıç baseline'ında korundu; ancak geçerli JSONC değil ve M01'de düzeltilmelidir.
-- Mevcut SQL/RLS tasarımında production öncesi düzeltilmesi gereken kritik güvenlik bulguları var.
-- GitHub Free üzerindeki private depoda ruleset ve branch protection kullanılamıyor; depo public yapılmamalı ve onay olmadan plan yükseltilmemelidir.
+- Uygulama kodu henüz yok; M01 yalnızca süreç, CI ve dokümantasyon altyapısıdır.
+- `main` dalı temiz ve uzak depo ile eşit; M01 çalışması feature branch üzerinde.
+- Çalışma ağacı bu state yazısı sırasında değişiklikleri içeriyor; commit/push sonrası `verify-handoff.ps1` doğrulanmalı.
+- `supabase`, `docker` ve `pnpm` bu makinede kurulu değil.
+- Fiziksel iPhone ve Apple Developer Program hesabı yok; Siri cihaz kabul testi sonraki fazda blokeli izlenecek.
+- Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektiriyor.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| Başlangıç dosyalarının commit'i | `PASSED` | 19 dosya değiştirilmeden commit edildi |
-| Private GitHub deposu | `PASSED` | `cgportakal/mindloom` |
-| `main` ve `origin/main` eşitliği | `PASSED` | Başlangıç commit'i pushlandı |
-| Baseline etiketi | `PASSED` | `baseline/antigravity` başlangıç commit'ine işaret ediyor |
-| Temiz clone kabul testi | `PASSED` | Geçici clone temizdi; 22 dosya, state dosyası ve baseline etiketi doğrulandı |
-| `main` branch koruması | `BLOCKED_BY_PLAN` | GitHub Free private depo ruleset/branch protection desteklemiyor; M01'de karar verilecek |
-| Secret incelemesi | `MANUAL_REVIEW` | Otomatik tarama M01'de eklenecek; incelenen dosyalarda açık secret görülmedi |
+| OpenCode config JSON parse | `PASSED` | `opencode.jsonc` geçerli JSON olarak ayrıştırıldı |
+| SQL/RLS policy script | `PASSED` | 19 tablo, 75 politika, 1 view ve 3 SECURITY DEFINER fonksiyonu denetlendi |
+| Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
+| CI YAML parse | `PASSED` | `.github/workflows/ci.yml` js-yaml ile doğrulandı |
+| `session-start.ps1` | `PASSED` | Dirty branch üzerinde bilgi amaçlı çalıştırıldı; state alanları okundu |
+| Secret pattern incelemesi | `MANUAL_REVIEW` | Yeni dosyalarda gerçek secret bulunmadı; gitleaks CI’da zorunlu |
+| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
-| Lint | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | Native test | `NOT_APPLICABLE` | Mobil uygulama yok |
 
 ## 5. Sıradaki atomik adımlar
 
-1. `opencode.jsonc` dosyasını doğrulanmış OpenCode V2 şemasına taşı ve `git push` kuralı ile handoff süreci arasındaki çelişkiyi çöz.
-2. `README.md`, `AGENTS.md` ve ilgili SDLC dokümanlarına iki bilgisayarlı geliştirme, session-start ve handoff protokolünü ekle.
-3. `.opencode/commands/session-start.md`, `.opencode/commands/handoff.md`, Windows doğrulama betikleri ve ilk CI/secret-scan workflow'larını ekle.
+1. M01 değişikliklerini atomik commit ile kaydet ve `chore/m01-sdlc-ci-handoff` branch’ini push’la.
+2. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1` çalıştır ve tüm hataları düzelt.
+3. PR aç, CI sonuçlarını bekle, CI başarılı olursa Issue #2 kapanacak şekilde merge et.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
-- M01 başlangıcında `main` branch koruması için GitHub Pro'ya geçiş veya mevcut planda CI/PR disiplini seçeneklerinden biri kararlaştırılmalıdır.
-- iPhone ve Apple Developer Program hesabı bulunmadığından Siri fiziksel cihaz kabul testi daha sonraki milestone'da blokeli olacaktır.
+- M01 için bilinen bir blokaj yok.
+- GitHub Free private depoda branch protection/ruleset kullanılamıyor; kullanıcı CI + PR disiplini kararını onayladı.
+- iPhone ve Apple Developer Program hesabı bulunmadığından Siri fiziksel cihaz kabul testi sonraki milestone'da blokeli olacaktır.
 - Gemini AppFunctions uçtan uca testi için Google Play ve Connected Apps developer preview erişimi gerekecektir.
 - Production veritabanı hiçbir geliştirme veya test adımında kullanılmamalıdır.
 
@@ -73,15 +73,16 @@
 
 - GitHub deposu: `https://github.com/cgportakal/mindloom`
 - GitHub CLI ile aynı hesaba giriş yapılmalıdır.
-- Henüz proje bağımlılığı, `.env` veya yerel secret gereksinimi yoktur.
-- M01 ve sonraki milestone'larda araç/sürüm gereksinimleri bu bölümde güncellenecektir.
-- Secret değerleri bu dosyaya veya Git'e yazılmaz; yerel ortamda veya uygun secret yöneticisinde tutulur.
+- Node.js 22 LTS veya üzeri gereklidir.
+- Yeni secret gereksinimi yok.
+- Uygulama kodu eklenene kadar pnpm/Docker/Supabase kurulumu zorunlu değildir.
+- Secret değerleri bu dosyaya veya Git'e yazılmaz.
 
 ## 8. Devam talimatı
 
 1. `git fetch origin` çalıştır.
-2. `main` branch'ine geç ve `git pull --ff-only` uygula.
-3. `AGENTS.md`, `README.md`, bu dosya ve aktif Issue #2'yi oku.
-4. “Sıradaki atomik adımlar” bölümündeki ilk tamamlanmamış işi seç.
-5. Yeni bir kısa ömürlü branch aç ve PR üzerinden ilerle.
-6. Oturum sonunda doğrulama sonuçlarını bu dosyaya yaz; commit ve push sonrası çalışma ağacının temiz olduğunu doğrula.
+2. `chore/m01-sdlc-ci-handoff` branch’ine geç.
+3. `git pull --ff-only` uygula.
+4. Bu dosya, Issue #2 ve `AGENTS.md` içindeki protokolü oku.
+5. “Sıradaki atomik adımlar” bölümündeki ilk tamamlanmamış işle devam et.
+6. Oturum sonunda doğrulama sonuçlarını güncelle, commit ve push yap, sonra `scripts/verify-handoff.ps1` ile handoff’ı doğrula.
