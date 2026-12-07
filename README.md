@@ -6,6 +6,26 @@
 
 ---
 
+## 🚦 Güncel Proje Durumu
+
+Bu depo şu anda **mimari planlama + Supabase şema taslağı** aşamasındadır; Web/Mobil uygulama kodu henüz yazılmamıştır.
+
+- GitHub deposu: [`cgportakal/mindloom`](https://github.com/cgportakal/mindloom) — **private**
+- Özgün Antigravity başlangıcı: `baseline/antigravity`
+- Güncel ajan devir kaydı: [`PROJECT_STATE.md`](./PROJECT_STATE.md)
+- Aktif geliştirme modeli: iki Windows makinesi, kısa ömürlü branch + PR + CI
+- Ajan kuralları: [`AGENTS.md`](./AGENTS.md)
+- OpenCode oturum komutları: `/session-start` ve `/handoff`
+- Mevcut CI: Markdown lint, SQL/RLS statik denetimi, whitespace ve gitleaks secret taraması
+- Sesli asistan hedefi: Siri (iOS App Intents) ve Gemini (Android 16+ AppFunctions)
+- Bilinen sınırlar:
+  - GitHub Free private depoda branch protection/ruleset kullanılamıyor; M01’de CI + PR disiplini tercih edildi.
+  - Fiziksel iPhone ve Apple Developer Program hesabı henüz yok; Siri cihaz kabul testi blokeli izlenir.
+  - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektirir.
+  - Mevcut SQL/RLS şemasında production öncesi düzeltilmesi gereken güvenlik bulguları vardır.
+
+---
+
 ## 🎯 Temel Değer Önerisi
 
 1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram/WhatsApp botu üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
@@ -77,6 +97,8 @@ Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü
 | **SQL** | [`supabase/migrations/`](./supabase/migrations/) | İlk günden canlıya hazır 6 sıralı PostgreSQL migration dosyası ve [`rls_and_schema_smoke_test.sql`](./supabase/tests/rls_and_schema_smoke_test.sql). |
 | **06** | [`docs/06-hizli-prototipleme-sureci.md`](./docs/06-hizli-prototipleme-sureci.md) | İlk günden online çalışacak 14 günlük / 4 fazlı Hızlı Prototipleme uygulama planı. |
 | **07** | [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) | Uzman SDLC süreçleri, CI/CD, YZ Eval testleri ve **Antigravity / OpenCode Sprint Prompt Rehberi**. |
+| **08** | [`docs/08-mobil-asistan-yakalama-mimarisi.md`](./docs/08-mobil-asistan-yakalama-mimarisi.md) | Siri/App Intents ve Gemini/AppFunctions ile offline-first, idempotent sesli asistan yakalama mimarisi. |
+| **State** | [`PROJECT_STATE.md`](./PROJECT_STATE.md) | İki bilgisayar ve ajanlar arasındaki canlı devir kaydı. |
 
 ---
 
@@ -84,15 +106,74 @@ Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü
 
 - **Monorepo & Paket Yönetimi:** `pnpm` + `Turborepo` + `TypeScript 5.x (strict)`
 - **Web Uygulaması (`apps/web`):** `Next.js 15+ (App Router)`, `React 19`, `Tailwind CSS v4`, `shadcn/ui`, `TanStack Query`, `React Flow` (Zihin Ağı / Graph View), `TipTap` (Canlı Doküman Editörü)
-- **Mobil Uygulama (`apps/mobile`):** `Expo SDK 52+ (React Native)`, `Expo Router`, `NativeWind`, `expo-sqlite` (Offline-First kuyruk), `expo-audio` / `react-native-track-player`, `expo-share-intent`, `expo-local-authentication` (Biyometrik Gizli Kasa)
+- **Mobil Uygulama (`apps/mobile`):** `Expo SDK 58+ (React Native)`, `Expo Router`, `NativeWind`, `expo-sqlite` (Offline-First kuyruk), `expo-audio` / `react-native-track-player`, `expo-share-intent`, `expo-local-authentication` (Biyometrik Gizli Kasa), `expo-app-intents` (Siri; alpha), Android 16+ **AppFunctions/Android MCP** (Gemini)
 - **Veritabanı & Backend:** `Supabase` (`PostgreSQL 15+`, `pgvector`, `Auth`, `Storage`, `Realtime`, `Edge Functions`) + `Trigger.dev` veya `Supabase Queues (pgmq)` (Uzun süren YZ araştırma görevleri için)
 - **Yapay Zeka & Veri Zenginleştirme:** `Vercel AI SDK`, `OpenRouter` (Gemini, Claude, OpenAI tek kapıdan + BYOK), `Deepgram / Groq Whisper` (Sesten yazıya), `Tavily / Perplexity + Google Places API` (Web ve lokasyon pazar araştırması), `TMDB API` & `Google Books / OpenLibrary API`, `@mozilla/readability` (Temiz makale okuma)
 - **Uluslararasılaştırma (i18n):** `next-intl` (Web) + `i18next` / `expo-localization` (Mobil) — Türkçe (`tr-TR`) öncelikli, İngilizce (`en-US`) ve küresel para birimi/lokasyon hazır.
 
 ---
 
-## 🚀 Geliştirmeye Nasıl Başlanır?
+## 🚀 Yeni Bir Bilgisayarda Nasıl Devam Edilir?
 
-1. Mimari ve ürün bağlamını tam kavramak için önce [`docs/01-urun-vizyonu-ve-fikir-taslagi.md`](./docs/01-urun-vizyonu-ve-fikir-taslagi.md) ve [`docs/02-sistem-mimarisi-ve-katmanlar.md`](./docs/02-sistem-mimarisi-ve-katmanlar.md) dosyalarını inceleyin.
-2. Veritabanını ayağa kaldırmak için [`supabase/`](./supabase/) dizininde `supabase start` veya `supabase db push` komutlarıyla migration şemalarını canlı Supabase projenize uygulayın.
-3. Antigravity veya OpenCode ile kodlamaya başlamak için [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) içindeki **Faz Bazlı Başlangıç Promptlarını** sırasıyla çalıştırın; ajanlar [`AGENTS.md`](./AGENTS.md) kurallarını otomatik olarak takip edecektir.
+Bu proje iki Windows makinesi arasında yalnızca **GitHub üzerinden** taşınır. Yerel dosya kopyalama, USB bellek veya özel state dosyası kullanılmaz.
+
+### 1. Temel araçlar
+
+Henüz uygulama kodu ve bağımlılık manifestosu olmadığı için şu an zorunlu araçlar sınırlıdır:
+
+- Git (Windows için [Git for Windows](https://git-scm.com/download/win))
+- GitHub CLI (`gh`) ve `cgportakal` hesabına giriş:
+  ```powershell
+  gh auth login
+  ```
+- Node.js 22 LTS veya üzeri (Markdown lint ve SQL policy denetimi için)
+
+Sonraki milestone’larda eklenecek uygulama altyapısı için ayrıca gerekecek:
+
+- pnpm
+- Turborepo
+- Docker Desktop
+- Supabase CLI
+- Android Studio/SDK
+- EAS CLI (iOS bulut build’leri için)
+
+### 2. Depoyu indir ve devri doğrula
+
+```powershell
+git clone https://github.com/cgportakal/mindloom.git
+cd mindloom
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1
+```
+
+OpenCode kullanıyorsanız aynı akışı `/session-start` komutu ile çalıştırabilirsiniz.
+
+### 3. Aktif durumu oku
+
+Aşağıdaki dosyalar her oturumda sırayla okunmalıdır:
+
+1. [`AGENTS.md`](./AGENTS.md) — bağlayıcı mühendislik ve güvenlik kuralları
+2. [`PROJECT_STATE.md`](./PROJECT_STATE.md) — aktif milestone, Issue, PR ve sıradaki iş
+3. `PROJECT_STATE.md` içinde bağlantısı verilen GitHub Issue ve PR
+4. [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) — devir protokolü ve CI kapıları
+
+### 4. Kodlamaya başlamadan önce doğrulama
+
+```powershell
+node scripts/verify_sql_policy.mjs
+npx --yes markdownlint-cli@0.50.1 --config .markdownlint.json README.md AGENTS.md CLAUDE.md PROJECT_STATE.md docs/*.md .opencode/commands/*.md
+```
+
+Uygulama kodu eklenmeden önce veritabanını canlıya basma. Mevcut SQL şeması güvenlik düzeltmeleri tamamlanana kadar yalnızca yerel/staging doğrulama için kullanılır.
+
+### 5. Oturum sonu / bilgisayar değişimi
+
+1. Gerekli testleri çalıştır ve sonuçları `PROJECT_STATE.md` içine doğru biçimde yaz.
+2. Feature branch’ini commit’le ve push’la.
+3. Aşağıdaki doğrulamayı çalıştır:
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1
+   ```
+4. `git status --porcelain` boş değilse bilgisayar değiştirme.
+5. Diğer makinede `git pull --ff-only` ile aynı branch’ten devam et.
+
+OpenCode kullanıyorsanız oturum sonunda `/handoff` komutunu çalıştırın.

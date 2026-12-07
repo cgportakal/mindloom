@@ -17,6 +17,9 @@ Bu doküman, **MindLoom (ZihinOS)** uygulamasının geliştirme, test ve kabul a
 | **FR-CAP-05** | iOS ve Android *Paylaş (Share Sheet)* menüsünden tarayıcı linkleri, YouTube/Spotify bağlantıları, metin alıntıları ve görseller doğrudan MindLoom Gelen Kutusu'na gönderilebilmelidir. | Yüksek (Faz 2) |
 | **FR-CAP-06** | Ana ekran mobil widget'ı üzerinden tek dokunuşla doğrudan ses kaydı veya hızlı metin girişi başlatılabilmelidir. | Orta (Faz 3) |
 | **FR-CAP-07** | Eşleştirilmiş Telegram (ve ileriki fazda WhatsApp) botuna gönderilen ses, fotoğraf, link ve mesajlar otomatik olarak kullanıcının çalışma alanına (`workspace`) yeni düğüm olarak düşmelidir. | Yüksek (Faz 2) |
+| **FR-CAP-08** | Kullanıcı Siri üzerinden (*"MindLoom'a not al..."*) başlık, klasör veya etiket seçmeden serbest metin kaydedebilmelidir. Kayıt offline-first kuyruğuna yazılmalı ve internet yoksa bile cihazda kaybolmamalıdır. | Yüksek (Faz Asistan-1) |
+| **FR-CAP-09** | Android 16+ cihazlarda Gemini/AppFunctions üzerinden (*"MindLoom'a şunu kaydet..."*) serbest metin kaydı oluşturulabilmelidir. Gemini kullanılamayan cihazlarda kısayol, widget ve uygulama içi dikte yedekleri sunulmalıdır. | Yüksek (Faz Asistan-1) |
+| **FR-CAP-10** | Sistem asistanı aynı komutu tekrar teslim ederse yalnızca bir kayıt oluşmalıdır. Native invocation ID ve `client_mutation_id` ile idempotent kayıt zorunludur; aynı ID farklı içerikle gelirse sessiz veri kaybı yerine hata üretilmelidir. | Kritik (Faz Asistan-1) |
 
 ---
 
@@ -78,6 +81,7 @@ Bu doküman, **MindLoom (ZihinOS)** uygulamasının geliştirme, test ve kabul a
 | **FR-SEC-02** | Kullanıcı hassas notlarını **Gizli Kasa (`is_vault = true`)** olarak işaretleyebilmeli; bu notlar biyometrik doğrulama (FaceID/TouchID) veya Kasa PIN'i girilmeden görüntülenememelidir. | Yüksek (Faz 2) |
 | **FR-SEC-03** | Kullanıcı herhangi bir notta **"YZ'ye Gönderme (`allow_ai_processing = false`)"** anahtarını kapattığında, o notun metni, sesi veya görseli hiçbir harici yapay zeka API'sine iletilmemelidir. | Kritik (MVP) |
 | **FR-SEC-04** | Kullanıcı tüm zihin veritabanını (versiyonlar, zaman çizelgesi, bağlantılar ve medya ekleriyle) tek tıkla standart **Markdown + JSON ZIP** arşivi olarak indirebilmelidir. | Orta (Faz 3) |
+| **FR-SEC-05** | Sistem asistanı (Siri/Gemini) komutları Vault'a kayıt yapmamalı, kullanıcı oturumu doğrulanmadan harici servise veri göndermemeli ve not içeriğini log/analitik/hata izleme sistemlerine yazmamalıdır. | Kritik (Faz Asistan-1) |
 
 ---
 
@@ -88,6 +92,9 @@ Bu doküman, **MindLoom (ZihinOS)** uygulamasının geliştirme, test ve kabul a
 3. **NFR-REL-01 (Çevrimdışı Dayanıklılık):** Ağ kesintisi, tünel veya sunucu bakımı sırasında yakalanan hiçbir metin, ses veya fotoğraf kaybolmamalı; üstel geri çekilme (*exponential backoff*) ile otomatik senkronize edilmelidir.
 4. **NFR-I18N-01 (Uluslararasılaştırma):** Arayüz, sistem bildirimleri ve YZ ajan çıktıları kullanıcının seçtiği dile (`tr-TR` veya `en-US`) ve yerel saat dilimine (`Europe/Istanbul` vb.) tam uyumlu çalışmalıdır.
 5. **NFR-COST-01 (YZ Maliyet Tavanı):** Katman-1 otomatik zenginleştirmenin not başına ortalama API maliyeti **\$0.002 altında** tutulmalı; Katman-2 derin araştırmalarda çalışma öncesi tahmini kredi/maliyet sınırı korunmalıdır.
+6. **NFR-PERF-03 (Asistan Yanıtı):** Sistem asistanı komutunda yerel kalıcı kuyruk yazımı P95 **300 ms** içinde tamamlanmalıdır. Yerel yazım tamamlanmadan "kaydedildi" yanıtı verilmemelidir. Bulut senkronizasyonu ayrı bir arka plan hedefidir ve asistan yanıtını bloklamamalıdır.
+7. **NFR-REL-02 (Asistan Tekrar Teslimi):** Aynı native invocation en az 3 kez teslim edildiğinde sonuçta yalnızca bir `mind_node` bulunmalıdır. Uygulama ve cihaz yeniden başlatma senaryoları test edilmelidir.
+8. **NFR-SEC-02 (Asistan Mahremiyeti):** Asistan kaynaklı metinler Vault'a yazılmamalı, loglara sızmamalı ve kullanıcı harici YZ iznini kapatmışsa MindLoom YZ servislerine gönderilmemelidir.
 
 ---
 
