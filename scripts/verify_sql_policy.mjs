@@ -484,10 +484,19 @@ if (!fs.existsSync(smokeCheckPath)) {
   if (!smokeCheck.includes('BEGIN;') && !smokeCheck.includes('begin;')) {
     fail('tests', 'Schema smoke check must run inside a transaction.');
   }
+  if (!/select\s+plan\(1\)/i.test(smokeCheck)) {
+    fail('tests', 'Schema smoke check must declare a single-test pgTAP plan.');
+  }
+  if (!/select\s+ok\(/i.test(smokeCheck)) {
+    fail('tests', 'Schema smoke check must emit a pgTAP assertion.');
+  }
+  if (!/SELECT\s+\*\s+FROM\s+finish\(\)/i.test(smokeCheck)) {
+    fail('tests', 'Schema smoke check must call pgTAP finish().');
+  }
   if (!/^ROLLBACK;$/im.test(smokeCheck)) {
     fail('tests', 'Schema smoke check must roll back its transaction.');
   }
-  checks.push('Checked schema smoke check is isolated and rollback-safe.');
+  checks.push('Checked schema smoke check is pgTAP-compatible and rollback-safe.');
 }
 
 // 4. Public views must use security_invoker = true.

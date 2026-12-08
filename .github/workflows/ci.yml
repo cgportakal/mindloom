@@ -75,7 +75,7 @@ jobs:
         run: npx supabase test db
 
       - name: Run schema smoke check
-        run: npx supabase db query --file supabase/checks/rls_and_schema_smoke_test.sql
+        run: npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql
 
       - name: Stop local Supabase Postgres
         if: always()

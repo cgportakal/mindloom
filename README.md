@@ -180,7 +180,7 @@ Docker çalışır durumdaysa:
 npx supabase db start
 npx supabase db reset
 npx supabase test db
-npx supabase db query --file supabase/checks/rls_and_schema_smoke_test.sql
+npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql
 npx supabase stop --no-backup
 ```
 
