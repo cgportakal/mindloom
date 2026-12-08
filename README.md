@@ -119,21 +119,27 @@ Bu proje iki Windows makinesi arasında yalnızca **GitHub üzerinden** taşın�
 
 ### 1. Temel araçlar
 
-Henüz uygulama kodu ve bağımlılık manifestosu olmadığı için şu an zorunlu araçlar sınırlıdır:
+Zorunlu araçlar:
 
 - Git (Windows için [Git for Windows](https://git-scm.com/download/win))
 - GitHub CLI (`gh`) ve `cgportakal` hesabına giriş:
   ```powershell
   gh auth login
   ```
-- Node.js 22 LTS veya üzeri (Markdown lint ve SQL policy denetimi için)
+- Node.js 22 LTS veya üzeri
+- **Supabase CLI 3.5.0** — sürüm `package.json` içinde sabitlenmiştir:
+  ```powershell
+  npm ci
+  npx supabase --version
+  ```
+- Gerçek pgTAP testleri için **Docker Desktop** veya Docker uyumlu bir container runtime.
+  - Windows’ta Docker Desktop kurulumu yönetici onayı ister.
+  - CI, GitHub Actions’ın hazır Docker runner’ında bağımsız olarak çalışır; yerel Docker kurulu olmasa da PR’lar test edilir.
 
 Sonraki milestone’larda eklenecek uygulama altyapısı için ayrıca gerekecek:
 
 - pnpm
 - Turborepo
-- Docker Desktop
-- Supabase CLI
 - Android Studio/SDK
 - EAS CLI (iOS bulut build’leri için)
 
@@ -142,6 +148,7 @@ Sonraki milestone’larda eklenecek uygulama altyapısı için ayrıca gerekecek
 ```powershell
 git clone https://github.com/cgportakal/mindloom.git
 cd mindloom
+npm ci
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1
 ```
 
@@ -165,7 +172,27 @@ npx --yes markdownlint-cli@0.50.1 --config .markdownlint.json README.md AGENTS.m
 
 Uygulama kodu eklenmeden önce veritabanını canlıya basma. Mevcut SQL şeması güvenlik düzeltmeleri tamamlanana kadar yalnızca yerel/staging doğrulama için kullanılır.
 
-### 5. Oturum sonu / bilgisayar değişimi
+### 5. Supabase pgTAP testlerini çalıştırma
+
+Docker çalışır durumdaysa:
+
+```powershell
+npx supabase db start
+npx supabase db reset
+npx supabase test db
+npx supabase stop --no-backup
+```
+
+Bu komutlar:
+
+1. 🟢 Yerel Supabase Postgres’i başlatır,
+2. 🔄 Tüm migration’ları temiz veritabanına uygular,
+3. 🧪 `supabase/tests` altındaki pgTAP testlerini çalıştırır,
+4. 🧹 Test sonrası yerel stack’i temizler.
+
+CI aynı akışı **GitHub Actions’ın Docker runner’ında** otomatik çalıştırır. Yerel Docker henüz kurulu değilse PR açıldığında CI sonucu runtime kabulünü sağlar.
+
+### 6. Oturum sonu / bilgisayar değişimi
 
 1. Gerekli testleri çalıştır ve sonuçları `PROJECT_STATE.md` içine doğru biçimde yaz.
 2. Feature branch’ini commit’le ve push’la.
