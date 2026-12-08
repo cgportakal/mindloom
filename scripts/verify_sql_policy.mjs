@@ -404,6 +404,18 @@ for (const constraintName of requiredCrossReferenceConstraints) {
 }
 checks.push(`Checked ${requiredCrossReferenceConstraints.size} cross-reference integrity constraints.`);
 
+// pgvector operators live in the extension schema. Functions that pin
+// search_path must use OPERATOR(public.<=>), otherwise Postgres cannot resolve
+// the cosine-distance operator at migration time.
+const unqualifiedVectorOperatorPattern = /(?<!OPERATOR\(public\.)<=>/;
+if (unqualifiedVectorOperatorPattern.test(allText)) {
+  fail(
+    'schema',
+    'Unqualified pgvector <=> operator found. Use OPERATOR(public.<=>) in functions with set search_path = \'\'.',
+  );
+}
+checks.push('Checked pgvector operators are schema-qualified.');
+
 // 3.4 The M02 pgTAP role matrix must stay present and structurally complete.
 // Runtime execution still requires a local Supabase stack; this check protects
 // against accidental deletion or an unbalanced test plan.

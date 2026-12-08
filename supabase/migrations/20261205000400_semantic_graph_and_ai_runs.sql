@@ -119,7 +119,7 @@ as $$
     mn.node_type,
     mn.stage,
     mn.summary,
-    (1 - (ne.embedding <=> p_query_embedding))::float as similarity
+    (1 - (ne.embedding OPERATOR(public.<=>) p_query_embedding))::float as similarity
   from public.node_embeddings ne
   join public.mind_nodes mn on mn.id = ne.node_id
   where ne.workspace_id = p_workspace_id
@@ -127,7 +127,7 @@ as $$
     and mn.allow_ai_processing = true
     and (p_include_vault = true or mn.is_vault = false)
     and (p_exclude_node_id is null or mn.id <> p_exclude_node_id)
-    and (1 - (ne.embedding <=> p_query_embedding)) >= p_similarity_threshold
-  order by ne.embedding <=> p_query_embedding asc
+    and (1 - (ne.embedding OPERATOR(public.<=>) p_query_embedding)) >= p_similarity_threshold
+  order by ne.embedding OPERATOR(public.<=>) p_query_embedding asc
   limit least(greatest(p_match_count, 1), 50);
 $$;
