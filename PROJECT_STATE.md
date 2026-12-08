@@ -6,15 +6,15 @@
 
 ## 1. Aktif durum
 
-- Durum: `IN_PROGRESS`
+- Durum: `READY_FOR_REVIEW`
 - Aktif milestone: `M03 audit hardening`
 - Aktif branch: `fix/m03-audit-hardening`
 - Aktif issue: [#21 — M03 audit: session refresh and capture idempotency hardening](https://github.com/cgportakal/mindloom/issues/21)
-- Aktif PR: Henüz açılmadı; audit düzeltmeleri commit/push sonrası açılacak
+- Aktif PR: [#22 — fix: harden M03 session refresh and capture idempotency](https://github.com/cgportakal/mindloom/pull/22)
 - M03 ana PR: [#18](https://github.com/cgportakal/mindloom/pull/18) — `MERGED`
 - M03 issue: [#17](https://github.com/cgportakal/mindloom/issues/17) — `CLOSED`
 - M04 handoff issue: [#19](https://github.com/cgportakal/mindloom/issues/19) — `OPEN`
-- Son güncelleme: `2026-12-08 21:08 UTC`
+- Son güncelleme: `2026-12-08 21:09 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M03 merge commit'i: `dd1de6f`
@@ -37,7 +37,8 @@
 
 ## 3. Mevcut çalışma durumu
 
-- Audit düzeltmeleri feature branch üzerinde; commit/push henüz yapılmadı.
+- Audit düzeltmeleri üç commit ile pushlandı ve PR #22 açıldı.
+- Feature branch local/remote eşit, çalışma ağacı temiz.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` başarılı.
 - Production server smoke testi yerelde manuel olarak geçti.
 - Yerel Supabase/Docker yok; gerçek magic-link + DB capture e2e testi hâlâ yapılmadı.
@@ -55,15 +56,16 @@
 | Production server smoke testi | `PASSED` | `/login` 200, `/` 200, invalid JSON 400 |
 | Markdown lint | `PASSED` | README/AGENTS/state/docs |
 | CI YAML parse | `PASSED` | js-yaml |
-| `verify-handoff.ps1` | `NOT_RUN` | Commit/push sonrası çalıştırılacak |
-| Supabase pgTAP runtime | `NOT_RUN_IN_THIS_STEP` | Yeni migration CI’da doğrulanacak |
+| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
+| PR #22 CI | `PENDING` | Frontend smoke + Supabase pgTAP bekleniyor |
+| Supabase pgTAP runtime | `PENDING` | Yeni timeline migration’ı CI’da doğrulanacak |
 | Web auth + DB e2e | `NOT_RUN` | Yerel Supabase/Docker yok |
 
 ## 5. Sıradaki atomik adımlar
 
-1. Audit düzeltmelerini commit et, `fix/m03-audit-hardening` branch’ini push et ve PR aç.
-2. CI’da frontend smoke testi, Supabase pgTAP ve yeni migration’ı doğrula.
-3. CI geçerse PR’ı merge et; M04 Issue #19’a devam et.
+1. Bu state commit’inden sonra PR #22 CI’ını doğrula.
+2. Frontend smoke testi, Supabase pgTAP ve timeline migration’ını incele; hataları düzelt.
+3. CI geçerse PR’ı merge et ve M04 Issue #19’a devam et.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
