@@ -1,7 +1,7 @@
 # MindLoom — Project State
 
 > Bu dosya bilgisayarlar ve ajanlar arasındaki canlı devir kaydıdır.
-> Kalıcı kurallar `AGENTS.md`, geliştirme rehberi `README.md`, ayrıntılı görevler ise GitHub Issues ve PR'lardadır.
+> Kalıcı kurallar `AGENTS.md`, geliştirme rehberi `README.md`, ayrıntılı görevler ise GitHub Issues ve PR'lardır.
 > Secret, kişisel veri, makineye özel tam yol veya not içeriği bu dosyaya yazılmaz.
 
 ## 1. Aktif durum
@@ -10,13 +10,14 @@
 - Aktif milestone: `M04`
 - Aktif branch: `main`
 - Aktif issue: [#19 — M04: Mobile offline capture and sync foundation](https://github.com/cgportakal/mindloom/issues/19)
-- Son tamamlanan: M03 + M03 audit hardening
-- M03 ana PR: [#18](https://github.com/cgportakal/mindloom/pull/18) — `MERGED`
-- M03 audit PR: [#22](https://github.com/cgportakal/mindloom/pull/22) — `MERGED`
-- Son güncelleme: `2026-12-08 21:16 UTC`
+- Son tamamlanan: **M03 + M03 audit hardening**
+- Son `main` commit'i: `401578b`
+- `main` CI: `PASSED`
+- Handoff etiketi: `handoff/m04-ready`
+- Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
+- Son güncelleme: `2026-12-08 21:20 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
-- Son `main` merge commit'i: `d30e56d`
 
 ## 2. Tamamlanan milestone’lar
 
@@ -45,16 +46,17 @@
 ### M03 audit hardening
 
 - Next.js 16 `proxy.ts` ile Supabase SSR session refresh eklendi.
-- AI privacy/cookie/cache header taşıma doğrulandı.
 - Geçersiz JSON 400, deterministik workspace seçimi ve timeline `client_mutation_id` unique constraint’i eklendi.
+- CI production server smoke testi eklendi.
 - M03 audit PR #22 geçti ve Issue #21 kapandı.
 
 ## 3. Mevcut çalışma durumu
 
 - `main` temiz ve tüm M03 değişikliklerini içeriyor.
-- `main` üzerindeki son CI PR #22 merge’u ile tetiklendi; durum ayrıca doğrulanmalı.
+- Uzak depoda (remote) yalnızca `main` dalı var; açık PR yok.
+- Açık Issue yalnızca M04 (#19).
 - Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
-- CI, Supabase pgTAP ve frontend smoke testlerini GitHub Actions’ta çalıştırıyor.
+- GitHub Actions CI; frontend smoke, SQL/RLS, secret scan ve Supabase pgTAP testlerini çalıştırıyor.
 - M04 başlangıcı için hazır: mobile offline queue ve sync foundation.
 - Sesli asistan adaptörleri henüz yok.
 
@@ -62,20 +64,20 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| PR #22 CI | `PASSED` | Frontend smoke, markdown, SQL/RLS, secret scan, whitespace ve Supabase pgTAP geçti |
-| `pnpm lint/typecheck/test/build` | `PASSED` | M03 audit branch’inde doğrulandı |
+| `main` CI | `PASSED` | Son `main` push çalışması başarılı |
+| Frontend CI | `PASSED` | lint + typecheck + build + production smoke |
 | Web route smoke | `PASSED` | `/login` 200, `/` 200, invalid JSON 400 |
-| Proxy build | `PASSED` | Next build `ƒ Proxy (Middleware)` gösterdi |
 | Supabase pgTAP runtime | `PASSED` | M02 matrisi ve smoke test CI’da geçti |
+| `pnpm lint/typecheck/test/build` | `PASSED` | M03 audit branch’inde doğrulandı |
 | `pnpm verify:sql` | `PASSED` | 20 tablo, 69 policy, 33 constraint, timeline idempotency |
+| Markdown/secret/whitespace | `PASSED` | CI kapıları |
 | Web auth + DB e2e | `NOT_RUN` | Yerel Supabase/Docker yok |
-| `main` son CI | `PENDING_CHECK` | PR #22 merge push’u kontrol edilmeli |
 
 ## 5. Sıradaki atomik adımlar
 
-1. PR #22 sonrası `main` CI sonucunu doğrula.
-2. M04 için `feat/m04-mobile-offline-capture` branch’i aç.
-3. Shared capture sözleşmesini mobilize et; Expo SQLite kuyruğu ve idempotent sync motorunu uygula.
+1. Yeni bilgisayarda `docs/09-yeni-bilgisayar-devir-rehberi.md` adımlarını uygula.
+2. `main` branch’ini çek ve `scripts/session-start.ps1` çalıştır.
+3. `feat/m04-mobile-offline-capture` branch’i aç; shared capture contract, Expo SQLite queue ve idempotent sync’i uygula.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -95,12 +97,14 @@
 - `pnpm install --frozen-lockfile`.
 - `.env.local` dosyasını `.env.example` üzerinden oluştur.
 - Secret değerleri Git’e veya bu dosyaya yazılmaz.
+- Ayrıntılı adımlar: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 
 ## 8. Devam talimatı
 
-1. `git fetch origin` çalıştır.
-2. `main` branch’ine geç ve `git pull --ff-only` uygula.
-3. `AGENTS.md`, `README.md`, bu dosya ve Issue #19’u oku.
-4. M04 için kısa ömürlü feature branch aç.
-5. “Sıradaki atomik adımlar” bölümündeki ilk tamamlanmamış işle devam et.
-6. Oturum sonunda doğrulama sonuçlarını güncelle, commit ve push yap, sonra `scripts/verify-handoff.ps1` ile handoff’ı doğrula.
+1. `git fetch origin`
+2. `git switch main`
+3. `git pull --ff-only`
+4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1`
+5. `AGENTS.md`, `README.md`, bu dosya, Issue #19 ve docs/09 rehberini oku.
+6. M04 için kısa ömürlü feature branch aç.
+7. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
