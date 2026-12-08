@@ -65,6 +65,30 @@ jobs:
       - name: Build web application
         run: pnpm build
 
+      - name: Smoke test public routes and capture validation
+        run: |
+          pnpm --filter @mindloom/web start -p 3005 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3005/login >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS http://127.0.0.1:3005/login >/dev/null
+          curl -fsS http://127.0.0.1:3005/ >/dev/null
+
+          status=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST \
+            -H "content-type: application/json" \
+            --data-binary "{invalid" \
+            http://127.0.0.1:3005/api/capture)
+
+          test "$status" = "400"
+
   sql-policy:
     name: SQL and RLS policy
     runs-on: ubuntu-latest
