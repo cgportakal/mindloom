@@ -241,3 +241,32 @@ Bu hedefler üzerinden:
 7. `node_links.source_node_id` ve `target_node_id` bağlantı satırı ile aynı workspace’te olmak zorundadır.
 
 `scripts/verify_sql_policy.mjs` final constraint setinde bu 32 bütünlük kısıtının varlığını doğrular.
+
+### 6.5. Harici Kanal Kimlik Doğrulama (M02)
+
+Telegram ve WhatsApp kimlikleri, kullanıcının bildiği bir `external_user_id` değerini doğrudan yazarak sahiplenilemez. Bunun yerine tek kullanımlık bir linking challenge akışı zorunludur.
+
+`external_identity_link_challenges` tablosu şu alanları saklar:
+
+- `workspace_id`
+- `user_id`
+- `channel` (`telegram` / `whatsapp`)
+- `external_user_id`
+- `external_username`
+- `challenge_code_hash`
+- `expires_at`
+- `attempt_count`
+- `consumed_at`
+
+Kurallar:
+
+1. Challenge kayıtları yalnızca server-side iş akışı tarafından oluşturulur ve doğrulanır.
+2. `challenge_code_hash`, gerçek kodun Argon2id/bcrypt özetidir; düz kod veritabanına yazılmaz.
+3. `authenticated` rolü challenge tablosuna insert/update/delete yapamaz.
+4. Kullanıcı yalnızca kendi challenge’ının `challenge_code_hash` dışındaki metadata’sını okuyabilir.
+5. Aynı workspace, kanal ve harici kimlik için tek aktif challenge olabilir.
+6. Deneme sayısı en fazla 10’dur; challenge tek kullanımlıktır ve tüketildiğinde `consumed_at` yazılır.
+7. `external_identities.is_verified` ve `verified_at` alanları istemciden yazılamaz.
+8. İstemci yeni bir harici kimlik kaydı oluşturabilir; kayıt başlangıçta `is_verified=false` olur ve ancak challenge doğrulandıktan sonra server-side iş akışı doğrular.
+
+Webhook, `is_verified=true` olmayan harici kimliklerden gelen mesajları yakalama kuyruğuna alabilir fakat kullanıcı verisi gibi işlemez.
