@@ -6,41 +6,38 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_TO_MERGE`
+- Durum: `IN_PROGRESS`
 - Aktif milestone: `M02`
-- Aktif branch: `fix/m02-vault-child-rls`
+- Aktif branch: `fix/m02-storage-vault-policies`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
-- Aktif PR: [#9 — fix(db): enforce vault-safe child row policies](https://github.com/cgportakal/mindloom/pull/9)
-- M01 PR: [#5](https://github.com/cgportakal/mindloom/pull/5), [#7](https://github.com/cgportakal/mindloom/pull/7), [#8](https://github.com/cgportakal/mindloom/pull/8) — `MERGED`
-- Son güncelleme: `2026-12-08 19:06 UTC`
+- Aktif PR: Henüz açılmadı; M02 Adım 2 commit/push sonrası PR açılacak
+- Tamamlanan M02 Adım 1 PR: [#9 — fix(db): enforce vault-safe child row policies](https://github.com/cgportakal/mindloom/pull/9) — `MERGED`
+- Son güncelleme: `2026-12-08 19:09 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
-- M01 merge commit'i: `887f89f`
+- M02 Adım 1 merge commit'i: `0a5887f`
 
 ## 2. Bu oturumda tamamlananlar
 
-- Diğer bilgisayardan gelen değişiklik kontrol edildi: `main` ve `origin/main` eşitti, açık PR yoktu.
-- M02 Adım 1 için `fix/m02-vault-child-rls` branch’i açıldı.
-- Vault alt varlıklar için parent-node odaklı `private.can_read_mind_node_in_workspace` ve `private.can_write_mind_node_in_workspace` yardımcıları tasarlandı.
-- `node_links` için kaynak/hedef çift erişim yardımcıları eklendi.
-- `media_highlights` için medya ve bağlanan fikir node’u çift erişim yardımcıları eklendi.
-- 11 alt tablo için 44 Vault-aware RLS politikası yeniden yazıldı:
-  `node_branches`, `node_versions`, `timeline_entries`, `attachments`, `node_embeddings`, `node_links`, `ai_sessions`, `ai_analyses`, `media_items`, `media_highlights`, `project_tasks`.
-- `scripts/verify_sql_policy.mjs` artık `CREATE/DROP POLICY` sırasını işleyerek yalnızca final politika setini denetliyor.
-- Statik denetleyiciye Vault alt tablo parent-access kuralı eklendi.
-- `docs/05` içine M02 Vault alt varlık erişim kararı işlendi.
-- Branch pushlandı, `verify-handoff.ps1` başarılı oldu ve PR #9 açıldı.
-- PR #9 üzerinde Markdown, SQL/RLS, whitespace ve gitleaks CI işleri geçti.
-- Issue #6’ya M02 Adım 1 ilerleme yorumu eklendi.
+- Diğer bilgisayardan gelen değişiklik kontrol edildi: M02 başlangıcında `main`/`origin/main` eşitti ve açık PR yoktu.
+- M02 Adım 1 tamamlandı: Vault alt tablo RLS sızıntıları parent-node/workspace-aware yardımcılarla kapatıldı.
+- PR #9 merge edildi, uzak branch silindi ve `main` CI başarıyla tamamlandı.
+- Issue #6’ya M02 Adım 1 ilerleme ve tamamlanma yorumları eklendi.
+- M02 Adım 2 için `fix/m02-storage-vault-policies` branch’i açıldı.
+- Capture bucket’ları için `{workspace_id}/{node_id}/...` path sözleşmesi eklendi.
+- Export bucket’ı için `{workspace_id}/{user_id}/...` path sözleşmesi eklendi.
+- `private.can_read_storage_capture`, `can_write_storage_capture`, `can_read_storage_export` ve `can_write_storage_export` yardımcıları eklendi.
+- `storage.objects` politikaları parent-node ve kullanıcı bazlı erişime taşındı.
+- MindLoom bucket’larının `public=false` kalması için migration düzeyi assertion eklendi.
+- `scripts/verify_sql_policy.mjs` artık `storage.objects` final politikalarını da denetliyor.
+- `docs/05` içine Storage path ve yetkilendirme sözleşmesi işlendi.
 
 ## 3. Mevcut çalışma durumu
 
-- Uygulama kodu henüz yok; M02 yalnızca veritabanı güvenlik düzeltmeleridir.
-- `main`, M01 sonrası temiz durumda; M02 Adım 1 feature branch üzerinde çalışılıyor.
-- Çalışma ağacı bu state güncellemesi öncesi temizdi; PR #9 açıldıktan sonra state dosyası güncellendi.
-- PR #9’in `f1e14ee` öncesi commit’inde dört CI kontrolü de geçti; bu state güncellemesi yeni bir CI çalışması tetikleyecek.
-- Bu adım Storage düzeltmesini kapsamaz; Storage bir sonraki M02 atomik adımıdır.
-- Bu adım append-only tarihçe, plan/kredi alanları ve AI ledger düzeltmelerini kapsamaz; onlar ayrı M02 adımlarıdır.
+- Uygulama kodu henüz yok; M02 veritabanı güvenlik düzeltmeleri devam ediyor.
+- M02 Adım 1 (`main` üzerinde) tamamlandı.
+- M02 Adım 2 Storage değişiklikleri feature branch üzerinde; commit/push henüz yapılmadı.
+- Bu adım plan/kredi alanları, AI ledger, append-only tarihçe ve external identity akışını kapsamaz.
 - `supabase`, `docker` ve `pnpm` bu makinede kurulu değil; migration runtime testi yapılamadı.
 - Fiziksel iPhone ve Apple Developer Program hesabı yok.
 - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektiriyor.
@@ -49,13 +46,13 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| Diğer bilgisayar kontrolü | `PASSED` | `main`/`origin/main` eşit, açık PR yok, uzak yeni branch yok |
-| SQL/RLS policy script | `PASSED` | 19 tablo, 75 final politika, 44 Vault-aware child policy, 9 SECURITY DEFINER fonksiyonu |
-| Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
-| Whitespace check | `PASSED` | `git diff --check` hatasız |
-| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
+| Diğer bilgisayar kontrolü | `PASSED` | M02 başlangıcında `main`/`origin/main` eşitti, açık PR yoktu |
 | PR #9 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
-| Secret pattern incelemesi | `MANUAL_REVIEW` | Yeni dosyalarda gerçek secret bulunmadı; gitleaks CI’da zorunlu |
+| `main` CI (M02 Adım 1 sonrası) | `PASSED` | Merge commit `0a5887f` üzerinde dört iş başarılı |
+| SQL/RLS policy script | `PASSED` | 19 tablo, 75 public policy, 44 Vault child policy, 4 storage policy, 13 SECURITY DEFINER |
+| Markdown lint | `PENDING_RECHECK` | `docs/05` ve state güncellemesinden sonra tekrar çalıştırılacak |
+| Whitespace check | `PENDING_RECHECK` | Commit öncesi `git diff --check` çalıştırılacak |
+| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
 | Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -63,13 +60,13 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. Bu state commit’inden sonra PR #9’in son CI çalışmasını doğrula.
-2. CI yeşil kalırsa PR’ı squash merge et ve Issue #6 üzerinde M02 Adım 1’in tamamlandığını kaydet.
-3. `main` branch’ine geçip `git pull --ff-only` uygula; ardından M02 Adım 2 Storage politikalarını düzelt.
+1. M02 Adım 2 değişikliklerini commit et, `fix/m02-storage-vault-policies` branch’ini push et ve PR aç.
+2. CI kontrolleri geçtikten sonra PR’ı merge et ve Issue #6 üzerinde Storage adımının tamamlandığını kaydet.
+3. M02 Adım 3 için plan/kredi alanlarını, AI kullanım kayıtlarını ve append-only tarihçe modelini tasarla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
-- M02 Adım 1 için bilinen bir blokaj yok.
+- M02 Adım 2 için bilinen bir blokaj yok.
 - Migration runtime testi için `supabase`/Docker kurulumu gerekecek; bu makinede kurulu değil.
 - GitHub Free private depoda branch protection/ruleset kullanılamıyor; CI + PR disiplini geçerli.
 - iPhone ve Apple Developer Program hesabı bulunmadığından Siri fiziksel cihaz kabul testi sonraki milestone'da blokeli olacaktır.
@@ -88,7 +85,7 @@
 ## 8. Devam talimatı
 
 1. `git fetch origin` çalıştır.
-2. `fix/m02-vault-child-rls` branch’ine geç.
+2. `fix/m02-storage-vault-policies` branch’ine geç.
 3. `git pull --ff-only` uygula.
 4. Bu dosya, Issue #6 ve `AGENTS.md` içindeki protokolü oku.
 5. “Sıradaki atomik adımlar” bölümündeki ilk tamamlanmamış işle devam et.
