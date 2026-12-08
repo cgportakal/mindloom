@@ -12,7 +12,7 @@
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
 - Aktif PR: [#16 — ci: run Supabase pgTAP runtime tests](https://github.com/cgportakal/mindloom/pull/16)
 - M02 kod/test PR’ları: #9, #10, #11, #12, #13, #14 — `MERGED`
-- Son güncelleme: `2026-12-08 19:48 UTC`
+- Son güncelleme: `2026-12-08 19:52 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M02 test matrisi merge commit'i: `08c3558`
@@ -37,6 +37,9 @@
 - Eski smoke testi pgTAP olmayan bir ad-hoc SQL olduğu için `supabase/checks/` dizinine taşındı.
 - `supabase/tests/` artık yalnızca gerçek pgTAP dosyalarını içeriyor.
 - CI hem pgTAP matrisini hem `supabase db query --file` ile smoke doğrulamasını çalıştıracak.
+- `supabase db query --file` çok komutlu smoke dosyasını prepared statement olarak gönderdiği için üçüncü denemede başarısız oldu.
+- Smoke doğrulaması pgTAP uyumlu hâle getirildi; artık `npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql` ile çalışacak.
+- Statik denetleyici smoke dosyasının `plan(1)`, `ok(...)`, `finish()` ve `ROLLBACK` yapılarını doğruluyor.
 
 ## 3. Mevcut çalışma durumu
 
@@ -45,7 +48,7 @@
 - Bu branch, Supabase CLI sabitleme ve gerçek runtime CI kapısı eklemektedir.
 - Bu makinede Docker Desktop kurulu değil ve yönetici izni olmadığından yerel runtime testi yapılamıyor.
 - PR #16 açık; M02 pgTAP matrisi gerçek Supabase Postgres’inde 53/53 geçti.
-- Smoke testinin pgTAP olmayan dosyası `supabase/checks/` altına taşındı ve CI ayrı adımda çalışacak.
+- Smoke testi artık pgTAP uyumlu; `supabase test db` ile ayrı adımda çalışacak.
 - Supabase Cloud/CLI alternatifi gerekirse sonraki ortam kurulumunda değerlendirilebilir.
 - Fiziksel iPhone ve Apple Developer Program hesabı yok.
 - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektiriyor.
@@ -63,16 +66,16 @@
 | Markdown lint | `PASSED` | README, AGENTS, state, docs ve OpenCode komutları |
 | `verify-handoff.ps1` | `PASSED` | İlk tooling push’u sonrası doğrulandı |
 | PR #16 runtime denemesi | `M02_PASSED` | `m02_rls_role_matrix_test.sql` 53/53 geçti |
-| Schema smoke classification | `FIXED` | Eski smoke test `supabase/checks/` altına taşındı |
-| Supabase pgTAP runtime | `RETRY_PENDING` | Yeni commit ile pgTAP ve smoke adımları tekrar çalışacak |
+| Schema smoke classification | `FIXED` | Smoke test pgTAP uyumlu hâle getirildi |
+| Supabase pgTAP runtime | `RETRY_PENDING` | Yeni commit ile M02 pgTAP ve smoke pgTAP adımları tekrar çalışacak |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Native test | `NOT_APPLICABLE` | Mobil uygulama yok |
 
 ## 5. Sıradaki atomik adımlar
 
-1. Smoke test ayrımını ve CI adımını commit edip push’la; PR #16 CI’ını yeniden tetikle.
-2. `Supabase pgTAP runtime tests` job’ında hem 53 pgTAP assertion hem smoke doğrulamasının geçmesini bekle.
+1. Smoke dosyasını pgTAP uyumlu çalışan biçimiyle commit edip push’la; PR #16 CI’ını yeniden tetikle.
+2. `Supabase pgTAP runtime tests` job’ında hem 53 assertion’lı M02 matrisini hem smoke pgTAP doğrulamasını bekle.
 3. CI tamamen geçtiğinde Issue #6’nın M02 kabulünü tamamla; yerel Docker Desktop kurulumunu yönetici onayıyla ayrı bir ortam adımı olarak planla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
