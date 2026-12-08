@@ -404,6 +404,44 @@ for (const constraintName of requiredCrossReferenceConstraints) {
 }
 checks.push(`Checked ${requiredCrossReferenceConstraints.size} cross-reference integrity constraints.`);
 
+// 3.4 The M02 pgTAP role matrix must stay present and structurally complete.
+// Runtime execution still requires a local Supabase stack; this check protects
+// against accidental deletion or an unbalanced test plan.
+const roleMatrixTestPath = path.join(repoRoot, 'supabase', 'tests', 'm02_rls_role_matrix_test.sql');
+if (!fs.existsSync(roleMatrixTestPath)) {
+  fail('tests', 'supabase/tests/m02_rls_role_matrix_test.sql is missing.');
+} else {
+  const roleMatrixTest = fs.readFileSync(roleMatrixTestPath, 'utf8');
+  const roleMatrixTestCount = (roleMatrixTest.match(/^SELECT (?:ok|results_eq)\(/gm) ?? []).length;
+
+  if (!/SELECT\s+plan\(53\)/i.test(roleMatrixTest)) {
+    fail('tests', 'M02 role matrix must declare SELECT plan(53).');
+  }
+  if (roleMatrixTestCount !== 53) {
+    fail('tests', `M02 role matrix must contain 53 pgTAP assertions; found ${roleMatrixTestCount}.`);
+  }
+  if (!/SELECT\s+\*\s+FROM\s+finish\(\)/i.test(roleMatrixTest)) {
+    fail('tests', 'M02 role matrix must call pgTAP finish().');
+  }
+  if (!/^ROLLBACK;$/im.test(roleMatrixTest)) {
+    fail('tests', 'M02 role matrix must roll back its transaction.');
+  }
+
+  const requiredRoleMatrixSnippets = [
+    'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    'storage.objects',
+    'external_identity_link_challenges',
+    'has_table_privilege(\'authenticated\', \'public.node_versions\', \'UPDATE\')',
+    'has_column_privilege(\'authenticated\', \'public.workspaces\', \'plan_tier\', \'UPDATE\')',
+  ];
+  for (const snippet of requiredRoleMatrixSnippets) {
+    if (!roleMatrixTest.includes(snippet)) {
+      fail('tests', `M02 role matrix is missing required coverage snippet: ${snippet}.`);
+    }
+  }
+  checks.push('Checked M02 pgTAP role matrix structure and coverage markers.');
+}
+
 // 4. Public views must use security_invoker = true.
 const viewPattern = /create\s+(?:or\s+replace\s+)?view\s+public\.([a-z_][a-z0-9_]*)\b/gi;
 const viewNames = [];
