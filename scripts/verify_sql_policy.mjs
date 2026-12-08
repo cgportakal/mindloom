@@ -369,6 +369,7 @@ const requiredCrossReferenceConstraints = new Set([
   'node_versions_id_node_workspace_key',
   'node_versions_id_node_workspace_branch_key',
   'timeline_entries_id_node_workspace_key',
+  'timeline_entries_node_client_mutation_key',
   'media_items_node_workspace_key',
   'node_branches_node_workspace_fkey',
   'node_branches_forked_version_node_workspace_fkey',
@@ -403,6 +404,15 @@ for (const constraintName of requiredCrossReferenceConstraints) {
   }
 }
 checks.push(`Checked ${requiredCrossReferenceConstraints.size} cross-reference integrity constraints.`);
+
+if (
+  !/alter\s+table\s+public\.timeline_entries\s+add\s+column\s+client_mutation_id\s+text/i.test(
+    allText,
+  )
+) {
+  fail('schema', 'timeline_entries.client_mutation_id must exist for capture idempotency.');
+}
+checks.push('Checked timeline capture idempotency column.');
 
 // pgvector operators live in the extension schema. Functions that pin
 // search_path must use OPERATOR(public.<=>), otherwise Postgres cannot resolve
