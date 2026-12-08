@@ -56,6 +56,31 @@ const allText = sqlFiles
   .map((file) => fs.readFileSync(file, 'utf8'))
   .join('\n\n');
 
+// Build the final policy set by replaying CREATE and DROP POLICY statements in
+// migration order. A policy replaced by a later migration must not be checked.
+const finalPolicies = new Map();
+const dropPolicyPattern = /drop\s+policy\s+(?:if\s+exists\s+)?(?:"([^"]+)"|([a-z_][a-z0-9_]*))\s+on\s+public\.([a-z_][a-z0-9_]*)/gi;
+const createPolicyPattern = /create\s+policy\s+(?:"([^"]+)"|([a-z_][a-z0-9_]*))\s+on\s+public\.([a-z_][a-z0-9_]*)([\s\S]*?);/gi;
+
+for (const file of sqlFiles) {
+  const text = fs.readFileSync(file, 'utf8');
+
+  for (const match of text.matchAll(dropPolicyPattern)) {
+    const policyName = (match[1] ?? match[2]).toLowerCase();
+    const tableName = match[3].toLowerCase();
+    finalPolicies.delete(`${tableName}.${policyName}`);
+  }
+
+  for (const match of text.matchAll(createPolicyPattern)) {
+    const policyName = (match[1] ?? match[2]).toLowerCase();
+    const tableName = match[3].toLowerCase();
+    finalPolicies.set(`${tableName}.${policyName}`, {
+      tableName,
+      statement: match[0],
+    });
+  }
+}
+
 // 1. Public tables must have RLS enabled and at least one policy.
 const tablePattern = /create\s+table\s+(?:if\s+not\s+exists\s+)?public\.([a-z_][a-z0-9_]*)/gi;
 const tableNames = new Set();
@@ -74,12 +99,9 @@ for (const tableName of tableNames) {
     fail('schema', `public.${tableName} is missing ENABLE ROW LEVEL SECURITY.`);
   }
 
-  const policyPattern = new RegExp(
-    `create\\s+policy\\s+(?:"[^"]+"|[a-z_][a-z0-9_]*)\\s+on\\s+public\\.${tableName}\\b`,
-    'i',
-  );
-  if (!policyPattern.test(allText)) {
-    fail('schema', `public.${tableName} has RLS enabled but no policy.`);
+  const hasPolicy = [...finalPolicies.values()].some((policy) => policy.tableName === tableName);
+  if (!hasPolicy) {
+    fail('schema', `public.${tableName} has RLS enabled but no final policy.`);
   }
 }
 checks.push(`Checked RLS coverage for ${tableNames.size} public tables.`);
@@ -91,28 +113,94 @@ if (/auth\.role\s*\(/i.test(allText)) {
 checks.push('Checked that auth.role() is not used.');
 
 // 3. UPDATE policies require USING and WITH CHECK; policies must name a role.
-const policyPattern = /create\s+policy\s+(?:"[^"]+"|[a-z_][a-z0-9_]*)\s+on\s+public\.([a-z_][a-z0-9_]*)[\s\S]*?;/gi;
+const vaultChildPolicyRequirements = {
+  node_branches: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+  node_versions: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+  timeline_entries: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+  attachments: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+  node_embeddings: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+  node_links: {
+    read: 'can_read_node_link_in_workspace',
+    write: 'can_write_node_link_in_workspace',
+  },
+  ai_sessions: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+  ai_analyses: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+  media_items: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+  media_highlights: {
+    read: 'can_read_media_highlight_in_workspace',
+    write: 'can_write_media_highlight_in_workspace',
+  },
+  project_tasks: {
+    read: 'can_read_mind_node_in_workspace',
+    write: 'can_write_mind_node_in_workspace',
+  },
+};
 let policyCount = 0;
-for (const match of allText.matchAll(policyPattern)) {
-  const statement = match[0];
-  const tableName = match[1].toLowerCase();
+let vaultChildPolicyCount = 0;
+for (const policy of finalPolicies.values()) {
+  const statement = policy.statement;
+  const tableName = policy.tableName;
   policyCount += 1;
 
-  if (!/for\s+update\b/i.test(statement)) {
-    continue;
-  }
-
-  if (!/\busing\b/i.test(statement)) {
-    fail('schema', `UPDATE policy on public.${tableName} is missing USING.`);
-  }
-  if (!/\bwith\s+check\b/i.test(statement)) {
-    fail('schema', `UPDATE policy on public.${tableName} is missing WITH CHECK.`);
-  }
   if (!/\bto\s+(?:authenticated|anon)\b/i.test(statement)) {
     fail('schema', `Policy on public.${tableName} must use TO authenticated or TO anon.`);
   }
+
+  if (/for\s+update\b/i.test(statement)) {
+    if (!/\busing\b/i.test(statement)) {
+      fail('schema', `UPDATE policy on public.${tableName} is missing USING.`);
+    }
+    if (!/\bwith\s+check\b/i.test(statement)) {
+      fail('schema', `UPDATE policy on public.${tableName} is missing WITH CHECK.`);
+    }
+  }
+
+  const vaultRequirement = vaultChildPolicyRequirements[tableName];
+  if (vaultRequirement) {
+    vaultChildPolicyCount += 1;
+    if (/for\s+select\b/i.test(statement) && !statement.includes(vaultRequirement.read)) {
+      fail(
+        'schema',
+        `SELECT policy on public.${tableName} must use private.${vaultRequirement.read} for Vault-safe parent access.`,
+      );
+    }
+    if (
+      /for\s+(?:insert|update|delete)\b/i.test(statement) &&
+      !statement.includes(vaultRequirement.write)
+    ) {
+      fail(
+        'schema',
+        `Write policy on public.${tableName} must use private.${vaultRequirement.write} for Vault-safe parent access.`,
+      );
+    }
+  }
 }
 checks.push(`Checked ${policyCount} policies for UPDATE safety and role targeting.`);
+checks.push(`Checked Vault parent access on ${vaultChildPolicyCount} child-table policies.`);
 
 // 4. Public views must use security_invoker = true.
 const viewPattern = /create\s+(?:or\s+replace\s+)?view\s+public\.([a-z_][a-z0-9_]*)\b/gi;
