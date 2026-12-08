@@ -270,3 +270,17 @@ Kurallar:
 8. İstemci yeni bir harici kimlik kaydı oluşturabilir; kayıt başlangıçta `is_verified=false` olur ve ancak challenge doğrulandıktan sonra server-side iş akışı doğrular.
 
 Webhook, `is_verified=true` olmayan harici kimliklerden gelen mesajları yakalama kuyruğuna alabilir fakat kullanıcı verisi gibi işlemez.
+
+### 6.6. M02 pgTAP Rol/Storage Matrisi
+
+`supabase/tests/m02_rls_role_matrix_test.sql` dosyası, M02 güvenlik sözleşmesini 53 pgTAP assertion ile doğrular:
+
+- Owner, public ve Vault kayıtlarını okuyabilir.
+- Aynı workspace’teki viewer, public kayıtları okur ama Vault alt varlıklarını göremez.
+- Viewer; branch, versiyon, timeline, attachment, embedding, node link, AI session, AI analysis, media item, highlight ve project task seviyelerinde Vault sızıntısı olmadığını doğrular.
+- Editor dahi `node_versions`, `timeline_entries` ve `ai_analyses` üzerinde update/delete yapamaz.
+- Workspace plan/kredi alanları ve AI ledger alanları için kolon bazlı yetkiler doğrulanır.
+- Harici kimlik `is_verified` alanı ve challenge hash erişimi kısıtlıdır.
+- Storage capture ve export erişimi kullanıcı rolüne göre doğrulanır.
+
+Bu dosya `supabase test db` ile yerel Supabase stack’inde çalıştırılır. `scripts/verify_sql_policy.mjs`, dosyanın varlığını, 53 assertion’ı, `finish()`/`ROLLBACK` yapısını ve temel kapsama işaretlerini statik olarak denetler. Runtime testi, Supabase CLI ve Docker kurulumu tamamlanana kadar `NOT_RUN` olarak izlenmelidir.
