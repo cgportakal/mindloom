@@ -6,17 +6,17 @@
 
 ## 1. Aktif durum
 
-- Durum: `IN_PROGRESS`
+- Durum: `READY_FOR_REVIEW`
 - Aktif milestone: `M02`
 - Aktif branch: `fix/m02-external-identity-challenges`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
-- Aktif PR: Henüz açılmadı; M02 Adım 5 commit/push sonrası PR açılacak
+- Aktif PR: [#13 — fix(db): require external identity challenges](https://github.com/cgportakal/mindloom/pull/13)
 - Tamamlanan M02 PR’ları:
   - [#9 — fix(db): enforce vault-safe child row policies](https://github.com/cgportakal/mindloom/pull/9) — `MERGED`
   - [#10 — fix(storage): enforce node and user aware access](https://github.com/cgportakal/mindloom/pull/10) — `MERGED`
   - [#11 — fix(db): protect entitlements and history](https://github.com/cgportakal/mindloom/pull/11) — `MERGED`
   - [#12 — fix(db): enforce cross reference integrity](https://github.com/cgportakal/mindloom/pull/12) — `MERGED`
-- Son güncelleme: `2026-12-08 19:23 UTC`
+- Son güncelleme: `2026-12-08 19:24 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M02 Adım 4 merge commit'i: `fa79a39`
@@ -38,12 +38,15 @@
 - `external_identities.is_verified` ve `verified_at` istemci yazışına kapatıldı.
 - `scripts/verify_sql_policy.mjs` harici kimlik koruma ve challenge grant kurallarını doğruluyor.
 - `docs/05` içine harici kanal kimlik doğrulama akışı eklendi.
+- M02 Adım 5 branch’i pushlandı, `verify-handoff.ps1` başarılı oldu ve PR #13 açıldı.
+- Issue #6’ya M02 Adım 5 ilerleme yorumu eklendi.
 
 ## 3. Mevcut çalışma durumu
 
 - Uygulama kodu henüz yok; M02 veritabanı güvenlik düzeltmeleri devam ediyor.
 - M02 Adım 1–4 `main` üzerinde tamamlandı.
-- M02 Adım 5 değişiklikleri feature branch üzerinde; commit/push henüz yapılmadı.
+- M02 Adım 5 değişiklikleri feature branch üzerinde ve PR #13 açıldı.
+- PR #13 CI kontrolleri henüz rapor etmedi; kontrol edilmeli.
 - Challenge üretme ve doğrulama RPC’leri henüz yok; ilk uygulama kodu fazında eklenecek.
 - pgTAP tam rol/Storage matrisi hâlâ açık.
 - `supabase`, `docker` ve `pnpm` bu makinede kurulu değil; migration runtime testi yapılamadı.
@@ -61,9 +64,10 @@
 | PR #12 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
 | `main` CI (M02 Adım 4 sonrası) | `PASSED` | Merge commit `fa79a39` üzerinde dört iş başarılı |
 | SQL/RLS policy script | `PASSED` | 20 tablo, 69 public policy, 38 Vault child policy, 4 storage policy, 32 integrity constraint, 13 SECURITY DEFINER |
-| Markdown lint | `PENDING_RECHECK` | `docs/05` ve state güncellemesinden sonra tekrar çalıştırılacak |
-| Whitespace check | `PENDING_RECHECK` | Commit öncesi `git diff --check` çalıştırılacak |
-| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
+| Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
+| Whitespace check | `PASSED` | `git diff --check` hatasız |
+| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
+| PR #13 CI | `PENDING` | Kontrol edilmeli |
 | Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -71,8 +75,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. M02 Adım 5 değişikliklerini commit et, branch’i push et ve PR aç.
-2. CI geçtikten sonra PR’ı merge et ve Issue #6 üzerinde harici kimlik challenge adımının tamamlandığını kaydet.
+1. PR #13 üzerindeki CI kontrollerini izle; başarısız iş varsa düzelt ve yeniden push et.
+2. CI yeşil olduğunda PR’ı merge et ve Issue #6 üzerinde harici kimlik challenge adımının tamamlandığını kaydet.
 3. M02 kapanışı için pgTAP rol/Storage matrisi ve mevcut smoke test’in eksik Vault senaryosunu tamamla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
