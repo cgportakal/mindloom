@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_REVIEW`
+- Durum: `READY_TO_MERGE`
 - Aktif milestone: `M02`
 - Aktif branch: `fix/m02-storage-vault-policies`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
 - Aktif PR: [#10 — fix(storage): enforce node and user aware access](https://github.com/cgportakal/mindloom/pull/10)
 - Tamamlanan M02 Adım 1 PR: [#9 — fix(db): enforce vault-safe child row policies](https://github.com/cgportakal/mindloom/pull/9) — `MERGED`
-- Son güncelleme: `2026-12-08 19:10 UTC`
+- Son güncelleme: `2026-12-08 19:11 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M02 Adım 1 merge commit'i: `0a5887f`
@@ -33,13 +33,14 @@
 - `docs/05` içine Storage path ve yetkilendirme sözleşmesi işlendi.
 - M02 Adım 2 branch’i pushlandı, `verify-handoff.ps1` başarılı oldu ve PR #10 açıldı.
 - Issue #6’ya M02 Adım 2 ilerleme yorumu eklendi.
+- PR #10 üzerinde Markdown, SQL/RLS, whitespace ve gitleaks CI işleri geçti.
 
 ## 3. Mevcut çalışma durumu
 
 - Uygulama kodu henüz yok; M02 veritabanı güvenlik düzeltmeleri devam ediyor.
 - M02 Adım 1 (`main` üzerinde) tamamlandı.
 - M02 Adım 2 Storage değişiklikleri feature branch üzerinde ve PR #10 açıldı.
-- PR #10 CI kontrolleri henüz rapor etmedi; kontrol edilmeli.
+- PR #10’in `63459e1` commit’inde dört CI kontrolü de geçti; bu state güncellemesi yeni bir CI çalışması tetikleyecek.
 - Bu adım plan/kredi alanları, AI ledger, append-only tarihçe ve external identity akışını kapsamaz.
 - `supabase`, `docker` ve `pnpm` bu makinede kurulu değil; migration runtime testi yapılamadı.
 - Fiziksel iPhone ve Apple Developer Program hesabı yok.
@@ -56,7 +57,7 @@
 | Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
 | Whitespace check | `PASSED` | `git diff --check` hatasız |
 | `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
-| PR #10 CI | `PENDING` | Kontrol edilmeli |
+| PR #10 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
 | Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -64,9 +65,9 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. PR #10 üzerindeki CI kontrollerini izle; başarısız iş varsa düzelt ve yeniden push et.
-2. CI yeşil olduğunda PR’ı merge et ve Issue #6 üzerinde Storage adımının tamamlandığını kaydet.
-3. M02 Adım 3 için plan/kredi alanlarını, AI kullanım kayıtlarını ve append-only tarihçe modelini tasarla.
+1. Bu state commit’inden sonra PR #10’in son CI çalışmasını doğrula.
+2. CI yeşil kalırsa PR’ı squash merge et ve Issue #6 üzerinde Storage adımının tamamlandığını kaydet.
+3. `main` branch’ine geçip `git pull --ff-only` uygula; ardından M02 Adım 3 için plan/kredi, AI ledger ve append-only tarihçe modelini tasarla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
