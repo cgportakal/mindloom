@@ -6,7 +6,7 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_REVIEW`
+- Durum: `READY_TO_MERGE`
 - Aktif milestone: `M02`
 - Aktif branch: `test/m02-rls-role-matrix`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
@@ -17,7 +17,7 @@
   - [#11 — fix(db): protect entitlements and history](https://github.com/cgportakal/mindloom/pull/11) — `MERGED`
   - [#12 — fix(db): enforce cross reference integrity](https://github.com/cgportakal/mindloom/pull/12) — `MERGED`
   - [#13 — fix(db): require external identity challenges](https://github.com/cgportakal/mindloom/pull/13) — `MERGED`
-- Son güncelleme: `2026-12-08 19:30 UTC`
+- Son güncelleme: `2026-12-08 19:31 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M02 Adım 5 merge commit'i: `0740d24`
@@ -40,12 +40,13 @@
 - `docs/05` içine M02 pgTAP matrisi bölümü eklendi.
 - Test matrisi branch’i pushlandı, `verify-handoff.ps1` başarılı oldu ve PR #14 açıldı.
 - Issue #6’ya M02 test matrisi ilerleme yorumu eklendi.
+- PR #14 üzerinde Markdown, SQL/RLS, whitespace ve gitleaks CI işleri geçti.
 
 ## 3. Mevcut çalışma durumu
 
 - Uygulama kodu henüz yok; M02 veritabanı güvenlik düzeltmeleri tamamlandı.
 - M02 kod düzeltmeleri `main` üzerinde; test matrisi feature branch üzerinde ve PR #14 açıldı.
-- PR #14 CI kontrolleri henüz rapor etmedi; kontrol edilmeli.
+- PR #14’in `d2a0826` commit’inde dört CI kontrolü de geçti; bu state güncellemesi yeni bir CI çalışması tetikleyecek.
 - pgTAP testi henüz **çalıştırılmadı**; bu makinede `supabase` ve Docker kurulu değil.
 - M02 Issue #6, test matrisi merge edilse bile runtime test çalıştırılana kadar açık kalmalı.
 - Test dosyası statik olarak CI’da korunuyor; runtime doğrulaması için Supabase CLI/Docker gerekiyor.
@@ -64,7 +65,7 @@
 | Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
 | Whitespace check | `PASSED` | `git diff --check` hatasız |
 | `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
-| PR #14 CI | `PENDING` | Kontrol edilmeli |
+| PR #14 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
 | Supabase pgTAP runtime | `NOT_RUN` | `supabase`/Docker kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -72,8 +73,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. PR #14 üzerindeki CI kontrollerini izle; başarısız iş varsa düzelt ve yeniden push et.
-2. CI yeşil olduğunda PR’ı merge et; Issue #6’yı runtime test tamamlanana kadar açık tut.
+1. Bu state commit’inden sonra PR #14’ün son CI çalışmasını doğrula.
+2. CI yeşil kalırsa PR’ı merge et; Issue #6’yı runtime test tamamlanana kadar açık tut.
 3. Supabase CLI ve Docker kurulumunu tamamla, `supabase db reset` + `supabase test db` ile M02 pgTAP matrisini gerçek ortamda çalıştır.
 
 ## 6. Blokajlar ve dış bağımlılıklar
