@@ -6,15 +6,15 @@
 
 ## 1. Aktif durum
 
-- Durum: `IN_PROGRESS`
+- Durum: `READY_FOR_REVIEW`
 - Aktif milestone: `M02`
 - Aktif branch: `fix/m02-billing-ledger-append-only`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
-- Aktif PR: Henüz açılmadı; M02 Adım 3 commit/push sonrası PR açılacak
+- Aktif PR: [#11 — fix(db): protect entitlements and history](https://github.com/cgportakal/mindloom/pull/11)
 - Tamamlanan M02 PR’ları:
   - [#9 — fix(db): enforce vault-safe child row policies](https://github.com/cgportakal/mindloom/pull/9) — `MERGED`
   - [#10 — fix(storage): enforce node and user aware access](https://github.com/cgportakal/mindloom/pull/10) — `MERGED`
-- Son güncelleme: `2026-12-08 19:15 UTC`
+- Son güncelleme: `2026-12-08 19:16 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M02 Adım 2 merge commit'i: `82b1c1e`
@@ -34,12 +34,15 @@
 - `node_versions` ve `timeline_entries` append-only hâle getirildi.
 - `scripts/verify_sql_policy.mjs` append-only ve server-only entitlement korumalarını denetliyor.
 - `docs/05` içine entitlement, AI ledger ve append-only tarihçe kuralları eklendi.
+- M02 Adım 3 branch’i pushlandı, `verify-handoff.ps1` başarılı oldu ve PR #11 açıldı.
+- Issue #6’ya M02 Adım 3 ilerleme yorumu eklendi.
 
 ## 3. Mevcut çalışma durumu
 
 - Uygulama kodu henüz yok; M02 veritabanı güvenlik düzeltmeleri devam ediyor.
 - M02 Adım 1 ve Adım 2 `main` üzerinde tamamlandı.
-- M02 Adım 3 değişiklikleri feature branch üzerinde; commit/push henüz yapılmadı.
+- M02 Adım 3 değişiklikleri feature branch üzerinde ve PR #11 açıldı.
+- PR #11 CI kontrolleri henüz rapor etmedi; kontrol edilmeli.
 - Bu adım cross-reference bütünlüğü, external identity linking challenge ve pgTAP tam rol matrisini kapsamaz.
 - `supabase`, `docker` ve `pnpm` bu makinede kurulu değil; migration runtime testi yapılamadı.
 - Fiziksel iPhone ve Apple Developer Program hesabı yok.
@@ -54,9 +57,10 @@
 | PR #10 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
 | `main` CI (M02 Adım 2 sonrası) | `PASSED` | Merge commit `82b1c1e` üzerinde dört iş başarılı |
 | SQL/RLS policy script | `PASSED` | 19 tablo, 69 final public policy, 38 Vault child policy, 4 storage policy, 13 SECURITY DEFINER |
-| Markdown lint | `PENDING_RECHECK` | `docs/05` ve state güncellemesinden sonra tekrar çalıştırılacak |
-| Whitespace check | `PENDING_RECHECK` | Commit öncesi `git diff --check` çalıştırılacak |
-| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
+| Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
+| Whitespace check | `PASSED` | `git diff --check` hatasız |
+| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
+| PR #11 CI | `PENDING` | Kontrol edilmeli |
 | Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -64,8 +68,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. M02 Adım 3 değişikliklerini commit et, branch’i push et ve PR aç.
-2. CI geçtikten sonra PR’ı merge et ve Issue #6 üzerinde entitlement/ledger/append-only adımının tamamlandığını kaydet.
+1. PR #11 üzerindeki CI kontrollerini izle; başarısız iş varsa düzelt ve yeniden push et.
+2. CI yeşil olduğunda PR’ı merge et ve Issue #6 üzerinde entitlement/ledger/append-only adımının tamamlandığını kaydet.
 3. M02 Adım 4 için cross-reference bütünlüğü constraint’lerini ve `external_identities` linking challenge akışını tasarla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
