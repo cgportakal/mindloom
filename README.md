@@ -98,6 +98,7 @@ Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü
 | **06** | [`docs/06-hizli-prototipleme-sureci.md`](./docs/06-hizli-prototipleme-sureci.md) | İlk günden online çalışacak 14 günlük / 4 fazlı Hızlı Prototipleme uygulama planı. |
 | **07** | [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) | Uzman SDLC süreçleri, CI/CD, YZ Eval testleri ve **Antigravity / OpenCode Sprint Prompt Rehberi**. |
 | **08** | [`docs/08-mobil-asistan-yakalama-mimarisi.md`](./docs/08-mobil-asistan-yakalama-mimarisi.md) | Siri/App Intents ve Gemini/AppFunctions ile offline-first, idempotent sesli asistan yakalama mimarisi. |
+| **09** | [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md) | Yeni bilgisayarda kurulum, Supabase, doğrulama, M04’e başlama ve ajan devir protokolü. |
 | **State** | [`PROJECT_STATE.md`](./PROJECT_STATE.md) | İki bilgisayar ve ajanlar arasındaki canlı devir kaydı. |
 
 ---

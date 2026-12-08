@@ -1,0 +1,274 @@
+# 09 — Yeni Bilgisayar ve Ajan Devir Rehberi
+
+Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek geliştirici veya yapay zekâ ajanı (AI agent) için hazırlanmıştır.
+
+> 🎯 **Tek kural:** Projenin tek doğruluk kaynağı (single source of truth) GitHub deposudur. Dosya kopyalamak, USB bellek kullanmak veya makineye özel notlarla ilerlemek yoktur.
+
+---
+
+## 1. Şu anki durum
+
+| Alan | Durum |
+| :--- | :--- |
+| Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
+| Ana dal (branch) | `main` |
+| Son doğrulanan ana commit | `401578b` |
+| Aktif milestone (kilometre taşı) | **M04 — Mobile offline capture and sync** |
+| Aktif GitHub Issue | [#19](https://github.com/cgportakal/mindloom/issues/19) |
+| Açık PR (pull request) | Yok |
+| Son tamamlanan | **M03 + M03 audit hardening** |
+| CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
+
+### ✅ Tamamlanan ana aşamalar
+
+- **M00:** GitHub başlangıcı, baseline (başlangıç çizgisi) etiketi.
+- **M01:** Ajan devir protokolü, OpenCode komutları ve ilk CI.
+- **M02:** Vault/RLS/Storage güvenliği; 53 pgTAP testi gerçek Supabase ortamında geçti.
+- **M03:** pnpm + Turborepo monorepo, Next.js web, Supabase Auth ve ilk metin yakalama.
+- **M03 audit:** Next.js 16 proxy ile oturum yenileme, capture idempotency ve CI smoke testleri.
+
+### ⏳ Sıradaki iş
+
+**M04:** Mobil çevrimdışı yakalama kuyruğu (offline queue), paylaşılan capture sözleşmesi (shared capture contract) ve idempotent senkronizasyon (sync).
+
+---
+
+## 2. Yeni bilgisayarda ön koşullar
+
+### Zorunlu araçlar
+
+1. **Git for Windows**
+2. **GitHub CLI (`gh`)**
+3. **Node.js 22 LTS veya üzeri**
+4. **pnpm 12.26.0**
+5. İsteğe bağlı ama önerilen:
+   - **Docker Desktop** → yerel Supabase (local Supabase) için
+   - **Android Studio / SDK** → mobil geliştirme için
+
+### GitHub girişi
+
+```powershell
+gh auth login
+gh auth status
+```
+
+Hesap: `cgportakal` olmalıdır.
+
+### pnpm kurulumu
+
+Önce Corepack (Node ile gelen paket yöneticisi) denenir:
+
+```powershell
+corepack enable
+corepack prepare pnpm@12.26.0 --activate
+pnpm --version
+```
+
+Corepack yoksa:
+
+```powershell
+npm install --global pnpm@12.26.0
+pnpm --version
+```
+
+> 💡 Windows’ta `pnpm` bulunamazsa oturum `PATH` (komut arama yolu) ayarına şunu ekle:
+> `C:\Users\<kullanıcı>\AppData\Roaming\npm`
+
+---
+
+## 3. Depoyu indirme ve bağımlılıkları kurma
+
+```powershell
+git clone https://github.com/cgportakal/mindloom.git
+cd mindloom
+pnpm install --frozen-lockfile
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1
+```
+
+`scripts/session-start.ps1` şunları kontrol eder:
+
+- Git çalışma ağacı (working tree) temiz mi?
+- Uzak dal (remote branch) ile yerel dal eşit mi?
+- `PROJECT_STATE.md` mevcut ve güncel mi?
+- Sıradaki iş nedir?
+
+OpenCode kullanıyorsan aynı kontrolü şu komutla yapabilirsin:
+
+```text
+/session-start
+```
+
+---
+
+## 4. Ortam değişkenleri (environment variables)
+
+`.env.example` dosyasını `.env.local` olarak kopyala:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+İçine **yerel Supabase** veya **Supabase Cloud development** (bulut geliştirme) bilgilerini yaz:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+### ⚠️ Güvenlik kuralları
+
+- ❌ `service_role` anahtarı istemciye (client) konmaz.
+- ❌ Gizli anahtarlar Git’e eklenmez.
+- ❌ Production (canlı) veritabanı geliştirme için kullanılmaz.
+- ✅ Yalnızca publishable (istemciye açık) anahtar kullanılır.
+
+---
+
+## 5. Yerel Supabase ve testler
+
+### Docker varsa
+
+```powershell
+pnpm supabase:start
+pnpm supabase:reset
+pnpm supabase:test
+pnpm exec supabase test db supabase/checks/rls_and_schema_smoke_test.sql
+pnpm supabase:stop
+```
+
+### Docker yoksa
+
+- Supabase testleri CI’da otomatik çalışır.
+- Yerel tarayıcı e2e testi (uçtan uca test) için Docker Desktop kurulması gerekir.
+
+### Yerel e-posta kutusu
+
+`pnpm supabase:start` çıktısındaki **Mailpit** adresini aç:
+
+```text
+http://127.0.0.1:54324
+```
+
+Magic link (sihirli bağlantı) e-postası burada görünür.
+
+---
+
+## 6. Projeyi çalıştırma
+
+### Web uygulaması
+
+```powershell
+pnpm --filter @mindloom/web dev
+```
+
+Tarayıcı:
+
+```text
+http://localhost:3000
+```
+
+### İlk kabul testi
+
+1. `/login` sayfasında e-posta gir.
+2. Mailpit’te gelen magic link’e tıkla.
+3. Oturum açıldığında kişisel workspace’in (çalışma alanı) oluştuğunu doğrula.
+4. `Ctrl/Cmd + K` ile hızlı yakalama panelini aç.
+5. Bir metin yaz ve kaydet.
+6. Kaydın listede göründüğünü doğrula.
+7. Aynı `clientMutationId` (istemci işlem kimliği) ile ikinci kez gönderimde çift kayıt olmadığını kontrol et.
+
+---
+
+## 7. Zorunlu kalite kontrolleri
+
+Her değişiklikten sonra:
+
+```powershell
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm verify:sql
+```
+
+Markdown değişikliklerinde:
+
+```powershell
+npx --yes markdownlint-cli@0.50.1 --config .markdownlint.json README.md AGENTS.md CLAUDE.md PROJECT_STATE.md docs/*.md .opencode/commands/*.md
+```
+
+Oturum sonunda:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1
+```
+
+---
+
+## 8. M04’e başlama
+
+Yeni bilgisayarda:
+
+```powershell
+git switch main
+git pull --ff-only
+git switch -c feat/m04-mobile-offline-capture
+```
+
+Sonra Issue #19’u oku ve şu sırayla ilerle:
+
+1. `packages/shared` içindeki capture sözleşmesini mobil ve web için ortak hâle getir.
+2. Expo SQLite kuyruk tablosunu oluştur.
+3. Yerel kayıt (local persistence) tamamlanmadan başarı mesajı gösterme.
+4. Idempotent sync (tekrarlı gönderimde çift kayıt oluşturmayan senkronizasyon) motorunu yaz.
+5. Exponential backoff (üstel geri çekilme) ve hata sınıflarını ekle.
+6. Testleri ve `PROJECT_STATE.md` devir kaydını güncelle.
+
+---
+
+## 9. Sık karşılaşılan sorunlar
+
+| Sorun | Çözüm |
+| :--- | :--- |
+| `pnpm` bulunamıyor | `PATH`’e `C:\Users\<kullanıcı>\AppData\Roaming\npm` ekle veya global kur. |
+| Turbo “package manager binary” bulamıyor | pnpm’in `PATH`’te olduğundan emin ol. |
+| `.env.local` yok hatası | `.env.example` dosyasını kopyala ve Supabase bilgilerini doldur. |
+| Docker yok | Yerel pgTAP/e2e çalışmaz; CI sonuçlarını kullan. |
+| Supabase port çakışması | Çalışan eski Supabase konteynerlerini `pnpm supabase:stop --all` ile durdur. |
+| Oturum rastgele kapanıyor | `apps/web/src/proxy.ts` dosyasının mevcut olduğundan emin ol. |
+| Capture çift kayıt oluşturuyor | `client_mutation_id` ve timeline unique constraint’ini kontrol et. |
+| CI kırmızı | `gh pr checks <PR-numarası>` ile hangi işin düştüğünü gör. |
+
+---
+
+## 10. Bilgisayar değiştirme protokolü
+
+### Bu bilgisayardan ayrılmadan önce
+
+1. Tüm değişiklikleri commit et.
+2. Branch’i push et.
+3. `PROJECT_STATE.md` içine sıradaki işi yaz.
+4. `scripts/verify-handoff.ps1` çalıştır.
+5. Çalışma ağacının temiz olduğunu doğrula.
+
+### Diğer bilgisayarda devam ederken
+
+1. `git fetch origin`
+2. `git switch main`
+3. `git pull --ff-only`
+4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1`
+5. `PROJECT_STATE.md` ve aktif GitHub Issue’yu oku.
+6. Yeni kısa ömürlü branch aç.
+7. İş bitince `/handoff` veya `scripts/verify-handoff.ps1` ile devri kapat.
+
+---
+
+## 11. Mevcut sınırlamalar
+
+- 🐳 Yerel Docker Desktop kurulu değil.
+- 🧪 Web auth + DB capture tarayıcı e2e testi henüz çalıştırılmadı.
+- 📱 Mobil uygulama yalnızca iskelet; offline queue yok.
+- 🤖 Siri / Gemini adaptörleri henüz yok.
+- 🍎 Fiziksel iPhone ve Apple Developer hesabı yok.
+- 🔵 Gemini Connected Apps erişimi yok.
+- 🔒 Production veritabanı kullanılmıyor.
