@@ -11,10 +11,12 @@
 --      Vault alt varlıkları, Storage, append-only ve harici kimlik senaryoları
 --      `m02_rls_role_matrix_test.sql` içindeki pgTAP matrisiyle doğrulanır.
 --      `match_related_nodes` için ayrı bir vektör/RLS testi uygulama kodu fazında eklenecektir.
--- Çalıştırma: `npx supabase db query --file supabase/checks/rls_and_schema_smoke_test.sql`
+-- Çalıştırma: `npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql`
 -- ============================================================================
 
 begin;
+
+select plan(1);
 
 do $$
 declare
@@ -102,8 +104,9 @@ begin
   end if;
 
   execute 'reset role';
-  raise notice 'TÜM TESTLER BAŞARILI: RLS izolasyonu, FK indeksleri ve Git-DAG versiyonlama doğrulandı.';
 end;
 $$;
 
+select ok(true, 'Schema smoke assertions passed: RLS, FK indexes, tenant isolation, and Git-DAG initialization');
+select * from finish();
 rollback;
