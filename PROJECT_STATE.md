@@ -6,7 +6,7 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_REVIEW`
+- Durum: `READY_TO_MERGE`
 - Aktif milestone: `M02`
 - Aktif branch: `fix/m02-billing-ledger-append-only`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
@@ -14,7 +14,7 @@
 - Tamamlanan M02 PR’ları:
   - [#9 — fix(db): enforce vault-safe child row policies](https://github.com/cgportakal/mindloom/pull/9) — `MERGED`
   - [#10 — fix(storage): enforce node and user aware access](https://github.com/cgportakal/mindloom/pull/10) — `MERGED`
-- Son güncelleme: `2026-12-08 19:16 UTC`
+- Son güncelleme: `2026-12-08 19:17 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M02 Adım 2 merge commit'i: `82b1c1e`
@@ -36,13 +36,14 @@
 - `docs/05` içine entitlement, AI ledger ve append-only tarihçe kuralları eklendi.
 - M02 Adım 3 branch’i pushlandı, `verify-handoff.ps1` başarılı oldu ve PR #11 açıldı.
 - Issue #6’ya M02 Adım 3 ilerleme yorumu eklendi.
+- PR #11 üzerinde Markdown, SQL/RLS, whitespace ve gitleaks CI işleri geçti.
 
 ## 3. Mevcut çalışma durumu
 
 - Uygulama kodu henüz yok; M02 veritabanı güvenlik düzeltmeleri devam ediyor.
 - M02 Adım 1 ve Adım 2 `main` üzerinde tamamlandı.
 - M02 Adım 3 değişiklikleri feature branch üzerinde ve PR #11 açıldı.
-- PR #11 CI kontrolleri henüz rapor etmedi; kontrol edilmeli.
+- PR #11’in `f961455` commit’inde dört CI kontrolü de geçti; bu state güncellemesi yeni bir CI çalışması tetikleyecek.
 - Bu adım cross-reference bütünlüğü, external identity linking challenge ve pgTAP tam rol matrisini kapsamaz.
 - `supabase`, `docker` ve `pnpm` bu makinede kurulu değil; migration runtime testi yapılamadı.
 - Fiziksel iPhone ve Apple Developer Program hesabı yok.
@@ -60,7 +61,7 @@
 | Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
 | Whitespace check | `PASSED` | `git diff --check` hatasız |
 | `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
-| PR #11 CI | `PENDING` | Kontrol edilmeli |
+| PR #11 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
 | Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -68,9 +69,9 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. PR #11 üzerindeki CI kontrollerini izle; başarısız iş varsa düzelt ve yeniden push et.
-2. CI yeşil olduğunda PR’ı merge et ve Issue #6 üzerinde entitlement/ledger/append-only adımının tamamlandığını kaydet.
-3. M02 Adım 4 için cross-reference bütünlüğü constraint’lerini ve `external_identities` linking challenge akışını tasarla.
+1. Bu state commit’inden sonra PR #11’in son CI çalışmasını doğrula.
+2. CI yeşil kalırsa PR’ı squash merge et ve Issue #6 üzerinde entitlement/ledger/append-only adımının tamamlandığını kaydet.
+3. `main` branch’ine geçip `git pull --ff-only` uygula; ardından M02 Adım 4 için cross-reference ve linking challenge tasarımına başla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
