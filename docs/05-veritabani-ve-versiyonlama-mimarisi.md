@@ -131,7 +131,7 @@ Migration dosyalarındaki tüm güvenlik politikaları Supabase'in en güncel pe
 
 - **Sıfır Satır Başı Fonksiyon Yükü:** `auth.uid()` ve `private.is_workspace_member(workspace_id)` çağrıları daima `(select ...)` alt sorgusu içine alınarak PostgreSQL'in sonucu sorgu başında bir kez hesaplayıp önbelleğe alması (*InitPlan caching*) sağlanır.
 - **Özel Güvenlik Şeması (`private`):** Çoklu kullanıcı/ekip üyeliği kontrolü yapan `private.is_workspace_member(uuid)` fonksiyonu `public` şeması dışında tutulur; böylece PostgREST Data API üzerinden dışarıya doğrudan RPC olarak açılmaz (`REVOKE EXECUTE FROM PUBLIC, anon, authenticated`).
-- **Depolama (Storage) İzolasyonu:** Tüm ses ve görsel dosyaları `workspace_id/...` klasör önekiyle saklanır ve Storage RLS politikaları kullanıcının yalnızca üyesi olduğu çalışma alanının dosyalarını okuyup yazmasına (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) izin verir.
+- **Depolama (Storage) İzolasyonu:** Ses, görsel ve Reader/TTS dosyaları `{workspace_id}/{node_id}/...` klasör sözleşmesiyle saklanır; export arşivleri `{workspace_id}/{user_id}/...` altında tutulur. Storage RLS politikaları yalnızca workspace üyeliğine değil, parent node erişimine ve export’u üreten kullanıcıya bakar.
 
 ### 6.1. Vault Alt Varlık Erişim Kuralı (M02)
 
@@ -150,3 +150,32 @@ Her ikisi:
 doğrular.
 
 `node_links` için kaynak ve hedef düğümün ikisi de erişilebilir olmalı; `media_highlights` için hem medya node’u hem bağlanan fikir node’u korunmalıdır. Bu kurallar `scripts/verify_sql_policy.mjs` tarafından final migration seti üzerinde otomatik denetlenir.
+
+### 6.2. Storage Path ve Yetkilendirme Sözleşmesi (M02)
+
+Supabase Storage’da bucket üyeliği tek başına yetkilendirme değildir. MindLoom bucket’ları için path sözleşmesi şöyledir:
+
+- `audio-notes`, `visual-captures`, `article-snapshots`:
+  ```text
+  {workspace_id}/{node_id}/{filename}
+  ```
+- `exports`:
+  ```text
+  {workspace_id}/{user_id}/{filename}
+  ```
+
+Yetkilendirme yardımcıları:
+
+- `private.can_read_storage_capture(name)`
+- `private.can_write_storage_capture(name)`
+- `private.can_read_storage_export(name)`
+- `private.can_write_storage_export(name)`
+
+Kurallar:
+
+1. Capture bucket’larında dosya erişimi, path’teki `node_id` değerinin `private.can_read_mind_node_in_workspace` / `can_write_mind_node_in_workspace` kontrollerinden geçmesini gerektirir.
+2. Vault’a ait bir ses/görsel/Reader dosyasını yalnızca Vault kaydını oluşturan kullanıcı okuyabilir veya yazabilir.
+3. `exports` bucket’ındaki bir arşiv yalnızca path’in ikinci klasöründeki kullanıcı tarafından okunabilir; yazma için o kullanıcının workspace’te `owner/admin/editor` rolü bulunmalıdır.
+4. Path sözleşmesine uymayan nesneler için erişim varsayılan olarak reddedilir.
+5. Tüm MindLoom bucket’ları `public=false` kalmalıdır; migration bunu ihlal ederse hata üretir.
+6. `scripts/verify_sql_policy.mjs`, `storage.objects` üzerindeki final politikaların bu yardımcıları kullandığını doğrular.
