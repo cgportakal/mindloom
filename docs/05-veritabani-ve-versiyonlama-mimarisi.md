@@ -179,3 +179,40 @@ Kurallar:
 4. Path sözleşmesine uymayan nesneler için erişim varsayılan olarak reddedilir.
 5. Tüm MindLoom bucket’ları `public=false` kalmalıdır; migration bunu ihlal ederse hata üretir.
 6. `scripts/verify_sql_policy.mjs`, `storage.objects` üzerindeki final politikaların bu yardımcıları kullandığını doğrular.
+
+### 6.3. Entitlement, AI Ledger ve Append-Only Tarihçe (M02)
+
+**Workspace entitlement alanları:**
+
+- `workspaces.plan_tier`
+- `workspaces.monthly_ai_credit_limit_usd`
+
+alanları istemci tarafından yazılamaz. `authenticated` rolü workspace oluştururken yalnızca şu güvenli alanları belirtebilir:
+
+- `owner_id`
+- `name`
+- `slug`
+- `default_locale`
+- `default_currency`
+- `default_ai_enabled`
+
+Güncellemede yalnızca `name`, `slug`, `default_locale`, `default_currency` ve `default_ai_enabled` alanları açıktır. Plan ve kredi değişiklikleri ileride server-side RPC/entitlement iş akışıyla yapılacaktır.
+
+**AI analiz kaydı:**
+
+`ai_analyses` tablosu hem istek kuyruğu hem kullanım defteri olarak kullanılır. `authenticated` rolü yalnızca şu istek alanlarını ekleyebilir:
+
+- `workspace_id`
+- `node_id`
+- `branch_id`
+- `requested_by`
+- `analysis_type`
+
+Model, token, maliyet, durum, sonuç ve hata alanları server-only’dır. `provider_model` varsayılanı `pending_worker` olur; worker tamamlandığında service role alanları güncelleştirir. İstemcinin `ai_analyses` üzerinde `UPDATE` ve `DELETE` yetkisi yoktur.
+
+**Append-only tarihçe:**
+
+- `node_versions`
+- `timeline_entries`
+
+tablolarında `authenticated` için `UPDATE` ve `DELETE` yoktur. Rollback ve doküman sentezi, geçmiş kaydı değiştirmek yerine yeni bir versiyon/timeline kaydı üretir. Bu, Git-benzeri “geçmiş asla silinmez” sözleşmesinin veritabanı seviyesindeki ilk uygulamasıdır. Daha ileri bir adımda DAL (data access layer) tarafında transactional command fonksiyonları ve pgTAP testleri eklenecektir.
