@@ -1,5 +1,5 @@
 -- ============================================================================
--- Test: supabase/tests/rls_and_schema_smoke_test.sql
+-- Check: supabase/checks/rls_and_schema_smoke_test.sql
 -- Açıklama:
 --   1. Tüm public tablolarda RLS'nin aktif olduğunu doğrular.
 --   2. İndekslenmemiş Foreign Key bulunmadığını doğrular.
@@ -11,7 +11,7 @@
 --      Vault alt varlıkları, Storage, append-only ve harici kimlik senaryoları
 --      `m02_rls_role_matrix_test.sql` içindeki pgTAP matrisiyle doğrulanır.
 --      `match_related_nodes` için ayrı bir vektör/RLS testi uygulama kodu fazında eklenecektir.
--- Çalıştırma: `supabase db query < supabase/tests/rls_and_schema_smoke_test.sql`
+-- Çalıştırma: `npx supabase db query --file supabase/checks/rls_and_schema_smoke_test.sql`
 -- ============================================================================
 
 begin;
