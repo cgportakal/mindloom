@@ -132,3 +132,21 @@ Migration dosyalarındaki tüm güvenlik politikaları Supabase'in en güncel pe
 - **Sıfır Satır Başı Fonksiyon Yükü:** `auth.uid()` ve `private.is_workspace_member(workspace_id)` çağrıları daima `(select ...)` alt sorgusu içine alınarak PostgreSQL'in sonucu sorgu başında bir kez hesaplayıp önbelleğe alması (*InitPlan caching*) sağlanır.
 - **Özel Güvenlik Şeması (`private`):** Çoklu kullanıcı/ekip üyeliği kontrolü yapan `private.is_workspace_member(uuid)` fonksiyonu `public` şeması dışında tutulur; böylece PostgREST Data API üzerinden dışarıya doğrudan RPC olarak açılmaz (`REVOKE EXECUTE FROM PUBLIC, anon, authenticated`).
 - **Depolama (Storage) İzolasyonu:** Tüm ses ve görsel dosyaları `workspace_id/...` klasör önekiyle saklanır ve Storage RLS politikaları kullanıcının yalnızca üyesi olduğu çalışma alanının dosyalarını okuyup yazmasına (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) izin verir.
+
+### 6.1. Vault Alt Varlık Erişim Kuralı (M02)
+
+Gizli Kasa gizliliği yalnızca `mind_nodes` tablosunda uygulanamaz. Bir Vault kaydının versiyonları, timeline girdileri, ekleri, embedding’leri, AI oturumları, AI analizleri, medya kayıtları, highlight’ları ve proje görevleri aynı hassasiyeti taşır.
+
+Bu nedenle `private` şemasında parent-node odaklı iki temel yardımcı tanımlanmıştır:
+
+- `private.can_read_mind_node_in_workspace(node_id, workspace_id)`
+- `private.can_write_mind_node_in_workspace(node_id, workspace_id)`
+
+Her ikisi:
+
+1. Çağıranın workspace üyesi olduğunu,
+2. child kaydın `workspace_id` değeri ile parent node’un workspace değerinin eşleştiğini,
+3. Vault kayıtlarında yalnızca node’u oluşturan kullanıcının erişebildiğini
+doğrular.
+
+`node_links` için kaynak ve hedef düğümün ikisi de erişilebilir olmalı; `media_highlights` için hem medya node’u hem bağlanan fikir node’u korunmalıdır. Bu kurallar `scripts/verify_sql_policy.mjs` tarafından final migration seti üzerinde otomatik denetlenir.

@@ -6,73 +6,67 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
+- Durum: `IN_PROGRESS`
 - Aktif milestone: `M02`
-- Aktif branch: `main`
+- Aktif branch: `fix/m02-vault-child-rls`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
-- M01 issue: [#2 — M01: Add SDLC, agent handoff commands and initial CI](https://github.com/cgportakal/mindloom/issues/2) — `CLOSED`
-- M01 PR: [#5 — chore: add M01 SDLC, agent handoff and CI](https://github.com/cgportakal/mindloom/pull/5) — `MERGED`
-- Son güncelleme: `2026-12-07 21:16 UTC`
+- Aktif PR: Henüz açılmadı; commit ve push sonrası oluşturulacak
+- M01 PR: [#5](https://github.com/cgportakal/mindloom/pull/5), [#7](https://github.com/cgportakal/mindloom/pull/7), [#8](https://github.com/cgportakal/mindloom/pull/8) — `MERGED`
+- Son güncelleme: `2026-12-07 19:04 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
-- M01 merge commit'i: `f111803`
+- M01 merge commit'i: `887f89f`
 
 ## 2. Bu oturumda tamamlananlar
 
-- `opencode.jsonc` geçerli OpenCode V2 JSON şemasına taşındı.
-- `git push` için tam `deny` yerine `ask` izni tanımlandı; force push ve yıkıcı Git komutları engelli kaldı.
-- `/session-start` ve `/handoff` OpenCode komutları eklendi.
-- `scripts/session-start.ps1` ile iki Windows makinesi için oturum doğrulama betiği eklendi.
-- `scripts/verify-handoff.ps1` ile temiz çalışma ağacı, upstream eşitliği, state güncelliği ve izlenen `.env` denetimi eklendi.
-- `scripts/verify_sql_policy.mjs` ile RLS, UPDATE politikası, view ve `SECURITY DEFINER` statik denetimi eklendi.
-- Markdown lint, whitespace, SQL policy ve gitleaks secret taraması içeren CI eklendi.
-- GitHub Free kararı uygulandı: `main` güvenliği **CI + PR disipliniyle** sağlanıyor.
-- README, AGENTS ve SDLC dokümanları güncel proje durumuna göre yenilendi.
-- Siri/App Intents ve Gemini/AppFunctions mimarisi `docs/08-mobil-asistan-yakalama-mimarisi.md` içinde tanımlandı.
-- Gereksinim dokümanına `FR-CAP-08..10`, `FR-SEC-05` ve asistan NFR’leri eklendi.
-- PR #5 merge edildi; Issue #2 kapandı ve `main` üzerindeki CI de başarılı oldu.
-- Nihai M01 state PR #7 merge edildi ve `main` CI başarıyla tamamlandı.
-- Bir sonraki güvenlik milestone’ı için Issue #6 açıldı.
+- Diğer bilgisayardan gelen değişiklik kontrol edildi: `main` ve `origin/main` eşitti, açık PR yoktu.
+- M02 Adım 1 için `fix/m02-vault-child-rls` branch’i açıldı.
+- Vault alt varlıklar için parent-node odaklı `private.can_read_mind_node_in_workspace` ve `private.can_write_mind_node_in_workspace` yardımcıları tasarlandı.
+- `node_links` için kaynak/hedef çift erişim yardımcıları eklendi.
+- `media_highlights` için medya ve bağlanan fikir node’u çift erişim yardımcıları eklendi.
+- 11 alt tablo için 44 Vault-aware RLS politikası yeniden yazıldı:
+  `node_branches`, `node_versions`, `timeline_entries`, `attachments`, `node_embeddings`, `node_links`, `ai_sessions`, `ai_analyses`, `media_items`, `media_highlights`, `project_tasks`.
+- `scripts/verify_sql_policy.mjs` artık `CREATE/DROP POLICY` sırasını işleyerek yalnızca final politika setini denetliyor.
+- Statik denetleyiciye Vault alt tablo parent-access kuralı eklendi.
+- `docs/05` içine M02 Vault alt varlık erişim kararı işlendi.
 
 ## 3. Mevcut çalışma durumu
 
-- Uygulama kodu henüz yok; M01 tamamlandı ve M02 veritabanı güvenlik düzeltmeleri için hazır.
-- `main`, `origin/main` ile eşit ve M01 değişikliklerini içeriyor.
-- M01 ve state takip branch’lerinin uzak kopyaları silindi.
-- Bu dosya `main` için yazılmıştır. Bir feature branch üzerinde okunuyorsa, önce bu state PR’ının merge edilip edilmediği kontrol edilmelidir.
-- `supabase`, `docker` ve `pnpm` bu makinede kurulu değil.
-- Fiziksel iPhone ve Apple Developer Program hesabı yok; Siri cihaz kabul testi sonraki fazda blokeli izlenecek.
+- Uygulama kodu henüz yok; M02 yalnızca veritabanı güvenlik düzeltmeleridir.
+- `main`, M01 sonrası temiz durumda; M02 Adım 1 feature branch üzerinde çalışılıyor.
+- Çalışma ağacı bu state yazısı sırasında değişiklikleri içeriyor; commit/push sonrası `verify-handoff.ps1` çalıştırılmalı.
+- Bu adım Storage düzeltmesini kapsamaz; Storage bir sonraki M02 atomik adımıdır.
+- Bu adım append-only tarihçe, plan/kredi alanları ve AI ledger düzeltmelerini kapsamaz; onlar ayrı M02 adımlarıdır.
+- `supabase`, `docker` ve `pnpm` bu makinede kurulu değil; migration runtime testi yapılamadı.
+- Fiziksel iPhone ve Apple Developer Program hesabı yok.
 - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektiriyor.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| OpenCode config JSON parse | `PASSED` | `opencode.jsonc` geçerli JSON olarak ayrıştırıldı |
-| SQL/RLS policy script | `PASSED` | 19 tablo, 75 politika, 1 view ve 3 SECURITY DEFINER fonksiyonu denetlendi |
+| Diğer bilgisayar kontrolü | `PASSED` | `main`/`origin/main` eşit, açık PR yok, uzak yeni branch yok |
+| SQL/RLS policy script | `PASSED` | 19 tablo, 75 final politika, 44 Vault-aware child policy, 9 SECURITY DEFINER fonksiyonu |
 | Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
-| CI YAML parse | `PASSED` | `.github/workflows/ci.yml` js-yaml ile doğrulandı |
-| `session-start.ps1` | `PASSED` | State alanları ve branch durumu doğru okundu |
-| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
-| PR #5 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
-| `main` CI | `PASSED` | M01 ve nihai state merge commit’lerinde push CI başarılı |
+| Whitespace check | `PASSED` | `git diff --check` hatasız |
 | Secret pattern incelemesi | `MANUAL_REVIEW` | Yeni dosyalarda gerçek secret bulunmadı; gitleaks CI’da zorunlu |
+| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
+| Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
-| Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | Native test | `NOT_APPLICABLE` | Mobil uygulama yok |
 
 ## 5. Sıradaki atomik adımlar
 
-1. `main` üzerinden M02 için kısa ömürlü bir feature branch aç ve Vault alt tablo RLS sızıntılarını kapat.
-2. Storage erişim politikalarını parent node ve Vault sahipliği doğrulamasıyla güncelle.
-3. Plan/kredi alanları, AI kullanım kayıtları ve append-only tarihçe için pgTAP rol matrisi tasarla.
+1. M02 Adım 1 değişikliklerini commit et, `fix/m02-vault-child-rls` branch’ini push et ve PR aç.
+2. CI kontrolleri geçtikten sonra PR’ı merge et ve Issue #6 üzerinde Adım 1’in tamamlandığını kaydet.
+3. M02 Adım 2 için Storage politikalarını parent node/Vault sahipliği ve kullanıcı bazlı export kurallarıyla düzelt.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
-- M01 için bilinen blokaj yok.
-- M02 için bilinen blokaj yok; ancak Supabase migration testleri için yerel araç kurulumu gerekecek.
-- GitHub Free private depoda branch protection/ruleset kullanılamıyor; kullanıcı CI + PR disiplini kararını onayladı.
+- M02 Adım 1 için bilinen bir blokaj yok.
+- Migration runtime testi için `supabase`/Docker kurulumu gerekecek; bu makinede kurulu değil.
+- GitHub Free private depoda branch protection/ruleset kullanılamıyor; CI + PR disiplini geçerli.
 - iPhone ve Apple Developer Program hesabı bulunmadığından Siri fiziksel cihaz kabul testi sonraki milestone'da blokeli olacaktır.
 - Gemini AppFunctions uçtan uca testi için Google Play ve Connected Apps developer preview erişimi gerekecektir.
 - Production veritabanı hiçbir geliştirme veya test adımında kullanılmamalıdır.
@@ -89,8 +83,8 @@
 ## 8. Devam talimatı
 
 1. `git fetch origin` çalıştır.
-2. `main` branch’ine geç ve `git pull --ff-only` uygula.
-3. `AGENTS.md`, `README.md`, bu dosya ve Issue #6’yı oku.
-4. M02 için kısa ömürlü bir feature branch aç.
+2. `fix/m02-vault-child-rls` branch’ine geç.
+3. `git pull --ff-only` uygula.
+4. Bu dosya, Issue #6 ve `AGENTS.md` içindeki protokolü oku.
 5. “Sıradaki atomik adımlar” bölümündeki ilk tamamlanmamış işle devam et.
 6. Oturum sonunda doğrulama sonuçlarını güncelle, commit ve push yap, sonra `scripts/verify-handoff.ps1` ile handoff’ı doğrula.
