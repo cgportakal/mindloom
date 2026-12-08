@@ -246,6 +246,70 @@ for (const [policyName, statement] of finalStoragePolicies.entries()) {
 }
 checks.push(`Checked ${finalStoragePolicies.size} final storage.objects policies.`);
 
+// 3.2 Append-only history and server-only billing columns must stay protected.
+const appendOnlyTables = new Set(['node_versions', 'timeline_entries', 'ai_analyses']);
+for (const policy of finalPolicies.values()) {
+  if (!appendOnlyTables.has(policy.tableName)) {
+    continue;
+  }
+  if (/for\s+update\b/i.test(policy.statement)) {
+    fail('schema', `Append-only table public.${policy.tableName} must not have an UPDATE policy.`);
+  }
+  if (/for\s+delete\b/i.test(policy.statement)) {
+    fail('schema', `Append-only table public.${policy.tableName} must not have a DELETE policy.`);
+  }
+}
+
+const requiredSecurityGrantPatterns = [
+  {
+    pattern: /revoke\s+insert\s+on\s+public\.workspaces\s+from\s+authenticated/i,
+    description: 'authenticated must not insert arbitrary workspace entitlement columns',
+  },
+  {
+    pattern: /revoke\s+update\s+on\s+public\.workspaces\s+from\s+authenticated/i,
+    description: 'authenticated must not update arbitrary workspace columns',
+  },
+  {
+    pattern:
+      /grant\s+insert\s*\(\s*owner_id[\s\S]*?default_ai_enabled\s*\)\s+on\s+public\.workspaces\s+to\s+authenticated/i,
+    description: 'workspace inserts must be limited to safe columns',
+  },
+  {
+    pattern:
+      /grant\s+update\s*\(\s*name[\s\S]*?default_ai_enabled\s*\)\s+on\s+public\.workspaces\s+to\s+authenticated/i,
+    description: 'workspace updates must be limited to safe columns',
+  },
+  {
+    pattern:
+      /alter\s+table\s+public\.ai_analyses\s+alter\s+column\s+provider_model\s+set\s+default\s+'pending_worker'/i,
+    description: 'AI request rows must default provider_model without client input',
+  },
+  {
+    pattern:
+      /revoke\s+insert\s*,\s*update\s*,\s*delete\s+on\s+public\.ai_analyses\s+from\s+authenticated/i,
+    description: 'authenticated must not mutate arbitrary AI ledger columns',
+  },
+  {
+    pattern:
+      /grant\s+insert\s*\(\s*workspace_id[\s\S]*?analysis_type\s*\)\s+on\s+public\.ai_analyses\s+to\s+authenticated/i,
+    description: 'AI analysis inserts must be limited to request columns',
+  },
+  {
+    pattern: /revoke\s+update\s*,\s*delete\s+on\s+public\.node_versions\s+from\s+authenticated/i,
+    description: 'node_versions must be append-only for authenticated',
+  },
+  {
+    pattern: /revoke\s+update\s*,\s*delete\s+on\s+public\.timeline_entries\s+from\s+authenticated/i,
+    description: 'timeline_entries must be append-only for authenticated',
+  },
+];
+for (const requirement of requiredSecurityGrantPatterns) {
+  if (!requirement.pattern.test(allText)) {
+    fail('schema', `Missing required protection: ${requirement.description}.`);
+  }
+}
+checks.push('Checked append-only history and server-only entitlement protections.');
+
 // 4. Public views must use security_invoker = true.
 const viewPattern = /create\s+(?:or\s+replace\s+)?view\s+public\.([a-z_][a-z0-9_]*)\b/gi;
 const viewNames = [];
