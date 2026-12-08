@@ -217,6 +217,8 @@ Model, token, maliyet, durum, sonuç ve hata alanları server-only’dır. `prov
 
 tablolarında `authenticated` için `UPDATE` ve `DELETE` yoktur. Rollback ve doküman sentezi, geçmiş kaydı değiştirmek yerine yeni bir versiyon/timeline kaydı üretir. Bu, Git-benzeri “geçmiş asla silinmez” sözleşmesinin veritabanı seviyesindeki ilk uygulamasıdır. Daha ileri bir adımda DAL (data access layer) tarafında transactional command fonksiyonları ve pgTAP testleri eklenecektir.
 
+**Capture idempotency:** `timeline_entries.client_mutation_id` ve `(node_id, client_mutation_id)` unique constraint’i, aynı capture isteğinin eşzamanlı veya yeniden denenen teslimatlarında node ile birlikte timeline kaydının da çiftlenmesini engeller.
+
 ### 6.4. Cross-Reference Bütünlük Ağı (M02)
 
 RLS “bu satırı görebilir misin?” sorusunu yanıtlar; referans bütünlüğü ise “bu satır gerçekten aynı işaret ettiği kayda mı bağlı?” sorusunu yanıtlar. MindLoom’da ikisi birlikte zorunludur.
