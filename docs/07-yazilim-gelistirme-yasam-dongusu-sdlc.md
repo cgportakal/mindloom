@@ -41,7 +41,7 @@ Normalde mobil uygulamada bir butonu veya YZ ekranını değiştirdiğinizde App
 Her `main` dalı birleştirmesinde (GitHub Actions CI) aşağıdaki **4 Kalite Kapısı** otomatik çalışmalıdır:
 
 1. **Statik Analiz ve Tip Kapısı:** `pnpm turbo run lint typecheck` — Veritabanından üretilen tiplerle Web ve Mobil kodunun %100 uyumlu olduğunu doğrular.
-2. **Veritabanı ve RLS İzolasyon Kapısı:** Geçici yerel Supabase konteynerinde tüm migrationlar koşturulur ve [`supabase/tests/rls_and_schema_smoke_test.sql`](../supabase/tests/rls_and_schema_smoke_test.sql) çalıştırılarak hiçbir tabloda RLS açığı veya indekssiz Foreign Key olmadığı kanıtlanır.
+2. **Veritabanı ve RLS İzolasyon Kapısı:** Geçici yerel Supabase konteynerinde tüm migrationlar koşturulur; pgTAP matrisi `supabase/test db` ile, smoke doğrulaması [`supabase/checks/rls_and_schema_smoke_test.sql`](../supabase/checks/rls_and_schema_smoke_test.sql) ile ayrıca çalıştırılır.
 3. **Mahremiyet Duvarı Birim Testleri (`packages/ai`):** `allow_ai_processing = false` veya `is_vault = true` olan düğümlerle AI Gateway çağrıldığında sahte (mock) HTTP istemcisine **sıfır istek** çıktığını doğrulayan zorunlu birim testi.
 4. **Yapay Zeka Çıktı Kalite Testleri (*AI Evals*):**
    - 20 gerçekçi Türkçe ve İngilizce test girdisi (*"Kadıköy'de makarnacı açmak"*, *"Inception izle"*, *"Yarın sabah 9'da Selim'le konuşacağımız konuyu hatırlat"*, *"Spotify podcast linki"*) ile **Ajan 1** ve **Ajan 3** şema doğruluğu test edilir; model güncellemelerinde kalite düşüşü (*regression*) anında yakalanır.

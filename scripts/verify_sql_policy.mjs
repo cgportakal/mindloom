@@ -404,6 +404,18 @@ for (const constraintName of requiredCrossReferenceConstraints) {
 }
 checks.push(`Checked ${requiredCrossReferenceConstraints.size} cross-reference integrity constraints.`);
 
+// pgvector operators live in the extension schema. Functions that pin
+// search_path must use OPERATOR(public.<=>), otherwise Postgres cannot resolve
+// the cosine-distance operator at migration time.
+const unqualifiedVectorOperatorPattern = /(?<!OPERATOR\(public\.)<=>/;
+if (unqualifiedVectorOperatorPattern.test(allText)) {
+  fail(
+    'schema',
+    'Unqualified pgvector <=> operator found. Use OPERATOR(public.<=>) in functions with set search_path = \'\'.',
+  );
+}
+checks.push('Checked pgvector operators are schema-qualified.');
+
 // 3.4 The M02 pgTAP role matrix must stay present and structurally complete.
 // Runtime execution still requires a local Supabase stack; this check protects
 // against accidental deletion or an unbalanced test plan.
@@ -440,6 +452,51 @@ if (!fs.existsSync(roleMatrixTestPath)) {
     }
   }
   checks.push('Checked M02 pgTAP role matrix structure and coverage markers.');
+}
+
+// 3.5 Every SQL file under supabase/tests must be a real pgTAP suite. Ad-hoc
+// smoke checks belong in supabase/checks and must run with `supabase db query`.
+const testsDirectory = path.join(repoRoot, 'supabase', 'tests');
+if (!fs.existsSync(testsDirectory)) {
+  fail('tests', 'supabase/tests directory is missing.');
+} else {
+  const testFiles = fs
+    .readdirSync(testsDirectory, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.sql'));
+
+  for (const entry of testFiles) {
+    const testText = fs.readFileSync(path.join(testsDirectory, entry.name), 'utf8');
+    if (!/SELECT\s+plan\(\d+\)/i.test(testText)) {
+      fail('tests', `supabase/tests/${entry.name} must declare a pgTAP plan.`);
+    }
+    if (!/SELECT\s+\*\s+FROM\s+finish\(\)/i.test(testText)) {
+      fail('tests', `supabase/tests/${entry.name} must call pgTAP finish().`);
+    }
+  }
+  checks.push(`Checked that all ${testFiles.length} files under supabase/tests are pgTAP suites.`);
+}
+
+const smokeCheckPath = path.join(repoRoot, 'supabase', 'checks', 'rls_and_schema_smoke_test.sql');
+if (!fs.existsSync(smokeCheckPath)) {
+  fail('tests', 'supabase/checks/rls_and_schema_smoke_test.sql is missing.');
+} else {
+  const smokeCheck = fs.readFileSync(smokeCheckPath, 'utf8');
+  if (!smokeCheck.includes('BEGIN;') && !smokeCheck.includes('begin;')) {
+    fail('tests', 'Schema smoke check must run inside a transaction.');
+  }
+  if (!/select\s+plan\(1\)/i.test(smokeCheck)) {
+    fail('tests', 'Schema smoke check must declare a single-test pgTAP plan.');
+  }
+  if (!/select\s+ok\(/i.test(smokeCheck)) {
+    fail('tests', 'Schema smoke check must emit a pgTAP assertion.');
+  }
+  if (!/SELECT\s+\*\s+FROM\s+finish\(\)/i.test(smokeCheck)) {
+    fail('tests', 'Schema smoke check must call pgTAP finish().');
+  }
+  if (!/^ROLLBACK;$/im.test(smokeCheck)) {
+    fail('tests', 'Schema smoke check must roll back its transaction.');
+  }
+  checks.push('Checked schema smoke check is pgTAP-compatible and rollback-safe.');
 }
 
 // 4. Public views must use security_invoker = true.

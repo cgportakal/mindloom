@@ -75,9 +75,10 @@ mindloom/
 - **Değişiklik Sonrası Zorunlu Kontroller:**
   1. `pnpm turbo run typecheck lint test` hatasız geçmelidir (uygulama kodu mevcut olduğunda).
   2. `node scripts/verify_sql_policy.mjs` her SQL/migration değişikliğinde hatasız geçmelidir.
-  3. Veritabanı değişikliği yapıldıysa `supabase/tests/rls_and_schema_smoke_test.sql` senaryoları da doğrulanmalıdır.
-  4. Markdown değişikliklerinde `npx markdownlint-cli` kontrolü hatasız geçmelidir.
-  5. Detaylı mimari kararlar için her zaman `docs/01` - `docs/08` arasındaki ilgili dokümana başvur.
+  3. Docker/Supabase runtime mevcutsa `npx supabase db reset` ve `npx supabase test db` çalıştırılmalıdır. Runtime yoksa bu durum `PROJECT_STATE.md` içinde açıkça `NOT_RUN` olarak işaretlenmeli ve CI’daki Supabase pgTAP job’ı beklenmelidir.
+  4. Veritabanı değişikliği yapıldıysa `npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql` senaryosu da doğrulanmalıdır.
+  5. Markdown değişikliklerinde `npx markdownlint-cli` kontrolü hatasız geçmelidir.
+  6. Detaylı mimari kararlar için her zaman `docs/01` - `docs/08` arasındaki ilgili dokümana başvur.
 
 ---
 
