@@ -94,7 +94,7 @@ Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü
 | **03** | [`docs/03-fonksiyonel-ve-teknik-gereksinimler.md`](./docs/03-fonksiyonel-ve-teknik-gereksinimler.md) | Modül bazlı fonksiyonel gereksinimler (`FR-*`), performans/güvenlik kriterleri (`NFR-*`) ve API matrisi. |
 | **04** | [`docs/04-yapay-zeka-ajan-ve-arastirma-mimarisi.md`](./docs/04-yapay-zeka-ajan-ve-arastirma-mimarisi.md) | İki katmanlı YZ orkestrasyonu, 6 uzman ajan kurgusu, sistem promptları, Zod şemaları ve BYOK. |
 | **05** | [`docs/05-veritabani-ve-versiyonlama-mimarisi.md`](./docs/05-veritabani-ve-versiyonlama-mimarisi.md) | Git-DAG versiyonlama ve senaryo dallanması (branching), ER diyagramı, `pgvector` ve RLS tasarımı. |
-| **SQL** | [`supabase/migrations/`](./supabase/migrations/) | İlk günden canlıya hazır 6 sıralı PostgreSQL migration dosyası ve [`rls_and_schema_smoke_test.sql`](./supabase/tests/rls_and_schema_smoke_test.sql). |
+| **SQL** | [`supabase/migrations/`](./supabase/migrations/) | Sıralı PostgreSQL migration dosyaları; pgTAP matrisi [`m02_rls_role_matrix_test.sql`](./supabase/tests/m02_rls_role_matrix_test.sql), smoke doğrulaması [`rls_and_schema_smoke_test.sql`](./supabase/checks/rls_and_schema_smoke_test.sql) içinde tutulur. |
 | **06** | [`docs/06-hizli-prototipleme-sureci.md`](./docs/06-hizli-prototipleme-sureci.md) | İlk günden online çalışacak 14 günlük / 4 fazlı Hızlı Prototipleme uygulama planı. |
 | **07** | [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) | Uzman SDLC süreçleri, CI/CD, YZ Eval testleri ve **Antigravity / OpenCode Sprint Prompt Rehberi**. |
 | **08** | [`docs/08-mobil-asistan-yakalama-mimarisi.md`](./docs/08-mobil-asistan-yakalama-mimarisi.md) | Siri/App Intents ve Gemini/AppFunctions ile offline-first, idempotent sesli asistan yakalama mimarisi. |
@@ -180,6 +180,7 @@ Docker çalışır durumdaysa:
 npx supabase db start
 npx supabase db reset
 npx supabase test db
+npx supabase db query --file supabase/checks/rls_and_schema_smoke_test.sql
 npx supabase stop --no-backup
 ```
 
@@ -187,8 +188,9 @@ Bu komutlar:
 
 1. 🟢 Yerel Supabase Postgres’i başlatır,
 2. 🔄 Tüm migration’ları temiz veritabanına uygular,
-3. 🧪 `supabase/tests` altındaki pgTAP testlerini çalıştırır,
-4. 🧹 Test sonrası yerel stack’i temizler.
+3. 🧪 `supabase/tests` altındaki **pgTAP** testlerini çalıştırır,
+4. 🧭 `supabase/checks` altındaki smoke doğrulamalarını ayrıca çalıştırır,
+5. 🧹 Test sonrası yerel stack’i temizler.
 
 CI aynı akışı **GitHub Actions’ın Docker runner’ında** otomatik çalıştırır. Yerel Docker henüz kurulu değilse PR açıldığında CI sonucu runtime kabulünü sağlar.
 

@@ -454,6 +454,42 @@ if (!fs.existsSync(roleMatrixTestPath)) {
   checks.push('Checked M02 pgTAP role matrix structure and coverage markers.');
 }
 
+// 3.5 Every SQL file under supabase/tests must be a real pgTAP suite. Ad-hoc
+// smoke checks belong in supabase/checks and must run with `supabase db query`.
+const testsDirectory = path.join(repoRoot, 'supabase', 'tests');
+if (!fs.existsSync(testsDirectory)) {
+  fail('tests', 'supabase/tests directory is missing.');
+} else {
+  const testFiles = fs
+    .readdirSync(testsDirectory, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.sql'));
+
+  for (const entry of testFiles) {
+    const testText = fs.readFileSync(path.join(testsDirectory, entry.name), 'utf8');
+    if (!/SELECT\s+plan\(\d+\)/i.test(testText)) {
+      fail('tests', `supabase/tests/${entry.name} must declare a pgTAP plan.`);
+    }
+    if (!/SELECT\s+\*\s+FROM\s+finish\(\)/i.test(testText)) {
+      fail('tests', `supabase/tests/${entry.name} must call pgTAP finish().`);
+    }
+  }
+  checks.push(`Checked that all ${testFiles.length} files under supabase/tests are pgTAP suites.`);
+}
+
+const smokeCheckPath = path.join(repoRoot, 'supabase', 'checks', 'rls_and_schema_smoke_test.sql');
+if (!fs.existsSync(smokeCheckPath)) {
+  fail('tests', 'supabase/checks/rls_and_schema_smoke_test.sql is missing.');
+} else {
+  const smokeCheck = fs.readFileSync(smokeCheckPath, 'utf8');
+  if (!smokeCheck.includes('BEGIN;') && !smokeCheck.includes('begin;')) {
+    fail('tests', 'Schema smoke check must run inside a transaction.');
+  }
+  if (!/^ROLLBACK;$/im.test(smokeCheck)) {
+    fail('tests', 'Schema smoke check must roll back its transaction.');
+  }
+  checks.push('Checked schema smoke check is isolated and rollback-safe.');
+}
+
 // 4. Public views must use security_invoker = true.
 const viewPattern = /create\s+(?:or\s+replace\s+)?view\s+public\.([a-z_][a-z0-9_]*)\b/gi;
 const viewNames = [];
