@@ -12,7 +12,7 @@
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
 - Aktif PR: [#16 — ci: run Supabase pgTAP runtime tests](https://github.com/cgportakal/mindloom/pull/16)
 - M02 kod/test PR’ları: #9, #10, #11, #12, #13, #14 — `MERGED`
-- Son güncelleme: `2026-12-08 19:42 UTC`
+- Son güncelleme: `2026-12-08 19:48 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M02 test matrisi merge commit'i: `08c3558`
@@ -33,6 +33,10 @@
 - PR #16 açıldı; ilk runtime denemesi gerçek Supabase Postgres’inde pgvector operatörü hatası yakaladı.
 - `match_related_nodes` içindeki `<=>` operatörü `OPERATOR(public.<=>)` olarak şema niteleyicili hâle getirildi.
 - `scripts/verify_sql_policy.mjs` artık nitelenmemiş pgvector operatörlerini engelliyor.
+- İkinci runtime denemesinde `m02_rls_role_matrix_test.sql` **53/53 pgTAP assertion** ile geçti.
+- Eski smoke testi pgTAP olmayan bir ad-hoc SQL olduğu için `supabase/checks/` dizinine taşındı.
+- `supabase/tests/` artık yalnızca gerçek pgTAP dosyalarını içeriyor.
+- CI hem pgTAP matrisini hem `supabase db query --file` ile smoke doğrulamasını çalıştıracak.
 
 ## 3. Mevcut çalışma durumu
 
@@ -40,8 +44,8 @@
 - M02 kod düzeltmeleri ve test matrisi `main` üzerinde.
 - Bu branch, Supabase CLI sabitleme ve gerçek runtime CI kapısı eklemektedir.
 - Bu makinede Docker Desktop kurulu değil ve yönetici izni olmadığından yerel runtime testi yapılamıyor.
-- PR #16 açık; ilk runtime denemesinde pgvector operatör hatası bulundu ve düzeltildi.
-- Yeni commit ile `Supabase pgTAP runtime tests` job’ının tam geçmesi bekleniyor.
+- PR #16 açık; M02 pgTAP matrisi gerçek Supabase Postgres’inde 53/53 geçti.
+- Smoke testinin pgTAP olmayan dosyası `supabase/checks/` altına taşındı ve CI ayrı adımda çalışacak.
 - Supabase Cloud/CLI alternatifi gerekirse sonraki ortam kurulumunda değerlendirilebilir.
 - Fiziksel iPhone ve Apple Developer Program hesabı yok.
 - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektiriyor.
@@ -58,17 +62,18 @@
 | CI YAML parse | `PASSED` | js-yaml ile doğrulandı |
 | Markdown lint | `PASSED` | README, AGENTS, state, docs ve OpenCode komutları |
 | `verify-handoff.ps1` | `PASSED` | İlk tooling push’u sonrası doğrulandı |
-| PR #16 runtime denemesi | `FAILED_THEN_FIXED` | Nitelenmemiş `<=>` operatörü bulundu; düzeltme push’lanacak |
-| Supabase pgTAP runtime | `RETRY_PENDING` | Yeni commit ile CI tekrar çalışacak |
+| PR #16 runtime denemesi | `M02_PASSED` | `m02_rls_role_matrix_test.sql` 53/53 geçti |
+| Schema smoke classification | `FIXED` | Eski smoke test `supabase/checks/` altına taşındı |
+| Supabase pgTAP runtime | `RETRY_PENDING` | Yeni commit ile pgTAP ve smoke adımları tekrar çalışacak |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Native test | `NOT_APPLICABLE` | Mobil uygulama yok |
 
 ## 5. Sıradaki atomik adımlar
 
-1. pgvector operatör düzeltmesini commit et, push’la ve PR #16 CI’ını yeniden tetikle.
-2. `Supabase pgTAP runtime tests` job’ının gerçek Docker ortamında geçmesini bekle.
-3. CI runtime testi geçerse Issue #6’nın M02 kabulünü tamamla; yerel Docker Desktop kurulumunu yönetici onayıyla ayrı bir ortam adımı olarak planla.
+1. Smoke test ayrımını ve CI adımını commit edip push’la; PR #16 CI’ını yeniden tetikle.
+2. `Supabase pgTAP runtime tests` job’ında hem 53 pgTAP assertion hem smoke doğrulamasının geçmesini bekle.
+3. CI tamamen geçtiğinde Issue #6’nın M02 kabulünü tamamla; yerel Docker Desktop kurulumunu yönetici onayıyla ayrı bir ortam adımı olarak planla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
