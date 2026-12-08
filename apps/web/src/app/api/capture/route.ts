@@ -7,7 +7,14 @@ interface CreatedNode {
 }
 
 export async function POST(request: NextRequest) {
-  const body: unknown = await request.json();
+  let body: unknown;
+
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'INVALID_JSON' }, { status: 400 });
+  }
+
   const parsed = CaptureRequestSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -23,11 +30,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
   }
 
-  const { data: workspace, error: workspaceError } = await supabase
+  const { data: workspaces, error: workspaceError } = await supabase
     .from('workspaces')
     .select('id')
     .eq('owner_id', user.id)
-    .maybeSingle();
+    .order('created_at', { ascending: true })
+    .limit(1);
+
+  const workspace = workspaces?.[0] ?? null;
 
   if (workspaceError || !workspace) {
     return NextResponse.json({ error: 'WORKSPACE_NOT_FOUND' }, { status: 404 });
@@ -74,29 +84,23 @@ export async function POST(request: NextRequest) {
     node = existingNode;
   }
 
-  const { data: existingTimeline, error: timelineLookupError } = await supabase
-    .from('timeline_entries')
-    .select('id')
-    .eq('node_id', node.id)
-    .limit(1)
-    .maybeSingle();
-
-  if (timelineLookupError) {
-    return NextResponse.json({ error: 'TIMELINE_LOOKUP_FAILED' }, { status: 500 });
-  }
-
-  if (!existingTimeline) {
-    const { error: timelineError } = await supabase.from('timeline_entries').insert({
+  const { error: timelineError } = await supabase.from('timeline_entries').upsert(
+    {
       workspace_id: workspace.id,
       node_id: node.id,
       created_by: user.id,
+      client_mutation_id: capture.clientMutationId,
       entry_type: 'text_note',
       body_md: capture.text,
-    });
+    },
+    {
+      onConflict: 'node_id,client_mutation_id',
+      ignoreDuplicates: true,
+    },
+  );
 
-    if (timelineError) {
-      return NextResponse.json({ error: 'TIMELINE_INSERT_FAILED' }, { status: 500 });
-    }
+  if (timelineError) {
+    return NextResponse.json({ error: 'TIMELINE_INSERT_FAILED' }, { status: 500 });
   }
 
   return NextResponse.json({ nodeId: node.id, status: 'saved' });
