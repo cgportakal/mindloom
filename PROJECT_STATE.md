@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `IN_PROGRESS`
+- Durum: `READY_FOR_REVIEW`
 - Aktif milestone: `M02`
 - Aktif branch: `fix/m02-vault-child-rls`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
-- Aktif PR: Henüz açılmadı; commit ve push sonrası oluşturulacak
+- Aktif PR: [#9 — fix(db): enforce vault-safe child row policies](https://github.com/cgportakal/mindloom/pull/9)
 - M01 PR: [#5](https://github.com/cgportakal/mindloom/pull/5), [#7](https://github.com/cgportakal/mindloom/pull/7), [#8](https://github.com/cgportakal/mindloom/pull/8) — `MERGED`
-- Son güncelleme: `2026-12-07 19:04 UTC`
+- Son güncelleme: `2026-12-08 19:05 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M01 merge commit'i: `887f89f`
@@ -29,12 +29,15 @@
 - `scripts/verify_sql_policy.mjs` artık `CREATE/DROP POLICY` sırasını işleyerek yalnızca final politika setini denetliyor.
 - Statik denetleyiciye Vault alt tablo parent-access kuralı eklendi.
 - `docs/05` içine M02 Vault alt varlık erişim kararı işlendi.
+- Branch pushlandı, `verify-handoff.ps1` başarılı oldu ve PR #9 açıldı.
+- Issue #6’ya M02 Adım 1 ilerleme yorumu eklendi.
 
 ## 3. Mevcut çalışma durumu
 
 - Uygulama kodu henüz yok; M02 yalnızca veritabanı güvenlik düzeltmeleridir.
 - `main`, M01 sonrası temiz durumda; M02 Adım 1 feature branch üzerinde çalışılıyor.
-- Çalışma ağacı bu state yazısı sırasında değişiklikleri içeriyor; commit/push sonrası `verify-handoff.ps1` çalıştırılmalı.
+- Çalışma ağacı bu state güncellemesi öncesi temizdi; PR #9 açıldıktan sonra state dosyası güncellendi.
+- PR #9 CI kontrolleri henüz rapor etmedi; kontrol edilmeli.
 - Bu adım Storage düzeltmesini kapsamaz; Storage bir sonraki M02 atomik adımıdır.
 - Bu adım append-only tarihçe, plan/kredi alanları ve AI ledger düzeltmelerini kapsamaz; onlar ayrı M02 adımlarıdır.
 - `supabase`, `docker` ve `pnpm` bu makinede kurulu değil; migration runtime testi yapılamadı.
@@ -49,8 +52,9 @@
 | SQL/RLS policy script | `PASSED` | 19 tablo, 75 final politika, 44 Vault-aware child policy, 9 SECURITY DEFINER fonksiyonu |
 | Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
 | Whitespace check | `PASSED` | `git diff --check` hatasız |
+| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
+| PR #9 CI | `PENDING` | Kontrol edilmeli |
 | Secret pattern incelemesi | `MANUAL_REVIEW` | Yeni dosyalarda gerçek secret bulunmadı; gitleaks CI’da zorunlu |
-| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
 | Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -58,8 +62,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. M02 Adım 1 değişikliklerini commit et, `fix/m02-vault-child-rls` branch’ini push et ve PR aç.
-2. CI kontrolleri geçtikten sonra PR’ı merge et ve Issue #6 üzerinde Adım 1’in tamamlandığını kaydet.
+1. PR #9 üzerindeki CI kontrollerini izle; başarısız iş varsa düzelt ve yeniden push et.
+2. CI yeşil olduğunda PR’ı merge et ve Issue #6 üzerinde M02 Adım 1’in tamamlandığını kaydet.
 3. M02 Adım 2 için Storage politikalarını parent node/Vault sahipliği ve kullanıcı bazlı export kurallarıyla düzelt.
 
 ## 6. Blokajlar ve dış bağımlılıklar
