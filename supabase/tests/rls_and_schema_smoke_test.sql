@@ -7,8 +7,10 @@
 --      veri izolasyonunun %100 çalıştığını doğrular.
 --   4. Yeni bir `mind_node` eklendiğinde otomatik `main` dalı ve `v1` versiyonunun
 --      oluştuğunu doğrular.
---   5. `allow_ai_processing = false` olan mahrem notların `match_related_nodes`
---      sonuçlarına sızmadığını doğrular.
+--   5. Bu dosya yalnızca temel şema ve çalışma alanı izolasyonunu kontrol eder.
+--      Vault alt varlıkları, Storage, append-only ve harici kimlik senaryoları
+--      `m02_rls_role_matrix_test.sql` içindeki pgTAP matrisiyle doğrulanır.
+--      `match_related_nodes` için ayrı bir vektör/RLS testi uygulama kodu fazında eklenecektir.
 -- Çalıştırma: `supabase db query < supabase/tests/rls_and_schema_smoke_test.sql`
 -- ============================================================================
 
