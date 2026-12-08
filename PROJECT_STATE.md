@@ -6,16 +6,16 @@
 
 ## 1. Aktif durum
 
-- Durum: `IN_PROGRESS`
+- Durum: `READY_FOR_REVIEW`
 - Aktif milestone: `M03`
 - Aktif branch: `feat/m03-monorepo-web-capture`
 - Aktif issue: [#17 — M03: Monorepo scaffold and first web capture slice](https://github.com/cgportakal/mindloom/issues/17)
-- Aktif PR: Henüz açılmadı; M03 ilk commit grubu push sonrası PR açılacak
+- Aktif PR: [#18 — feat: add M03 monorepo and web capture slice](https://github.com/cgportakal/mindloom/pull/18)
 - M02 kapanışı:
   - PR [#16](https://github.com/cgportakal/mindloom/pull/16) — `MERGED`
   - Issue [#6](https://github.com/cgportakal/mindloom/issues/6) — `CLOSED`
   - `main` merge commit'i: `233c0e4`
-- Son güncelleme: `2026-12-08 20:39 UTC`
+- Son güncelleme: `2026-12-08 20:42 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -40,7 +40,8 @@
 
 ## 3. Mevcut çalışma durumu
 
-- Kod yazıldı ancak henüz commit edilmedi/pushlanmadı.
+- M03 ilk kesiti dört commit ile pushlandı ve PR #18 açıldı.
+- Feature branch local ve remote ile eşit, çalışma ağacı temiz.
 - Yerel `pnpm lint`, `pnpm typecheck`, `pnpm test` ve `pnpm build` başarılı.
 - `pnpm audit` / lockfile supply-chain kontrolü başarılı; ESLint 10 uyumu sağlandı.
 - Bu Windows oturumunda pnpm global npm dizinine kurulu; `PATH` oturum içinde manuel ekleniyor.
@@ -61,16 +62,17 @@
 | ESLint peer/deprecation | `FIXED` | eslint 10.0.1, @eslint/js 10.0.1 |
 | npm audit / pnpm lock policy | `PASSED` | 0 vulnerability, lockfile policy passed |
 | SQL/RLS policy script | `NOT_RUN_IN_THIS_STEP` | M03 kodu SQL değiştirmedi; commit öncesi tekrar çalıştırılacak |
-| CI YAML parse | `PENDING` | Frontend job eklendikten sonra doğrulanacak |
-| Markdown lint | `PENDING` | README/AGENTS/state güncellemesinden sonra çalıştırılacak |
-| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
+| CI YAML parse | `PASSED` | js-yaml ile doğrulandı |
+| Markdown lint | `PASSED` | README, AGENTS, state, docs ve OpenCode komutları |
+| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
+| PR #18 CI | `PENDING` | Frontend + mevcut SQL/Supabase job’ları bekleniyor |
 | Supabase pgTAP runtime | `NOT_RUN` | Yerel Docker yok; CI’daki M02 job geçmiş durumda |
 | E2E login/capture | `NOT_RUN` | Yerel Supabase stack başlatılmadı |
 
 ## 5. Sıradaki atomik adımlar
 
-1. pnpm/frontend/CI/docs değişikliklerini commit et, branch’i push et ve PR aç.
-2. PR CI’ında yeni frontend job’ı ve mevcut SQL/Supabase job’larını doğrula; hataları düzelt.
+1. Bu state commit’inden sonra PR #18 CI’ını doğrula.
+2. Frontend job’ı ve mevcut SQL/Supabase job’larını incele; hataları düzelt.
 3. CI geçerse PR’ı merge et; Issue #17 kapanacak şekilde işaretle ve M04 Android AppFunctions/adapter planına geçiş için state güncelle.
 
 ## 6. Blokajlar ve dış bağımlılıklar
