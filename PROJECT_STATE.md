@@ -10,9 +10,9 @@
 - Aktif milestone: `M02`
 - Aktif branch: `chore/m02-supabase-runtime-tooling`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
-- Aktif PR: Henüz açılmadı; Supabase runtime tooling commit/push sonrası PR açılacak
+- Aktif PR: [#16 — ci: run Supabase pgTAP runtime tests](https://github.com/cgportakal/mindloom/pull/16)
 - M02 kod/test PR’ları: #9, #10, #11, #12, #13, #14 — `MERGED`
-- Son güncelleme: `2026-12-08 19:35 UTC`
+- Son güncelleme: `2026-12-08 19:42 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M02 test matrisi merge commit'i: `08c3558`
@@ -29,7 +29,10 @@
 - `package-lock.json` oluşturuldu ve `npm audit` 0 güvenlik açığı bildirdi.
 - `npm run verify:sql`, `npm run supabase:start/reset/test/stop` yardımcı scriptleri eklendi.
 - README içine iki bilgisayar için Supabase CLI/Docker kurulum ve pgTAP çalıştırma talimatları ekleniyor.
-- CI’a GitHub Actions Docker runner’ında `supabase db start`, `db reset` ve `test db` çalıştıran yeni job ekleniyor.
+- CI’a GitHub Actions Docker runner’ında `supabase db start`, `db reset` ve `test db` çalıştıran yeni job eklendi.
+- PR #16 açıldı; ilk runtime denemesi gerçek Supabase Postgres’inde pgvector operatörü hatası yakaladı.
+- `match_related_nodes` içindeki `<=>` operatörü `OPERATOR(public.<=>)` olarak şema niteleyicili hâle getirildi.
+- `scripts/verify_sql_policy.mjs` artık nitelenmemiş pgvector operatörlerini engelliyor.
 
 ## 3. Mevcut çalışma durumu
 
@@ -37,7 +40,8 @@
 - M02 kod düzeltmeleri ve test matrisi `main` üzerinde.
 - Bu branch, Supabase CLI sabitleme ve gerçek runtime CI kapısı eklemektedir.
 - Bu makinede Docker Desktop kurulu değil ve yönetici izni olmadığından yerel runtime testi yapılamıyor.
-- GitHub Actions Ubuntu runner Docker içerir; CI job’ı gerçek pgTAP testini çalıştıracak.
+- PR #16 açık; ilk runtime denemesinde pgvector operatör hatası bulundu ve düzeltildi.
+- Yeni commit ile `Supabase pgTAP runtime tests` job’ının tam geçmesi bekleniyor.
 - Supabase Cloud/CLI alternatifi gerekirse sonraki ortam kurulumunda değerlendirilebilir.
 - Fiziksel iPhone ve Apple Developer Program hesabı yok.
 - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektiriyor.
@@ -50,19 +54,20 @@
 | `main` CI | `PASSED` | M02 test matrisi sonrası dört iş başarılı |
 | Supabase CLI sürümü | `PASSED` | `npx supabase --version` → `3.5.0` |
 | npm install | `PASSED` | 9 paket kuruldu, `npm audit` 0 vulnerability |
-| SQL/RLS policy script | `PENDING_RECHECK` | Bu branch üzerinde tekrar çalıştırılacak |
-| CI YAML parse | `PENDING_RECHECK` | Workflow güncellemesinden sonra doğrulanacak |
-| Markdown lint | `PENDING_RECHECK` | README/AGENTS/state güncellemesinden sonra çalıştırılacak |
-| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
-| Supabase pgTAP runtime | `NOT_RUN` | Yerel Docker yok; CI job’ında çalışacak |
+| SQL/RLS policy script | `PASSED` | 20 tablo, 69 policy, 4 storage policy, 32 constraint ve pgvector operatör denetimi |
+| CI YAML parse | `PASSED` | js-yaml ile doğrulandı |
+| Markdown lint | `PASSED` | README, AGENTS, state, docs ve OpenCode komutları |
+| `verify-handoff.ps1` | `PASSED` | İlk tooling push’u sonrası doğrulandı |
+| PR #16 runtime denemesi | `FAILED_THEN_FIXED` | Nitelenmemiş `<=>` operatörü bulundu; düzeltme push’lanacak |
+| Supabase pgTAP runtime | `RETRY_PENDING` | Yeni commit ile CI tekrar çalışacak |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Native test | `NOT_APPLICABLE` | Mobil uygulama yok |
 
 ## 5. Sıradaki atomik adımlar
 
-1. Supabase runtime tooling değişikliklerini doğrula, commit et ve `chore/m02-supabase-runtime-tooling` branch’ini push’la.
-2. PR aç ve GitHub Actions’ın `Supabase pgTAP runtime tests` job’ının gerçek Docker ortamında geçmesini bekle.
+1. pgvector operatör düzeltmesini commit et, push’la ve PR #16 CI’ını yeniden tetikle.
+2. `Supabase pgTAP runtime tests` job’ının gerçek Docker ortamında geçmesini bekle.
 3. CI runtime testi geçerse Issue #6’nın M02 kabulünü tamamla; yerel Docker Desktop kurulumunu yönetici onayıyla ayrı bir ortam adımı olarak planla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
