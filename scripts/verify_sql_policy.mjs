@@ -281,6 +281,18 @@ for (const policy of finalPolicies.values()) {
   }
 }
 
+for (const policy of finalPolicies.values()) {
+  if (policy.tableName === 'external_identities' && /for\s+update\b/i.test(policy.statement)) {
+    fail('schema', 'public.external_identities must not expose an UPDATE policy to authenticated.');
+  }
+  if (
+    policy.tableName === 'external_identity_link_challenges' &&
+    /for\s+(?:insert|update|delete)\b/i.test(policy.statement)
+  ) {
+    fail('schema', 'public.external_identity_link_challenges must remain server-writable only.');
+  }
+}
+
 const requiredSecurityGrantPatterns = [
   {
     pattern: /revoke\s+insert\s+on\s+public\.workspaces\s+from\s+authenticated/i,
@@ -322,6 +334,25 @@ const requiredSecurityGrantPatterns = [
   {
     pattern: /revoke\s+update\s*,\s*delete\s+on\s+public\.timeline_entries\s+from\s+authenticated/i,
     description: 'timeline_entries must be append-only for authenticated',
+  },
+  {
+    pattern: /revoke\s+insert\s*,\s*update\s+on\s+public\.external_identities\s+from\s+authenticated/i,
+    description: 'authenticated must not verify or mutate external identities directly',
+  },
+  {
+    pattern:
+      /grant\s+insert\s*\(\s*workspace_id[\s\S]*?external_username\s*\)\s+on\s+public\.external_identities\s+to\s+authenticated/i,
+    description: 'external identity inserts must exclude verification columns',
+  },
+  {
+    pattern:
+      /revoke\s+all\s+on\s+public\.external_identity_link_challenges\s+from\s+public\s*,\s*anon\s*,\s*authenticated/i,
+    description: 'linking challenges must not be client-writable',
+  },
+  {
+    pattern:
+      /grant\s+select\s*\(\s*id[\s\S]*?created_at\s*\)\s+on\s+public\.external_identity_link_challenges\s+to\s+authenticated/i,
+    description: 'linking challenge reads must exclude challenge_code_hash',
   },
 ];
 for (const requirement of requiredSecurityGrantPatterns) {
