@@ -11,11 +11,13 @@
 - Aktif branch: `main`
 - Aktif issue: [#19 — M04: Mobile offline capture and sync foundation](https://github.com/cgportakal/mindloom/issues/19)
 - Son tamamlanan: **M03 + M03 audit hardening**
-- Son `main` commit'i: `401578b`
+- Son doğrulanmış kod commit'i: `36ab135`
 - `main` CI: `PASSED`
-- Handoff etiketi: `handoff/m04-ready`
+- Handoff etiketleri:
+  - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
+  - `handoff/m04-ready-final` → bu state güncellemesini de içeren son commit
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
-- Son güncelleme: `2026-12-08 21:20 UTC`
+- Son güncelleme: `2026-12-08 21:38 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -53,6 +55,7 @@
 ## 3. Mevcut çalışma durumu
 
 - `main` temiz ve tüm M03 değişikliklerini içeriyor.
+- Bu dosyanın son güncellemesi yalnızca devir state’i içindir; son doğrulanmış kod commit’i `36ab135`’tir.
 - Uzak depoda (remote) yalnızca `main` dalı var; açık PR yok.
 - Açık Issue yalnızca M04 (#19).
 - Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
