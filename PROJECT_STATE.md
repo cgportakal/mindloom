@@ -6,7 +6,7 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_REVIEW`
+- Durum: `READY_TO_MERGE`
 - Aktif milestone: `M03`
 - Aktif branch: `feat/m03-monorepo-web-capture`
 - Aktif issue: [#17 — M03: Monorepo scaffold and first web capture slice](https://github.com/cgportakal/mindloom/issues/17)
@@ -15,7 +15,7 @@
   - PR [#16](https://github.com/cgportakal/mindloom/pull/16) — `MERGED`
   - Issue [#6](https://github.com/cgportakal/mindloom/issues/6) — `CLOSED`
   - `main` merge commit'i: `233c0e4`
-- Son güncelleme: `2026-12-08 20:42 UTC`
+- Son güncelleme: `2026-12-08 20:47 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -42,6 +42,7 @@
 
 - M03 ilk kesiti dört commit ile pushlandı ve PR #18 açıldı.
 - Feature branch local ve remote ile eşit, çalışma ağacı temiz.
+- PR #18 üzerindeki altı CI kapının tamamı geçti: frontend, markdown, SQL/RLS, secret scan, whitespace ve Supabase pgTAP.
 - Yerel `pnpm lint`, `pnpm typecheck`, `pnpm test` ve `pnpm build` başarılı.
 - `pnpm audit` / lockfile supply-chain kontrolü başarılı; ESLint 10 uyumu sağlandı.
 - Bu Windows oturumunda pnpm global npm dizinine kurulu; `PATH` oturum içinde manuel ekleniyor.
@@ -65,15 +66,15 @@
 | CI YAML parse | `PASSED` | js-yaml ile doğrulandı |
 | Markdown lint | `PASSED` | README, AGENTS, state, docs ve OpenCode komutları |
 | `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
-| PR #18 CI | `PENDING` | Frontend + mevcut SQL/Supabase job’ları bekleniyor |
+| PR #18 CI | `PASSED` | Frontend, markdown, SQL/RLS, secret scan, whitespace ve Supabase pgTAP geçti |
 | Supabase pgTAP runtime | `NOT_RUN` | Yerel Docker yok; CI’daki M02 job geçmiş durumda |
 | E2E login/capture | `NOT_RUN` | Yerel Supabase stack başlatılmadı |
 
 ## 5. Sıradaki atomik adımlar
 
-1. Bu state commit’inden sonra PR #18 CI’ını doğrula.
-2. Frontend job’ı ve mevcut SQL/Supabase job’larını incele; hataları düzelt.
-3. CI geçerse PR’ı merge et; Issue #17 kapanacak şekilde işaretle ve M04 Android AppFunctions/adapter planına geçiş için state güncelle.
+1. Bu state commit’inden sonra PR #18’in son CI çalışmasını doğrula.
+2. Tüm CI kapıları yeşil kalırsa PR’ı squash merge et; Issue #17 kapanmalı.
+3. `main` branch’ine geçip `git pull --ff-only` uygula; ardından M04 Android AppFunctions/adapter planı için state güncelle.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
