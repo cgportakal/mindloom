@@ -2,18 +2,29 @@
   "name": "mindloom-workspace",
   "version": "0.1.0",
   "private": true,
-  "description": "MindLoom (ZihinOS) development workspace tooling. Application packages will be added under apps/ and packages/ in later milestones.",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
     "verify:sql": "node scripts/verify_sql_policy.mjs",
-    "supabase:start": "supabase start",
-    "supabase:reset": "supabase db reset",
-    "supabase:test": "supabase test db",
-    "supabase:stop": "supabase stop"
+    "supabase:start": "pnpm exec supabase start",
+    "supabase:reset": "pnpm exec supabase db reset",
+    "supabase:test": "pnpm exec supabase test db",
+    "supabase:stop": "pnpm exec supabase stop"
   },
   "devDependencies": {
-    "supabase": "3.5.0"
+    "@eslint/js": "10.0.1",
+    "eslint": "10.0.1",
+    "globals": "17.15.0",
+    "supabase": "3.5.0",
+    "turbo": "2.11.14",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
   }
 }
