@@ -48,6 +48,39 @@ jobs:
       - name: Verify SQL security policy
         run: node scripts/verify_sql_policy.mjs
 
+  supabase-tests:
+    name: Supabase pgTAP runtime tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install pinned Supabase CLI
+        run: npm ci
+
+      - name: Start local Supabase Postgres
+        run: npx supabase db start
+
+      - name: Apply all migrations from a clean database
+        run: npx supabase db reset
+
+      - name: Run pgTAP database tests
+        run: npx supabase test db
+
+      - name: Run schema smoke check
+        run: npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql
+
+      - name: Stop local Supabase Postgres
+        if: always()
+        run: npx supabase stop --no-backup
+
   whitespace:
     name: Whitespace and conflict markers
     runs-on: ubuntu-latest

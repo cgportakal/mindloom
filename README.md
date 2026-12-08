@@ -94,7 +94,7 @@ Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü
 | **03** | [`docs/03-fonksiyonel-ve-teknik-gereksinimler.md`](./docs/03-fonksiyonel-ve-teknik-gereksinimler.md) | Modül bazlı fonksiyonel gereksinimler (`FR-*`), performans/güvenlik kriterleri (`NFR-*`) ve API matrisi. |
 | **04** | [`docs/04-yapay-zeka-ajan-ve-arastirma-mimarisi.md`](./docs/04-yapay-zeka-ajan-ve-arastirma-mimarisi.md) | İki katmanlı YZ orkestrasyonu, 6 uzman ajan kurgusu, sistem promptları, Zod şemaları ve BYOK. |
 | **05** | [`docs/05-veritabani-ve-versiyonlama-mimarisi.md`](./docs/05-veritabani-ve-versiyonlama-mimarisi.md) | Git-DAG versiyonlama ve senaryo dallanması (branching), ER diyagramı, `pgvector` ve RLS tasarımı. |
-| **SQL** | [`supabase/migrations/`](./supabase/migrations/) | İlk günden canlıya hazır 6 sıralı PostgreSQL migration dosyası ve [`rls_and_schema_smoke_test.sql`](./supabase/tests/rls_and_schema_smoke_test.sql). |
+| **SQL** | [`supabase/migrations/`](./supabase/migrations/) | Sıralı PostgreSQL migration dosyaları; pgTAP matrisi [`m02_rls_role_matrix_test.sql`](./supabase/tests/m02_rls_role_matrix_test.sql), smoke doğrulaması [`rls_and_schema_smoke_test.sql`](./supabase/checks/rls_and_schema_smoke_test.sql) içinde tutulur. |
 | **06** | [`docs/06-hizli-prototipleme-sureci.md`](./docs/06-hizli-prototipleme-sureci.md) | İlk günden online çalışacak 14 günlük / 4 fazlı Hızlı Prototipleme uygulama planı. |
 | **07** | [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) | Uzman SDLC süreçleri, CI/CD, YZ Eval testleri ve **Antigravity / OpenCode Sprint Prompt Rehberi**. |
 | **08** | [`docs/08-mobil-asistan-yakalama-mimarisi.md`](./docs/08-mobil-asistan-yakalama-mimarisi.md) | Siri/App Intents ve Gemini/AppFunctions ile offline-first, idempotent sesli asistan yakalama mimarisi. |
@@ -119,21 +119,27 @@ Bu proje iki Windows makinesi arasında yalnızca **GitHub üzerinden** taşın�
 
 ### 1. Temel araçlar
 
-Henüz uygulama kodu ve bağımlılık manifestosu olmadığı için şu an zorunlu araçlar sınırlıdır:
+Zorunlu araçlar:
 
 - Git (Windows için [Git for Windows](https://git-scm.com/download/win))
 - GitHub CLI (`gh`) ve `cgportakal` hesabına giriş:
   ```powershell
   gh auth login
   ```
-- Node.js 22 LTS veya üzeri (Markdown lint ve SQL policy denetimi için)
+- Node.js 22 LTS veya üzeri
+- **Supabase CLI 3.5.0** — sürüm `package.json` içinde sabitlenmiştir:
+  ```powershell
+  npm ci
+  npx supabase --version
+  ```
+- Gerçek pgTAP testleri için **Docker Desktop** veya Docker uyumlu bir container runtime.
+  - Windows’ta Docker Desktop kurulumu yönetici onayı ister.
+  - CI, GitHub Actions’ın hazır Docker runner’ında bağımsız olarak çalışır; yerel Docker kurulu olmasa da PR’lar test edilir.
 
 Sonraki milestone’larda eklenecek uygulama altyapısı için ayrıca gerekecek:
 
 - pnpm
 - Turborepo
-- Docker Desktop
-- Supabase CLI
 - Android Studio/SDK
 - EAS CLI (iOS bulut build’leri için)
 
@@ -142,6 +148,7 @@ Sonraki milestone’larda eklenecek uygulama altyapısı için ayrıca gerekecek
 ```powershell
 git clone https://github.com/cgportakal/mindloom.git
 cd mindloom
+npm ci
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1
 ```
 
@@ -165,7 +172,29 @@ npx --yes markdownlint-cli@0.50.1 --config .markdownlint.json README.md AGENTS.m
 
 Uygulama kodu eklenmeden önce veritabanını canlıya basma. Mevcut SQL şeması güvenlik düzeltmeleri tamamlanana kadar yalnızca yerel/staging doğrulama için kullanılır.
 
-### 5. Oturum sonu / bilgisayar değişimi
+### 5. Supabase pgTAP testlerini çalıştırma
+
+Docker çalışır durumdaysa:
+
+```powershell
+npx supabase db start
+npx supabase db reset
+npx supabase test db
+npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql
+npx supabase stop --no-backup
+```
+
+Bu komutlar:
+
+1. 🟢 Yerel Supabase Postgres’i başlatır,
+2. 🔄 Tüm migration’ları temiz veritabanına uygular,
+3. 🧪 `supabase/tests` altındaki **pgTAP** testlerini çalıştırır,
+4. 🧭 `supabase/checks` altındaki smoke doğrulamalarını ayrıca çalıştırır,
+5. 🧹 Test sonrası yerel stack’i temizler.
+
+CI aynı akışı **GitHub Actions’ın Docker runner’ında** otomatik çalıştırır. Yerel Docker henüz kurulu değilse PR açıldığında CI sonucu runtime kabulünü sağlar.
+
+### 6. Oturum sonu / bilgisayar değişimi
 
 1. Gerekli testleri çalıştır ve sonuçları `PROJECT_STATE.md` içine doğru biçimde yaz.
 2. Feature branch’ini commit’le ve push’la.

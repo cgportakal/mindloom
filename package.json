@@ -1,0 +1,19 @@
+{
+  "name": "mindloom-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MindLoom (ZihinOS) development workspace tooling. Application packages will be added under apps/ and packages/ in later milestones.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "verify:sql": "node scripts/verify_sql_policy.mjs",
+    "supabase:start": "supabase start",
+    "supabase:reset": "supabase db reset",
+    "supabase:test": "supabase test db",
+    "supabase:stop": "supabase stop"
+  },
+  "devDependencies": {
+    "supabase": "3.5.0"
+  }
+}
