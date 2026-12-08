@@ -127,28 +127,38 @@ Zorunlu araçlar:
   gh auth login
   ```
 - Node.js 22 LTS veya üzeri
-- **Supabase CLI 3.5.0** — sürüm `package.json` içinde sabitlenmiştir:
+- **pnpm 12.26.0** — `package.json` içindeki `packageManager` alanıyla sabitlenmiştir:
   ```powershell
-  npm ci
-  npx supabase --version
+  corepack enable
+  corepack prepare pnpm@12.26.0 --activate
+  pnpm --version
+  ```
+  Corepack yoksa:
+  ```powershell
+  npm install --global pnpm@12.26.0
+  ```
+- **Supabase CLI 3.5.0** — pnpm dev dependency olarak sabitlenmiştir:
+  ```powershell
+  pnpm exec supabase --version
   ```
 - Gerçek pgTAP testleri için **Docker Desktop** veya Docker uyumlu bir container runtime.
   - Windows’ta Docker Desktop kurulumu yönetici onayı ister.
   - CI, GitHub Actions’ın hazır Docker runner’ında bağımsız olarak çalışır; yerel Docker kurulu olmasa da PR’lar test edilir.
 
-Sonraki milestone’larda eklenecek uygulama altyapısı için ayrıca gerekecek:
+Sonraki milestone’larda eklenecek yerel mobil altyapı için ayrıca gerekecek:
 
-- pnpm
-- Turborepo
 - Android Studio/SDK
 - EAS CLI (iOS bulut build’leri için)
+
+> 💡 **Windows notu:** pnpm global npm dizinine kurulduysa ve `pnpm` komutu bulunamıyorsa oturum `PATH`’ine şunu ekleyin:
+> `C:\Users\<kullanıcı>\AppData\Roaming\npm`
 
 ### 2. Depoyu indir ve devri doğrula
 
 ```powershell
 git clone https://github.com/cgportakal/mindloom.git
 cd mindloom
-npm ci
+pnpm install --frozen-lockfile
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1
 ```
 
@@ -166,7 +176,10 @@ Aşağıdaki dosyalar her oturumda sırayla okunmalıdır:
 ### 4. Kodlamaya başlamadan önce doğrulama
 
 ```powershell
-node scripts/verify_sql_policy.mjs
+pnpm verify:sql
+pnpm lint
+pnpm typecheck
+pnpm test
 npx --yes markdownlint-cli@0.50.1 --config .markdownlint.json README.md AGENTS.md CLAUDE.md PROJECT_STATE.md docs/*.md .opencode/commands/*.md
 ```
 
@@ -177,11 +190,11 @@ Uygulama kodu eklenmeden önce veritabanını canlıya basma. Mevcut SQL şemas�
 Docker çalışır durumdaysa:
 
 ```powershell
-npx supabase db start
-npx supabase db reset
-npx supabase test db
-npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql
-npx supabase stop --no-backup
+pnpm supabase:start
+pnpm supabase:reset
+pnpm supabase:test
+pnpm exec supabase test db supabase/checks/rls_and_schema_smoke_test.sql
+pnpm supabase:stop
 ```
 
 Bu komutlar:
