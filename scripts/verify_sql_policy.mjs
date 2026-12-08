@@ -81,6 +81,24 @@ for (const file of sqlFiles) {
   }
 }
 
+// Replay storage.objects policies separately because their schema is storage,
+// not public. Final policies must use MindLoom's node/user-aware helpers.
+const finalStoragePolicies = new Map();
+const dropStoragePolicyPattern = /drop\s+policy\s+(?:if\s+exists\s+)?(?:"([^"]+)"|([a-z_][a-z0-9_]*))\s+on\s+storage\.objects/gi;
+const createStoragePolicyPattern = /create\s+policy\s+(?:"([^"]+)"|([a-z_][a-z0-9_]*))\s+on\s+storage\.objects([\s\S]*?);/gi;
+
+for (const file of sqlFiles) {
+  const text = fs.readFileSync(file, 'utf8');
+
+  for (const match of text.matchAll(dropStoragePolicyPattern)) {
+    finalStoragePolicies.delete((match[1] ?? match[2]).toLowerCase());
+  }
+
+  for (const match of text.matchAll(createStoragePolicyPattern)) {
+    finalStoragePolicies.set((match[1] ?? match[2]).toLowerCase(), match[0]);
+  }
+}
+
 // 1. Public tables must have RLS enabled and at least one policy.
 const tablePattern = /create\s+table\s+(?:if\s+not\s+exists\s+)?public\.([a-z_][a-z0-9_]*)/gi;
 const tableNames = new Set();
@@ -201,6 +219,32 @@ for (const policy of finalPolicies.values()) {
 }
 checks.push(`Checked ${policyCount} policies for UPDATE safety and role targeting.`);
 checks.push(`Checked Vault parent access on ${vaultChildPolicyCount} child-table policies.`);
+
+// 3.1 Storage policies must use node/user-aware authorization helpers.
+for (const [policyName, statement] of finalStoragePolicies.entries()) {
+  if (!/\bto\s+(?:authenticated|anon)\b/i.test(statement)) {
+    fail('storage', `Policy ${policyName} on storage.objects must use TO authenticated or TO anon.`);
+  }
+
+  if (/for\s+select\b/i.test(statement)) {
+    if (
+      !statement.includes('can_read_storage_capture') &&
+      !statement.includes('can_read_storage_export')
+    ) {
+      fail('storage', `SELECT policy ${policyName} on storage.objects must use node/user-aware read helpers.`);
+    }
+  }
+
+  if (/for\s+(?:insert|update|delete)\b/i.test(statement)) {
+    if (
+      !statement.includes('can_write_storage_capture') &&
+      !statement.includes('can_write_storage_export')
+    ) {
+      fail('storage', `Write policy ${policyName} on storage.objects must use node/user-aware write helpers.`);
+    }
+  }
+}
+checks.push(`Checked ${finalStoragePolicies.size} final storage.objects policies.`);
 
 // 4. Public views must use security_invoker = true.
 const viewPattern = /create\s+(?:or\s+replace\s+)?view\s+public\.([a-z_][a-z0-9_]*)\b/gi;
