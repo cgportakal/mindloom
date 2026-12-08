@@ -216,3 +216,28 @@ Model, token, maliyet, durum, sonuç ve hata alanları server-only’dır. `prov
 - `timeline_entries`
 
 tablolarında `authenticated` için `UPDATE` ve `DELETE` yoktur. Rollback ve doküman sentezi, geçmiş kaydı değiştirmek yerine yeni bir versiyon/timeline kaydı üretir. Bu, Git-benzeri “geçmiş asla silinmez” sözleşmesinin veritabanı seviyesindeki ilk uygulamasıdır. Daha ileri bir adımda DAL (data access layer) tarafında transactional command fonksiyonları ve pgTAP testleri eklenecektir.
+
+### 6.4. Cross-Reference Bütünlük Ağı (M02)
+
+RLS “bu satırı görebilir misin?” sorusunu yanıtlar; referans bütünlüğü ise “bu satır gerçekten aynı işaret ettiği kayda mı bağlı?” sorusunu yanıtlar. MindLoom’da ikisi birlikte zorunludur.
+
+Composite referans hedefleri:
+
+- `mind_nodes (id, workspace_id)`
+- `node_branches (id, node_id, workspace_id)`
+- `node_versions (id, node_id, workspace_id)`
+- `node_versions (id, node_id, workspace_id, branch_id)`
+- `timeline_entries (id, node_id, workspace_id)`
+- `media_items (node_id, workspace_id)`
+
+Bu hedefler üzerinden:
+
+1. Bir branch, yalnızca aynı workspace’teki aynı `mind_node`a bağlanabilir.
+2. Bir versiyon, yalnızca aynı node ve workspace’teki branch’e bağlanabilir.
+3. Bir branch’in `head_version_id` alanı yalnızca kendi branch’indeki bir versiyonu gösterebilir.
+4. `mind_nodes.active_branch_id` yalnızca aynı node’un branch’ini gösterebilir.
+5. Timeline, attachment, embedding, node link, AI oturumu/analizi, medya, highlight, görev, hatırlatıcı ve webhook sonuç kayıtları workspace/node/branch/version ilişkilerinde aynı kayıt ailesine bağlanabilir.
+6. `media_highlights.linked_idea_node_id` bağlanan fikir node’u ile aynı workspace’te olmak zorundadır.
+7. `node_links.source_node_id` ve `target_node_id` bağlantı satırı ile aynı workspace’te olmak zorundadır.
+
+`scripts/verify_sql_policy.mjs` final constraint setinde bu 32 bütünlük kısıtının varlığını doğrular.

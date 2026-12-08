@@ -99,6 +99,27 @@ for (const file of sqlFiles) {
   }
 }
 
+// Replay table constraints so later migrations can safely replace an earlier
+// constraint. The verifier checks the final constraint set, not old history.
+const finalConstraints = new Map();
+const dropConstraintPattern = /alter\s+table\s+public\.([a-z_][a-z0-9_]*)\s+drop\s+constraint\s+(?:if\s+exists\s+)?([a-z_][a-z0-9_]*)/gi;
+const addConstraintPattern = /alter\s+table\s+public\.([a-z_][a-z0-9_]*)\s+add\s+constraint\s+([a-z_][a-z0-9_]*)\s+([\s\S]*?);/gi;
+
+for (const file of sqlFiles) {
+  const text = fs.readFileSync(file, 'utf8');
+
+  for (const match of text.matchAll(dropConstraintPattern)) {
+    finalConstraints.delete(match[2].toLowerCase());
+  }
+
+  for (const match of text.matchAll(addConstraintPattern)) {
+    finalConstraints.set(match[2].toLowerCase(), {
+      tableName: match[1].toLowerCase(),
+      statement: match[0],
+    });
+  }
+}
+
 // 1. Public tables must have RLS enabled and at least one policy.
 const tablePattern = /create\s+table\s+(?:if\s+not\s+exists\s+)?public\.([a-z_][a-z0-9_]*)/gi;
 const tableNames = new Set();
@@ -309,6 +330,48 @@ for (const requirement of requiredSecurityGrantPatterns) {
   }
 }
 checks.push('Checked append-only history and server-only entitlement protections.');
+
+// 3.3 Cross-reference integrity constraints must remain in the final schema.
+const requiredCrossReferenceConstraints = new Set([
+  'mind_nodes_id_workspace_key',
+  'node_branches_id_node_workspace_key',
+  'node_versions_id_node_workspace_key',
+  'node_versions_id_node_workspace_branch_key',
+  'timeline_entries_id_node_workspace_key',
+  'media_items_node_workspace_key',
+  'node_branches_node_workspace_fkey',
+  'node_branches_forked_version_node_workspace_fkey',
+  'node_branches_head_version_branch_fkey',
+  'mind_nodes_active_branch_node_workspace_fkey',
+  'node_versions_node_workspace_fkey',
+  'node_versions_branch_node_workspace_fkey',
+  'node_versions_parent_node_workspace_fkey',
+  'timeline_entries_node_workspace_fkey',
+  'timeline_entries_branch_node_workspace_fkey',
+  'timeline_entries_synthesized_version_node_workspace_fkey',
+  'attachments_node_workspace_fkey',
+  'attachments_timeline_node_workspace_fkey',
+  'node_embeddings_node_workspace_fkey',
+  'node_links_source_node_workspace_fkey',
+  'node_links_target_node_workspace_fkey',
+  'ai_sessions_node_workspace_fkey',
+  'ai_sessions_branch_node_workspace_fkey',
+  'ai_analyses_node_workspace_fkey',
+  'ai_analyses_branch_node_workspace_fkey',
+  'media_items_node_workspace_fkey',
+  'media_highlights_media_node_workspace_fkey',
+  'media_highlights_linked_idea_workspace_fkey',
+  'project_tasks_node_workspace_fkey',
+  'project_tasks_branch_node_workspace_fkey',
+  'reminders_node_workspace_fkey',
+  'capture_inbox_resulting_node_workspace_fkey',
+]);
+for (const constraintName of requiredCrossReferenceConstraints) {
+  if (!finalConstraints.has(constraintName)) {
+    fail('schema', `Missing final cross-reference integrity constraint: ${constraintName}.`);
+  }
+}
+checks.push(`Checked ${requiredCrossReferenceConstraints.size} cross-reference integrity constraints.`);
 
 // 4. Public views must use security_invoker = true.
 const viewPattern = /create\s+(?:or\s+replace\s+)?view\s+public\.([a-z_][a-z0-9_]*)\b/gi;
