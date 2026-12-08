@@ -73,10 +73,10 @@ mindloom/
 - **Tip Güvenliği:** TypeScript `any` kullanımı yasaktır. Veritabanı şeması değiştiğinde `supabase gen types typescript` ile `packages/db` tipleri güncellenmelidir.
 - **Hata Yönetimi:** Mobil yakalama akışında ağ hatası olursa veri asla kaybedilmemeli; önce yerel `expo-sqlite` kuyruğuna yazılıp bağlantı geldiğinde arka planda senkronize edilmelidir.
 - **Değişiklik Sonrası Zorunlu Kontroller:**
-  1. `pnpm turbo run typecheck lint test` hatasız geçmelidir (uygulama kodu mevcut olduğunda).
+  1. `pnpm lint`, `pnpm typecheck`, `pnpm test` ve varsa `pnpm build` hatasız geçmelidir.
   2. `node scripts/verify_sql_policy.mjs` her SQL/migration değişikliğinde hatasız geçmelidir.
-  3. Docker/Supabase runtime mevcutsa `npx supabase db reset` ve `npx supabase test db` çalıştırılmalıdır. Runtime yoksa bu durum `PROJECT_STATE.md` içinde açıkça `NOT_RUN` olarak işaretlenmeli ve CI’daki Supabase pgTAP job’ı beklenmelidir.
-  4. Veritabanı değişikliği yapıldıysa `npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql` senaryosu da doğrulanmalıdır.
+  3. Docker/Supabase runtime mevcutsa `pnpm supabase:reset` ve `pnpm supabase:test` çalıştırılmalıdır. Runtime yoksa bu durum `PROJECT_STATE.md` içinde açıkça `NOT_RUN` olarak işaretlenmeli ve CI’daki Supabase pgTAP job’ı beklenmelidir.
+  4. Veritabanı değişikliği yapıldıysa `pnpm exec supabase test db supabase/checks/rls_and_schema_smoke_test.sql` senaryosu da doğrulanmalıdır.
   5. Markdown değişikliklerinde `npx markdownlint-cli` kontrolü hatasız geçmelidir.
   6. Detaylı mimari kararlar için her zaman `docs/01` - `docs/08` arasındaki ilgili dokümana başvur.
 

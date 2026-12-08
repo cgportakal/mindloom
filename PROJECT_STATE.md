@@ -7,86 +7,81 @@
 ## 1. Aktif durum
 
 - Durum: `READY_TO_MERGE`
-- Aktif milestone: `M02`
-- Aktif branch: `chore/m02-supabase-runtime-tooling`
-- Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
-- Aktif PR: [#16 — ci: run Supabase pgTAP runtime tests](https://github.com/cgportakal/mindloom/pull/16)
-- M02 kod/test PR’ları: #9, #10, #11, #12, #13, #14 — `MERGED`
-- Son güncelleme: `2026-12-08 19:55 UTC`
+- Aktif milestone: `M03`
+- Aktif branch: `feat/m03-monorepo-web-capture`
+- Aktif issue: [#17 — M03: Monorepo scaffold and first web capture slice](https://github.com/cgportakal/mindloom/issues/17)
+- Aktif PR: [#18 — feat: add M03 monorepo and web capture slice](https://github.com/cgportakal/mindloom/pull/18)
+- M02 kapanışı:
+  - PR [#16](https://github.com/cgportakal/mindloom/pull/16) — `MERGED`
+  - Issue [#6](https://github.com/cgportakal/mindloom/issues/6) — `CLOSED`
+  - `main` merge commit'i: `233c0e4`
+- Son güncelleme: `2026-12-08 20:47 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
-- M02 test matrisi merge commit'i: `08c3558`
 
 ## 2. Bu oturumda tamamlananlar
 
-- Diğer bilgisayardan gelen değişiklik kontrol edildi: M02 başlangıcında `main`/`origin/main` eşitti ve açık PR yoktu.
-- M02 Adım 1–5 tamamlandı ve PR #9–#13 merge edildi.
-- 53 assertion’lık M02 pgTAP rol/Storage matrisi PR #14 ile merge edildi.
-- Kullanıcı, iki bilgisayara da Supabase runtime araçlarını kurma ve gerektiğinde Supabase Cloud/CI kullanma kararını onayladı.
-- Bu Windows oturumunda yönetici izni olmadığı için Docker Desktop sessiz kurulumu yapılamadı.
-- Supabase CLI güncel sürümü doğrulandı: `3.5.0`.
-- Supabase CLI proje bağımlılığı olarak `package.json` içine sabitlendi.
-- `package-lock.json` oluşturuldu ve `npm audit` 0 güvenlik açığı bildirdi.
-- `npm run verify:sql`, `npm run supabase:start/reset/test/stop` yardımcı scriptleri eklendi.
-- README içine iki bilgisayar için Supabase CLI/Docker kurulum ve pgTAP çalıştırma talimatları ekleniyor.
-- CI’a GitHub Actions Docker runner’ında `supabase db start`, `db reset` ve `test db` çalıştıran yeni job eklendi.
-- PR #16 açıldı; ilk runtime denemesi gerçek Supabase Postgres’inde pgvector operatörü hatası yakaladı.
-- `match_related_nodes` içindeki `<=>` operatörü `OPERATOR(public.<=>)` olarak şema niteleyicili hâle getirildi.
-- `scripts/verify_sql_policy.mjs` artık nitelenmemiş pgvector operatörlerini engelliyor.
-- İkinci runtime denemesinde `m02_rls_role_matrix_test.sql` **53/53 pgTAP assertion** ile geçti.
-- Eski smoke testi pgTAP olmayan bir ad-hoc SQL olduğu için `supabase/checks/` dizinine taşındı.
-- `supabase/tests/` artık yalnızca gerçek pgTAP dosyalarını içeriyor.
-- CI hem pgTAP matrisini hem `supabase db query --file` ile smoke doğrulamasını çalıştıracak.
-- `supabase db query --file` çok komutlu smoke dosyasını prepared statement olarak gönderdiği için üçüncü denemede başarısız oldu.
-- Smoke doğrulaması pgTAP uyumlu hâle getirildi; artık `npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql` ile çalışacak.
-- Statik denetleyici smoke dosyasının `plan(1)`, `ok(...)`, `finish()` ve `ROLLBACK` yapılarını doğruluyor.
-- PR #16 üzerinde `Supabase pgTAP runtime tests` job’ı geçti; M02 matrisi ve smoke pgTAP gerçek Docker/Supabase ortamında doğrulandı.
+- M02 kapanışı doğrulandı: `main` ve `origin/main` eşit, son `main` CI başarılı.
+- M03 Issue #17 açıldı ve `feat/m03-monorepo-web-capture` branch’i oluşturuldu.
+- Kullanıcı kararı: M03 ilk dikey kesiti **Web + auth + metin yakalama** olacak.
+- pnpm 12.26.0 ve Turborepo 2.11.14 tabanlı workspace kuruldu.
+- `package-lock.json` kaldırıldı; `pnpm-lock.yaml` tek lockfile oldu.
+- `apps/web`, `apps/mobile`, `packages/shared`, `packages/db`, `packages/ai` ve `packages/ui-tokens` iskeletleri eklendi.
+- Ortak Zod capture şeması ve TR/EN mesaj dosyaları eklendi.
+- Next.js 16.5.1 web uygulaması eklendi.
+- Supabase Auth magic link akışı ve `/auth/callback` rotası eklendi.
+- Kullanıcı girişi sonrası `workspaces` bootstrap doğrulaması eklendi.
+- `Ctrl/Cmd+K` hızlı yakalama paneli eklendi.
+- `/api/capture` endpoint’i `mind_nodes` ve `timeline_entries` yazıyor.
+- Aynı `client_mutation_id` için idempotent node insert ve timeline tekrar kontrolü eklendi.
+- Expo Router mobil iskeleti eklendi; offline capture sonraki PR’a bırakıldı.
+- CI’ya pnpm tabanlı frontend lint/typecheck/build job’u eklendi.
+- README, AGENTS ve CI komutları pnpm’e göre güncellendi.
 
 ## 3. Mevcut çalışma durumu
 
-- Uygulama kodu henüz yok; M02 yalnızca veritabanı güvenliği ve test altyapısıdır.
-- M02 kod düzeltmeleri ve test matrisi `main` üzerinde.
-- Bu branch, Supabase CLI sabitleme ve gerçek runtime CI kapısı eklemektedir.
-- Bu makinede Docker Desktop kurulu değil ve yönetici izni olmadığından yerel runtime testi yapılamıyor.
-- PR #16 açık; M02 pgTAP matrisi gerçek Supabase Postgres’inde 53/53 geçti.
-- PR #16 açık ve tüm CI işleri geçti; runtime kabulü tamamlandı.
-- Supabase Cloud/CLI alternatifi gerekirse sonraki ortam kurulumunda değerlendirilebilir.
-- Fiziksel iPhone ve Apple Developer Program hesabı yok.
-- Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektiriyor.
+- M03 ilk kesiti dört commit ile pushlandı ve PR #18 açıldı.
+- Feature branch local ve remote ile eşit, çalışma ağacı temiz.
+- PR #18 üzerindeki altı CI kapının tamamı geçti: frontend, markdown, SQL/RLS, secret scan, whitespace ve Supabase pgTAP.
+- Yerel `pnpm lint`, `pnpm typecheck`, `pnpm test` ve `pnpm build` başarılı.
+- `pnpm audit` / lockfile supply-chain kontrolü başarılı; ESLint 10 uyumu sağlandı.
+- Bu Windows oturumunda pnpm global npm dizinine kurulu; `PATH` oturum içinde manuel ekleniyor.
+- Docker Desktop hâlâ kurulu değil; yerel Supabase runtime testi yapılmadı.
+- CI Supabase pgTAP job’ı Runnable ve M02’de geçmiş durumda.
+- Geliştirme sunucusu henüz başlatılmadı; gerçek magic link e2e testi yapılmadı.
+- Sesli asistan, STT/OCR ve AI orkestrasyonu bu milestone’ın dışında.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| PR #9–#14 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
-| `main` CI | `PASSED` | M02 test matrisi sonrası dört iş başarılı |
-| Supabase CLI sürümü | `PASSED` | `npx supabase --version` → `3.5.0` |
-| npm install | `PASSED` | 9 paket kuruldu, `npm audit` 0 vulnerability |
-| SQL/RLS policy script | `PASSED` | 20 tablo, 69 policy, 4 storage policy, 32 constraint ve pgvector operatör denetimi |
+| `pnpm install --frozen-lockfile` | `PASSED` | 627 paket, pnpm 12.26.0 |
+| `pnpm lint` | `PASSED` | 6/6 workspace paketi |
+| `pnpm typecheck` | `PASSED` | 6/6 workspace paketi |
+| `pnpm test` | `PASSED` | 6/6 workspace paketi |
+| `pnpm build` | `PASSED` | Next.js 16.5.1 production build |
+| ESLint peer/deprecation | `FIXED` | eslint 10.0.1, @eslint/js 10.0.1 |
+| npm audit / pnpm lock policy | `PASSED` | 0 vulnerability, lockfile policy passed |
+| SQL/RLS policy script | `NOT_RUN_IN_THIS_STEP` | M03 kodu SQL değiştirmedi; commit öncesi tekrar çalıştırılacak |
 | CI YAML parse | `PASSED` | js-yaml ile doğrulandı |
 | Markdown lint | `PASSED` | README, AGENTS, state, docs ve OpenCode komutları |
-| `verify-handoff.ps1` | `PASSED` | İlk tooling push’u sonrası doğrulandı |
-| PR #16 runtime denemesi | `PASSED` | M02 pgTAP 53/53 ve smoke pgTAP gerçek Supabase ortamında geçti |
-| Schema smoke classification | `PASSED` | Smoke test pgTAP uyumlu ve CI’da geçti |
-| Supabase pgTAP runtime | `PASSED` | GitHub Actions Docker runner’ında doğrulandı |
-| TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
-| Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
-| Native test | `NOT_APPLICABLE` | Mobil uygulama yok |
+| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
+| PR #18 CI | `PASSED` | Frontend, markdown, SQL/RLS, secret scan, whitespace ve Supabase pgTAP geçti |
+| Supabase pgTAP runtime | `NOT_RUN` | Yerel Docker yok; CI’daki M02 job geçmiş durumda |
+| E2E login/capture | `NOT_RUN` | Yerel Supabase stack başlatılmadı |
 
 ## 5. Sıradaki atomik adımlar
 
-1. Bu state güncellemesinden sonra PR #16’nın son CI çalışmasını doğrula.
-2. CI yeşil kalırsa PR’ı squash merge et; Issue #6 otomatik kapanmalı ve M02 kabulü tamamlanmalı.
-3. `main` branch’ine geçip `git pull --ff-only` uygula; ardından sıradaki M03 uygulama iskeleti için yeni Issue/plan oluştur.
+1. Bu state commit’inden sonra PR #18’in son CI çalışmasını doğrula.
+2. Tüm CI kapıları yeşil kalırsa PR’ı squash merge et; Issue #17 kapanmalı.
+3. `main` branch’ine geçip `git pull --ff-only` uygula; ardından M04 Android AppFunctions/adapter planı için state güncelle.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
-- Yerel Docker Desktop kurulumu yönetici onayı gerektiriyor; bu oturumda kurulmadı.
-- GitHub Actions Docker runner’ı bu blokajı CI tarafında çözer.
-- İki bilgisayarda da Docker Desktop kurulduğunda aynı pgTAP testleri yerel olarak da çalıştırılmalıdır.
-- GitHub Free private depoda branch protection/ruleset kullanılamıyor; CI + PR disiplini geçerli.
-- iPhone ve Apple Developer Program hesabı bulunmadığından Siri fiziksel cihaz kabul testi sonraki milestone'da blokeli olacaktır.
-- Gemini AppFunctions uçtan uca testi için Google Play ve Connected Apps developer preview erişimi gerekecektir.
+- Docker Desktop bu makinede kurulu değil; yerel Supabase e2e testi yapılamıyor.
+- GitHub Actions Docker runner’ı pgTAP ve frontend doğrulamasını sağlıyor.
+- iPhone/Apple Developer hesabı yok; Siri fiziksel cihaz testi blokeli.
+- Gemini/Connected Apps erişimi yok; Android asistan uçtan uca testi sonraki milestone.
 - Production veritabanı hiçbir geliştirme veya test adımında kullanılmamalıdır.
 
 ## 7. Yeni bilgisayarda gereken ortam değişiklikleri
@@ -94,16 +89,16 @@
 - GitHub deposu: `https://github.com/cgportakal/mindloom`
 - GitHub CLI ile aynı hesaba giriş yapılmalıdır.
 - Node.js 22 LTS veya üzeri gereklidir.
-- `npm ci` çalıştırılmalıdır; Supabase CLI `package-lock.json` ile sabitlenmiştir.
-- Gerçek pgTAP testleri için Docker Desktop veya Docker uyumlu runtime gereklidir.
-- Yeni secret gereksinimi yok.
+- pnpm 12.26.0: `packageManager` alanıyla sabit, `corepack prepare pnpm@12.26.0 --activate` önerilir.
+- `pnpm install --frozen-lockfile` çalıştırılmalıdır.
+- `.env.local` dosyası `.env.example` üzerinden oluşturulmalı; Supabase URL/publishable key yalnızca yerel ortamda tutulur.
 - Secret değerleri bu dosyaya veya Git'e yazılmaz.
 
 ## 8. Devam talimatı
 
 1. `git fetch origin` çalıştır.
-2. `chore/m02-supabase-runtime-tooling` branch’ine geç.
+2. `feat/m03-monorepo-web-capture` branch’ine geç.
 3. `git pull --ff-only` uygula.
-4. Bu dosya, Issue #6 ve `AGENTS.md` içindeki protokolü oku.
+4. Bu dosya, Issue #17 ve `AGENTS.md` içindeki protokolü oku.
 5. “Sıradaki atomik adımlar” bölümündeki ilk tamamlanmamış işle devam et.
 6. Oturum sonunda doğrulama sonuçlarını güncelle, commit ve push yap, sonra `scripts/verify-handoff.ps1` ile handoff’ı doğrula.

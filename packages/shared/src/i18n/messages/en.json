@@ -1,0 +1,20 @@
+{
+  "appName": "MindLoom",
+  "tagline": "Capture your thoughts instantly.",
+  "loginTitle": "Sign in to your mind world",
+  "emailLabel": "Email",
+  "emailPlaceholder": "you@example.com",
+  "sendMagicLink": "Send magic link",
+  "checkEmail": "Check your inbox for the sign-in link.",
+  "captureHint": "Write your idea and save it",
+  "capturePlaceholder": "Write the idea on your mind...",
+  "save": "Save",
+  "saving": "Saving...",
+  "saved": "Saved",
+  "saveFailed": "Could not save. Try again.",
+  "signOut": "Sign out",
+  "openWorkspace": "Open workshop",
+  "emptyInbox": "No ideas yet. Capture your first with Ctrl+K.",
+  "recentIdeas": "Recent ideas",
+  "language": "Language"
+}
