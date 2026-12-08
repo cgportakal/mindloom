@@ -6,7 +6,7 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_REVIEW`
+- Durum: `READY_TO_MERGE`
 - Aktif milestone: `M03 audit hardening`
 - Aktif branch: `fix/m03-audit-hardening`
 - Aktif issue: [#21 — M03 audit: session refresh and capture idempotency hardening](https://github.com/cgportakal/mindloom/issues/21)
@@ -14,7 +14,7 @@
 - M03 ana PR: [#18](https://github.com/cgportakal/mindloom/pull/18) — `MERGED`
 - M03 issue: [#17](https://github.com/cgportakal/mindloom/issues/17) — `CLOSED`
 - M04 handoff issue: [#19](https://github.com/cgportakal/mindloom/issues/19) — `OPEN`
-- Son güncelleme: `2026-12-08 21:09 UTC`
+- Son güncelleme: `2026-12-08 21:13 UTC`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 - M03 merge commit'i: `dd1de6f`
@@ -39,6 +39,7 @@
 
 - Audit düzeltmeleri üç commit ile pushlandı ve PR #22 açıldı.
 - Feature branch local/remote eşit, çalışma ağacı temiz.
+- PR #22’de altı CI kapısı geçti: frontend smoke, markdown, SQL/RLS, secret scan, whitespace ve Supabase pgTAP.
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` başarılı.
 - Production server smoke testi yerelde manuel olarak geçti.
 - Yerel Supabase/Docker yok; gerçek magic-link + DB capture e2e testi hâlâ yapılmadı.
@@ -57,15 +58,15 @@
 | Markdown lint | `PASSED` | README/AGENTS/state/docs |
 | CI YAML parse | `PASSED` | js-yaml |
 | `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
-| PR #22 CI | `PENDING` | Frontend smoke + Supabase pgTAP bekleniyor |
-| Supabase pgTAP runtime | `PENDING` | Yeni timeline migration’ı CI’da doğrulanacak |
+| PR #22 CI | `PASSED` | Frontend smoke, markdown, SQL/RLS, secret scan, whitespace ve Supabase pgTAP geçti |
+| Supabase pgTAP runtime | `PASSED` | Yeni timeline migration’ı CI’da doğrulandı |
 | Web auth + DB e2e | `NOT_RUN` | Yerel Supabase/Docker yok |
 
 ## 5. Sıradaki atomik adımlar
 
-1. Bu state commit’inden sonra PR #22 CI’ını doğrula.
-2. Frontend smoke testi, Supabase pgTAP ve timeline migration’ını incele; hataları düzelt.
-3. CI geçerse PR’ı merge et ve M04 Issue #19’a devam et.
+1. Bu state commit’inden sonra PR #22’nin son CI çalışmasını doğrula.
+2. CI yeşil kalırsa PR’ı squash merge et; Issue #21 kapanmalı.
+3. `main` branch’ine geçip `git pull --ff-only` uygula; ardından M04 Issue #19’a devam et.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
