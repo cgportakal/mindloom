@@ -1,0 +1,20 @@
+{
+  "appName": "MindLoom",
+  "tagline": "Düşüncelerini anında yakala.",
+  "loginTitle": "Zihin dünyana gir",
+  "emailLabel": "E-posta",
+  "emailPlaceholder": "ornek@eposta.com",
+  "sendMagicLink": "Giriş bağlantısı gönder",
+  "checkEmail": "Giriş bağlantısını e-posta kutunda kontrol et.",
+  "captureHint": "Fikrini yaz ve kaydet",
+  "capturePlaceholder": "Aklındaki fikri yaz...",
+  "save": "Kaydet",
+  "saving": "Kaydediliyor...",
+  "saved": "Kaydedildi",
+  "saveFailed": "Kaydedilemedi. Tekrar dene.",
+  "signOut": "Çıkış yap",
+  "openWorkspace": "Atölyeyi aç",
+  "emptyInbox": "Henüz fikir yok. İlk fikrini Ctrl+K ile yakala.",
+  "recentIdeas": "Son fikirler",
+  "language": "Dil"
+}
