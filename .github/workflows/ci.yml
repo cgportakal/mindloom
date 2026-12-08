@@ -33,6 +33,38 @@ jobs:
           --config .markdownlint.json
           README.md AGENTS.md CLAUDE.md PROJECT_STATE.md docs/*.md .opencode/commands/*.md
 
+  frontend:
+    name: Frontend typecheck lint build
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.26.0 --activate
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint workspace
+        run: pnpm lint
+
+      - name: Typecheck workspace
+        run: pnpm typecheck
+
+      - name: Build web application
+        run: pnpm build
+
   sql-policy:
     name: SQL and RLS policy
     runs-on: ubuntu-latest
@@ -60,26 +92,30 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+
+      - name: Enable pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.26.0 --activate
 
       - name: Install pinned Supabase CLI
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Start local Supabase Postgres
-        run: npx supabase db start
+        run: pnpm exec supabase db start
 
       - name: Apply all migrations from a clean database
-        run: npx supabase db reset
+        run: pnpm exec supabase db reset
 
       - name: Run pgTAP database tests
-        run: npx supabase test db
+        run: pnpm exec supabase test db
 
       - name: Run schema smoke check
-        run: npx supabase test db supabase/checks/rls_and_schema_smoke_test.sql
+        run: pnpm exec supabase test db supabase/checks/rls_and_schema_smoke_test.sql
 
       - name: Stop local Supabase Postgres
         if: always()
-        run: npx supabase stop --no-backup
+        run: pnpm exec supabase stop --no-backup
 
   whitespace:
     name: Whitespace and conflict markers
