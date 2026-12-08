@@ -6,11 +6,11 @@
 
 ## 1. Aktif durum
 
-- Durum: `IN_PROGRESS`
+- Durum: `READY_FOR_REVIEW`
 - Aktif milestone: `M02`
 - Aktif branch: `fix/m02-cross-reference-integrity`
 - Aktif issue: [#6 — M02: Remediate critical database security and RLS](https://github.com/cgportakal/mindloom/issues/6)
-- Aktif PR: Henüz açılmadı; M02 Adım 4 commit/push sonrası PR açılacak
+- Aktif PR: [#12 — fix(db): enforce cross reference integrity](https://github.com/cgportakal/mindloom/pull/12)
 - Tamamlanan M02 PR’ları:
   - [#9 — fix(db): enforce vault-safe child row policies](https://github.com/cgportakal/mindloom/pull/9) — `MERGED`
   - [#10 — fix(storage): enforce node and user aware access](https://github.com/cgportakal/mindloom/pull/10) — `MERGED`
@@ -33,12 +33,15 @@
 - Branch, versiyon, timeline, attachment, embedding, link, AI, medya, görev, reminder ve webhook kayıtları için 32 composite FK bütünlük kısıtı eklendi.
 - `scripts/verify_sql_policy.mjs` final constraint setini işliyor ve 32 cross-reference kısıtını doğruluyor.
 - `docs/05` içine cross-reference bütünlük ağı kararı eklendi.
+- M02 Adım 4 branch’i pushlandı, `verify-handoff.ps1` başarılı oldu ve PR #12 açıldı.
+- Issue #6’ya M02 Adım 4 ilerleme yorumu eklendi.
 
 ## 3. Mevcut çalışma durumu
 
 - Uygulama kodu henüz yok; M02 veritabanı güvenlik düzeltmeleri devam ediyor.
 - M02 Adım 1–3 `main` üzerinde tamamlandı.
-- M02 Adım 4 değişiklikleri feature branch üzerinde; commit/push henüz yapılmadı.
+- M02 Adım 4 değişiklikleri feature branch üzerinde ve PR #12 açıldı.
+- PR #12 CI kontrolleri henüz rapor etmedi; kontrol edilmeli.
 - Bu adım external identity linking challenge ve pgTAP tam rol matrisini kapsamaz.
 - `supabase`, `docker` ve `pnpm` bu makinede kurulu değil; migration runtime testi yapılamadı.
 - Fiziksel iPhone ve Apple Developer Program hesabı yok.
@@ -54,9 +57,10 @@
 | PR #11 CI | `PASSED` | Markdown, SQL/RLS, whitespace ve secret scan geçti |
 | `main` CI (M02 Adım 3 sonrası) | `PASSED` | Merge commit `327d293` üzerinde dört iş başarılı |
 | SQL/RLS policy script | `PASSED` | 19 tablo, 69 public policy, 38 Vault child policy, 4 storage policy, 32 integrity constraint, 13 SECURITY DEFINER |
-| Markdown lint | `PENDING_RECHECK` | `docs/05` ve state güncellemesinden sonra tekrar çalıştırılacak |
-| Whitespace check | `PENDING_RECHECK` | Commit öncesi `git diff --check` çalıştırılacak |
-| `verify-handoff.ps1` | `NOT_RUN` | Commit ve push sonrası çalıştırılmalı |
+| Markdown lint | `PASSED` | README, AGENTS, CLAUDE, state, docs ve OpenCode komutları |
+| Whitespace check | `PASSED` | `git diff --check` hatasız |
+| `verify-handoff.ps1` | `PASSED` | Temiz ağaç, upstream eşit, state diff içinde |
+| PR #12 CI | `PENDING` | Kontrol edilmeli |
 | Supabase migration/test | `NOT_RUN` | Gerekli araçlar kurulu değil |
 | TypeScript typecheck | `NOT_APPLICABLE` | Uygulama kodu yok |
 | Unit test | `NOT_APPLICABLE` | Uygulama kodu yok |
@@ -64,8 +68,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. M02 Adım 4 değişikliklerini commit et, branch’i push et ve PR aç.
-2. CI geçtikten sonra PR’ı merge et ve Issue #6 üzerinde cross-reference adımının tamamlandığını kaydet.
+1. PR #12 üzerindeki CI kontrollerini izle; başarısız iş varsa düzelt ve yeniden push et.
+2. CI yeşil olduğunda PR’ı merge et ve Issue #6 üzerinde cross-reference adımının tamamlandığını kaydet.
 3. M02 Adım 5 için `external_identities` alanını server-only yap ve tek kullanımlık linking challenge tablosunu tasarla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
