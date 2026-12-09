@@ -7,13 +7,13 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: `M05` — Gemini Connected Apps (harici erişim bekliyor)
+- Aktif milestone: `P1 — Fikir atölyesi` (web dilimi tamamlandı; M05 harici erişim bekliyor)
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **M04 + M04 sertleştirme**
-- Son doğrulanmış kod commit’i: `a744677`
-- `main` CI: `PASSED` (test kapsamı merge sonrası)
+- Son tamamlanan: **P1 web fikir atölyesi (ilk dilim)**
+- Son doğrulanmış kod commit’i: `c957f3a`
+- `main` CI: `PASSED` (P1 atölye merge sonrası)
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
@@ -85,12 +85,23 @@
 - Toplam çalışma alanı testi 47 (mobil 27, shared 16, ai 4); CI hepsini çalıştırıyor.
 - PR #31 merge edildi.
 
+### P1 — Web fikir atölyesi (ilk dilim)
+
+- İki panelli atölye: arama, aşama filtresi ve fikir listesi.
+- Aşama filtreleri: `seed` (Tohum), `sprout` (Filiz), `project` (Proje), `archived` (Arşiv).
+- `mind_nodes.search_vector` üzerinde Postgres `websearch` sözdizimiyle tam metin arama.
+- `/ideas/[id]` üç panelli detay: fikir listesi, ana doküman ve kronolojik akış.
+- RLS kapsamlı okuma; geçersiz veya erişilemeyen fikir için çevrilmiş 404 sayfası.
+- Web paketinde 20 Vitest testi (UUID, aşama/akış etiketleri, başlık/özet, arama ve filtre URL’si).
+- CI smoke testi `/ideas/not-a-uuid` için 404 doğruluyor.
+- PR #33 merge edildi.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz ve M04 dahil tüm doğrulanmış işleri içeriyor.
-- Açık PR yok; M04 sertleştirme branch’i merge sonrası silindi.
-- Açık Issue yok; Issue #19 M04 merge ile kapandı.
-- `pnpm test` mobilde 27, `@mindloom/shared` içinde 16, `@mindloom/ai` içinde 4 test çalıştırıyor (toplam 47); `db`, `ui-tokens` ve `web` paketlerinde yer tutucu betikler duruyor.
+- `main` temiz ve P1 web dilimi dahil tüm doğrulanmış işleri içeriyor.
+- Açık PR yok; P1 atölye branch’i merge sonrası silindi.
+- Atölye: arama, aşama filtresi, fikir listesi ve 3 panelli detay sayfası yayında.
+- `pnpm test` mobilde 27, `@mindloom/shared` içinde 16, `@mindloom/ai` içinde 4, `@mindloom/web` içinde 20 test çalıştırıyor (toplam 67); `db` ve `ui-tokens` paketlerinde yer tutucu betikler duruyor.
 - Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
 - Mobil cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
 - Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor.
@@ -99,10 +110,11 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (test kapsamı merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
-| `pnpm lint/typecheck` | `PASSED` | Sertleştirme branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 47 Vitest testi (mobil 27, shared 16, ai 4); CI’da zorunlu adım |
-| `pnpm build` | `PASSED` | Next.js production build |
+| `main` CI (P1 atölye merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `pnpm lint/typecheck` | `PASSED` | P1 branch’inde yerel doğrulama |
+| `pnpm test` | `PASSED` | Toplam 67 Vitest testi (mobil 27, shared 16, ai 4, web 20); CI’da zorunlu adım |
+| `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası üretildi |
+| Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 20 tablo, 69 policy, 33 constraint |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -111,8 +123,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır (`docs/09` bölüm 6).
-2. Supabase projesinde `mindloom://auth/callback` ve `http://localhost:3000/auth/callback` yönlendirme adreslerini doğrula.
+1. Detay sayfasına aşama değiştirme aksiyonu ekle (`seed → sprout → project → archived`), `server action` + RLS ile.
+2. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır (`docs/09` bölüm 6).
 3. M05 (Gemini Connected Apps) için harici erişim hazır olduğunda asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS` olarak raporla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
@@ -144,6 +156,7 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1`
 5. `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. M04 cihaz kabul testi için docs/09 bölüm 6’daki adımları uygula.
-7. M05 için harici erişim durumunu kontrol et; erişim yoksa blokajı raporla.
-8. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
+6. P1 ürün dilimine devam et: detay sayfasında aşama değiştirme aksiyonu.
+7. M04 cihaz kabul testi için docs/09 bölüm 6’daki adımları uygula.
+8. M05 için harici erişim durumunu kontrol et; erişim yoksa blokajı raporla.
+9. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
