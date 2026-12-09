@@ -331,6 +331,27 @@ textarea {
   gap: 10px;
 }
 
+.stage-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-action {
+  cursor: pointer;
+  background: transparent;
+}
+
+.stage-action:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.stage-action.active {
+  opacity: 1;
+}
+
 .document-body {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
