@@ -10,7 +10,7 @@
 - Aktif milestone: `M04 sertleştirme` — M05 Gemini harici erişim bekliyor
 - Aktif branch: `feat/m04-hardening`
 - Aktif issue: Yok
-- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Aktif PR: [#29 — M04 hardening: secure session storage and real mobile tests](https://github.com/cgportakal/mindloom/pull/29)
 - Son tamamlanan: **M04 çekirdek + otomatik retry** (`9868469`)
 - `main` CI: `PASSED`
 - Handoff etiketleri:

@@ -15,7 +15,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | Son doğrulanan ana commit | `bb067bd` (M04 merge) |
 | Aktif milestone (kilometre taşı) | **M05 — Gemini Connected Apps** (harici erişim bekliyor) |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
-| Açık PR (pull request) | Yok |
+| Açık PR (pull request) | [#29](https://github.com/cgportakal/mindloom/pull/29) |
 | Son tamamlanan | **M04 — Mobile offline capture and sync foundation** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
