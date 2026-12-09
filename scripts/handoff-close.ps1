@@ -33,7 +33,7 @@ function Resolve-Pnpm {
 function Invoke-NativeCapture {
     param([scriptblock]$Action)
     $previous = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
+    $ErrorActionPreference = 'SilentlyContinue'
     try {
         $output = & $Action 2>&1
         $code = $LASTEXITCODE
@@ -41,9 +41,10 @@ function Invoke-NativeCapture {
         $ErrorActionPreference = $previous
     }
 
+    $normalized = @($output | ForEach-Object { $_.ToString() })
     return [pscustomobject]@{
         ExitCode = $code
-        Output = @($output)
+        Output = $normalized
     }
 }
 

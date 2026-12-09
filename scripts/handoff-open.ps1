@@ -34,7 +34,7 @@ function Resolve-Pnpm {
 function Invoke-NativeCapture {
     param([scriptblock]$Action)
     $previous = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
+    $ErrorActionPreference = 'SilentlyContinue'
     try {
         $output = & $Action 2>&1
         $code = $LASTEXITCODE
@@ -42,9 +42,10 @@ function Invoke-NativeCapture {
         $ErrorActionPreference = $previous
     }
 
+    $normalized = @($output | ForEach-Object { $_.ToString() })
     return [pscustomobject]@{
         ExitCode = $code
-        Output = @($output)
+        Output = $normalized
     }
 }
 
@@ -271,7 +272,7 @@ try {
     if ($envFiles.Count -gt 0) {
         $envFiles | ForEach-Object { Write-Output "env=$_" }
     }
-    Write-Output 'next=PROJECT_STATE.md oku ve sıradaki atomik adıma geç.'
+    Write-Output 'next=PROJECT_STATE.md oku ve siradaki atomik adima gec.'
     exit 0
 } catch {
     Write-Output "HANDOFF_OPEN_FAILED: $($_.Exception.Message)"
