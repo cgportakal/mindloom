@@ -12,11 +12,12 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `130f431` (cihaz kabulü merge) |
+| Son doğrulanan ana commit | `ab28a21` (cihaz kabulü kapanışı) + bu devir commit’i |
 | Aktif milestone (kilometre taşı) | **P1 — Fikir atölyesi** (web + cihaz kabulü tamam); sıradaki ürün dilimi P2 |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
 | Açık PR (pull request) | Yok |
 | Son tamamlanan | **P1 web atölyesi + S21 cihaz kabul testi + UI düzeltmeleri** |
+| Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, cihaz çıkarıldı |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
 ### ✅ Tamamlanan ana aşamalar
@@ -374,3 +375,63 @@ Kalan iş:
 - 🍎 Fiziksel iPhone ve Apple Developer hesabı yok.
 - 🔵 Gemini Connected Apps erişimi yok.
 - 🔒 Production veritabanı kullanılmıyor.
+
+---
+
+## 12. Makine kapama ve diğer bilgisayara geçiş (2026-12-10)
+
+Bu makine kapatılmadan önce devir tamamlandı. Tek doğruluk kaynağı GitHub’dır; dosya kopyalanmaz.
+
+### Kapatmadan önce yapılanlar
+
+- `main` dalı `origin/main` ile eşitlendi; çalışma ağacı temiz.
+- Tüm değişiklikler commit + push edildi; açık PR ve Issue yok.
+- `handoff/other-computer` etiketi oluşturuldu.
+- Yerel Supabase durduruldu; Metro ve web dev sunucuları kapalı.
+- S21 USB bağlantısı kesildi; cihaz kabul testi tamamlandı.
+- Yerel `.env.local` dosyaları Git’e eklenmedi.
+
+### Diğer bilgisayarda ilk adımlar
+
+```powershell
+git fetch --tags origin
+git switch main
+git pull --ff-only
+pnpm install --frozen-lockfile
+```
+
+Ardından `docs/09` bölüm 4’e göre **uygulama bazlı** env dosyalarını oluştur:
+
+- `apps/web/.env.local`
+- `apps/mobile/.env.local`
+
+Supabase ve kalite kontrolleri:
+
+```powershell
+pnpm supabase:start
+pnpm supabase:reset
+pnpm supabase:test
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+pnpm verify:sql
+```
+
+### Kontrol listesi
+
+- [ ] `git log --oneline -3` ve `git tag --list "handoff/*"` beklenen commit/tag’i gösteriyor.
+- [ ] `pnpm install --frozen-lockfile` hatasız.
+- [ ] `apps/web/.env.local` ve `apps/mobile/.env.local` dolu.
+- [ ] `pnpm supabase:start` sonrası Studio ve Mailpit erişilebilir.
+- [ ] pgTAP 53/53 + schema smoke 1/1 geçiyor.
+- [ ] `pnpm lint/typecheck/test/build` geçiyor (89 test).
+- [ ] Web sihirli bağlantı girişi ve fikir listesi çalışıyor.
+- [ ] Fiziksel cihaz varsa `adb reverse` + Expo Go ile offline→online testi tekrarlanıyor.
+
+### Açık işler
+
+1. P2 Katman-1 YZ ağ geçidi ve zenginleştirme iskeleti.
+2. P1 mobil ses/kamera/Share Sheet.
+3. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
+4. M06 Siri (Apple Developer/iPhone bekliyor).
