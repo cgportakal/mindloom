@@ -30,12 +30,30 @@ function Resolve-Pnpm {
     throw 'pnpm bulunamadi.'
 }
 
+function Invoke-NativeCapture {
+    param([scriptblock]$Action)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = & $Action 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+
+    return [pscustomobject]@{
+        ExitCode = $code
+        Output = @($output)
+    }
+}
+
 function Invoke-Gate {
     param([string]$Name, [scriptblock]$Action)
     Write-Step $Name
-    & $Action
-    if ($LASTEXITCODE -ne 0) {
-        throw "$Name basarisiz (exit $LASTEXITCODE)."
+    $result = Invoke-NativeCapture -Action $Action
+    $result.Output | ForEach-Object { Write-Output $_ }
+    if ($result.ExitCode -ne 0) {
+        throw "$Name basarisiz (exit $($result.ExitCode))."
     }
 }
 
@@ -81,8 +99,9 @@ try {
     }
 
     Write-Step 'Whitespace kontrolu'
-    & git diff --check
-    if ($LASTEXITCODE -ne 0) {
+    $diffCheck = Invoke-NativeCapture { & git diff --check }
+    $diffCheck.Output | ForEach-Object { Write-Output $_ }
+    if ($diffCheck.ExitCode -ne 0) {
         throw 'git diff --check whitespace hatasi buldu.'
     }
 
@@ -98,8 +117,11 @@ try {
             Write-Output 'HANDOFF_NOT_READY: main uzerinde devir kapatilmaz; feature branch kullan.'
             $exitCode = 4
         } else {
-            & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'verify-handoff.ps1')
-            if ($LASTEXITCODE -ne 0) {
+            $verify = Invoke-NativeCapture {
+                & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'verify-handoff.ps1')
+            }
+            $verify.Output | ForEach-Object { Write-Output $_ }
+            if ($verify.ExitCode -ne 0) {
                 Write-Output 'HANDOFF_NOT_READY: verify-handoff basarisiz.'
                 $exitCode = 5
             }
@@ -108,7 +130,8 @@ try {
 
     if (-not $KeepSupabase) {
         Write-Step 'Supabase durduruluyor'
-        & $pnpm exec supabase stop --no-backup 2>$null | Out-Null
+        $stop = Invoke-NativeCapture { & $pnpm exec supabase stop --no-backup }
+        $stop.Output | ForEach-Object { Write-Output $_ }
     } else {
         Write-Output 'SUPABASE_KEPT: -KeepSupabase kullanildi.'
     }

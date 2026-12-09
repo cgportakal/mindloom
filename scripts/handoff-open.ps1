@@ -31,6 +31,23 @@ function Resolve-Pnpm {
     throw 'pnpm bulunamadi. `corepack enable` veya global pnpm kurulumu gerekli.'
 }
 
+function Invoke-NativeCapture {
+    param([scriptblock]$Action)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = & $Action 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+
+    return [pscustomobject]@{
+        ExitCode = $code
+        Output = @($output)
+    }
+}
+
 function Assert-Command {
     param([string]$Name, [string]$Hint)
     if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
@@ -40,7 +57,8 @@ function Assert-Command {
 
 function Get-SupabaseStatus {
     param([string]$Pnpm)
-    $lines = & $Pnpm exec supabase status 2>$null
+    $result = Invoke-NativeCapture { & $Pnpm exec supabase status }
+    $lines = $result.Output | ForEach-Object { $_.ToString() }
     if (-not $lines) {
         return $null
     }
@@ -118,15 +136,15 @@ try {
         throw "Node.js 22+ gerekli; mevcut major: $nodeMajor"
     }
 
-    & gh auth status 2>$null | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    $ghAuth = Invoke-NativeCapture { & gh auth status }
+    if ($ghAuth.ExitCode -ne 0) {
         throw 'GitHub CLI oturumu yok. `gh auth login` calistir.'
     }
 
     if (-not $SkipSupabase) {
         Assert-Command -Name 'docker' -Hint 'Docker Desktop kur ve baslat.'
-        & docker info 2>$null | Out-Null
-        if ($LASTEXITCODE -ne 0) {
+        $dockerInfo = Invoke-NativeCapture { & docker info }
+        if ($dockerInfo.ExitCode -ne 0) {
             throw 'Docker Engine calismiyor. Docker Desktop baslat.'
         }
     }
@@ -162,8 +180,9 @@ try {
     }
 
     Write-Step 'Bagimliliklar kuruluyor'
-    & $pnpm install --frozen-lockfile
-    if ($LASTEXITCODE -ne 0) {
+    $install = Invoke-NativeCapture { & $pnpm install --frozen-lockfile }
+    $install.Output | ForEach-Object { Write-Output $_ }
+    if ($install.ExitCode -ne 0) {
         throw 'pnpm install --frozen-lockfile basarisiz.'
     }
 
@@ -174,8 +193,9 @@ try {
         $status = Get-SupabaseStatus -Pnpm $pnpm
         if (-not $status -or -not $status.API_URL) {
             Write-Step 'Supabase baslatiliyor'
-            & $pnpm exec supabase start
-            if ($LASTEXITCODE -ne 0) {
+            $start = Invoke-NativeCapture { & $pnpm exec supabase start }
+            $start.Output | ForEach-Object { Write-Output $_ }
+            if ($start.ExitCode -ne 0) {
                 throw 'Supabase baslatilamadi. Port cakismasi icin `supabase stop --no-backup` dene.'
             }
             $status = Get-SupabaseStatus -Pnpm $pnpm
@@ -198,13 +218,17 @@ try {
 
         if (-not $SkipTests) {
             Write-Step 'Supabase pgTAP testleri calisiyor'
-            & $pnpm exec supabase test db
-            if ($LASTEXITCODE -ne 0) {
+            $pgtap = Invoke-NativeCapture { & $pnpm exec supabase test db }
+            $pgtap.Output | ForEach-Object { Write-Output $_ }
+            if ($pgtap.ExitCode -ne 0) {
                 throw 'Supabase pgTAP testleri basarisiz.'
             }
 
-            & $pnpm exec supabase test db 'supabase/checks/rls_and_schema_smoke_test.sql'
-            if ($LASTEXITCODE -ne 0) {
+            $smoke = Invoke-NativeCapture {
+                & $pnpm exec supabase test db 'supabase/checks/rls_and_schema_smoke_test.sql'
+            }
+            $smoke.Output | ForEach-Object { Write-Output $_ }
+            if ($smoke.ExitCode -ne 0) {
                 throw 'Schema smoke testi basarisiz.'
             }
         }
