@@ -5,6 +5,7 @@ import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
+import { NoteComposer } from '../../../components/note-composer';
 import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
 import {
@@ -143,6 +144,8 @@ export default async function IdeaDetailPage({
             <h2 className="panel-title">{messages.timelineTitle}</h2>
             <span className="status">{entries.length}</span>
           </div>
+
+          <NoteComposer ideaId={idea.id} messages={messages} />
 
           {entries.length === 0 ? (
             <p className="status">{messages.timelineEmpty}</p>
