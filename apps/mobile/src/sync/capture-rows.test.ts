@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import type { QueuedCapture } from '../db/capture-queue';
+import { buildMindNodeRow, buildTimelineEntryRow } from './capture-rows';
+
+function createCapture(overrides: Partial<QueuedCapture> = {}): QueuedCapture {
+  return {
+    clientMutationId: '11111111-1111-4111-8111-111111111111',
+    text: 'Offline fikri',
+    locale: 'tr',
+    captureSource: 'mobile_quick',
+    capturedAt: '2026-12-09T10:15:00.000Z',
+    status: 'pending',
+    attemptCount: 0,
+    nextRetryAt: 0,
+    lastErrorCode: null,
+    createdAt: 1_765_000_000_000,
+    updatedAt: 1_765_000_000_000,
+    syncedAt: null,
+    ...overrides,
+  };
+}
+
+describe('buildMindNodeRow', () => {
+  it('maps the capture into an idempotent quick thought row', () => {
+    const capture = createCapture();
+
+    expect(buildMindNodeRow('ws-1', 'user-1', capture)).toEqual({
+      workspace_id: 'ws-1',
+      created_by: 'user-1',
+      client_mutation_id: capture.clientMutationId,
+      node_type: 'quick_thought',
+      capture_source: 'mobile_quick',
+      title: '',
+      current_content_md: 'Offline fikri',
+    });
+  });
+
+  it('preserves the capture source', () => {
+    const capture = createCapture({ captureSource: 'web_studio' });
+
+    expect(buildMindNodeRow('ws-1', 'user-1', capture).capture_source).toBe('web_studio');
+  });
+});
+
+describe('buildTimelineEntryRow', () => {
+  it('maps the capture into a text note row', () => {
+    const capture = createCapture();
+
+    expect(buildTimelineEntryRow('ws-1', 'user-1', 'node-1', capture)).toEqual({
+      workspace_id: 'ws-1',
+      node_id: 'node-1',
+      created_by: 'user-1',
+      client_mutation_id: capture.clientMutationId,
+      entry_type: 'text_note',
+      body_md: 'Offline fikri',
+      structured_payload: { captured_at: '2026-12-09T10:15:00.000Z' },
+    });
+  });
+
+  it('keeps an empty payload when the capture time is missing', () => {
+    const capture = createCapture({ capturedAt: null });
+
+    expect(buildTimelineEntryRow('ws-1', 'user-1', 'node-1', capture).structured_payload).toEqual(
+      {},
+    );
+  });
+});

@@ -64,6 +64,9 @@ jobs:
       - name: Typecheck workspace
         run: pnpm typecheck
 
+      - name: Run workspace tests
+        run: pnpm test
+
       - name: Build web application
         run: pnpm build
 

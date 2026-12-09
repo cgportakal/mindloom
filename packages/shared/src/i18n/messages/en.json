@@ -31,6 +31,9 @@
   "mobileSyncNow": "Sync now",
   "mobileQueue": "Local queue",
   "mobileSyncError": "Sync failed; it will retry.",
+  "mobileRetry": "Try again",
+  "mobileRemove": "Remove",
+  "mobileClearSynced": "Clear synced",
   "mobileNoQueue": "No pending captures.",
   "mobileSignOut": "Sign out"
 }

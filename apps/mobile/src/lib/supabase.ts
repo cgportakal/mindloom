@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import Storage from 'expo-sqlite/kv-store';
 import { getSupabasePublicEnv } from './env';
+import { authStorage } from './secure-storage';
 
 let client: SupabaseClient | null = null;
 
@@ -13,7 +13,7 @@ export function getSupabaseClient(): SupabaseClient {
 
   client = createClient(url, publishableKey, {
     auth: {
-      storage: Storage,
+      storage: authStorage,
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,

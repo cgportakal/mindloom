@@ -15,7 +15,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | Son doğrulanan ana commit | `bb067bd` (M04 merge) |
 | Aktif milestone (kilometre taşı) | **M05 — Gemini Connected Apps** (harici erişim bekliyor) |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
-| Açık PR (pull request) | Yok |
+| Açık PR (pull request) | [#29](https://github.com/cgportakal/mindloom/pull/29) |
 | Son tamamlanan | **M04 — Mobile offline capture and sync foundation** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
@@ -256,6 +256,10 @@ Tamamlananlar:
 6. Mobil sihirli bağlantı (magic link) kimlik doğrulaması ve derin bağlantı (deep link) geri dönüşü eklendi.
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
+9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
+10. Vitest ile 27 birim testi (backoff, hata sınıflandırma, parçalı depolama, satır üretimi); CI artık `pnpm test` çalıştırıyor.
+11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
+12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
 Kalan iş:
 
