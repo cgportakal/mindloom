@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNetworkState } from 'expo-network';
 import {
+  clearSyncedCaptures,
   getQueueSummary,
   hasDueCaptures,
   listRecentCaptures,
+  removeCapture as removeCaptureRow,
+  retryCapture as retryCaptureRow,
   type QueuedCapture,
   type QueueSummary,
 } from '../db/capture-queue';
@@ -50,6 +53,31 @@ export function useCaptureQueue(sessionUserId?: string) {
   const isOnline =
     networkState.isConnected !== false && networkState.isInternetReachable !== false;
 
+  const retry = useCallback(
+    async (clientMutationId: string) => {
+      const changed = await retryCaptureRow(clientMutationId);
+      await refresh();
+
+      if (changed && isOnline) {
+        await syncNow();
+      }
+    },
+    [isOnline, refresh, syncNow],
+  );
+
+  const remove = useCallback(
+    async (clientMutationId: string) => {
+      await removeCaptureRow(clientMutationId);
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const clearSynced = useCallback(async () => {
+    await clearSyncedCaptures();
+    await refresh();
+  }, [refresh]);
+
   useEffect(() => {
     void refresh();
 
@@ -94,5 +122,8 @@ export function useCaptureQueue(sessionUserId?: string) {
     isOnline,
     syncNow,
     refresh,
+    retry,
+    remove,
+    clearSynced,
   };
 }

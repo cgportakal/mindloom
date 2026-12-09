@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { QueuedCapture } from '../db/capture-queue';
+import { buildMindNodeRow, buildTimelineEntryRow } from './capture-rows';
 
 interface CreatedNode {
   id: string;
@@ -11,19 +12,9 @@ export async function syncCapture(
   userId: string,
   capture: QueuedCapture,
 ): Promise<void> {
-  const nodeRow = {
-    workspace_id: workspaceId,
-    created_by: userId,
-    client_mutation_id: capture.clientMutationId,
-    node_type: 'quick_thought',
-    capture_source: capture.captureSource,
-    title: '',
-    current_content_md: capture.text,
-  };
-
   const { data: upsertedNode, error: nodeError } = await supabase
     .from('mind_nodes')
-    .upsert(nodeRow, {
+    .upsert(buildMindNodeRow(workspaceId, userId, capture), {
       onConflict: 'workspace_id,client_mutation_id',
       ignoreDuplicates: true,
     })
@@ -56,17 +47,7 @@ export async function syncCapture(
   }
 
   const { error: timelineError } = await supabase.from('timeline_entries').upsert(
-    {
-      workspace_id: workspaceId,
-      node_id: node.id,
-      created_by: userId,
-      client_mutation_id: capture.clientMutationId,
-      entry_type: 'text_note',
-      body_md: capture.text,
-      structured_payload: capture.capturedAt
-        ? { captured_at: capture.capturedAt }
-        : {},
-    },
+    buildTimelineEntryRow(workspaceId, userId, node.id, capture),
     {
       onConflict: 'node_id,client_mutation_id',
       ignoreDuplicates: true,

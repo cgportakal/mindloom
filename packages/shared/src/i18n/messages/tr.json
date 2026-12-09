@@ -31,6 +31,9 @@
   "mobileSyncNow": "Şimdi eşitle",
   "mobileQueue": "Yerel kuyruk",
   "mobileSyncError": "Eşitleme başarısız; tekrar denenecek.",
+  "mobileRetry": "Yeniden dene",
+  "mobileRemove": "Kaldır",
+  "mobileClearSynced": "Eşitlenenleri temizle",
   "mobileNoQueue": "Bekleyen kayıt yok.",
   "mobileSignOut": "Çıkış yap"
 }
