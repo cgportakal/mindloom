@@ -6,17 +6,18 @@
 
 ## 1. Aktif durum
 
-- Durum: `M04_IMPLEMENTED_AWAITING_DEVICE_TEST`
-- Aktif milestone: `M04`
-- Aktif branch: `feat/m04-mobile-offline-capture`
-- Aktif issue: [#19 — M04: Mobile offline capture and sync foundation](https://github.com/cgportakal/mindloom/issues/19)
-- Aktif PR: [#26 — M04: Mobile offline capture and idempotent sync](https://github.com/cgportakal/mindloom/pull/26)
-- Son tamamlanan: **M03 + M03 audit hardening**
-- Son doğrulanmış kod commit’i: `a6e149c`
-- `main` CI: `PASSED`
+- Durum: `READY_FOR_NEXT_SESSION`
+- Aktif milestone: `M05` — Gemini Connected Apps (harici erişim bekliyor)
+- Aktif branch: `main`
+- Aktif issue: Yok — M04 Issue #19 kapandı
+- Aktif PR: Yok
+- Son tamamlanan: **M04 — Mobile offline capture and sync foundation**
+- Son doğrulanmış kod commit’i: `bb067bd`
+- `main` CI: `PASSED` (M04 merge sonrası)
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
+  - `handoff/m04-complete` → bu closeout commit’i
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-09`
 - Başlangıç baseline commit'i: `69456b8`
@@ -58,27 +59,28 @@
 - Ortak capture sözleşmesi `captureSource` ve `capturedAt` alanlarıyla genişletildi; web ve mobil aynı Zod şemasını kullanıyor.
 - Expo SQLite üzerinde `capture_queue` tablosu: durum, deneme sayısı, yeniden deneme zamanı, hata kodu ve mutasyon kimliği.
 - Hızlı yakalama ekranı: yerel kayıt tamamlanmadan başarı gösterilmiyor; çevrimdışı/çevrimiçi durumu ve kuyruk özeti görünür.
-- Idempotent sync motoru: `mind_nodes` ve `timeline_entries` yazımı, `client_mutation_id` çakışma koruması.
+- Idempotent sync motoru: `mind_nodes` ve `timeline_entries` yazımı, `client_mutation_id` çakışma koruması ve yakalama zamanının `structured_payload` içinde korunması.
 - Üstel geri çekilme (exponential backoff) ve geçici/kalıcı hata sınıflandırması.
 - Mobil sihirli bağlantı (magic link) kimlik doğrulaması, PKCE kod değişimi ve `mindloom://auth/callback` derin bağlantısı.
 - Android bundle export’u CI kalite kapısına eklendi.
+- PR #26 merge edildi; Issue #19 kapandı.
+- Cihaz/emülatör uçtan uca testi henüz `NOT_RUN`.
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz ve tüm M03 değişikliklerini içeriyor.
-- M04 değişiklikleri `feat/m04-mobile-offline-capture` branch’inde; PR açılacak.
-- Uzak depoda `main` dışında kalıcı dal yok; M04 dalı PR sonrası temizlenecek.
-- Açık Issue yalnızca M04 (#19).
+- `main` temiz ve M04 dahil tüm tamamlanan işleri içeriyor.
+- Açık PR yok; M04 PR dalı merge sonrası silindi.
+- Açık Issue yok; Issue #19 M04 merge ile kapandı.
 - Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
 - Mobil cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
-- Sesli asistan adaptörleri henüz yok; M04 kapsamı dışında.
+- Sesli asistan adaptörleri (M05/M06) henüz yok; harici erişim ve cihaz gerektiriyor.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI | `PASSED` | Son `main` push çalışması başarılı |
-| Frontend CI | `PASSED` | lint + typecheck + build + production smoke |
+| `main` CI (M04 merge) | `PASSED` | Frontend, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| Frontend CI | `PASSED` | lint + typecheck + build + mobile export + production smoke |
 | Web route smoke | `PASSED` | `/login` 200, `/` 200, invalid JSON 400 |
 | Supabase pgTAP runtime | `PASSED` | M02 matrisi ve smoke test CI’da geçti |
 | `pnpm lint/typecheck/test/build` | `PASSED` | M04 branch’inde yerel doğrulama |
@@ -90,9 +92,9 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. M04 PR’ını CI yeşil olduktan sonra `main` dalına merge et ve feature branch’i temizle.
-2. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır.
-3. Sonucu `PROJECT_STATE.md` doğrulama tablosuna işle; cihaz testi yapılmadıysa `NOT_RUN` olarak bırak.
+1. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır (`docs/09` bölüm 6).
+2. Supabase projesinde `mindloom://auth/callback` ve `http://localhost:3000/auth/callback` yönlendirme adreslerini doğrula.
+3. M05 (Gemini Connected Apps) için harici erişim hazır olduğunda M04 node yazımını asistan sözleşmesine bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS` olarak raporla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -100,8 +102,8 @@
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor.
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
 - Fiziksel Android cihaz/emülatör ve Supabase redirect URL ayarı mobil e2e için gerekir.
-- iPhone/Apple Developer hesabı yok; Siri fiziksel cihaz testi blokeli.
-- Gemini/Connected Apps erişimi yok; Android asistan uçtan uca testi sonraki milestone.
+- iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
+- Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - Production veritabanı hiçbir geliştirme veya test adımında kullanılmamalıdır.
 
 ## 7. Yeni bilgisayarda gereken ortam değişiklikleri
@@ -122,6 +124,7 @@
 2. `git switch main`
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1`
-5. `AGENTS.md`, `README.md`, bu dosya, Issue #19 ve docs/09 rehberini oku.
-6. Mobil cihaz kabul testi için docs/09 bölüm 6’daki adımları uygula.
-7. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
+5. `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
+6. M04 cihaz kabul testi için docs/09 bölüm 6’daki adımları uygula.
+7. M05 için harici erişim durumunu kontrol et; erişim yoksa blokajı raporla.
+8. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
