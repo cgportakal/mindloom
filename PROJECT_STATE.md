@@ -6,21 +6,21 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: `P1 — Fikir atölyesi` (web dilimi tamamlandı; M05 harici erişim bekliyor)
-- Aktif branch: `main`
+- Durum: `DEVICE_ACCEPTANCE_PASSED`
+- Aktif milestone: `P1 — Fikir atölyesi` (web dilimi + cihaz kabulü tamam; sıradaki ürün dilimi P2)
+- Aktif branch: `test/device-acceptance`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **P1 web fikir atölyesi (ilk dilim)**
-- Son doğrulanmış kod commit’i: `b7c4f1c`
-- `main` CI: `PASSED` (doküman düzenleme merge sonrası)
+- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Son tamamlanan: **S21 cihaz kabul testi + web e2e + UI düzeltmeleri**
+- Son doğrulanmış ana kod commit’i: `b7c4f1c`
+- `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
   - `handoff/m04-complete` → `4f2f6a1` (M04 devir kapanışı)
-  - `handoff/m04-hardened` → bu closeout commit’i
+  - `handoff/m04-hardened` → `a8a24cf` (M04 sertleştirme kapanışı)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
-- Son güncelleme: `2026-12-09`
+- Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -63,7 +63,7 @@
 - Idempotent sync motoru: `mind_nodes` ve `timeline_entries` yazımı, `client_mutation_id` çakışma koruması ve yakalama zamanının `structured_payload` içinde korunması.
 - Üstel geri çekilme (exponential backoff) ve geçici/kalıcı hata sınıflandırması.
 - Zamanı gelen yeniden denemeler, uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetiklenir.
-- Mobil sihirli bağlantı (magic link) kimlik doğrulaması, PKCE kod değişimi ve `mindloom://auth/callback` derin bağlantısı.
+- Mobil sihirli bağlantı (magic link) kimlik doğrulaması, PKCE kod değişimi ve derin bağlantı geri dönüşü.
 - Android bundle export’u CI kalite kapısına eklendi.
 - PR #26, #27 ve #28 merge edildi; Issue #19 kapandı.
 
@@ -77,79 +77,86 @@
 - Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme ve satır silme eklendi.
 - PR #29 merge edildi.
 
-### Test kapsamı genişletme — shared ve ai
+### Test kapsamı genişletme — shared, ai, ui-tokens
 
 - `@mindloom/shared` için 16 test: capture sözleşmesi doğrulama ve `tr`/`en` anahtar eşitliği.
 - `@mindloom/ai` için 4 test: `assertAiAllowed` gizlilik kilidi (opt-out ve Vault senaryoları).
-- Bu iki paketteki yer tutucu `test` betikleri gerçek `vitest run` ile değiştirildi.
-- Toplam çalışma alanı testi 47 (mobil 27, shared 16, ai 4); CI hepsini çalıştırıyor.
+- `@mindloom/ui-tokens` için 3 test: React Native uyumlu sayısal boşluklar ve hex renkler.
+- Yer tutucu `test` betikleri gerçek `vitest run` ile değiştirildi.
+- Toplam çalışma alanı testi 89 (mobil 27, shared 16, ai 4, web 39, ui-tokens 3); CI hepsini çalıştırıyor.
 - PR #31 merge edildi.
 
-### P1 — Web fikir atölyesi (ilk dilim)
+### P1 — Web fikir atölyesi
 
 - İki panelli atölye: arama, aşama filtresi ve fikir listesi.
 - Aşama filtreleri: `seed` (Tohum), `sprout` (Filiz), `project` (Proje), `archived` (Arşiv).
 - `mind_nodes.search_vector` üzerinde Postgres `websearch` sözdizimiyle tam metin arama.
 - `/ideas/[id]` üç panelli detay: fikir listesi, ana doküman ve kronolojik akış.
 - RLS kapsamlı okuma; geçersiz veya erişilemeyen fikir için çevrilmiş 404 sayfası.
-- Web paketinde 20 Vitest testi (UUID, aşama/akış etiketleri, başlık/özet, arama ve filtre URL’si).
+- Web paketinde 39 Vitest testi (UUID, aşama/akış etiketleri, başlık/özet, arama, filtre URL’si, aşama/not/doküman doğrulaması).
 - CI smoke testi `/ideas/not-a-uuid` için 404 doğruluyor.
-- PR #33 merge edildi.
-- Detay sayfasında aşama geçişi: `seed → sprout → project → archived` (ve geri).
-- Her aşama değişikliği `stage_change` zaman çizelgesi kaydı ve `from_stage`/`to_stage` yükü üretiyor.
-- Server action; kimlik, sahiplik, geçersiz aşama ve aynı-aşama kontrollerini uyguluyor.
-- Aşama doğrulaması için 5 birim testi eklendi.
-- PR #35 merge edildi.
-- Detaydan mevcut fikre not ekleme: timeline’a `text_note` yazan server action ve besteci.
-- Not metni kırpılıyor, boş ve 20.000 karakterden uzun içerik reddediliyor.
-- Sahiplik sorguda ve RLS’de doğrulanıyor; ana doküman P2 sentezine kadar değiştirilmiyor.
-- Not doğrulaması için 6 birim testi eklendi.
-- PR #37 merge edildi.
-- Detayda görüntüle/düzenle modu: başlık ve ana doküman yerinde düzenlenebiliyor.
-- Başlık isteğe bağlı (en fazla 200 karakter); doküman zorunlu (en fazla 50.000 karakter).
-- Güncelleme `mind_nodes.title` ve `current_content_md` alanlarına yazılıyor; `updated_at` trigger’ı korunuyor.
-- Doküman doğrulaması için 8 birim testi eklendi.
-- PR #39 merge edildi.
+- Detay sayfasında aşama geçişi; her değişiklik `stage_change` zaman çizelgesi kaydı üretiyor.
+- Detaydan mevcut fikre not ekleme; `text_note` kaydı (20.000 karakter sınırı).
+- Başlık ve ana doküman düzenleme; başlık 200, doküman 50.000 karakter sınırıyla.
+- PR #33, #35, #37 ve #39 merge edildi.
+
+### Cihaz kabul testi — Samsung Galaxy S21 (2026-12-10)
+
+- Cihaz: **SM-G991B**, Android **15 (SDK 35)**, arm64-v8a; USB hata ayıklama açık.
+- Android platform-tools (adb 37.0.3) kuruldu; cihaz RSA onayıyla yetkilendirildi.
+- Expo Go **58.0.6** resmî APK ile kuruldu; proje USB + `adb reverse` üzerinden açıldı.
+- Sihirli bağlantı ile giriş başarılı; oturum `expo-secure-store`’da korundu.
+- **Online yakalama:** DB’ye `mobile_quick` / `seed` olarak yazıldı.
+- **Offline yakalama:** uçak modu + Supabase portu kesildi; kayıt yalnızca yerel kuyruğa yazıldı, DB’de görünmedi.
+- **Kalıcılık:** uygulama zorla kapatılıp açıldı; oturum ve bekleyen kayıt korundu.
+- **Otomatik sync:** ağ geri açıldıktan ~12 saniye sonra kayıt DB’ye düştü.
+- **Web e2e:** aynı kullanıcıyla web sihirli bağlantı girişi yapıldı; iki fikir de canlı listede göründü.
+- **Supabase yerel:** pgTAP 53/53 + schema smoke 1/1 geçti.
+- Test sırasında bulunan ve düzeltilen sorunlar:
+  - Expo Go’da `mindloom://` yerine `exp://<host>/--/auth/callback` üretilmesi.
+  - `ui-tokens` boşluklarının `'24px'` string olmasından kaynaklanan mobil yatay taşma; sayısal değerlere çevrildi.
+  - Next.js 16’nın `apps/web/AGENTS.md` üretmesi; `agentRules` kapatıldı.
+  - Supabase yerel redirect listesine `exp://**` eklendi.
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz ve P1 web dilimi dahil tüm doğrulanmış işleri içeriyor.
-- Açık PR yok; P1 atölye branch’i merge sonrası silindi.
-- Atölye: arama, aşama filtresi, fikir listesi, 3 panelli detay, aşama geçişi, fikre not ekleme ve doküman düzenleme yayında.
-- `pnpm test` mobilde 27, `@mindloom/shared` içinde 16, `@mindloom/ai` içinde 4, `@mindloom/web` içinde 39 test çalıştırıyor (toplam 86); `db` ve `ui-tokens` paketlerinde yer tutucu betikler duruyor.
-- Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
-- Mobil cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
-- Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor.
+- `main` temiz; cihaz kabulü ve UI düzeltmeleri `test/device-acceptance` branch’inde.
+- Docker Desktop kurulu ve çalışıyor; yerel Supabase yığını başlatıldı ve test edildi.
+- S21 USB ile bağlı; `adb reverse` ile 54321/54324/8081 portları yönlendirildi.
+- Test sonrası Metro ve web dev sunucuları durduruldu; yeniden başlatma komutları `docs/09` içinde.
+- `pnpm test` toplam **89** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor; S21 Android 15 olduğu için Android 16 AppFunctions kapsam dışı.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (doküman düzenleme merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
-| `pnpm lint/typecheck` | `PASSED` | Doküman düzenleme branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 86 Vitest testi (mobil 27, shared 16, ai 4, web 39); CI’da zorunlu adım |
-| `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası üretildi |
+| `main` CI (P1 doküman düzenleme) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `pnpm lint/typecheck` | `PASSED` | Cihaz kabulü branch’inde yerel doğrulama |
+| `pnpm test` | `PASSED` | Toplam 89 Vitest testi (mobil 27, shared 16, ai 4, web 39, ui-tokens 3) |
+| `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 20 tablo, 69 policy, 33 constraint |
+| Supabase yerel pgTAP | `PASSED` | 53/53 rol matrisi + 1/1 schema smoke |
+| **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
+| **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
-| Web auth + DB e2e | `NOT_RUN` | Yerel Supabase/Docker yok |
-| Mobil cihaz offline→online sync e2e | `NOT_RUN` | Fiziksel cihaz/emülatör testi bekliyor |
 
 ## 5. Sıradaki atomik adımlar
 
 1. P2 Katman-1 zenginleştirme iskeleti: sağlayıcıdan bağımsız YZ ağ geçidi, Zod çıktı şeması ve maliyet kaydı; anahtar yoksa stub sağlayıcı.
-2. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır (`docs/09` bölüm 6).
-3. M05 (Gemini Connected Apps) için harici erişim hazır olduğunda asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS` olarak raporla.
+2. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet (cihaz hazır).
+3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS`.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
-- Docker Desktop bu Windows oturumunda kurulu değil; yerel Supabase e2e testi için gerekir.
-- GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor.
+- GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker artık kurulu.
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
-- Fiziksel Android cihaz/emülatör ve Supabase redirect URL ayarı mobil e2e için gerekir.
-- iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
+- S21 **Android 15** olduğu için Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
+- iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
+- Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.
 - Production veritabanı hiçbir geliştirme veya test adımında kullanılmamalıdır.
 
 ## 7. Yeni bilgisayarda gereken ortam değişiklikleri
@@ -158,9 +165,13 @@
 - GitHub CLI ile `cgportakal` hesabına giriş.
 - Node.js 22 LTS veya üzeri.
 - pnpm 12.26.0 (`corepack prepare pnpm@12.26.0 --activate` veya global npm).
+- Docker Desktop (yerel Supabase için) ve Android platform-tools (`adb`).
 - `pnpm install --frozen-lockfile`.
-- `.env.local` dosyasını `.env.example` üzerinden oluştur; `EXPO_PUBLIC_SUPABASE_URL` ve `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` alanlarını doldur.
-- Supabase Authentication → URL Configuration içine `mindloom://auth/callback` ve `http://localhost:3000/auth/callback` ekle.
+- `pnpm supabase:start` çıktısındaki URL/anahtarlarla **uygulama bazlı** env dosyaları:
+  - `apps/web/.env.local` → `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+  - `apps/mobile/.env.local` → `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- Yerel Supabase redirect listesinde `http://localhost:3000/**`, `mindloom://**` ve `exp://**` bulunmalı.
+- Telefon testi için: `adb reverse tcp:54321 tcp:54321`, `tcp:54324`, `tcp:8081`; Expo Go 58.x kurulu olmalı.
 - Secret değerleri Git’e veya bu dosyaya yazılmaz.
 - Ayrıntılı adımlar: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 
@@ -172,6 +183,6 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1`
 5. `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. P2 ürün dilimine geç: Katman-1 YZ ağ geçidi ve zenginleştirme iskeleti.
-7. M04 cihaz kabul testi için docs/09 bölüm 6’daki adımları uygula.
-8. M05 için harici erişim durumunu kontrol et; erişim yoksa blokajı raporla.
+7. P1 mobil ses/kamera/Share Sheet dilimini planla.
+8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
