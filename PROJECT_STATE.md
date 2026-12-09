@@ -12,8 +12,8 @@
 - Aktif issue: Yok
 - Aktif PR: Yok
 - Son tamamlanan: **P1 web fikir atölyesi (ilk dilim)**
-- Son doğrulanmış kod commit’i: `c957f3a`
-- `main` CI: `PASSED` (P1 atölye merge sonrası)
+- Son doğrulanmış kod commit’i: `9f00524`
+- `main` CI: `PASSED` (aşama geçişi merge sonrası)
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
@@ -95,13 +95,18 @@
 - Web paketinde 20 Vitest testi (UUID, aşama/akış etiketleri, başlık/özet, arama ve filtre URL’si).
 - CI smoke testi `/ideas/not-a-uuid` için 404 doğruluyor.
 - PR #33 merge edildi.
+- Detay sayfasında aşama geçişi: `seed → sprout → project → archived` (ve geri).
+- Her aşama değişikliği `stage_change` zaman çizelgesi kaydı ve `from_stage`/`to_stage` yükü üretiyor.
+- Server action; kimlik, sahiplik, geçersiz aşama ve aynı-aşama kontrollerini uyguluyor.
+- Aşama doğrulaması için 5 birim testi eklendi.
+- PR #35 merge edildi.
 
 ## 3. Mevcut çalışma durumu
 
 - `main` temiz ve P1 web dilimi dahil tüm doğrulanmış işleri içeriyor.
 - Açık PR yok; P1 atölye branch’i merge sonrası silindi.
-- Atölye: arama, aşama filtresi, fikir listesi ve 3 panelli detay sayfası yayında.
-- `pnpm test` mobilde 27, `@mindloom/shared` içinde 16, `@mindloom/ai` içinde 4, `@mindloom/web` içinde 20 test çalıştırıyor (toplam 67); `db` ve `ui-tokens` paketlerinde yer tutucu betikler duruyor.
+- Atölye: arama, aşama filtresi, fikir listesi, 3 panelli detay ve aşama geçişi yayında.
+- `pnpm test` mobilde 27, `@mindloom/shared` içinde 16, `@mindloom/ai` içinde 4, `@mindloom/web` içinde 25 test çalıştırıyor (toplam 72); `db` ve `ui-tokens` paketlerinde yer tutucu betikler duruyor.
 - Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
 - Mobil cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
 - Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor.
@@ -110,9 +115,9 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (P1 atölye merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
-| `pnpm lint/typecheck` | `PASSED` | P1 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 67 Vitest testi (mobil 27, shared 16, ai 4, web 20); CI’da zorunlu adım |
+| `main` CI (aşama geçişi merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `pnpm lint/typecheck` | `PASSED` | Aşama geçişi branch’inde yerel doğrulama |
+| `pnpm test` | `PASSED` | Toplam 72 Vitest testi (mobil 27, shared 16, ai 4, web 25); CI’da zorunlu adım |
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası üretildi |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
@@ -123,7 +128,7 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. Detay sayfasına aşama değiştirme aksiyonu ekle (`seed → sprout → project → archived`), `server action` + RLS ile.
+1. Detay sayfasından mevcut fikre yeni not ekleme (timeline’a `text_note`, ana dokümanı bozmadan).
 2. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır (`docs/09` bölüm 6).
 3. M05 (Gemini Connected Apps) için harici erişim hazır olduğunda asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS` olarak raporla.
 
@@ -156,7 +161,7 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1`
 5. `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. P1 ürün dilimine devam et: detay sayfasında aşama değiştirme aksiyonu.
+6. P1 ürün dilimine devam et: detay sayfasından mevcut fikre not ekleme.
 7. M04 cihaz kabul testi için docs/09 bölüm 6’daki adımları uygula.
 8. M05 için harici erişim durumunu kontrol et; erişim yoksa blokajı raporla.
 9. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
