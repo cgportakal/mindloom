@@ -255,6 +255,7 @@ Tamamlananlar:
 5. Exponential backoff ve geçici/kalıcı hata sınıflandırması eklendi.
 6. Mobil sihirli bağlantı (magic link) kimlik doğrulaması ve derin bağlantı (deep link) geri dönüşü eklendi.
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
+8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 
 Kalan iş:
 
