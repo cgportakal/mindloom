@@ -6,19 +6,20 @@
 
 ## 1. Aktif durum
 
-- Durum: `DEVICE_ACCEPTANCE_PASSED`
-- Aktif milestone: `P1 — Fikir atölyesi` (web dilimi + cihaz kabulü tamam; sıradaki ürün dilimi P2)
-- Aktif branch: `test/device-acceptance`
+- Durum: `READY_FOR_NEXT_SESSION`
+- Aktif milestone: `P1 — Fikir atölyesi` (web + cihaz kabulü tamam; sıradaki ürün dilimi P2)
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: [#42 — Device acceptance: S21 offline sync, Expo Go deep links and spacing fix](https://github.com/cgportakal/mindloom/pull/42)
+- Aktif PR: Yok
 - Son tamamlanan: **S21 cihaz kabul testi + web e2e + UI düzeltmeleri**
-- Son doğrulanmış ana kod commit’i: `b7c4f1c`
-- `main` CI: `PASSED`
+- Son doğrulanmış kod commit’i: `130f431`
+- `main` CI: `PASSED` (cihaz kabulü merge sonrası)
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
   - `handoff/m04-complete` → `4f2f6a1` (M04 devir kapanışı)
   - `handoff/m04-hardened` → `a8a24cf` (M04 sertleştirme kapanışı)
+  - `handoff/s21-acceptance` → bu closeout commit’i
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
@@ -120,8 +121,9 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; cihaz kabulü ve UI düzeltmeleri `test/device-acceptance` branch’inde.
-- Docker Desktop kurulu ve çalışıyor; yerel Supabase yığını başlatıldı ve test edildi.
+- `main` temiz; cihaz kabulü ve UI düzeltmeleri merge edildi.
+- Açık PR yok; cihaz kabulü branch’i merge sonrası silindi.
+- Docker Desktop kurulu ve çalışıyor; yerel Supabase yığını test edildi.
 - S21 USB ile bağlı; `adb reverse` ile 54321/54324/8081 portları yönlendirildi.
 - Test sonrası Metro ve web dev sunucuları durduruldu; yeniden başlatma komutları `docs/09` içinde.
 - `pnpm test` toplam **89** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
@@ -131,7 +133,7 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (P1 doküman düzenleme) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `main` CI (cihaz kabulü merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | Cihaz kabulü branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 89 Vitest testi (mobil 27, shared 16, ai 4, web 39, ui-tokens 3) |
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
