@@ -6,18 +6,17 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: `M05` — Gemini Connected Apps (harici erişim bekliyor)
-- Aktif branch: `main`
-- Aktif issue: Yok — M04 Issue #19 kapandı
-- Aktif PR: Yok
-- Son tamamlanan: **M04 — Mobile offline capture and sync foundation**
-- Son doğrulanmış M04 çekirdek commit’i: `bb067bd`
-- `main` CI: `PASSED` (M04 merge sonrası)
+- Durum: `M04_HARDENING_IN_REVIEW`
+- Aktif milestone: `M04 sertleştirme` — M05 Gemini harici erişim bekliyor
+- Aktif branch: `feat/m04-hardening`
+- Aktif issue: Yok
+- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Son tamamlanan: **M04 çekirdek + otomatik retry** (`9868469`)
+- `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
-  - `handoff/m04-complete` → bu closeout commit’i
+  - `handoff/m04-complete` → `4f2f6a1` (M04 devir kapanışı)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-09`
 - Başlangıç baseline commit'i: `69456b8`
@@ -64,38 +63,39 @@
 - Zamanı gelen yeniden denemeler, uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetiklenir.
 - Mobil sihirli bağlantı (magic link) kimlik doğrulaması, PKCE kod değişimi ve `mindloom://auth/callback` derin bağlantısı.
 - Android bundle export’u CI kalite kapısına eklendi.
-- PR #26 merge edildi; Issue #19 kapandı.
+- PR #26, #27 ve #28 merge edildi; Issue #19 kapandı.
 - Cihaz/emülatör uçtan uca testi henüz `NOT_RUN`.
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz ve M04 dahil tüm tamamlanan işleri içeriyor.
-- Açık PR yok; M04 PR dalı merge sonrası silindi.
-- Açık Issue yok; Issue #19 M04 merge ile kapandı.
+- `main` temiz; son doğrulanmış kod commit’i `9868469`.
+- M04 sertleştirme çalışması `feat/m04-hardening` branch’inde; PR açılacak.
+- Kapsam: Vitest ile gerçek birim testleri, `expo-secure-store` tabanlı parçalı oturum saklama, kuyrukta yeniden deneme/temizleme aksiyonları, backoff üst sınır düzeltmesi.
+- `pnpm test` artık mobilde Vitest çalıştırıyor (27 test); diğer paketlerde yer tutucu betikler duruyor.
+- Açık Issue yok; M04 Issue #19 kapandı.
 - Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
 - Mobil cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
-- Sesli asistan adaptörleri (M05/M06) henüz yok; harici erişim ve cihaz gerektiriyor.
+- Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
 | `main` CI (M04 merge) | `PASSED` | Frontend, Markdown, SQL/RLS, pgTAP, secret, whitespace |
-| Frontend CI | `PASSED` | lint + typecheck + build + mobile export + production smoke |
-| Web route smoke | `PASSED` | `/login` 200, `/` 200, invalid JSON 400 |
-| Supabase pgTAP runtime | `PASSED` | M02 matrisi ve smoke test CI’da geçti |
-| `pnpm lint/typecheck/test/build` | `PASSED` | M04 branch’inde yerel doğrulama |
+| `pnpm lint/typecheck` | `PASSED` | Sertleştirme branch’inde yerel doğrulama |
+| `pnpm test` | `PASSED` | Mobilde 27 Vitest birim testi |
+| `pnpm build` | `PASSED` | Next.js production build |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
-| `pnpm verify:sql` | `PASSED` | 20 tablo, 69 policy, 33 constraint, timeline idempotency |
+| `pnpm verify:sql` | `PASSED` | 20 tablo, 69 policy, 33 constraint |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
 | Web auth + DB e2e | `NOT_RUN` | Yerel Supabase/Docker yok |
 | Mobil cihaz offline→online sync e2e | `NOT_RUN` | Fiziksel cihaz/emülatör testi bekliyor |
 
 ## 5. Sıradaki atomik adımlar
 
-1. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır (`docs/09` bölüm 6).
-2. Supabase projesinde `mindloom://auth/callback` ve `http://localhost:3000/auth/callback` yönlendirme adreslerini doğrula.
-3. M05 (Gemini Connected Apps) için harici erişim hazır olduğunda M04 node yazımını asistan sözleşmesine bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS` olarak raporla.
+1. M04 sertleştirme PR’ını CI yeşil olduktan sonra `main` dalına merge et ve branch’i temizle.
+2. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır (`docs/09` bölüm 6).
+3. M05 (Gemini Connected Apps) için harici erişim hazır olduğunda asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS` olarak raporla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
