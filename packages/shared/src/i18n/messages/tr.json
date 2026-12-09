@@ -64,5 +64,8 @@
   "entryWebClip": "Web",
   "entryAiInsight": "YZ içgörüsü",
   "entrySocraticQa": "Sokratik soru",
-  "entryStageChange": "Aşama değişimi"
+  "entryStageChange": "Aşama değişimi",
+  "stageUpdateLabel": "Aşama",
+  "stageUpdating": "Güncelleniyor...",
+  "stageUpdateFailed": "Aşama güncellenemedi."
 }
