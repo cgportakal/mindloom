@@ -12,11 +12,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `a744677` (test kapsamı merge) |
-| Aktif milestone (kilometre taşı) | **M05 — Gemini Connected Apps** (harici erişim bekliyor) |
+| Son doğrulanan ana commit | `c957f3a` (P1 atölye merge) |
+| Aktif milestone (kilometre taşı) | **P1 — Fikir atölyesi** (web dilimi tamamlandı); M05 harici erişim bekliyor |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
 | Açık PR (pull request) | Yok |
-| Son tamamlanan | **M04 + M04 sertleştirme** |
+| Son tamamlanan | **P1 web fikir atölyesi (ilk dilim) + M04 sertleştirme** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
 ### ✅ Tamamlanan ana aşamalar
@@ -26,10 +26,12 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **M02:** Vault/RLS/Storage güvenliği; 53 pgTAP testi gerçek Supabase ortamında geçti.
 - **M03:** pnpm + Turborepo monorepo, Next.js web, Supabase Auth ve ilk metin yakalama.
 - **M03 audit:** Next.js 16 proxy ile oturum yenileme, capture idempotency ve CI smoke testleri.
+- **M04:** Mobil çevrimdışı yakalama kuyruğu, güvenli oturum saklama, idempotent sync ve gerçek birim testleri.
+- **P1 (web dilimi):** İki panelli atölye, tam metin arama, aşama filtreleri ve üç panelli fikir detayı.
 
 ### ⏳ Sıradaki iş
 
-**M04:** Mobil çevrimdışı yakalama kuyruğu (offline queue), paylaşılan capture sözleşmesi (shared capture contract) ve idempotent senkronizasyon (sync) tamamlandı ve `main` dalına alındı. Kalan iş: gerçek cihaz/emülatör üzerinde uçtan uca (end-to-end) kabul testi. Sıradaki milestone **M05 — Gemini Connected Apps** harici erişim bekliyor.
+**P1 — Fikir atölyesi:** Web dilimi `main` dalında. Sıradaki ürün adımı, detay sayfasında aşama değiştirme aksiyonu (`seed → sprout → project → archived`). Mobil çevrimdışı kabul testi cihaz/emülatör bekliyor. **M05 — Gemini Connected Apps** harici erişim bekliyor.
 
 ---
 
@@ -257,7 +259,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 47 birim testi (mobil 27, shared 16, ai 4); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 67 birim testi (mobil 27, shared 16, ai 4, web 20); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -266,6 +268,13 @@ Kalan iş:
 1. Fiziksel cihaz veya emülatörde yukarıdaki mobil kabul testini çalıştır.
 2. Gerçek Supabase oturumu ve RLS ile uçtan uca (end-to-end) doğrulama yap.
 3. Sonuçları `PROJECT_STATE.md` doğrulama tablosuna işle; cihaz testi yapılmadıysa `NOT_RUN` yaz.
+
+### P1 web fikir atölyesi
+
+- İki panelli atölye: tam metin arama (`q`), aşama filtresi (`stage`) ve fikir listesi.
+- Üç panelli detay: `/ideas/[id]` üzerinde fikir listesi, ana doküman ve kronolojik akış.
+- Aşamalar: `seed` (Tohum), `sprout` (Filiz), `project` (Proje), `archived` (Arşiv).
+- Sıradaki ürün adımı: detay sayfasında aşama değiştirme aksiyonu.
 
 ---
 
@@ -312,7 +321,8 @@ Kalan iş:
 - 🧪 Web auth + DB capture tarayıcı e2e testi henüz çalıştırılmadı.
 - 📱 Mobil offline queue ve sync kodu hazır; cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; web’de SQLite anahtar-değer yedeği kullanılıyor.
-- 🧪 Toplam 47 Vitest testi var (mobil 27, shared 16, ai 4); `db`, `ui-tokens` ve `web` paketlerindeki test betikleri hâlâ yer tutucu.
+- 🧪 Toplam 67 Vitest testi var (mobil 27, shared 16, ai 4, web 20); `db` ve `ui-tokens` paketlerindeki test betikleri hâlâ yer tutucu.
+- 🖥️ Web atölyesinde arama, aşama filtresi ve fikir detayı var; aşama değiştirme ve doküman düzenleme henüz yok.
 - 🤖 Siri / Gemini adaptörleri henüz yok.
 - 🍎 Fiziksel iPhone ve Apple Developer hesabı yok.
 - 🔵 Gemini Connected Apps erişimi yok.
