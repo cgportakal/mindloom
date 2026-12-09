@@ -177,3 +177,210 @@ textarea {
 .palette {
   width: min(680px, calc(100vw - 32px));
 }
+
+.app-shell.wide {
+  max-width: 1320px;
+}
+
+.workshop {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 28px;
+  align-items: start;
+}
+
+.workshop.detail {
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(240px, 340px);
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  min-width: 0;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.idea-filters {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.search-row .input {
+  flex: 1;
+  padding: 10px 12px;
+}
+
+.search-row .button {
+  padding: 10px 14px;
+}
+
+.stage-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.filter-chip:hover {
+  border-color: var(--primary);
+}
+
+.filter-chip.active {
+  border-color: var(--primary);
+  background: rgba(124, 92, 255, 0.16);
+  color: var(--text);
+}
+
+.idea-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.idea-link:hover {
+  border-color: var(--primary);
+}
+
+.idea-link.active {
+  border-color: var(--primary);
+  background: rgba(124, 92, 255, 0.12);
+}
+
+.idea-title {
+  font-weight: 650;
+  line-height: 1.35;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+.idea-excerpt {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stage-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(124, 92, 255, 0.16);
+  color: #cfc4ff;
+}
+
+.stage-badge.stage-project {
+  background: rgba(74, 222, 128, 0.14);
+  color: var(--success);
+}
+
+.stage-badge.stage-archived {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--muted);
+}
+
+.workshop-main .idea-title {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin: 12px 0 18px;
+}
+
+.metadata-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.document-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+
+.empty-state {
+  min-height: 280px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.timeline-list {
+  display: grid;
+  gap: 14px;
+}
+
+.timeline-entry {
+  border-left: 2px solid var(--border);
+  padding-left: 12px;
+}
+
+.timeline-entry-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin-bottom: 4px;
+}
+
+.entry-type {
+  color: #cfc4ff;
+  font-weight: 700;
+}
+
+.timeline-entry-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 1024px) {
+  .workshop,
+  .workshop.detail {
+    grid-template-columns: 1fr;
+  }
+}

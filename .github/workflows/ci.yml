@@ -97,6 +97,11 @@ jobs:
 
           test "$status" = "400"
 
+          missing_idea=$(curl -s -o /dev/null -w "%{http_code}" \
+            http://127.0.0.1:3005/ideas/not-a-uuid)
+
+          test "$missing_idea" = "404"
+
   sql-policy:
     name: SQL and RLS policy
     runs-on: ubuntu-latest
