@@ -6,10 +6,10 @@ import { getMessages, isLocale } from '@mindloom/shared';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { SignOutButton } from '../../../components/sign-out-button';
+import { StageSwitcher } from '../../../components/stage-switcher';
 import {
   entryTypeLabel,
   getIdeaTitle,
-  isIdeaStage,
   isUuid,
   stageLabel,
 } from '../../../lib/ideas';
@@ -30,6 +30,7 @@ interface TimelineEntry {
   id: string;
   entry_type: string;
   body_md: string;
+  structured_payload: { from_stage?: string; to_stage?: string } | null;
   created_at: string;
 }
 
@@ -74,7 +75,7 @@ export default async function IdeaDetailPage({
   const [{ data: timelineData }, { data: recentData }] = await Promise.all([
     supabase
       .from('timeline_entries')
-      .select('id, entry_type, body_md, created_at')
+      .select('id, entry_type, body_md, structured_payload, created_at')
       .eq('node_id', idea.id)
       .order('created_at', { ascending: true })
       .limit(200),
@@ -89,8 +90,6 @@ export default async function IdeaDetailPage({
   const entries = (timelineData ?? []) as TimelineEntry[];
   const recentIdeas = (recentData ?? []) as MindNodeSummary[];
   const title = getIdeaTitle(idea.title, idea.current_content_md) || messages.untitledIdea;
-  const stageClass = isIdeaStage(idea.stage) ? idea.stage : 'seed';
-  const stageText = stageLabel(idea.stage, messages) ?? idea.stage;
 
   return (
     <main className="app-shell wide">
@@ -123,7 +122,11 @@ export default async function IdeaDetailPage({
 
         <article className="panel workshop-main">
           <div className="metadata-row">
-            <span className={`stage-badge stage-${stageClass}`}>{stageText}</span>
+            <StageSwitcher
+              ideaId={idea.id}
+              currentStage={idea.stage}
+              messages={messages}
+            />
             <span className="status">
               {new Date(idea.created_at).toLocaleString(dateLocale)}
             </span>
@@ -145,21 +148,34 @@ export default async function IdeaDetailPage({
             <p className="status">{messages.timelineEmpty}</p>
           ) : (
             <div className="timeline-list">
-              {entries.map((entry) => (
-                <div className="timeline-entry" key={entry.id}>
-                  <div className="timeline-entry-meta">
-                    <span className="entry-type">
-                      {entryTypeLabel(entry.entry_type, messages)}
-                    </span>
-                    <time dateTime={entry.created_at}>
-                      {new Date(entry.created_at).toLocaleString(dateLocale)}
-                    </time>
+              {entries.map((entry) => {
+                const body = entry.body_md.trim();
+                const payload = entry.structured_payload;
+                const stageChangeText =
+                  entry.entry_type === 'stage_change' &&
+                  payload?.from_stage &&
+                  payload?.to_stage
+                    ? `${stageLabel(payload.from_stage, messages) ?? payload.from_stage} → ${
+                        stageLabel(payload.to_stage, messages) ?? payload.to_stage
+                      }`
+                    : '';
+
+                return (
+                  <div className="timeline-entry" key={entry.id}>
+                    <div className="timeline-entry-meta">
+                      <span className="entry-type">
+                        {entryTypeLabel(entry.entry_type, messages)}
+                      </span>
+                      <time dateTime={entry.created_at}>
+                        {new Date(entry.created_at).toLocaleString(dateLocale)}
+                      </time>
+                    </div>
+                    {body || stageChangeText ? (
+                      <div className="timeline-entry-body">{body || stageChangeText}</div>
+                    ) : null}
                   </div>
-                  {entry.body_md.trim() ? (
-                    <div className="timeline-entry-body">{entry.body_md}</div>
-                  ) : null}
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </aside>

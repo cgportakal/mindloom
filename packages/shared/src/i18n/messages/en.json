@@ -64,5 +64,8 @@
   "entryWebClip": "Web",
   "entryAiInsight": "AI insight",
   "entrySocraticQa": "Socratic question",
-  "entryStageChange": "Stage change"
+  "entryStageChange": "Stage change",
+  "stageUpdateLabel": "Stage",
+  "stageUpdating": "Updating...",
+  "stageUpdateFailed": "Could not update the stage."
 }
