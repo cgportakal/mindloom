@@ -12,10 +12,10 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `401578b` |
+| Son doğrulanan ana commit | M04 feature branch üzerinde doğrulandı; ayrıntı `PROJECT_STATE.md` |
 | Aktif milestone (kilometre taşı) | **M04 — Mobile offline capture and sync** |
 | Aktif GitHub Issue | [#19](https://github.com/cgportakal/mindloom/issues/19) |
-| Açık PR (pull request) | Yok |
+| Açık PR (pull request) | M04 PR’ı — `PROJECT_STATE.md` içindeki bağlantıya bak |
 | Son tamamlanan | **M03 + M03 audit hardening** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
@@ -29,7 +29,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**M04:** Mobil çevrimdışı yakalama kuyruğu (offline queue), paylaşılan capture sözleşmesi (shared capture contract) ve idempotent senkronizasyon (sync).
+**M04:** Mobil çevrimdışı yakalama kuyruğu (offline queue), paylaşılan capture sözleşmesi (shared capture contract) ve idempotent senkronizasyon (sync) uygulandı; feature branch üzerinde kod doğrulaması tamamlandı. Kalan iş: gerçek cihaz/emülatör üzerinde uçtan uca (end-to-end) kabul testi.
 
 ---
 
@@ -113,7 +113,17 @@ Copy-Item .env.example .env.local
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
+
+Mobil uygulama yalnızca `EXPO_PUBLIC_*` değişkenlerini okur. Mobil sihirli bağlantı (magic link) akışının çalışması için Supabase panelinde **Authentication → URL Configuration → Redirect URLs** listesine şu adresi ekle:
+
+```text
+mindloom://auth/callback
+```
+
+Yerel web akışı için `http://localhost:3000/auth/callback` adresi de listede olmalıdır.
 
 ### ⚠️ Güvenlik kuralları
 
@@ -177,6 +187,27 @@ http://localhost:3000
 6. Kaydın listede göründüğünü doğrula.
 7. Aynı `clientMutationId` (istemci işlem kimliği) ile ikinci kez gönderimde çift kayıt olmadığını kontrol et.
 
+### Mobil uygulama
+
+```powershell
+pnpm --filter @mindloom/mobile dev
+```
+
+- Terminalde çıkan QR kodu Expo Go ile okut veya Android emülatöründe aç.
+- İlk açılışta e-posta ile sihirli bağlantı iste; bağlantı `mindloom://auth/callback` üzerinden uygulamaya dönmelidir.
+- Docker varsa yerel Supabase’in Mailpit adresinden bağlantıyı al: `http://127.0.0.1:54324`.
+
+### Mobil kabul testi
+
+1. Giriş yaptıktan sonra bir fikir yaz ve **Cihaza kaydet**.
+2. Uçak modunu (airplane mode) aç, yeni bir fikir kaydet.
+3. Uygulamayı kapatıp aç; kaydın yerel kuyrukta (local queue) durduğunu doğrula.
+4. Ağ bağlantısını geri aç; kaydın otomatik eşitlendiğini ve durumun **Eşitlendi** olduğunu kontrol et.
+5. Aynı kaydı ikinci kez göndermeyi dene; veritabanında çift `mind_nodes` veya `timeline_entries` oluşmamalı.
+6. Web arayüzünde aynı fikrin göründüğünü doğrula.
+
+> 🧪 Android bundle’ın derlendiğini cihaz olmadan doğrulamak için: `pnpm --filter @mindloom/mobile export:android`
+
 ---
 
 ## 7. Zorunlu kalite kontrolleri
@@ -205,9 +236,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1
 
 ---
 
-## 8. M04’e başlama
+## 8. M04 durumu ve kalan iş
 
-Yeni bilgisayarda:
+M04 kodu şu branch üzerinde geliştirilir:
 
 ```powershell
 git switch main
@@ -215,14 +246,21 @@ git pull --ff-only
 git switch -c feat/m04-mobile-offline-capture
 ```
 
-Sonra Issue #19’u oku ve şu sırayla ilerle:
+Tamamlananlar:
 
-1. `packages/shared` içindeki capture sözleşmesini mobil ve web için ortak hâle getir.
-2. Expo SQLite kuyruk tablosunu oluştur.
-3. Yerel kayıt (local persistence) tamamlanmadan başarı mesajı gösterme.
-4. Idempotent sync (tekrarlı gönderimde çift kayıt oluşturmayan senkronizasyon) motorunu yaz.
-5. Exponential backoff (üstel geri çekilme) ve hata sınıflarını ekle.
-6. Testleri ve `PROJECT_STATE.md` devir kaydını güncelle.
+1. `packages/shared` capture sözleşmesi `captureSource` ve `capturedAt` alanlarıyla genişletildi.
+2. Expo SQLite kuyruk tablosu; durum (status), deneme sayısı (attempt count), yeniden deneme zamanı ve hata kodu ile oluşturuldu.
+3. Yerel kayıt tamamlanmadan başarı mesajı gösterilmiyor.
+4. Idempotent sync motoru `mind_nodes` ve `timeline_entries` tablolarına `client_mutation_id` ile yazıyor.
+5. Exponential backoff ve geçici/kalıcı hata sınıflandırması eklendi.
+6. Mobil sihirli bağlantı (magic link) kimlik doğrulaması ve derin bağlantı (deep link) geri dönüşü eklendi.
+7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
+
+Kalan iş:
+
+1. Fiziksel cihaz veya emülatörde yukarıdaki mobil kabul testini çalıştır.
+2. Gerçek Supabase oturumu ve RLS ile uçtan uca (end-to-end) doğrulama yap.
+3. Sonuçları `PROJECT_STATE.md` doğrulama tablosuna işle; cihaz testi yapılmadıysa `NOT_RUN` yaz.
 
 ---
 
@@ -267,7 +305,7 @@ Sonra Issue #19’u oku ve şu sırayla ilerle:
 
 - 🐳 Yerel Docker Desktop kurulu değil.
 - 🧪 Web auth + DB capture tarayıcı e2e testi henüz çalıştırılmadı.
-- 📱 Mobil uygulama yalnızca iskelet; offline queue yok.
+- 📱 Mobil offline queue ve sync kodu hazır; cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
 - 🤖 Siri / Gemini adaptörleri henüz yok.
 - 🍎 Fiziksel iPhone ve Apple Developer hesabı yok.
 - 🔵 Gemini Connected Apps erişimi yok.
