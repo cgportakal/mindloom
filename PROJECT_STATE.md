@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `HANDOFF_AUTOMATION_IN_REVIEW`
+- Durum: `READY_FOR_NEXT_SESSION`
 - Aktif milestone: `P1 — Fikir atölyesi` tamamlandı; sıradaki ürün dilimi **P2 — Katman-1 YZ**
-- Aktif branch: `feat/handoff-automation`
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: [#45 — feat(handoff): automate cross-machine open/close protocol](https://github.com/cgportakal/mindloom/pull/45)
+- Aktif PR: Yok
 - Son tamamlanan: **HANDOFF otomasyonu (playbook + open/close betikleri)**
-- Son doğrulanmış kod commit’i: `bd23f84`
+- Son doğrulanmış kod commit’i: `4f321f1`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -20,7 +20,9 @@
   - `handoff/m04-complete` → `4f2f6a1` (M04 devir kapanışı)
   - `handoff/m04-hardened` → `a8a24cf` (M04 sertleştirme kapanışı)
   - `handoff/s21-acceptance` → `ab28a21` (cihaz kabulü kapanışı)
-  - `handoff/other-computer` → bu devir commit’i
+  - `handoff/other-computer` → `bd23f84` (kapatma devri)
+  - `handoff/automation-v1` → `4f321f1` (otomasyon sürümü)
+  - `handoff/automation-closeout` → bu closeout commit’i
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
@@ -131,9 +133,9 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; HANDOFF otomasyonu `feat/handoff-automation` branch’inde.
-- `HANDOFF.md`, `handoff-open.ps1` ve `handoff-close.ps1` eklendi; komutlar bağlandı.
-- Docker Desktop kurulu; yerel Supabase şu an durdurulmuş durumda.
+- `main` temiz; HANDOFF otomasyonu merge edildi.
+- `HANDOFF.md`, `handoff-open.ps1` ve `handoff-close.ps1` yayında; `/session-start` ve `/handoff` komutları bağlı.
+- Docker Desktop kurulu; yerel Supabase kapanış betiği tarafından durduruldu.
 - Betik doğrulaması: açılış → Supabase + env + pgTAP; kapanış → kapılar + verify-handoff + stop. İkisi de **PASSED**.
 - `pnpm test` toplam **89** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - S21 kabul testi tamamlandı; cihaz bağlantısı kesildi (`adb devices` boş).
@@ -163,10 +165,9 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. HANDOFF otomasyon PR’ını CI sonrası merge et; `handoff/automation` etiketini oluştur.
-2. P2 Katman-1 zenginleştirme iskeleti: sağlayıcıdan bağımsız YZ ağ geçidi, Zod çıktı şeması ve maliyet kaydı; anahtar yoksa stub sağlayıcı.
-3. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet (cihaz hazır).
-4. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS`.
+1. P2 Katman-1 zenginleştirme iskeleti: sağlayıcıdan bağımsız YZ ağ geçidi, Zod çıktı şeması ve maliyet kaydı; anahtar yoksa stub sağlayıcı.
+2. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet (cihaz hazır).
+3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS`.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -210,8 +211,8 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `bd23f84`; son kod commit’i: `130f431`.
-- Devir etiketi: `handoff/other-computer`.
+- `main` son doğrulanmış commit: `4f321f1`; son kod commit’i: `4f321f1`.
+- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`).
 - `main` CI: `PASSED`; toplam 89 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, S21 bağlantısı kesildi, çalışma ağacı temiz.
 - Açık PR ve açık Issue yok.
