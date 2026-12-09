@@ -12,7 +12,7 @@
 - Aktif issue: Yok — M04 Issue #19 kapandı
 - Aktif PR: Yok
 - Son tamamlanan: **M04 — Mobile offline capture and sync foundation**
-- Son doğrulanmış kod commit’i: `bb067bd`
+- Son doğrulanmış M04 çekirdek commit’i: `bb067bd`
 - `main` CI: `PASSED` (M04 merge sonrası)
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -61,6 +61,7 @@
 - Hızlı yakalama ekranı: yerel kayıt tamamlanmadan başarı gösterilmiyor; çevrimdışı/çevrimiçi durumu ve kuyruk özeti görünür.
 - Idempotent sync motoru: `mind_nodes` ve `timeline_entries` yazımı, `client_mutation_id` çakışma koruması ve yakalama zamanının `structured_payload` içinde korunması.
 - Üstel geri çekilme (exponential backoff) ve geçici/kalıcı hata sınıflandırması.
+- Zamanı gelen yeniden denemeler, uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetiklenir.
 - Mobil sihirli bağlantı (magic link) kimlik doğrulaması, PKCE kod değişimi ve `mindloom://auth/callback` derin bağlantısı.
 - Android bundle export’u CI kalite kapısına eklendi.
 - PR #26 merge edildi; Issue #19 kapandı.
