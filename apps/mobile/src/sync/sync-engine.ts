@@ -1,0 +1,113 @@
+import { getSupabaseClient } from '../lib/supabase';
+import {
+  listDueCaptures,
+  markCaptureFailed,
+  markCaptureRetry,
+  markCaptureSynced,
+  markCaptureSyncing,
+} from '../db/capture-queue';
+import { retryDelayMs } from './backoff';
+import { classifySyncError } from './errors';
+import { syncCapture } from './capture-sync';
+
+export interface SyncResult {
+  authRequired: boolean;
+  synced: number;
+  retried: number;
+  failed: number;
+}
+
+let activeSync: Promise<SyncResult> | null = null;
+
+function normalizeError(error: unknown): { code: string; kind: 'transient' | 'permanent' } {
+  if (error && typeof error === 'object') {
+    const record = error as Record<string, unknown>;
+    const code = typeof record.code === 'string' ? record.code : 'SYNC_ERROR';
+    const message = typeof record.message === 'string' ? record.message : '';
+    const status = typeof record.status === 'number' ? record.status : undefined;
+
+    return {
+      code,
+      kind: classifySyncError({ code, message, status }),
+    };
+  }
+
+  return { code: 'SYNC_ERROR', kind: 'transient' };
+}
+
+async function runSync(): Promise<SyncResult> {
+  const result: SyncResult = {
+    authRequired: false,
+    synced: 0,
+    retried: 0,
+    failed: 0,
+  };
+
+  const supabase = getSupabaseClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user;
+
+  // On a mobile client, getSession is safe: the access token is still verified
+  // by Supabase/RLS on every database request. getUser would require a network
+  // round trip and would report false auth failures while offline.
+  if (!user) {
+    return { ...result, authRequired: true };
+  }
+
+  const { data: workspaces, error: workspaceError } = await supabase
+    .from('workspaces')
+    .select('id')
+    .eq('owner_id', user.id)
+    .order('created_at', { ascending: true })
+    .limit(1);
+
+  if (workspaceError || !workspaces?.[0]) {
+    return result;
+  }
+
+  const workspaceId = workspaces[0].id;
+  const dueCaptures = await listDueCaptures();
+
+  for (const capture of dueCaptures) {
+    const claimed = await markCaptureSyncing(capture.clientMutationId);
+    if (!claimed) {
+      continue;
+    }
+
+    try {
+      await syncCapture(supabase, workspaceId, user.id, capture);
+      await markCaptureSynced(capture.clientMutationId);
+      result.synced += 1;
+    } catch (error) {
+      const normalized = normalizeError(error);
+      const attemptCount = capture.attemptCount + 1;
+
+      if (normalized.kind === 'transient') {
+        await markCaptureRetry(
+          capture.clientMutationId,
+          attemptCount,
+          Date.now() + retryDelayMs(attemptCount),
+          normalized.code,
+        );
+        result.retried += 1;
+      } else {
+        await markCaptureFailed(capture.clientMutationId, normalized.code);
+        result.failed += 1;
+      }
+    }
+  }
+
+  return result;
+}
+
+export function syncPendingCaptures(): Promise<SyncResult> {
+  if (!activeSync) {
+    activeSync = runSync().finally(() => {
+      activeSync = null;
+    });
+  }
+
+  return activeSync;
+}

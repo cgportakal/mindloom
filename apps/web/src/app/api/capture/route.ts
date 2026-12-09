@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     created_by: user.id,
     client_mutation_id: capture.clientMutationId,
     node_type: 'quick_thought',
-    capture_source: 'web_studio',
+    capture_source: capture.captureSource,
     title: '',
     current_content_md: capture.text,
   };
@@ -92,6 +92,9 @@ export async function POST(request: NextRequest) {
       client_mutation_id: capture.clientMutationId,
       entry_type: 'text_note',
       body_md: capture.text,
+      structured_payload: capture.capturedAt
+        ? { captured_at: capture.capturedAt }
+        : {},
     },
     {
       onConflict: 'node_id,client_mutation_id',

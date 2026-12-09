@@ -2,10 +2,14 @@
   "expo": {
     "name": "MindLoom",
     "slug": "mindloom",
+    "scheme": "mindloom",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "sdkVersion": "58.0.0",
-    "plugins": ["expo-router"]
+    "plugins": [
+      "expo-router",
+      "expo-sqlite"
+    ]
   }
 }
