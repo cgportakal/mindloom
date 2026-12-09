@@ -10,7 +10,7 @@
 - Aktif milestone: `P1 — Fikir atölyesi` tamamlandı; sıradaki ürün dilimi **P2 — Katman-1 YZ**
 - Aktif branch: `feat/handoff-automation`
 - Aktif issue: Yok
-- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Aktif PR: [#45 — feat(handoff): automate cross-machine open/close protocol](https://github.com/cgportakal/mindloom/pull/45)
 - Son tamamlanan: **HANDOFF otomasyonu (playbook + open/close betikleri)**
 - Son doğrulanmış kod commit’i: `bd23f84`
 - `main` CI: `PASSED`
