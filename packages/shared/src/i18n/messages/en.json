@@ -16,5 +16,21 @@
   "openWorkspace": "Open workshop",
   "emptyInbox": "No ideas yet. Capture your first with Ctrl+K.",
   "recentIdeas": "Recent ideas",
-  "language": "Language"
+  "language": "Language",
+  "mobileLoginTitle": "Sign in to MindLoom",
+  "mobileEmailPlaceholder": "Your email address",
+  "mobileSendLink": "Send sign-in link",
+  "mobileCheckEmail": "Check your inbox for the sign-in link.",
+  "mobileCaptureTitle": "Capture what is on your mind",
+  "mobileCapturePlaceholder": "Write your idea...",
+  "mobileSave": "Save to device",
+  "mobileSavedLocal": "Saved on device. It will sync when connected.",
+  "mobileSynced": "Synced.",
+  "mobilePending": "Pending capture",
+  "mobileAuthRequired": "Sign in to sync your captures.",
+  "mobileSyncNow": "Sync now",
+  "mobileQueue": "Local queue",
+  "mobileSyncError": "Sync failed; it will retry.",
+  "mobileNoQueue": "No pending captures.",
+  "mobileSignOut": "Sign out"
 }
