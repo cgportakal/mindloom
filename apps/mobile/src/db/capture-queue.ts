@@ -239,6 +239,37 @@ export async function markCaptureFailed(
   );
 }
 
+export async function retryCapture(clientMutationId: string): Promise<boolean> {
+  const db = await getQueueDatabase();
+  const result = await db.runAsync(
+    `UPDATE capture_queue
+     SET status = 'pending', attempt_count = 0, next_retry_at = 0,
+         last_error_code = NULL, updated_at = ?
+     WHERE client_mutation_id = ?
+       AND status IN ('failed', 'retry_wait')`,
+    Date.now(),
+    clientMutationId,
+  );
+
+  return result.changes > 0;
+}
+
+export async function removeCapture(clientMutationId: string): Promise<boolean> {
+  const db = await getQueueDatabase();
+  const result = await db.runAsync(
+    'DELETE FROM capture_queue WHERE client_mutation_id = ?',
+    clientMutationId,
+  );
+
+  return result.changes > 0;
+}
+
+export async function clearSyncedCaptures(): Promise<number> {
+  const db = await getQueueDatabase();
+  const result = await db.runAsync("DELETE FROM capture_queue WHERE status = 'synced'");
+  return result.changes;
+}
+
 export async function getQueueSummary(): Promise<QueueSummary> {
   const db = await getQueueDatabase();
   const rows = await db.getAllAsync<CountRow>(

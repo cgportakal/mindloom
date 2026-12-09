@@ -23,9 +23,8 @@ const messages = getMessages('tr');
 
 export default function CaptureScreen() {
   const { session, loading } = useSession();
-  const { summary, recent, syncing, isOnline, syncNow, refresh } = useCaptureQueue(
-    session?.user.id,
-  );
+  const { summary, recent, syncing, isOnline, syncNow, refresh, retry, remove, clearSynced } =
+    useCaptureQueue(session?.user.id);
   const [text, setText] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -145,19 +144,46 @@ export default function CaptureScreen() {
             </Text>
           </Pressable>
 
+          {summary.synced > 0 ? (
+            <Pressable style={styles.clearButton} onPress={() => void clearSynced()}>
+              <Text style={styles.action}>{messages.mobileClearSynced}</Text>
+            </Pressable>
+          ) : null}
+
           {recent.length === 0 ? (
             <Text style={styles.muted}>{messages.mobileNoQueue}</Text>
           ) : (
             recent.map((capture) => (
               <View key={capture.clientMutationId} style={styles.queueItem}>
                 <Text style={styles.queueText}>{capture.text}</Text>
-                <Text style={styles.muted}>
-                  {capture.status === 'synced'
-                    ? messages.mobileSynced
-                    : capture.status === 'failed'
-                      ? messages.mobileSyncError
-                      : messages.mobileSavedLocal}
-                </Text>
+                <View style={styles.queueFooter}>
+                  <Text style={styles.muted}>
+                    {capture.status === 'synced'
+                      ? messages.mobileSynced
+                      : capture.status === 'failed'
+                        ? `${messages.mobileSyncError}${
+                            capture.lastErrorCode ? ` · ${capture.lastErrorCode}` : ''
+                          }`
+                        : messages.mobileSavedLocal}
+                  </Text>
+                  {capture.status === 'failed' ? (
+                    <Pressable
+                      onPress={() => void retry(capture.clientMutationId)}
+                      disabled={!isOnline || syncing}
+                    >
+                      <Text
+                        style={[styles.action, (!isOnline || syncing) && styles.buttonDisabled]}
+                      >
+                        {messages.mobileRetry}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                  {capture.status === 'synced' ? (
+                    <Pressable onPress={() => void remove(capture.clientMutationId)}>
+                      <Text style={styles.action}>{messages.mobileRemove}</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
               </View>
             ))
           )}
@@ -265,5 +291,20 @@ const styles = StyleSheet.create({
   queueText: {
     color: colors.text,
     marginBottom: 4,
+  },
+  queueFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  action: {
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  clearButton: {
+    alignSelf: 'flex-end',
+    marginBottom: spacing.xs,
   },
 });

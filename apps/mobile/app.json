@@ -9,7 +9,8 @@
     "sdkVersion": "58.0.0",
     "plugins": [
       "expo-router",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-secure-store"
     ]
   }
 }
