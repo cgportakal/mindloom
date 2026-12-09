@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
+import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { NoteComposer } from '../../../components/note-composer';
@@ -10,7 +11,6 @@ import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
 import {
   entryTypeLabel,
-  getIdeaTitle,
   isUuid,
   stageLabel,
 } from '../../../lib/ideas';
@@ -90,7 +90,6 @@ export default async function IdeaDetailPage({
 
   const entries = (timelineData ?? []) as TimelineEntry[];
   const recentIdeas = (recentData ?? []) as MindNodeSummary[];
-  const title = getIdeaTitle(idea.title, idea.current_content_md) || messages.untitledIdea;
 
   return (
     <main className="app-shell wide">
@@ -133,10 +132,12 @@ export default async function IdeaDetailPage({
             </span>
           </div>
 
-          <h1 className="idea-title">{title}</h1>
-
-          <h2 className="panel-title">{messages.documentTitle}</h2>
-          <div className="document-body">{idea.current_content_md}</div>
+          <IdeaDocument
+            ideaId={idea.id}
+            initialTitle={idea.title}
+            initialContent={idea.current_content_md}
+            messages={messages}
+          />
         </article>
 
         <aside className="panel workshop-timeline">

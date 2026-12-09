@@ -74,5 +74,13 @@
   "noteAdding": "Ekleniyor...",
   "noteAddFailed": "Not eklenemedi.",
   "noteEmpty": "Not boş olamaz.",
-  "noteTooLong": "Not çok uzun."
+  "noteTooLong": "Not çok uzun.",
+  "editIdea": "Düzenle",
+  "ideaTitleLabel": "Başlık",
+  "ideaTitlePlaceholder": "Başlık (boş bırakılabilir)",
+  "cancel": "Vazgeç",
+  "documentSaveFailed": "Doküman kaydedilemedi.",
+  "documentContentEmpty": "Doküman boş olamaz.",
+  "documentTooLong": "Doküman çok uzun.",
+  "titleTooLong": "Başlık çok uzun."
 }
