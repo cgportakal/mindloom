@@ -15,7 +15,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | Son doğrulanan ana commit | M04 feature branch üzerinde doğrulandı; ayrıntı `PROJECT_STATE.md` |
 | Aktif milestone (kilometre taşı) | **M04 — Mobile offline capture and sync** |
 | Aktif GitHub Issue | [#19](https://github.com/cgportakal/mindloom/issues/19) |
-| Açık PR (pull request) | M04 PR’ı — `PROJECT_STATE.md` içindeki bağlantıya bak |
+| Açık PR (pull request) | [#26](https://github.com/cgportakal/mindloom/pull/26) |
 | Son tamamlanan | **M03 + M03 audit hardening** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 

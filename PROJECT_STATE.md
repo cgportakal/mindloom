@@ -10,9 +10,9 @@
 - Aktif milestone: `M04`
 - Aktif branch: `feat/m04-mobile-offline-capture`
 - Aktif issue: [#19 — M04: Mobile offline capture and sync foundation](https://github.com/cgportakal/mindloom/issues/19)
-- Aktif PR: `PROJECT_STATE` commit’i sonrası açılacak M04 PR’ı
+- Aktif PR: [#26 — M04: Mobile offline capture and idempotent sync](https://github.com/cgportakal/mindloom/pull/26)
 - Son tamamlanan: **M03 + M03 audit hardening**
-- Son doğrulanmış kod commit’i: bu M04 branch’inin son doğrulama commit’i
+- Son doğrulanmış kod commit’i: `a6e149c`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
