@@ -134,7 +134,7 @@
 - `main` temiz; HANDOFF otomasyonu `feat/handoff-automation` branch’inde.
 - `HANDOFF.md`, `handoff-open.ps1` ve `handoff-close.ps1` eklendi; komutlar bağlandı.
 - Docker Desktop kurulu; yerel Supabase şu an durdurulmuş durumda.
-- Betik doğrulaması: açılış → Supabase + env + pgTAP; kapanış → kapılar + verify-handoff + stop.
+- Betik doğrulaması: açılış → Supabase + env + pgTAP; kapanış → kapılar + verify-handoff + stop. İkisi de **PASSED**.
 - `pnpm test` toplam **89** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - S21 kabul testi tamamlandı; cihaz bağlantısı kesildi (`adb devices` boş).
 - Metro ve web dev sunucuları test sonrası durduruldu; yeniden başlatma komutları `docs/09` içinde.
@@ -159,7 +159,7 @@
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
 | `handoff-open.ps1` | `PASSED` | Fetch/pull, install, Supabase start, env korundu, pgTAP 53/53 + smoke 1/1 |
-| `handoff-close.ps1` | `NOT_RUN` | Bu PR’da uçtan uca doğrulanacak |
+| `handoff-close.ps1` | `PASSED` | Tüm kapılar + verify-handoff; Supabase durduruldu |
 
 ## 5. Sıradaki atomik adımlar
 
