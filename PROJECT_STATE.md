@@ -6,20 +6,21 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: `P1 — Fikir atölyesi` (web + cihaz kabulü tamam; sıradaki ürün dilimi P2)
+- Durum: `READY_FOR_NEXT_COMPUTER`
+- Aktif milestone: `P1 — Fikir atölyesi` tamamlandı; sıradaki ürün dilimi **P2 — Katman-1 YZ**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **S21 cihaz kabul testi + web e2e + UI düzeltmeleri**
+- Son tamamlanan: **S21 cihaz kabulü + web e2e + UI düzeltmeleri**
 - Son doğrulanmış kod commit’i: `130f431`
-- `main` CI: `PASSED` (cihaz kabulü merge sonrası)
+- `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
   - `handoff/m04-complete` → `4f2f6a1` (M04 devir kapanışı)
   - `handoff/m04-hardened` → `a8a24cf` (M04 sertleştirme kapanışı)
-  - `handoff/s21-acceptance` → bu closeout commit’i
+  - `handoff/s21-acceptance` → `ab28a21` (cihaz kabulü kapanışı)
+  - `handoff/other-computer` → bu devir commit’i
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
@@ -123,11 +124,13 @@
 
 - `main` temiz; cihaz kabulü ve UI düzeltmeleri merge edildi.
 - Açık PR yok; cihaz kabulü branch’i merge sonrası silindi.
-- Docker Desktop kurulu ve çalışıyor; yerel Supabase yığını test edildi.
-- S21 USB ile bağlı; `adb reverse` ile 54321/54324/8081 portları yönlendirildi.
-- Test sonrası Metro ve web dev sunucuları durduruldu; yeniden başlatma komutları `docs/09` içinde.
+- Docker Desktop kurulu; kapatma öncesi yerel Supabase yığını durduruldu.
+- S21 kabul testi tamamlandı; cihaz bağlantısı kesildi (`adb devices` boş).
+- Metro ve web dev sunucuları test sonrası durduruldu; yeniden başlatma komutları `docs/09` içinde.
+- `.env.local` dosyaları gitignored; diğer bilgisayarda yeniden oluşturulmalı.
 - `pnpm test` toplam **89** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor; S21 Android 15 olduğu için Android 16 AppFunctions kapsam dışı.
+- Bu bilgisayar **kapatma için hazır**; tüm işler commit + push edildi.
 
 ## 4. Doğrulama sonuçları
 
@@ -147,9 +150,10 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. P2 Katman-1 zenginleştirme iskeleti: sağlayıcıdan bağımsız YZ ağ geçidi, Zod çıktı şeması ve maliyet kaydı; anahtar yoksa stub sağlayıcı.
-2. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet (cihaz hazır).
-3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS`.
+1. Diğer bilgisayarda `main` + `handoff/other-computer` etiketini çek, `pnpm install --frozen-lockfile`, uygulama bazlı `.env.local` dosyalarını oluştur ve `pnpm supabase:start` çalıştır.
+2. P2 Katman-1 zenginleştirme iskeleti: sağlayıcıdan bağımsız YZ ağ geçidi, Zod çıktı şeması ve maliyet kaydı; anahtar yoksa stub sağlayıcı.
+3. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet (cihaz hazır).
+4. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS`.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -188,3 +192,39 @@
 7. P1 mobil ses/kamera/Share Sheet dilimini planla.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
+
+## 9. Makine kapama devir notu (2026-12-10)
+
+Bu bilgisayar kapatılıyor; devir yalnızca GitHub üzerinden yapılır.
+
+- `main` son doğrulanmış kod commit’i: `130f431`; bu devir notu ayrı bir docs commit’idir.
+- Devir etiketi: `handoff/other-computer`.
+- `main` CI: `PASSED`; toplam 89 test.
+- Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, S21 bağlantısı kesildi, çalışma ağacı temiz.
+- Açık PR ve açık Issue yok.
+- Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
+- `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
+
+### Diğer bilgisayarda ilk komutlar
+
+```powershell
+git fetch --tags origin
+git switch main
+git pull --ff-only
+pnpm install --frozen-lockfile
+pnpm supabase:start
+pnpm supabase:reset
+pnpm supabase:test
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+Ardından `apps/web/.env.local` ve `apps/mobile/.env.local` dosyalarını `docs/09` bölüm 4’e göre oluştur.
+
+### Sıradaki iş
+
+1. P2 Katman-1 YZ ağ geçidi ve zenginleştirme iskeleti.
+2. P1 mobil ses/kamera/Share Sheet.
+3. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
