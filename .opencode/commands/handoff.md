@@ -1,23 +1,27 @@
 ---
-description: Validate changes, update PROJECT_STATE.md, and prepare a clean cross-machine handoff
+description: Validate changes, run the close automation, and prepare a clean cross-machine handoff
 ---
 
-Prepare the MindLoom work for a safe handoff to another machine. Follow these steps exactly:
+Prepare MindLoom for a safe handoff to another machine. Follow this order exactly:
 
-1. Review the complete diff with `git status --short --branch`, `git diff`, and `git diff --cached`.
-2. Read the active GitHub Issue and PR referenced by `PROJECT_STATE.md`.
-3. Run the checks required by `AGENTS.md` for the changed files. Never report an unrun check as passed; use `NOT_RUN` and explain why.
-4. Run `powershell -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1` after the work is committed and pushed. Fix every failure it reports.
-5. Update GitHub Issue and PR descriptions with the final scope and verification results.
-6. Update `PROJECT_STATE.md`:
+1. Read `HANDOFF.md`, `AGENTS.md`, and `PROJECT_STATE.md`.
+2. Review the complete diff with `git status --short --branch`, `git diff`, and `git diff --cached`.
+3. Update `PROJECT_STATE.md` before closing:
    - active status, milestone, branch, Issue, and PR,
    - completed work,
-   - exact verification results,
+   - exact verification results (`PASSED` / `NOT_RUN`),
    - the next three atomic actions,
    - blockers and new-machine setup changes.
-7. Do not write secrets, personal note content, or machine-specific absolute paths into `PROJECT_STATE.md`.
-8. Commit the work, then commit or amend the handoff state only if it belongs to the same logical change.
-9. Push the feature branch and ensure the local and remote heads match.
-10. Confirm `git status --porcelain` is empty. If it is not, the handoff is not ready.
+4. Do not write secrets, personal note content, or machine-specific absolute paths into `PROJECT_STATE.md`.
+5. Commit the work in logical atomic commits and push the feature branch.
+6. Run the closing automation:
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-close.ps1
+   ```
+   Use `-KeepSupabase` if a local database is still needed for follow-up work.
+7. Fix every failure. `HANDOFF_CLOSE_GATES_PASSED` means the gates and `verify-handoff.ps1` passed.
+8. Open or update the PR, wait for all six CI checks, then merge. Never push to `main` directly.
+9. Update the GitHub Issue/PR descriptions with final scope and verification results.
+10. After merge: delete the feature branch, pull `main`, create the handoff tag if applicable, and confirm `git status --porcelain` is empty.
 
-Report the final branch, PR URL, commit hash, and any blockers.
+Report the final branch, PR URL, commit hash, tag, and any blockers.

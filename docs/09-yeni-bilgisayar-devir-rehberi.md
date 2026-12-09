@@ -2,6 +2,7 @@
 
 Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek geliştirici veya yapay zekâ ajanı (AI agent) için hazırlanmıştır.
 
+> 🤖 **Ajanlar için:** Açma/kapama prosedürünün tek kaynağı [`HANDOFF.md`](../HANDOFF.md) dosyasıdır. Bu rehber insan odaklı kurulum ve sorun giderme ayrıntılarını içerir.
 > 🎯 **Tek kural:** Projenin tek doğruluk kaynağı (single source of truth) GitHub deposudur. Dosya kopyalamak, USB bellek kullanmak veya makineye özel notlarla ilerlemek yoktur.
 
 ---
@@ -390,6 +391,21 @@ Bu makine kapatılmadan önce devir tamamlandı. Tek doğruluk kaynağı GitHub�
 - Yerel Supabase durduruldu; Metro ve web dev sunucuları kapalı.
 - S21 USB bağlantısı kesildi; cihaz kabul testi tamamlandı.
 - Yerel `.env.local` dosyaları Git’e eklenmedi.
+
+### Otomasyon
+
+```powershell
+# Açılış: fetch/pull, install, Supabase, env, pgTAP
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1
+
+# Açılış + cihaz (adb reverse + Expo Go kontrolü)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1 -Device
+
+# Kapanış: tüm kapılar + verify-handoff + Supabase stop
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-close.ps1
+```
+
+Ayrıntılı karar matrisi ve ajan sırası: [`HANDOFF.md`](../HANDOFF.md).
 
 ### Diğer bilgisayarda ilk adımlar
 
