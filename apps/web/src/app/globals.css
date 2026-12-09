@@ -359,6 +359,33 @@ textarea {
   margin-top: 12px;
 }
 
+.document-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 18px;
+}
+
+.document-heading .idea-title {
+  margin: 0;
+}
+
+.document-editor {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.document-editor-textarea {
+  min-height: 220px;
+}
+
+.button-row {
+  display: flex;
+  gap: 8px;
+}
+
 .empty-state {
   min-height: 280px;
   display: grid;

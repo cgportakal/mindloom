@@ -74,5 +74,13 @@
   "noteAdding": "Adding...",
   "noteAddFailed": "Could not add the note.",
   "noteEmpty": "The note cannot be empty.",
-  "noteTooLong": "The note is too long."
+  "noteTooLong": "The note is too long.",
+  "editIdea": "Edit",
+  "ideaTitleLabel": "Title",
+  "ideaTitlePlaceholder": "Title (optional)",
+  "cancel": "Cancel",
+  "documentSaveFailed": "Could not save the document.",
+  "documentContentEmpty": "The document cannot be empty.",
+  "documentTooLong": "The document is too long.",
+  "titleTooLong": "The title is too long."
 }
