@@ -16,5 +16,21 @@
   "openWorkspace": "Atölyeyi aç",
   "emptyInbox": "Henüz fikir yok. İlk fikrini Ctrl+K ile yakala.",
   "recentIdeas": "Son fikirler",
-  "language": "Dil"
+  "language": "Dil",
+  "mobileLoginTitle": "MindLoom'a giriş yap",
+  "mobileEmailPlaceholder": "E-posta adresin",
+  "mobileSendLink": "Giriş bağlantısı gönder",
+  "mobileCheckEmail": "Giriş bağlantısı için e-posta kutunu kontrol et.",
+  "mobileCaptureTitle": "Aklındakini yakala",
+  "mobileCapturePlaceholder": "Fikrini yaz...",
+  "mobileSave": "Cihaza kaydet",
+  "mobileSavedLocal": "Cihaza kaydedildi. Bağlantı gelince eşitlenecek.",
+  "mobileSynced": "Eşitlendi.",
+  "mobilePending": "Bekleyen kayıt",
+  "mobileAuthRequired": "Eşitlemek için giriş yapman gerekiyor.",
+  "mobileSyncNow": "Şimdi eşitle",
+  "mobileQueue": "Yerel kuyruk",
+  "mobileSyncError": "Eşitleme başarısız; tekrar denenecek.",
+  "mobileNoQueue": "Bekleyen kayıt yok.",
+  "mobileSignOut": "Çıkış yap"
 }
