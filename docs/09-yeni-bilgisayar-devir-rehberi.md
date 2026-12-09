@@ -12,11 +12,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | M04 feature branch üzerinde doğrulandı; ayrıntı `PROJECT_STATE.md` |
-| Aktif milestone (kilometre taşı) | **M04 — Mobile offline capture and sync** |
-| Aktif GitHub Issue | [#19](https://github.com/cgportakal/mindloom/issues/19) |
-| Açık PR (pull request) | [#26](https://github.com/cgportakal/mindloom/pull/26) |
-| Son tamamlanan | **M03 + M03 audit hardening** |
+| Son doğrulanan ana commit | `bb067bd` (M04 merge) |
+| Aktif milestone (kilometre taşı) | **M05 — Gemini Connected Apps** (harici erişim bekliyor) |
+| Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
+| Açık PR (pull request) | Yok |
+| Son tamamlanan | **M04 — Mobile offline capture and sync foundation** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
 ### ✅ Tamamlanan ana aşamalar
@@ -29,7 +29,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**M04:** Mobil çevrimdışı yakalama kuyruğu (offline queue), paylaşılan capture sözleşmesi (shared capture contract) ve idempotent senkronizasyon (sync) uygulandı; feature branch üzerinde kod doğrulaması tamamlandı. Kalan iş: gerçek cihaz/emülatör üzerinde uçtan uca (end-to-end) kabul testi.
+**M04:** Mobil çevrimdışı yakalama kuyruğu (offline queue), paylaşılan capture sözleşmesi (shared capture contract) ve idempotent senkronizasyon (sync) tamamlandı ve `main` dalına alındı. Kalan iş: gerçek cihaz/emülatör üzerinde uçtan uca (end-to-end) kabul testi. Sıradaki milestone **M05 — Gemini Connected Apps** harici erişim bekliyor.
 
 ---
 
@@ -238,12 +238,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1
 
 ## 8. M04 durumu ve kalan iş
 
-M04 kodu şu branch üzerinde geliştirilir:
+M04 tamamlandı ve `main` dalına alındı. Yeni bir değişiklik için kısa ömürlü branch aç:
 
 ```powershell
 git switch main
 git pull --ff-only
-git switch -c feat/m04-mobile-offline-capture
+git switch -c feat/<kisa-isim>
 ```
 
 Tamamlananlar:
