@@ -12,7 +12,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `d945401` (M04 sertleştirme merge) |
+| Son doğrulanan ana commit | `a744677` (test kapsamı merge) |
 | Aktif milestone (kilometre taşı) | **M05 — Gemini Connected Apps** (harici erişim bekliyor) |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
 | Açık PR (pull request) | Yok |
@@ -257,7 +257,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 27 birim testi (backoff, hata sınıflandırma, parçalı depolama, satır üretimi); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 47 birim testi (mobil 27, shared 16, ai 4); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -312,7 +312,7 @@ Kalan iş:
 - 🧪 Web auth + DB capture tarayıcı e2e testi henüz çalıştırılmadı.
 - 📱 Mobil offline queue ve sync kodu hazır; cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; web’de SQLite anahtar-değer yedeği kullanılıyor.
-- 🧪 Mobilde 27 Vitest testi var; diğer paketlerdeki test betikleri hâlâ yer tutucu.
+- 🧪 Toplam 47 Vitest testi var (mobil 27, shared 16, ai 4); `db`, `ui-tokens` ve `web` paketlerindeki test betikleri hâlâ yer tutucu.
 - 🤖 Siri / Gemini adaptörleri henüz yok.
 - 🍎 Fiziksel iPhone ve Apple Developer hesabı yok.
 - 🔵 Gemini Connected Apps erişimi yok.
