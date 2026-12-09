@@ -12,8 +12,8 @@
 - Aktif issue: Yok
 - Aktif PR: Yok
 - Son tamamlanan: **M04 + M04 sertleştirme**
-- Son doğrulanmış kod commit’i: `d945401`
-- `main` CI: `PASSED` (M04 sertleştirme merge sonrası)
+- Son doğrulanmış kod commit’i: `a744677`
+- `main` CI: `PASSED` (test kapsamı merge sonrası)
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
@@ -77,12 +77,20 @@
 - Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme ve satır silme eklendi.
 - PR #29 merge edildi.
 
+### Test kapsamı genişletme — shared ve ai
+
+- `@mindloom/shared` için 16 test: capture sözleşmesi doğrulama ve `tr`/`en` anahtar eşitliği.
+- `@mindloom/ai` için 4 test: `assertAiAllowed` gizlilik kilidi (opt-out ve Vault senaryoları).
+- Bu iki paketteki yer tutucu `test` betikleri gerçek `vitest run` ile değiştirildi.
+- Toplam çalışma alanı testi 47 (mobil 27, shared 16, ai 4); CI hepsini çalıştırıyor.
+- PR #31 merge edildi.
+
 ## 3. Mevcut çalışma durumu
 
 - `main` temiz ve M04 dahil tüm doğrulanmış işleri içeriyor.
 - Açık PR yok; M04 sertleştirme branch’i merge sonrası silindi.
 - Açık Issue yok; Issue #19 M04 merge ile kapandı.
-- `pnpm test` mobilde 27 Vitest testi çalıştırıyor; diğer paketlerde yer tutucu betikler duruyor.
+- `pnpm test` mobilde 27, `@mindloom/shared` içinde 16, `@mindloom/ai` içinde 4 test çalıştırıyor (toplam 47); `db`, `ui-tokens` ve `web` paketlerinde yer tutucu betikler duruyor.
 - Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
 - Mobil cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
 - Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor.
@@ -91,9 +99,9 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (M04 sertleştirme merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `main` CI (test kapsamı merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | Sertleştirme branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Mobilde 27 Vitest birim testi; CI’da zorunlu adım |
+| `pnpm test` | `PASSED` | Toplam 47 Vitest testi (mobil 27, shared 16, ai 4); CI’da zorunlu adım |
 | `pnpm build` | `PASSED` | Next.js production build |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 20 tablo, 69 policy, 33 constraint |
