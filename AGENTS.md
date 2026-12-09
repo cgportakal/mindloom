@@ -84,7 +84,7 @@ mindloom/
 
 ## 6. Çok Makineli Ajan Devir ve Git Protokolü
 
-MindLoom iki Windows makinesi ve birden fazla kodlama ajanı ile geliştirilir. Tek doğruluk kaynağı **GitHub**, güncel devir kaydı **`PROJECT_STATE.md`** dosyasıdır.
+MindLoom iki Windows makinesi ve birden fazla kodlama ajanı ile geliştirilir. Tek doğruluk kaynağı **GitHub**, güncel devir kaydı **`PROJECT_STATE.md`**, açma/kapama prosedürü ise **`HANDOFF.md`** dosyasıdır.
 
 ### 6.1. Oturum Başlangıcı Zorunludur
 
@@ -92,7 +92,7 @@ Kod yazmaya başlamadan önce ajan şu adımları eksiksiz uygular:
 
 1. `git status --short --branch` çalıştır ve mevcut değişiklikleri raporla. Sahibi bilinmeyen değişiklikleri silme, taşıma veya üzerine yazma.
 2. `git fetch origin` çalıştır.
-3. `AGENTS.md`, `README.md` ve `PROJECT_STATE.md` dosyalarını oku.
+3. `AGENTS.md`, `HANDOFF.md`, `README.md` ve `PROJECT_STATE.md` dosyalarını oku.
 4. `PROJECT_STATE.md` içindeki aktif GitHub Issue ve PR bağlantılarını oku.
 5. Yerel branch, uzak branch ve state dosyası arasında tutarsızlık varsa kod yazma; kullanıcıya tutarsızlığı raporla.
 6. Temiz çalışma ağacında ve upstream bağlı branch'te `git pull --ff-only` uygula. Çakışma varsa çözümü kullanıcıya sormadan zorla uygulama.
@@ -102,13 +102,16 @@ Kod yazmaya başlamadan önce ajan şu adımları eksiksiz uygular:
 OpenCode’ta `/session-start`, Windows’ta ise şu komut kullanılır:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1
 ```
+
+`-Device` bayrağı adb/Expo Go hazırlığını, `-SkipSupabase` Docker olmayan ortamı kapsar.
 
 ### 6.2. Handoff Zorunludur
 
 Oturum sonunda ajan:
 
+0. `HANDOFF.md` kapanış akışını izler ve `handoff-close.ps1` çalıştırır.
 1. Tüm diff’leri gözden geçirir.
 2. Değişen dosyalara göre zorunlu kontrolleri çalıştırır. Çalıştırılmayan her kontrol için `NOT_RUN` yazar; asla `PASSED` deme.
 3. GitHub Issue ve PR açıklamalarını günceller.

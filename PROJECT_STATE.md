@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_COMPUTER`
+- Durum: `HANDOFF_AUTOMATION_IN_REVIEW`
 - Aktif milestone: `P1 — Fikir atölyesi` tamamlandı; sıradaki ürün dilimi **P2 — Katman-1 YZ**
-- Aktif branch: `main`
+- Aktif branch: `feat/handoff-automation`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **S21 cihaz kabulü + web e2e + UI düzeltmeleri**
-- Son doğrulanmış kod commit’i: `130f431`
+- Aktif PR: [#45 — feat(handoff): automate cross-machine open/close protocol](https://github.com/cgportakal/mindloom/pull/45)
+- Son tamamlanan: **HANDOFF otomasyonu (playbook + open/close betikleri)**
+- Son doğrulanmış kod commit’i: `bd23f84`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -120,11 +120,22 @@
   - Next.js 16’nın `apps/web/AGENTS.md` üretmesi; `agentRules` kapatıldı.
   - Supabase yerel redirect listesine `exp://**` eklendi.
 
+### HANDOFF otomasyonu — Açma/kapama playbook’u
+
+- `HANDOFF.md`: ajan için tek açma/kapama/cihaz prosedürü, karar matrisi ve yasaklar.
+- `scripts/handoff-open.ps1`: ön koşullar, fetch/pull, `pnpm install`, Supabase start, env otomatik doldurma, pgTAP; `-Device` ile adb reverse.
+- `scripts/handoff-close.ps1`: lint/typecheck/test/build/export/verify:sql/markdown, `verify-handoff`, Supabase stop.
+- `/session-start` ve `/handoff` komutları yeni akışa bağlandı.
+- `README.md` ve `AGENTS.md` referansları güncellendi.
+- Betiklerin uçtan uca doğrulaması bu PR’da yapılıyor.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; cihaz kabulü ve UI düzeltmeleri merge edildi.
-- Açık PR yok; cihaz kabulü branch’i merge sonrası silindi.
-- Docker Desktop kurulu; kapatma öncesi yerel Supabase yığını durduruldu.
+- `main` temiz; HANDOFF otomasyonu `feat/handoff-automation` branch’inde.
+- `HANDOFF.md`, `handoff-open.ps1` ve `handoff-close.ps1` eklendi; komutlar bağlandı.
+- Docker Desktop kurulu; yerel Supabase şu an durdurulmuş durumda.
+- Betik doğrulaması: açılış → Supabase + env + pgTAP; kapanış → kapılar + verify-handoff + stop. İkisi de **PASSED**.
+- `pnpm test` toplam **89** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - S21 kabul testi tamamlandı; cihaz bağlantısı kesildi (`adb devices` boş).
 - Metro ve web dev sunucuları test sonrası durduruldu; yeniden başlatma komutları `docs/09` içinde.
 - `.env.local` dosyaları gitignored; diğer bilgisayarda yeniden oluşturulmalı.
@@ -147,10 +158,12 @@
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
+| `handoff-open.ps1` | `PASSED` | Fetch/pull, install, Supabase start, env korundu, pgTAP 53/53 + smoke 1/1 |
+| `handoff-close.ps1` | `PASSED` | Tüm kapılar + verify-handoff; Supabase durduruldu |
 
 ## 5. Sıradaki atomik adımlar
 
-1. Diğer bilgisayarda `main` + `handoff/other-computer` etiketini çek, `pnpm install --frozen-lockfile`, uygulama bazlı `.env.local` dosyalarını oluştur ve `pnpm supabase:start` çalıştır.
+1. HANDOFF otomasyon PR’ını CI sonrası merge et; `handoff/automation` etiketini oluştur.
 2. P2 Katman-1 zenginleştirme iskeleti: sağlayıcıdan bağımsız YZ ağ geçidi, Zod çıktı şeması ve maliyet kaydı; anahtar yoksa stub sağlayıcı.
 3. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet (cihaz hazır).
 4. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS`.
@@ -183,21 +196,21 @@
 
 ## 8. Devam talimatı
 
-1. `git fetch origin`
+1. `git fetch --tags origin`
 2. `git switch main`
 3. `git pull --ff-only`
-4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1`
-5. `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
+4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
+5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. P2 ürün dilimine geç: Katman-1 YZ ağ geçidi ve zenginleştirme iskeleti.
 7. P1 mobil ses/kamera/Share Sheet dilimini planla.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
-9. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
+9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
-## 9. Makine kapama devir notu (2026-12-10)
+## 9. Makine devri ve kapama notu (2026-12-10)
 
-Bu bilgisayar kapatılıyor; devir yalnızca GitHub üzerinden yapılır.
+Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış kod commit’i: `130f431`; bu devir notu ayrı bir docs commit’idir.
+- `main` son doğrulanmış commit: `bd23f84`; son kod commit’i: `130f431`.
 - Devir etiketi: `handoff/other-computer`.
 - `main` CI: `PASSED`; toplam 89 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, S21 bağlantısı kesildi, çalışma ağacı temiz.
