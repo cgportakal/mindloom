@@ -12,11 +12,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `b7c4f1c` (doküman düzenleme merge) |
-| Aktif milestone (kilometre taşı) | **P1 — Fikir atölyesi** (web dilimi tamamlandı); M05 harici erişim bekliyor |
+| Son doğrulanan ana commit | `b7c4f1c` (ana dal) + cihaz kabulü branch’i |
+| Aktif milestone (kilometre taşı) | **P1 — Fikir atölyesi** (web + cihaz kabulü tamam); sıradaki ürün dilimi P2 |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
-| Açık PR (pull request) | Yok |
-| Son tamamlanan | **P1 web fikir atölyesi (ilk dilim) + M04 sertleştirme** |
+| Açık PR (pull request) | [#42](https://github.com/cgportakal/mindloom/pull/42) |
+| Son tamamlanan | **P1 web atölyesi + S21 cihaz kabul testi + UI düzeltmeleri** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
 ### ✅ Tamamlanan ana aşamalar
@@ -28,10 +28,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **M03 audit:** Next.js 16 proxy ile oturum yenileme, capture idempotency ve CI smoke testleri.
 - **M04:** Mobil çevrimdışı yakalama kuyruğu, güvenli oturum saklama, idempotent sync ve gerçek birim testleri.
 - **P1 (web dilimi):** İki panelli atölye, tam metin arama, aşama filtreleri ve üç panelli fikir detayı.
+- **Cihaz kabulü:** Samsung Galaxy S21 (Android 15) üzerinde offline → yeniden başlatma → otomatik sync ve web e2e doğrulandı.
 
 ### ⏳ Sıradaki iş
 
-**P1 — Fikir atölyesi:** Web dilimi `main` dalında. Sıradaki ürün adımı, **P2 Katman-1 YZ zenginleştirme iskeleti**. Mobil çevrimdışı kabul testi cihaz/emülatör bekliyor. **M05 — Gemini Connected Apps** harici erişim bekliyor.
+**P2 — Katman-1 YZ zenginleştirme:** sağlayıcıdan bağımsız ağ geçidi, Zod çıktı şeması, maliyet kaydı ve stub sağlayıcı. **M05 — Gemini Connected Apps** Android 16+ cihaz/erişim bekliyor.
 
 ---
 
@@ -43,9 +44,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 2. **GitHub CLI (`gh`)**
 3. **Node.js 22 LTS veya üzeri**
 4. **pnpm 12.26.0**
-5. İsteğe bağlı ama önerilen:
-   - **Docker Desktop** → yerel Supabase (local Supabase) için
-   - **Android Studio / SDK** → mobil geliştirme için
+5. **Docker Desktop** → yerel Supabase (local Supabase) için zorunlu.
+6. **Android platform-tools (`adb`)** → fiziksel cihaz testi için.
+7. İsteğe bağlı:
+   - **Android Studio / SDK** → emülatör ve ileri mobil geliştirme için
+   - **Expo Go 58.x** → telefonda hızlı test için
 
 ### GitHub girişi
 
@@ -104,28 +107,38 @@ OpenCode kullanıyorsan aynı kontrolü şu komutla yapabilirsin:
 
 ## 4. Ortam değişkenleri (environment variables)
 
-`.env.example` dosyasını `.env.local` olarak kopyala:
+Expo ve Next.js env dosyalarını **kendi uygulama dizinlerinden** okur; kök `.env.local` yeterli değildir.
 
 ```powershell
-Copy-Item .env.example .env.local
+Copy-Item .env.example apps/web/.env.local
+Copy-Item .env.example apps/mobile/.env.local
 ```
 
-İçine **yerel Supabase** veya **Supabase Cloud development** (bulut geliştirme) bilgilerini yaz:
+`apps/web/.env.local` içine:
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+`apps/mobile/.env.local` içine:
+
+```dotenv
 EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
 
-Mobil uygulama yalnızca `EXPO_PUBLIC_*` değişkenlerini okur. Mobil sihirli bağlantı (magic link) akışının çalışması için Supabase panelinde **Authentication → URL Configuration → Redirect URLs** listesine şu adresi ekle:
+Yerel Supabase sihirli bağlantı (magic link) akışı için `supabase/config.toml` içindeki `additional_redirect_urls` listesinde şu adresler bulunmalı:
 
-```text
-mindloom://auth/callback
+```toml
+additional_redirect_urls = ["http://localhost:3000/**", "mindloom://**", "exp://**"]
 ```
 
-Yerel web akışı için `http://localhost:3000/auth/callback` adresi de listede olmalıdır.
+- `http://localhost:3000/**` → web callback
+- `mindloom://**` → dev/standalone mobil build
+- `exp://**` → Expo Go geliştirme oturumu
+
+Supabase Cloud kullanılıyorsa aynı adresler panelde **Authentication → URL Configuration → Redirect URLs** altına eklenir.
 
 ### ⚠️ Güvenlik kuralları
 
@@ -138,7 +151,7 @@ Yerel web akışı için `http://localhost:3000/auth/callback` adresi de listede
 
 ## 5. Yerel Supabase ve testler
 
-### Docker varsa
+### Docker varsa (bu makinede kurulu)
 
 ```powershell
 pnpm supabase:start
@@ -148,10 +161,13 @@ pnpm exec supabase test db supabase/checks/rls_and_schema_smoke_test.sql
 pnpm supabase:stop
 ```
 
+Bu makinede doğrulanan sonuç: **53/53 pgTAP + 1/1 schema smoke PASS**.
+İlk `supabase:start` imaj indirmeleri nedeniyle uzun sürebilir; Docker Desktop açık olmalıdır.
+
 ### Docker yoksa
 
 - Supabase testleri CI’da otomatik çalışır.
-- Yerel tarayıcı e2e testi (uçtan uca test) için Docker Desktop kurulması gerekir.
+- Yerel tarayıcı ve cihaz e2e testi için Docker Desktop kurulması gerekir.
 
 ### Yerel e-posta kutusu
 
@@ -195,19 +211,43 @@ http://localhost:3000
 pnpm --filter @mindloom/mobile dev
 ```
 
-- Terminalde çıkan QR kodu Expo Go ile okut veya Android emülatöründe aç.
-- İlk açılışta e-posta ile sihirli bağlantı iste; bağlantı `mindloom://auth/callback` üzerinden uygulamaya dönmelidir.
-- Docker varsa yerel Supabase’in Mailpit adresinden bağlantıyı al: `http://127.0.0.1:54324`.
+**USB + Expo Go (önerilen, magic link için en güvenilir yol):**
+
+1. Telefonda **Geliştirici seçenekleri → USB hata ayıklama** açık olsun.
+2. `adb devices` çalıştır; telefonda çıkan RSA uyarısını onayla.
+3. Portları bilgisayara yönlendir:
+   ```powershell
+   adb reverse tcp:54321 tcp:54321
+   adb reverse tcp:54324 tcp:54324
+   adb reverse tcp:8081 tcp:8081
+   ```
+4. Metro’yu localhost modunda başlat:
+   ```powershell
+   pnpm --filter @mindloom/mobile exec expo start --localhost --port 8081
+   ```
+5. Telefonda Expo Go’yu aç ve `exp://127.0.0.1:8081` adresine git. Expo Go yoksa resmî APK: `https://github.com/expo/expo-go-releases/releases` (SDK 58 için `Expo-Go-58.0.6.apk`).
+6. Sihirli bağlantı iste; Mailpit’i `http://127.0.0.1:54324` üzerinden açıp bağlantıyı telefonda aç.
+
+> Expo Go özel `mindloom://` şemasını açamaz. Mobil uygulama Expo Go’da otomatik olarak `exp://<host>/--/auth/callback` üretir; yerel Supabase redirect listesinde `exp://**` bulunmalıdır.
 
 ### Mobil kabul testi
 
 1. Giriş yaptıktan sonra bir fikir yaz ve **Cihaza kaydet**.
-2. Uçak modunu (airplane mode) aç, yeni bir fikir kaydet.
-3. Uygulamayı kapatıp aç; kaydın yerel kuyrukta (local queue) durduğunu doğrula.
-4. Ağ bağlantısını geri aç; kaydın otomatik eşitlendiğini ve durumun **Eşitlendi** olduğunu kontrol et.
-5. Aynı kaydı ikinci kez göndermeyi dene; veritabanında çift `mind_nodes` veya `timeline_entries` oluşmamalı.
-6. Web arayüzünde aynı fikrin göründüğünü doğrula.
+2. Uçak modunu (airplane mode) aç; test sırasında Supabase portunu da kes:
+   ```powershell
+   adb reverse --remove tcp:54321
+   ```
+3. Yeni bir fikir kaydet; kaydın yalnızca yerel kuyrukta olduğunu doğrula.
+4. Uygulamayı zorla kapatıp yeniden aç; oturumun ve bekleyen kaydın korunduğunu gör.
+5. Ağı geri aç ve portu geri ekle:
+   ```powershell
+   adb reverse tcp:54321 tcp:54321
+   ```
+6. Kaydın otomatik eşitlendiğini ve durumun **Eşitlendi** olduğunu kontrol et.
+7. Web arayüzünde aynı fikrin göründüğünü doğrula.
 
+> ✅ **Sonuç (2026-12-10, SM-G991B / Android 15):** Online kayıt DB’ye düştü; uçak modunda kayıt yalnızca cihazda kaldı; uygulama yeniden açıldığında korundu; ağ açıldıktan ~12 saniye sonra DB’ye senkronize oldu; web listesinde iki fikir de göründü.
+>
 > 🧪 Android bundle’ın derlendiğini cihaz olmadan doğrulamak için: `pnpm --filter @mindloom/mobile export:android`
 
 ---
@@ -259,15 +299,15 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 86 birim testi (mobil 27, shared 16, ai 4, web 39); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 89 birim testi (mobil 27, shared 16, ai 4, web 39, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
 Kalan iş:
 
-1. Fiziksel cihaz veya emülatörde yukarıdaki mobil kabul testini çalıştır.
-2. Gerçek Supabase oturumu ve RLS ile uçtan uca (end-to-end) doğrulama yap.
-3. Sonuçları `PROJECT_STATE.md` doğrulama tablosuna işle; cihaz testi yapılmadıysa `NOT_RUN` yaz.
+1. Fiziksel cihaz kabul testi **tamamlandı** (2026-12-10, SM-G991B / Android 15).
+2. Web auth + DB e2e **tamamlandı**; sihirli bağlantı ve canlı liste doğrulandı.
+3. Sıradaki ürün dilimi: P2 Katman-1 YZ zenginleştirme; ardından P1 mobil ses/kamera/Share Sheet.
 
 ### P1 web fikir atölyesi
 
@@ -287,9 +327,12 @@ Kalan iş:
 | :--- | :--- |
 | `pnpm` bulunamıyor | `PATH`’e `C:\Users\<kullanıcı>\AppData\Roaming\npm` ekle veya global kur. |
 | Turbo “package manager binary” bulamıyor | pnpm’in `PATH`’te olduğundan emin ol. |
-| `.env.local` yok hatası | `.env.example` dosyasını kopyala ve Supabase bilgilerini doldur. |
-| Docker yok | Yerel pgTAP/e2e çalışmaz; CI sonuçlarını kullan. |
-| Supabase port çakışması | Çalışan eski Supabase konteynerlerini `pnpm supabase:stop --all` ile durdur. |
+| `.env.local` yok hatası | Her uygulama için ayrı dosya oluştur: `apps/web/.env.local` ve `apps/mobile/.env.local`. |
+| Docker yok | Yerel pgTAP/e2e çalışmaz; Docker Desktop kur veya CI sonuçlarını kullan. |
+| Supabase port çakışması | `pnpm supabase:stop --no-backup` çalıştır; CI tarafında retry adımı vardır. |
+| `adb devices` → `unauthorized` | Telefonda **Allow USB debugging** / **Always allow** seçeneğini onayla. |
+| Expo Go projeyi açmıyor | `adb reverse tcp:8081 tcp:8081` ve `expo start --localhost` kullan; URL `exp://127.0.0.1:8081` olmalı. |
+| Mobil magic link `mindloom://` dönüyor | Expo Go `exp://**` ister; `supabase/config.toml` redirect listesini ve `getAuthRedirectUrl` mantığını kontrol et. |
 | Oturum rastgele kapanıyor | `apps/web/src/proxy.ts` dosyasının mevcut olduğundan emin ol. |
 | Capture çift kayıt oluşturuyor | `client_mutation_id` ve timeline unique constraint’ini kontrol et. |
 | CI kırmızı | `gh pr checks <PR-numarası>` ile hangi işin düştüğünü gör. |
@@ -320,12 +363,13 @@ Kalan iş:
 
 ## 11. Mevcut sınırlamalar
 
-- 🐳 Yerel Docker Desktop kurulu değil.
-- 🧪 Web auth + DB capture tarayıcı e2e testi henüz çalıştırılmadı.
-- 📱 Mobil offline queue ve sync kodu hazır; cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
-- 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; web’de SQLite anahtar-değer yedeği kullanılıyor.
-- 🧪 Toplam 86 Vitest testi var (mobil 27, shared 16, ai 4, web 39); `db` ve `ui-tokens` paketlerindeki test betikleri hâlâ yer tutucu.
+- 🐳 Docker Desktop bu makinede kurulu ve çalışıyor; yeni makinede de gerekir.
+- 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
+- 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
+- 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
+- 🧪 Toplam 89 Vitest testi var (mobil 27, shared 16, ai 4, web 39, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
+- 📱 S21 **Android 15**; Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
 - 🤖 Siri / Gemini adaptörleri henüz yok.
 - 🍎 Fiziksel iPhone ve Apple Developer hesabı yok.
 - 🔵 Gemini Connected Apps erişimi yok.
