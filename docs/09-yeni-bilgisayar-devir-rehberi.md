@@ -12,11 +12,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `bb067bd` (M04 merge) |
+| Son doğrulanan ana commit | `d945401` (M04 sertleştirme merge) |
 | Aktif milestone (kilometre taşı) | **M05 — Gemini Connected Apps** (harici erişim bekliyor) |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
-| Açık PR (pull request) | [#29](https://github.com/cgportakal/mindloom/pull/29) |
-| Son tamamlanan | **M04 — Mobile offline capture and sync foundation** |
+| Açık PR (pull request) | Yok |
+| Son tamamlanan | **M04 + M04 sertleştirme** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
 ### ✅ Tamamlanan ana aşamalar
@@ -311,6 +311,8 @@ Kalan iş:
 - 🐳 Yerel Docker Desktop kurulu değil.
 - 🧪 Web auth + DB capture tarayıcı e2e testi henüz çalıştırılmadı.
 - 📱 Mobil offline queue ve sync kodu hazır; cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
+- 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; web’de SQLite anahtar-değer yedeği kullanılıyor.
+- 🧪 Mobilde 27 Vitest testi var; diğer paketlerdeki test betikleri hâlâ yer tutucu.
 - 🤖 Siri / Gemini adaptörleri henüz yok.
 - 🍎 Fiziksel iPhone ve Apple Developer hesabı yok.
 - 🔵 Gemini Connected Apps erişimi yok.
