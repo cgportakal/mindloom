@@ -12,8 +12,8 @@
 - Aktif issue: Yok
 - Aktif PR: Yok
 - Son tamamlanan: **P1 web fikir atölyesi (ilk dilim)**
-- Son doğrulanmış kod commit’i: `6c43574`
-- `main` CI: `PASSED` (not ekleme merge sonrası)
+- Son doğrulanmış kod commit’i: `b7c4f1c`
+- `main` CI: `PASSED` (doküman düzenleme merge sonrası)
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
@@ -105,13 +105,18 @@
 - Sahiplik sorguda ve RLS’de doğrulanıyor; ana doküman P2 sentezine kadar değiştirilmiyor.
 - Not doğrulaması için 6 birim testi eklendi.
 - PR #37 merge edildi.
+- Detayda görüntüle/düzenle modu: başlık ve ana doküman yerinde düzenlenebiliyor.
+- Başlık isteğe bağlı (en fazla 200 karakter); doküman zorunlu (en fazla 50.000 karakter).
+- Güncelleme `mind_nodes.title` ve `current_content_md` alanlarına yazılıyor; `updated_at` trigger’ı korunuyor.
+- Doküman doğrulaması için 8 birim testi eklendi.
+- PR #39 merge edildi.
 
 ## 3. Mevcut çalışma durumu
 
 - `main` temiz ve P1 web dilimi dahil tüm doğrulanmış işleri içeriyor.
 - Açık PR yok; P1 atölye branch’i merge sonrası silindi.
-- Atölye: arama, aşama filtresi, fikir listesi, 3 panelli detay, aşama geçişi ve fikre not ekleme yayında.
-- `pnpm test` mobilde 27, `@mindloom/shared` içinde 16, `@mindloom/ai` içinde 4, `@mindloom/web` içinde 31 test çalıştırıyor (toplam 78); `db` ve `ui-tokens` paketlerinde yer tutucu betikler duruyor.
+- Atölye: arama, aşama filtresi, fikir listesi, 3 panelli detay, aşama geçişi, fikre not ekleme ve doküman düzenleme yayında.
+- `pnpm test` mobilde 27, `@mindloom/shared` içinde 16, `@mindloom/ai` içinde 4, `@mindloom/web` içinde 39 test çalıştırıyor (toplam 86); `db` ve `ui-tokens` paketlerinde yer tutucu betikler duruyor.
 - Yerel Docker Desktop kurulu değil; yerel Supabase e2e testi yapılmadı.
 - Mobil cihaz/emülatör uçtan uca testi henüz çalıştırılmadı.
 - Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor.
@@ -120,9 +125,9 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (not ekleme merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
-| `pnpm lint/typecheck` | `PASSED` | Not ekleme branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 78 Vitest testi (mobil 27, shared 16, ai 4, web 31); CI’da zorunlu adım |
+| `main` CI (doküman düzenleme merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `pnpm lint/typecheck` | `PASSED` | Doküman düzenleme branch’inde yerel doğrulama |
+| `pnpm test` | `PASSED` | Toplam 86 Vitest testi (mobil 27, shared 16, ai 4, web 39); CI’da zorunlu adım |
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası üretildi |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
@@ -133,7 +138,7 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. Fikir başlığı ve ana dokümanını düzenleme (server action; P2’de sürüm geçmişi eklenecek).
+1. P2 Katman-1 zenginleştirme iskeleti: sağlayıcıdan bağımsız YZ ağ geçidi, Zod çıktı şeması ve maliyet kaydı; anahtar yoksa stub sağlayıcı.
 2. Cihaz veya emülatörde mobil sihirli bağlantı + çevrimdışı yakalama + otomatik sync kabul testini çalıştır (`docs/09` bölüm 6).
 3. M05 (Gemini Connected Apps) için harici erişim hazır olduğunda asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS` olarak raporla.
 
@@ -166,7 +171,7 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/session-start.ps1`
 5. `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. P1 ürün dilimine devam et: fikir başlığı ve ana doküman düzenleme.
+6. P2 ürün dilimine geç: Katman-1 YZ ağ geçidi ve zenginleştirme iskeleti.
 7. M04 cihaz kabul testi için docs/09 bölüm 6’daki adımları uygula.
 8. M05 için harici erişim durumunu kontrol et; erişim yoksa blokajı raporla.
 9. Oturum sonunda commit + push yap, `scripts/verify-handoff.ps1` çalıştır ve bu dosyayı güncelle.
