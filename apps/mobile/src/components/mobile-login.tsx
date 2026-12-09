@@ -8,9 +8,22 @@ import {
   View,
 } from 'react-native';
 import * as Linking from 'expo-linking';
+import Constants from 'expo-constants';
 import type { Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { getSupabaseClient } from '../lib/supabase';
+
+function getAuthRedirectUrl(): string {
+  const hostUri = Constants.expoConfig?.hostUri;
+  const isExpoGoDev = Boolean(Constants.expoGoConfig?.developer);
+
+  // Expo Go cannot open the custom app scheme; use its exp:// dev URL instead.
+  if (isExpoGoDev && hostUri) {
+    return `exp://${hostUri}/--/auth/callback`;
+  }
+
+  return Linking.createURL('auth/callback');
+}
 
 export function MobileLogin({ messages }: { messages: Messages }) {
   const [email, setEmail] = useState('');
@@ -29,7 +42,7 @@ export function MobileLogin({ messages }: { messages: Messages }) {
 
     try {
       const supabase = getSupabaseClient();
-      const redirectTo = Linking.createURL('auth/callback', { scheme: 'mindloom' });
+      const redirectTo = getAuthRedirectUrl();
       const { error: authError } = await supabase.auth.signInWithOtp({
         email: email.trim(),
         options: { emailRedirectTo: redirectTo },
