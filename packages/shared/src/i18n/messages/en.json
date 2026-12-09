@@ -67,5 +67,12 @@
   "entryStageChange": "Stage change",
   "stageUpdateLabel": "Stage",
   "stageUpdating": "Updating...",
-  "stageUpdateFailed": "Could not update the stage."
+  "stageUpdateFailed": "Could not update the stage.",
+  "noteComposerLabel": "Add a note to this idea",
+  "notePlaceholder": "Add a new note to this idea...",
+  "noteAdd": "Add note",
+  "noteAdding": "Adding...",
+  "noteAddFailed": "Could not add the note.",
+  "noteEmpty": "The note cannot be empty.",
+  "noteTooLong": "The note is too long."
 }
