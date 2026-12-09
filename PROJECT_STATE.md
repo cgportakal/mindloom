@@ -10,7 +10,7 @@
 - Aktif milestone: `P1 — Fikir atölyesi` (web dilimi + cihaz kabulü tamam; sıradaki ürün dilimi P2)
 - Aktif branch: `test/device-acceptance`
 - Aktif issue: Yok
-- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Aktif PR: [#42 — Device acceptance: S21 offline sync, Expo Go deep links and spacing fix](https://github.com/cgportakal/mindloom/pull/42)
 - Son tamamlanan: **S21 cihaz kabul testi + web e2e + UI düzeltmeleri**
 - Son doğrulanmış ana kod commit’i: `b7c4f1c`
 - `main` CI: `PASSED`
