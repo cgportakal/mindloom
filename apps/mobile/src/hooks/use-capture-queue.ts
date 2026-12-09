@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNetworkState } from 'expo-network';
 import {
   getQueueSummary,
+  hasDueCaptures,
   listRecentCaptures,
   type QueuedCapture,
   type QueueSummary,
 } from '../db/capture-queue';
 import { syncPendingCaptures, type SyncResult } from '../sync/sync-engine';
+
+const RETRY_POLL_MS = 30_000;
 
 const emptySummary: QueueSummary = {
   pending: 0,
@@ -49,9 +52,38 @@ export function useCaptureQueue(sessionUserId?: string) {
 
   useEffect(() => {
     void refresh();
-    if (isOnline && sessionUserId) {
-      void syncNow();
+
+    if (!isOnline || !sessionUserId) {
+      return;
     }
+
+    let cancelled = false;
+    let ticking = false;
+
+    const tick = async () => {
+      if (cancelled || ticking) {
+        return;
+      }
+
+      ticking = true;
+      try {
+        if (await hasDueCaptures()) {
+          await syncNow();
+        }
+      } finally {
+        ticking = false;
+      }
+    };
+
+    void tick();
+    const interval = setInterval(() => {
+      void tick();
+    }, RETRY_POLL_MS);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [isOnline, refresh, sessionUserId, syncNow]);
 
   return {

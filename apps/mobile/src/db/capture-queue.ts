@@ -151,6 +151,18 @@ export async function enqueueCapture(input: EnqueueCaptureInput): Promise<Queued
   return mapRow(row);
 }
 
+export async function hasDueCaptures(now = Date.now()): Promise<boolean> {
+  const db = await getQueueDatabase();
+  const row = await db.getFirstAsync<{ count: number }>(
+    `SELECT COUNT(*) as count FROM capture_queue
+     WHERE status IN ('pending', 'retry_wait')
+       AND next_retry_at <= ?`,
+    now,
+  );
+
+  return (row?.count ?? 0) > 0;
+}
+
 export async function listDueCaptures(now = Date.now()): Promise<QueuedCapture[]> {
   const db = await getQueueDatabase();
   const rows = await db.getAllAsync<CaptureQueueRow>(
