@@ -139,7 +139,16 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Start local Supabase Postgres
-        run: pnpm exec supabase db start
+        run: |
+          for attempt in 1 2 3; do
+            if pnpm exec supabase db start; then
+              exit 0
+            fi
+            echo "Supabase start failed (attempt $attempt); cleaning containers before retry."
+            pnpm exec supabase stop --no-backup || true
+            sleep 5
+          done
+          exit 1
 
       - name: Apply all migrations from a clean database
         run: pnpm exec supabase db reset
