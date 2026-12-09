@@ -158,7 +158,7 @@
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
-| `handoff-open.ps1` | `NOT_RUN` | Bu PR’da uçtan uca doğrulanacak |
+| `handoff-open.ps1` | `PASSED` | Fetch/pull, install, Supabase start, env korundu, pgTAP 53/53 + smoke 1/1 |
 | `handoff-close.ps1` | `NOT_RUN` | Bu PR’da uçtan uca doğrulanacak |
 
 ## 5. Sıradaki atomik adımlar
