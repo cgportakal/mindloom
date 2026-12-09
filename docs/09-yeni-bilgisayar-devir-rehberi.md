@@ -12,10 +12,10 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `b7c4f1c` (ana dal) + cihaz kabulü branch’i |
+| Son doğrulanan ana commit | `130f431` (cihaz kabulü merge) |
 | Aktif milestone (kilometre taşı) | **P1 — Fikir atölyesi** (web + cihaz kabulü tamam); sıradaki ürün dilimi P2 |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
-| Açık PR (pull request) | [#42](https://github.com/cgportakal/mindloom/pull/42) |
+| Açık PR (pull request) | Yok |
 | Son tamamlanan | **P1 web atölyesi + S21 cihaz kabul testi + UI düzeltmeleri** |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
