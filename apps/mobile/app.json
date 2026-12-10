@@ -10,7 +10,15 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-audio",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MindLoom needs access to your photos to attach them to ideas.",
+          "cameraPermission": "MindLoom needs camera access to capture ideas."
+        }
+      ]
     ]
   }
 }

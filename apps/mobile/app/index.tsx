@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,6 +12,13 @@ import {
   View,
 } from 'react-native';
 import * as Crypto from 'expo-crypto';
+import * as ImagePicker from 'expo-image-picker';
+import {
+  RecordingPresets,
+  requestRecordingPermissionsAsync,
+  useAudioRecorder,
+  useAudioRecorderState,
+} from 'expo-audio';
 import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../src/components/mobile-login';
@@ -18,8 +26,26 @@ import { enqueueCapture } from '../src/db/capture-queue';
 import { useCaptureQueue } from '../src/hooks/use-capture-queue';
 import { useSession } from '../src/hooks/use-session';
 import { getSupabaseClient } from '../src/lib/supabase';
+import { persistMediaFile } from '../src/media/media-files';
 
 const messages = getMessages('tr');
+
+interface PendingMedia {
+  kind: 'voice' | 'image';
+  uri: string;
+  mimeType: string;
+  sizeBytes: number;
+  durationMs: number | null;
+  width: number | null;
+  height: number | null;
+}
+
+function formatDuration(durationMs: number): string {
+  const totalSeconds = Math.max(0, Math.round(durationMs / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
 
 export default function CaptureScreen() {
   const { session, loading } = useSession();
@@ -28,6 +54,12 @@ export default function CaptureScreen() {
   const [text, setText] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [pendingMedia, setPendingMedia] = useState<PendingMedia | null>(null);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const recorderState = useAudioRecorderState(recorder);
 
   if (loading) {
     return (
@@ -41,9 +73,110 @@ export default function CaptureScreen() {
     return <MobileLogin messages={messages} />;
   }
 
+  async function toggleRecording() {
+    if (mediaBusy) {
+      return;
+    }
+
+    setMediaError(null);
+
+    if (recorderState.isRecording) {
+      setMediaBusy(true);
+      try {
+        const durationMs = Math.max(
+          recorderState.durationMillis,
+          Math.round(recorder.currentTime * 1000),
+        );
+        await recorder.stop();
+        const uri = recorder.uri;
+        if (!uri) {
+          throw new Error('RECORDING_URI_MISSING');
+        }
+
+        const media = await persistMediaFile(uri, Crypto.randomUUID());
+        setPendingMedia({
+          kind: 'voice',
+          uri: media.uri,
+          mimeType: 'audio/mp4',
+          sizeBytes: media.sizeBytes,
+          durationMs,
+          width: null,
+          height: null,
+        });
+      } catch {
+        setMediaError(messages.mobileMediaError);
+      } finally {
+        setMediaBusy(false);
+      }
+      return;
+    }
+
+    const permission = await requestRecordingPermissionsAsync();
+    if (!permission.granted) {
+      setMediaError(messages.mobileMicrophonePermission);
+      return;
+    }
+
+    try {
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+    } catch {
+      setMediaError(messages.mobileMediaError);
+    }
+  }
+
+  async function pickImage(source: 'camera' | 'library') {
+    if (mediaBusy) {
+      return;
+    }
+
+    setMediaError(null);
+    setMediaBusy(true);
+
+    try {
+      if (source === 'camera') {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          setMediaError(messages.mobileCameraPermission);
+          return;
+        }
+      }
+
+      const result =
+        source === 'camera'
+          ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 })
+          : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
+
+      const asset = result.canceled ? null : result.assets[0];
+      if (!asset) {
+        return;
+      }
+
+      const media = await persistMediaFile(asset.uri, Crypto.randomUUID());
+      setPendingMedia({
+        kind: 'image',
+        uri: media.uri,
+        mimeType: asset.mimeType ?? 'image/jpeg',
+        sizeBytes: asset.fileSize ?? media.sizeBytes,
+        durationMs: null,
+        width: asset.width || null,
+        height: asset.height || null,
+      });
+    } catch {
+      setMediaError(messages.mobileMediaError);
+    } finally {
+      setMediaBusy(false);
+    }
+  }
+
   async function saveCapture() {
     const cleanText = text.trim();
-    if (!cleanText || saving) {
+    if (
+      (!cleanText && !pendingMedia) ||
+      saving ||
+      mediaBusy ||
+      recorderState.isRecording
+    ) {
       return;
     }
 
@@ -57,9 +190,17 @@ export default function CaptureScreen() {
         locale: 'tr',
         captureSource: 'mobile_quick',
         capturedAt: new Date().toISOString(),
+        captureKind: pendingMedia?.kind ?? 'text',
+        mediaUri: pendingMedia?.uri,
+        mediaMimeType: pendingMedia?.mimeType,
+        mediaSizeBytes: pendingMedia?.sizeBytes,
+        mediaDurationMs: pendingMedia?.durationMs ?? undefined,
+        mediaWidth: pendingMedia?.width ?? undefined,
+        mediaHeight: pendingMedia?.height ?? undefined,
       });
 
       setText('');
+      setPendingMedia(null);
       setFeedback(messages.mobileSavedLocal);
       await refresh();
       const result = await syncNow();
@@ -83,6 +224,8 @@ export default function CaptureScreen() {
   }
 
   const pendingCount = summary.pending + summary.retryWait + summary.syncing;
+  const canSave =
+    Boolean(text.trim() || pendingMedia) && !saving && !mediaBusy && !recorderState.isRecording;
 
   return (
     <KeyboardAvoidingView
@@ -112,12 +255,73 @@ export default function CaptureScreen() {
           placeholderTextColor={colors.mutedText}
         />
 
+        {recorderState.isRecording ? (
+          <View style={styles.recordingRow}>
+            <View style={styles.recordingDot} />
+            <Text style={styles.recordingText}>
+              {messages.mobileVoiceRecording} {formatDuration(recorderState.durationMillis)}
+            </Text>
+          </View>
+        ) : null}
+
+        {pendingMedia ? (
+          <View style={styles.mediaPreviewCard}>
+            {pendingMedia.kind === 'image' ? (
+              <Image source={{ uri: pendingMedia.uri }} style={styles.mediaImage} />
+            ) : (
+              <Text style={styles.mediaLabel}>
+                {messages.mobileKindVoice} · {formatDuration(pendingMedia.durationMs ?? 0)}
+              </Text>
+            )}
+            <Pressable
+              onPress={() => setPendingMedia(null)}
+              disabled={mediaBusy}
+              style={styles.mediaRemove}
+            >
+              <Text style={styles.link}>{messages.mobileRemoveMedia}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        <View style={styles.mediaButtons}>
+          <Pressable
+            style={[
+              styles.mediaButton,
+              recorderState.isRecording && styles.mediaButtonRecording,
+            ]}
+            onPress={() => void toggleRecording()}
+            disabled={mediaBusy || saving}
+          >
+            <Text style={styles.mediaButtonText}>
+              {recorderState.isRecording ? messages.mobileStopRecording : messages.mobileVoice}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.mediaButton}
+            onPress={() => void pickImage('camera')}
+            disabled={mediaBusy || saving}
+          >
+            <Text style={styles.mediaButtonText}>{messages.mobileCamera}</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.mediaButton}
+            onPress={() => void pickImage('library')}
+            disabled={mediaBusy || saving}
+          >
+            <Text style={styles.mediaButtonText}>{messages.mobileLibrary}</Text>
+          </Pressable>
+        </View>
+
+        {mediaError ? <Text style={styles.mediaError}>{mediaError}</Text> : null}
+
         <Pressable
-          style={[styles.button, (!text.trim() || saving) && styles.buttonDisabled]}
+          style={[styles.button, !canSave && styles.buttonDisabled]}
           onPress={() => void saveCapture()}
-          disabled={!text.trim() || saving}
+          disabled={!canSave}
         >
-          {saving ? (
+          {saving || mediaBusy ? (
             <ActivityIndicator color={colors.primaryText} />
           ) : (
             <Text style={styles.buttonText}>{messages.mobileSave}</Text>
@@ -153,39 +357,54 @@ export default function CaptureScreen() {
           {recent.length === 0 ? (
             <Text style={styles.muted}>{messages.mobileNoQueue}</Text>
           ) : (
-            recent.map((capture) => (
-              <View key={capture.clientMutationId} style={styles.queueItem}>
-                <Text style={styles.queueText}>{capture.text}</Text>
-                <View style={styles.queueFooter}>
-                  <Text style={styles.muted}>
-                    {capture.status === 'synced'
-                      ? messages.mobileSynced
-                      : capture.status === 'failed'
-                        ? `${messages.mobileSyncError}${
-                            capture.lastErrorCode ? ` · ${capture.lastErrorCode}` : ''
-                          }`
-                        : messages.mobileSavedLocal}
+            recent.map((capture) => {
+              const kindLabel =
+                capture.captureKind === 'voice'
+                  ? messages.mobileKindVoice
+                  : capture.captureKind === 'image'
+                    ? messages.mobileKindImage
+                    : messages.mobileKindText;
+
+              return (
+                <View key={capture.clientMutationId} style={styles.queueItem}>
+                  {capture.captureKind === 'image' && capture.mediaUri ? (
+                    <Image source={{ uri: capture.mediaUri }} style={styles.queueThumb} />
+                  ) : null}
+                  <Text style={styles.queueText}>
+                    {capture.text || `${messages.mobilePending} (${kindLabel})`}
                   </Text>
-                  {capture.status === 'failed' ? (
-                    <Pressable
-                      onPress={() => void retry(capture.clientMutationId)}
-                      disabled={!isOnline || syncing}
-                    >
-                      <Text
-                        style={[styles.action, (!isOnline || syncing) && styles.buttonDisabled]}
+                  <View style={styles.queueFooter}>
+                    <Text style={styles.muted}>
+                      {kindLabel} ·{' '}
+                      {capture.status === 'synced'
+                        ? messages.mobileSynced
+                        : capture.status === 'failed'
+                          ? `${messages.mobileSyncError}${
+                              capture.lastErrorCode ? ` · ${capture.lastErrorCode}` : ''
+                            }`
+                          : messages.mobileSavedLocal}
+                    </Text>
+                    {capture.status === 'failed' ? (
+                      <Pressable
+                        onPress={() => void retry(capture.clientMutationId)}
+                        disabled={!isOnline || syncing}
                       >
-                        {messages.mobileRetry}
-                      </Text>
-                    </Pressable>
-                  ) : null}
-                  {capture.status === 'synced' ? (
-                    <Pressable onPress={() => void remove(capture.clientMutationId)}>
-                      <Text style={styles.action}>{messages.mobileRemove}</Text>
-                    </Pressable>
-                  ) : null}
+                        <Text
+                          style={[styles.action, (!isOnline || syncing) && styles.buttonDisabled]}
+                        >
+                          {messages.mobileRetry}
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                    {capture.status === 'synced' ? (
+                      <Pressable onPress={() => void remove(capture.clientMutationId)}>
+                        <Text style={styles.action}>{messages.mobileRemove}</Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
                 </View>
-              </View>
-            ))
+              );
+            })
           )}
         </View>
       </ScrollView>
@@ -226,19 +445,82 @@ const styles = StyleSheet.create({
   muted: {
     color: colors.mutedText,
     fontSize: 12,
+    flexShrink: 1,
   },
   link: {
     color: colors.primary,
     fontWeight: '600',
   },
   textarea: {
-    minHeight: 130,
+    minHeight: 100,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 14,
     padding: spacing.md,
     backgroundColor: colors.surface,
     color: colors.text,
+  },
+  recordingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  recordingDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.danger,
+  },
+  recordingText: {
+    color: colors.danger,
+    fontWeight: '600',
+  },
+  mediaPreviewCard: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: spacing.sm,
+    backgroundColor: colors.surface,
+    gap: spacing.sm,
+  },
+  mediaImage: {
+    width: '100%',
+    height: 180,
+    borderRadius: 10,
+  },
+  mediaLabel: {
+    color: colors.text,
+    fontWeight: '600',
+  },
+  mediaRemove: {
+    alignSelf: 'flex-end',
+  },
+  mediaButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  mediaButton: {
+    flexGrow: 1,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingVertical: 10,
+    paddingHorizontal: spacing.md,
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+  },
+  mediaButtonRecording: {
+    borderColor: colors.danger,
+  },
+  mediaButtonText: {
+    color: colors.text,
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  mediaError: {
+    color: colors.danger,
+    fontSize: 12,
   },
   button: {
     backgroundColor: colors.primary,
@@ -287,6 +569,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
     paddingTop: spacing.sm,
+  },
+  queueThumb: {
+    width: 64,
+    height: 64,
+    borderRadius: 8,
+    marginBottom: spacing.sm,
   },
   queueText: {
     color: colors.text,
