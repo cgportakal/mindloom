@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `P2_PERSISTENCE_IN_REVIEW`
-- Aktif milestone: **P2 — Katman-1 YZ zenginleştirme** (kalıcılık + web önizlemesi)
-- Aktif branch: `feat/p2-ai-persistence`
+- Durum: `READY_FOR_NEXT_SESSION`
+- Aktif milestone: **P2 — Katman-1 YZ zenginleştirme** (kalıcılık + web önizlemesi tamam)
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: [#49 — P2: AI enrichment preview and analysis ledger](https://github.com/cgportakal/mindloom/pull/49)
+- Aktif PR: Yok
 - Son tamamlanan: **P2 kalıcılık + “YZ ile zenginleştir” önizlemesi**
-- Son doğrulanmış kod commit’i: `1b902f8`
+- Son doğrulanmış kod commit’i: `b1b3ec9`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -25,6 +25,8 @@
   - `handoff/automation-closeout` → `d4c247b`
   - `handoff/p2-gateway-v1` → `1b902f8` (P2 ağ geçidi)
   - `handoff/p2-gateway-closeout` → `95960d5`
+  - `handoff/p2-persistence-v1` → `b1b3ec9` (P2 kalıcılık)
+  - `handoff/p2-persistence-closeout` → bu closeout commit’i
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
@@ -158,19 +160,19 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P2 kalıcılık ve web önizlemesi `feat/p2-ai-persistence` branch’inde.
-- Detay sayfasında “YZ ile zenginleştir” paneli ve `ai_analyses` yazımı eklendi.
+- `main` temiz; P2 kalıcılık ve web önizlemesi merge edildi.
+- Detay sayfasında “YZ ile zenginleştir” paneli ve `ai_analyses` yazımı yayında.
 - Sağlayıcılar: `stub` (varsayılan, anahtarsız) ve `openrouter` (sunucu anahtarı gerekir).
 - Gerçek OpenRouter çağrısı `NOT_RUN`; stub yolu ve satır eşlemesi test edildi.
 - `pnpm test` toplam **127** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
-- Yerel Docker açık; Supabase e2e doğrulaması bu PR’da yapıldı: stub önizleme, `ai_analyses` satırı ve başlık/etiket uygulaması **PASSED**.
-- `.env.local` dosyaları gitignored; `handoff-open.ps1 -ForceEnv` service-role anahtarını da yazar.
+- Yerel Supabase e2e doğrulandı: önizleme, `ai_analyses` satırı, başlık/etiket uygulaması.
+- Yerel Supabase ve web dev sunucusu test sonrası durduruldu; Docker Desktop açık.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (P2 ağ geçidi merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `main` CI (P2 kalıcılık merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 127 Vitest testi (mobil 27, shared 16, ai 31, web 50, ui-tokens 3) |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
@@ -237,9 +239,9 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `1b902f8`; son kod commit’i: `1b902f8`.
-- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`), `handoff/automation-closeout` (`d4c247b`), `handoff/p2-gateway-v1` (`1b902f8`).
-- `main` CI: `PASSED`; toplam 116 test.
+- `main` son doğrulanmış commit: `b1b3ec9`; son kod commit’i: `b1b3ec9`.
+- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`), `handoff/automation-closeout` (`d4c247b`), `handoff/p2-gateway-v1` (`1b902f8`), `handoff/p2-persistence-v1` (`b1b3ec9`).
+- `main` CI: `PASSED`; toplam 127 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, S21 bağlantısı kesildi, çalışma ağacı temiz.
 - Açık PR ve açık Issue yok.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
