@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  expo-share-intent@9.0.0: e8dfc6660ee642b763be2001b3e613f54291a65c8b0948ab676f53fb3dd2481a
+
 importers:
 
   .:
@@ -253,7 +256,7 @@ importers:
         version: 58.0.4(expo@58.1.1)
       expo-share-intent:
         specifier: 9.0.0
-        version: 9.0.0(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.1.1)(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.2)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3)
+        version: 9.0.0(patch_hash=e8dfc6660ee642b763be2001b3e613f54291a65c8b0948ab676f53fb3dd2481a)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.1.1)(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.2)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3)
       expo-sqlite:
         specifier: ~58.0.18
         version: 58.0.18(expo@58.1.1)(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.2)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)
@@ -6521,7 +6524,7 @@ snapshots:
 
   expo-server@58.1.1: {}
 
-  expo-share-intent@9.0.0(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.1.1)(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.2)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3):
+  expo-share-intent@9.0.0(patch_hash=e8dfc6660ee642b763be2001b3e613f54291a65c8b0948ab676f53fb3dd2481a)(expo-constants@58.0.16)(expo-linking@58.0.17)(expo@58.1.1)(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.2)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3):
     dependencies:
       '@expo/config-plugins': 58.0.14(supports-color@8.1.1)(typescript@5.9.3)
       expo: 58.1.1(@babel/core@7.29.17(supports-color@8.1.1))(@expo/metro-runtime@58.0.18)(expo-router@58.0.34)(react-dom@19.3.1(react@19.3.1))(react-native-worklets@0.14.1(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.2)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1))(react-native@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(@react-native/metro-config@0.88.2(@babel/core@7.29.17(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.2)(react@19.3.1)(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(typescript@5.9.3)

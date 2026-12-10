@@ -6,12 +6,12 @@
 
 ## 1. Aktif durum
 
-- Durum: `P1_SHARE_SHEET_IN_PROGRESS`
+- Durum: `P1_SHARE_SHEET_IN_REVIEW`
 - Aktif milestone: **P1 — Share Sheet (development build)**
 - Aktif branch: `feat/p1-share-sheet`
 - Aktif issue: Yok
 - Aktif PR: PR açıldıktan sonra eklenecek
-- Son tamamlanan: **P1 kamera e2e + kuyruk dayanıklılığı + etiket düzeltmesi** (PR #53)
+- Son tamamlanan: **P1 Share Sheet metin + görsel paylaşımı (dev build)**
 - Son doğrulanmış kod commit’i: `b818f24`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
@@ -181,6 +181,9 @@
 - Kuyruk olayları (`capture-events`) ile ana ekran paylaşım sonrası anında yenileniyor ve senkronizasyon tetikleniyor.
 - 2 yeni olay testi; toplam 136 test.
 - Yerel dev build ortamı: JDK 17, Android platform 37, build-tools 37.0.0, NDK 27.1.12297006, CMake 3.22.1.
+- Dev build’de oturum yönlendirmesi `mindloom://auth/callback` olarak düzeltildi; Expo Go’da `exp://` korunuyor.
+- `expo-share-intent` boş içerik sorgusunda native çökmeyi önleyen `patches/expo-share-intent@9.0.0.patch` eklendi (pnpm `patchedDependencies`).
+- Windows dev build tarifi: kısa ASCII kök + `--node-linker hoisted`, `scripts/android/gradle-cmake-workaround.gradle` ve ninja 1.12 notu `docs/09` içinde.
 
 ## 3. Mevcut çalışma durumu
 
@@ -189,18 +192,22 @@
 - `pnpm test` toplam **136** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
 - Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
-- Share Sheet kodu ve yerel dev build ortamı hazır; APK derlemesi ve cihaz kabulü sürüyor.
+- Share Sheet dev build’de uçtan uca doğrulandı: metin ve galeri görseli paylaşımı kuyruğa düşüp senkronize oldu.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (P1 mobil medya merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `main` CI (P1 mobil medya fix merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 134 Vitest testi (mobil 34, shared 16, ai 31, web 50, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 136 Vitest testi (mobil 36, shared 16, ai 31, web 50, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
+| P1 Share Sheet APK | `PASSED` | Yerel Gradle dev build (arm64, 100 MB) S21’e kuruldu |
+| Paylaşılan metin e2e | `PASSED` | `SEND text/plain` → `mind_nodes` + `text_note`, kaynak `mobile_quick` |
+| Paylaşılan görsel e2e | `PASSED` | Galeri → Paylaş → MindLoom: `image_capture`, `visual-captures`, PNG 1080×2400, 188 KB |
+| `expo-share-intent` boş cursor | `PASSED` | Yama eklendi; boş içerik sorgusunda native çökme yok |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -218,18 +225,18 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. Share Sheet’i dev build ile ekle (`expo-share-intent`); Expo Go bu native modülü desteklemiyor.
-2. Dev build için JDK + Android build-tools kur veya EAS cloud build kullan; EAS CLI `cgportakal` hesabıyla giriş yapmış durumda.
-3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
-4. `@mindloom/db` test yer tutucusunu gerçek kapsama çevir.
+1. Paylaşımın çoklu görsel (2–4) ve Vault/`allow_ai_processing=false` davranışını cihazda doğrula.
+2. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
+3. `@mindloom/db` test yer tutucusunu gerçek kapsama çevir.
+4. Medya odası oynatıcısı ve hatırlatıcı dilimini planla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
-- GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker artık kurulu.
+- GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker kurulu.
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
 - S21 **Android 15** olduğu için Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
-- Share Sheet (`expo-share-intent`) Expo Go’da çalışmaz; development build gerekir.
-- Bu makinede JDK ve Android SDK build-tools yok (yalnızca platform-tools); yerel dev build için kurulum veya EAS cloud build gerekir.
+- Share Sheet yalnızca development build’de çalışır; Expo Go’da köprü yüklenmez.
+- Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.
