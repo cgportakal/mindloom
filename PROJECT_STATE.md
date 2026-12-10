@@ -10,7 +10,7 @@
 - Aktif milestone: **P2 — Katman-1 YZ zenginleştirme** (kalıcılık + web önizlemesi)
 - Aktif branch: `feat/p2-ai-persistence`
 - Aktif issue: Yok
-- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Aktif PR: [#49 — P2: AI enrichment preview and analysis ledger](https://github.com/cgportakal/mindloom/pull/49)
 - Son tamamlanan: **P2 kalıcılık + “YZ ile zenginleştir” önizlemesi**
 - Son doğrulanmış kod commit’i: `1b902f8`
 - `main` CI: `PASSED`
