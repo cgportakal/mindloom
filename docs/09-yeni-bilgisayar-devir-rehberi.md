@@ -33,6 +33,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **Cihaz kabulü:** Samsung Galaxy S21 (Android 15) üzerinde offline → yeniden başlatma → otomatik sync ve web e2e doğrulandı.
 - **HANDOFF:** `HANDOFF.md` + `handoff-open.ps1` / `handoff-close.ps1` ile açma/kapama otomasyonu doğrulandı.
 - **P2 (iskelet):** sağlayıcıdan bağımsız YZ ağ geçidi, gizlilik kilidi, Zod şeması, stub/OpenRouter sağlayıcıları ve maliyet tahmini.
+- **P2 (kalıcılık):** detayda “YZ ile zenginleştir” önizlemesi, `ai_analyses` kaydı (service-role, sunucu) ve başlık/etiket uygulama.
 
 ### ⏳ Sıradaki iş
 
@@ -138,9 +139,11 @@ YZ için **sunucu tarafı** değişkenler (asla `NEXT_PUBLIC_*` / `EXPO_PUBLIC_*
 AI_PROVIDER=stub
 AI_MODEL=google/gemini-2.5-flash
 OPENROUTER_API_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
 ```
 
 `AI_PROVIDER=stub` anahtarsız çalışır; `openrouter` için sunucuda `OPENROUTER_API_KEY` gerekir.
+`SUPABASE_SERVICE_ROLE_KEY` yalnızca web sunucusunda `ai_analyses` defterine yazmak için kullanılır; asla istemciye açılmaz. `handoff-open.ps1` yerel Supabase anahtarını `apps/web/.env.local` içine otomatik yazar.
 
 Yerel Supabase sihirli bağlantı (magic link) akışı için `supabase/config.toml` içindeki `additional_redirect_urls` listesinde şu adresler bulunmalı:
 
@@ -381,8 +384,8 @@ Kalan iş:
 - 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
-- 🧪 Toplam 116 Vitest testi var (mobil 27, shared 16, ai 31, web 39, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
-- 🧠 P2 ağ geçidi iskeleti var (stub + OpenRouter + maliyet); `ai_analyses` yazımı ve web önizlemesi henüz yok.
+- 🧪 Toplam 127 Vitest testi var (mobil 27, shared 16, ai 31, web 50, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧠 P2 ağ geçidi ve web önizlemesi var; gerçek OpenRouter çağrısı anahtar bekliyor, yerel stub varsayılan.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
 - 📱 S21 **Android 15**; Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
 - 🤖 Siri / Gemini adaptörleri henüz yok.
