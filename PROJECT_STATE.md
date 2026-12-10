@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **P1 — Mobil medya tamam; sonraki dilim Share Sheet / P2 kalanları**
-- Aktif branch: `main`
+- Durum: `P1_MEDIA_FIX_IN_REVIEW`
+- Aktif milestone: **P1 — Mobil medya sertleştirme (kuyruk etiketi + kamera e2e)**
+- Aktif branch: `fix/p1-media-queue-label`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **P1 mobil ses kaydı + kamera/galeri + medya yükleme** (PR #51)
-- Son doğrulanmış kod commit’i: `91c27ab`
+- Aktif PR: PR açıldıktan sonra eklenecek
+- Son tamamlanan: **P1 kamera e2e + kuyruk dayanıklılığı + etiket düzeltmesi**
+- Son doğrulanmış kod commit’i: `03a25de`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -168,6 +168,7 @@
 - Depolama yolu `{workspace_id}/{node_id}/{clientMutationId}.{ext}` biçiminde.
 - Yerel dosya kaybolursa `MEDIA_FILE_MISSING` kalıcı hata sayılıyor; sonsuz yeniden deneme yok.
 - UI: kayıt göstergesi/süresi, ses etiketi, görsel önizleme ve kuyrukta tür etiketi.
+- Kuyruk başlığı artık durumdan bağımsız “Bekleyen kayıt” demiyor; metin yoksa tür ve ses süresi gösteriliyor.
 - 7 yeni mobil testi (medya yardımcıları, satır eşlemesi, hata sınıfları); toplam 134 test.
 - Share Sheet, Expo Go’da native modül gerektirdiği için dev build dilimine bırakıldı.
 
@@ -176,8 +177,8 @@
 - `main` temiz; P1 mobil medya dilimi PR #51 ile merge edildi (`91c27ab`).
 - Ses kaydı, kamera/galeri ve medya yükleme kodu yayında; S21 bağlı.
 - `pnpm test` toplam **134** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
-- Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı ve galeri görseli Storage + timeline + attachments ile senkronize oldu.
-- Kamera ve Share Sheet cihaz uçtan uca testi bu dilimde yapılmadı; galeri görseli aynı yükleme yolunu kullanıyor.
+- Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
+- Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
 - Share Sheet dev build gerektiriyor; bu dilimde yok.
 
 ## 4. Doğrulama sonuçları
@@ -188,7 +189,8 @@
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 134 Vitest testi (mobil 34, shared 16, ai 31, web 50, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
-| P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses kaydı → `voice_memo` + `audio-notes` (538 KB); galeri PNG → `image_capture` + `visual-captures` (1080×2400) |
+| P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
+| P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -207,7 +209,7 @@
 ## 5. Sıradaki atomik adımlar
 
 1. Share Sheet’i dev build ile ekle (`expo-share-intent`); Expo Go bu native modülü desteklemiyor.
-2. Kamera çekimini cihazda uçtan uca doğrula (galeri yolu doğrulandı).
+2. Dev build için JDK + Android build-tools kur veya EAS cloud build kullan; EAS CLI `cgportakal` hesabıyla giriş yapmış durumda.
 3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 4. `@mindloom/db` test yer tutucusunu gerçek kapsama çevir.
 
@@ -217,6 +219,7 @@
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
 - S21 **Android 15** olduğu için Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
 - Share Sheet (`expo-share-intent`) Expo Go’da çalışmaz; development build gerekir.
+- Bu makinede JDK ve Android SDK build-tools yok (yalnızca platform-tools); yerel dev build için kurulum veya EAS cloud build gerekir.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.
