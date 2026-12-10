@@ -7,6 +7,12 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "sdkVersion": "58.0.0",
+    "android": {
+      "package": "com.mindloom.app"
+    },
+    "ios": {
+      "bundleIdentifier": "com.mindloom.app"
+    },
     "plugins": [
       "expo-router",
       "expo-sqlite",
@@ -17,6 +23,18 @@
         {
           "photosPermission": "MindLoom needs access to your photos to attach them to ideas.",
           "cameraPermission": "MindLoom needs camera access to capture ideas."
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "androidIntentFilters": [
+            "text/*",
+            "image/*"
+          ],
+          "androidMultiIntentFilters": [
+            "image/*"
+          ]
         }
       ]
     ]
