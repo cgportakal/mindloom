@@ -2,6 +2,7 @@ import * as SQLite from 'expo-sqlite';
 import type { CaptureSource, Locale } from '@mindloom/shared';
 
 export type QueueStatus = 'pending' | 'syncing' | 'synced' | 'retry_wait' | 'failed';
+export type CaptureKind = 'text' | 'voice' | 'image';
 
 export interface QueuedCapture {
   clientMutationId: string;
@@ -9,6 +10,13 @@ export interface QueuedCapture {
   locale: Locale;
   captureSource: CaptureSource;
   capturedAt: string | null;
+  captureKind: CaptureKind;
+  mediaUri: string | null;
+  mediaMimeType: string | null;
+  mediaSizeBytes: number | null;
+  mediaDurationMs: number | null;
+  mediaWidth: number | null;
+  mediaHeight: number | null;
   status: QueueStatus;
   attemptCount: number;
   nextRetryAt: number;
@@ -24,6 +32,13 @@ export interface EnqueueCaptureInput {
   locale: Locale;
   captureSource: CaptureSource;
   capturedAt?: string;
+  captureKind?: CaptureKind;
+  mediaUri?: string;
+  mediaMimeType?: string;
+  mediaSizeBytes?: number;
+  mediaDurationMs?: number;
+  mediaWidth?: number;
+  mediaHeight?: number;
 }
 
 export interface QueueSummary {
@@ -40,6 +55,13 @@ interface CaptureQueueRow {
   locale: Locale;
   capture_source: CaptureSource;
   captured_at: string | null;
+  capture_kind: CaptureKind;
+  media_uri: string | null;
+  media_mime_type: string | null;
+  media_size_bytes: number | null;
+  media_duration_ms: number | null;
+  media_width: number | null;
+  media_height: number | null;
   status: QueueStatus;
   attempt_count: number;
   next_retry_at: number;
@@ -55,7 +77,7 @@ interface CountRow {
 }
 
 const DATABASE_NAME = 'mindloom.db';
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 function mapRow(row: CaptureQueueRow): QueuedCapture {
@@ -65,6 +87,13 @@ function mapRow(row: CaptureQueueRow): QueuedCapture {
     locale: row.locale,
     captureSource: row.capture_source,
     capturedAt: row.captured_at,
+    captureKind: row.capture_kind,
+    mediaUri: row.media_uri,
+    mediaMimeType: row.media_mime_type,
+    mediaSizeBytes: row.media_size_bytes,
+    mediaDurationMs: row.media_duration_ms,
+    mediaWidth: row.media_width,
+    mediaHeight: row.media_height,
     status: row.status,
     attemptCount: row.attempt_count,
     nextRetryAt: row.next_retry_at,
@@ -82,7 +111,7 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
   const versionRow = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const currentVersion = versionRow?.user_version ?? 0;
 
-  if (currentVersion < DATABASE_VERSION) {
+  if (currentVersion < 1) {
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS capture_queue (
         client_mutation_id TEXT PRIMARY KEY NOT NULL,
@@ -90,6 +119,13 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
         locale TEXT NOT NULL,
         capture_source TEXT NOT NULL,
         captured_at TEXT,
+        capture_kind TEXT NOT NULL DEFAULT 'text',
+        media_uri TEXT,
+        media_mime_type TEXT,
+        media_size_bytes INTEGER,
+        media_duration_ms INTEGER,
+        media_width INTEGER,
+        media_height INTEGER,
         status TEXT NOT NULL default 'pending',
         attempt_count INTEGER NOT NULL default 0,
         next_retry_at INTEGER NOT NULL default 0,
@@ -100,8 +136,23 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
       );
       CREATE INDEX IF NOT EXISTS capture_queue_status_retry_idx
         ON capture_queue (status, next_retry_at, created_at);
-      PRAGMA user_version = ${DATABASE_VERSION};
     `);
+  }
+
+  if (currentVersion >= 1 && currentVersion < 2) {
+    await db.execAsync(`
+      ALTER TABLE capture_queue ADD COLUMN capture_kind TEXT NOT NULL DEFAULT 'text';
+      ALTER TABLE capture_queue ADD COLUMN media_uri TEXT;
+      ALTER TABLE capture_queue ADD COLUMN media_mime_type TEXT;
+      ALTER TABLE capture_queue ADD COLUMN media_size_bytes INTEGER;
+      ALTER TABLE capture_queue ADD COLUMN media_duration_ms INTEGER;
+      ALTER TABLE capture_queue ADD COLUMN media_width INTEGER;
+      ALTER TABLE capture_queue ADD COLUMN media_height INTEGER;
+    `);
+  }
+
+  if (currentVersion < DATABASE_VERSION) {
+    await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
   }
 
   await db.runAsync(
@@ -125,15 +176,24 @@ export async function enqueueCapture(input: EnqueueCaptureInput): Promise<Queued
 
   await db.runAsync(
     `INSERT OR IGNORE INTO capture_queue (
-      client_mutation_id, text, locale, capture_source, captured_at, status,
-      attempt_count, next_retry_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, 'pending', 0, 0, ?, ?)`,
+      client_mutation_id, text, locale, capture_source, captured_at,
+      capture_kind, media_uri, media_mime_type, media_size_bytes,
+      media_duration_ms, media_width, media_height,
+      status, attempt_count, next_retry_at, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, ?, ?)`,
     [
       input.clientMutationId,
       input.text,
       input.locale,
       input.captureSource,
       input.capturedAt ?? new Date(now).toISOString(),
+      input.captureKind ?? 'text',
+      input.mediaUri ?? null,
+      input.mediaMimeType ?? null,
+      input.mediaSizeBytes ?? null,
+      input.mediaDurationMs ?? null,
+      input.mediaWidth ?? null,
+      input.mediaHeight ?? null,
       now,
       now,
     ],
