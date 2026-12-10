@@ -6,12 +6,12 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **P2 — Katman-1 YZ zenginleştirme** (ağ geçidi iskeleti tamam)
-- Aktif branch: `main`
+- Durum: `P2_PERSISTENCE_IN_REVIEW`
+- Aktif milestone: **P2 — Katman-1 YZ zenginleştirme** (kalıcılık + web önizlemesi)
+- Aktif branch: `feat/p2-ai-persistence`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **P2 YZ ağ geçidi iskeleti (stub + OpenRouter + maliyet)**
+- Aktif PR: [#49 — P2: AI enrichment preview and analysis ledger](https://github.com/cgportakal/mindloom/pull/49)
+- Son tamamlanan: **P2 kalıcılık + “YZ ile zenginleştir” önizlemesi**
 - Son doğrulanmış kod commit’i: `1b902f8`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
@@ -24,7 +24,7 @@
   - `handoff/automation-v1` → `4f321f1` (otomasyon sürümü)
   - `handoff/automation-closeout` → `d4c247b`
   - `handoff/p2-gateway-v1` → `1b902f8` (P2 ağ geçidi)
-  - `handoff/p2-gateway-closeout` → bu closeout commit’i
+  - `handoff/p2-gateway-closeout` → `95960d5`
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
@@ -145,18 +145,26 @@
 - 27 yeni birim testi; `@mindloom/ai` toplam 31 test.
 - Henüz web’e bağlanmadı, `ai_analyses` tablosuna yazmıyor; sonraki dilim.
 
+### P2 — Kalıcılık ve web önizlemesi
+
+- Fikir detayında **“YZ ile zenginleştir”** paneli: başlık, özet, kart türü, etiketler ve keşif soruları önizlemesi.
+- Önizleme, `assertAiAllowed` ve düğüm bayraklarıyla korunuyor; Vault/opt-out için panel kapalı.
+- `ai_analyses` kaydı **yalnızca sunucuda** service-role istemcisiyle yazılıyor; istemci bu anahtarı görmez.
+- Satır: `tier1_enrichment`, model, tokenlar, tahmini maliyet, `result_structured`, `result_markdown`.
+- “Başlığı ve etiketleri uygula” aksiyonu `mind_nodes.title` ve `tags` alanlarını günceller.
+- Sağlayıcı seçimi: `AI_PROVIDER=stub` (varsayılan) veya `openrouter` + `OPENROUTER_API_KEY`.
+- `.env.example` ve `handoff-open.ps1` web env’ine `SUPABASE_SERVICE_ROLE_KEY` ekliyor.
+- 11 yeni web testi; toplam 127 test.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P2 YZ ağ geçidi iskeleti merge edildi.
+- `main` temiz; P2 kalıcılık ve web önizlemesi `feat/p2-ai-persistence` branch’inde.
+- Detay sayfasında “YZ ile zenginleştir” paneli ve `ai_analyses` yazımı eklendi.
 - Sağlayıcılar: `stub` (varsayılan, anahtarsız) ve `openrouter` (sunucu anahtarı gerekir).
-- Gerçek OpenRouter çağrısı `NOT_RUN` (anahtar yok); stub ve gateway testleri geçti.
-- `pnpm test` toplam **116** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
-- S21 kabul testi tamamlandı; cihaz bağlantısı kesildi (`adb devices` boş).
-- Metro ve web dev sunucuları test sonrası durduruldu; yeniden başlatma komutları `docs/09` içinde.
-- `.env.local` dosyaları gitignored; diğer bilgisayarda yeniden oluşturulmalı.
-- `pnpm test` toplam **89** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
-- Sesli asistan adaptörleri (M05/M06) harici erişim ve cihaz gerektiriyor; S21 Android 15 olduğu için Android 16 AppFunctions kapsam dışı.
-- Bu bilgisayar **kapatma için hazır**; tüm işler commit + push edildi.
+- Gerçek OpenRouter çağrısı `NOT_RUN`; stub yolu ve satır eşlemesi test edildi.
+- `pnpm test` toplam **127** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- Yerel Docker açık; Supabase e2e doğrulaması bu PR’da yapıldı: stub önizleme, `ai_analyses` satırı ve başlık/etiket uygulaması **PASSED**.
+- `.env.local` dosyaları gitignored; `handoff-open.ps1 -ForceEnv` service-role anahtarını da yazar.
 
 ## 4. Doğrulama sonuçları
 
@@ -164,9 +172,11 @@
 |---|---|---|
 | `main` CI (P2 ağ geçidi merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 116 Vitest testi (mobil 27, shared 16, ai 31, web 39, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 127 Vitest testi (mobil 27, shared 16, ai 31, web 50, ui-tokens 3) |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
+| `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
+| P2 web önizleme + DB e2e | `PASSED` | Stub önizleme, `ai_analyses` satırı ve başlık/etiket uygulaması yerel Supabase’de doğrulandı |
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
@@ -180,10 +190,10 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. P2 kalıcılık: `ai_analyses` yazımı için sunucu tarafı servis/RPC, maliyet ve model alanlarının güvenli kaydı.
-2. P2 web dilimi: detay sayfasında “YZ ile zenginleştir” önizlemesi; başlık/etiketleri uygula.
-3. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet.
-4. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
+1. P2 web önizlemesini yerel Supabase ile uçtan uca doğrula; `ai_analyses` satırını ve başlık/etiket uygulamasını kontrol et.
+2. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet.
+3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
+4. `@mindloom/db` test yer tutucusunu gerçek kapsama çevir.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
