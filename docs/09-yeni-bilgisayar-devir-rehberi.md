@@ -53,9 +53,12 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 4. **pnpm 12.26.0**
 5. **Docker Desktop** → yerel Supabase (local Supabase) için zorunlu.
 6. **Android platform-tools (`adb`)** → fiziksel cihaz testi için.
-7. İsteğe bağlı:
-   - **Android Studio / SDK** → emülatör ve ileri mobil geliştirme için
-   - **Expo Go 58.x** → telefonda hızlı test için
+7. İsteğe bağlı (yalnızca **native dev build** / Share Sheet için):
+   - **JDK 17** (Temurin 17 vb.) ve `JAVA_HOME`
+   - **Android SDK cmdline-tools** + şu paketler: `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.1.12297006`, `cmake;3.22.1`
+   - **ninja 1.12+** (CMake 3.22 ile gelen 1.10 uzun yolları desteklemez)
+   - Depoyu **kısa ve ASCII** bir kökte tut (ör. `C:\ml`); derleme komutları `docs/09` §6’da
+   - **Expo Go 58.x** → telefonda hızlı test için (dev build gerekmez)
 
 ### GitHub girişi
 
