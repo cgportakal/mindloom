@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `P1_MOBILE_MEDIA_IN_REVIEW`
-- Aktif milestone: **P1 — Mobil ses, kamera ve medya kuyruğu**
-- Aktif branch: `feat/p1-mobile-media`
+- Durum: `READY_FOR_NEXT_SESSION`
+- Aktif milestone: **P1 — Mobil medya tamam; sonraki dilim Share Sheet / P2 kalanları**
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: [#51](https://github.com/cgportakal/mindloom/pull/51)
-- Son tamamlanan: **P1 mobil ses kaydı + kamera/galeri + medya yükleme**
-- Son doğrulanmış kod commit’i: `e8b1519`
+- Aktif PR: Yok
+- Son tamamlanan: **P1 mobil ses kaydı + kamera/galeri + medya yükleme** (PR #51)
+- Son doğrulanmış kod commit’i: `91c27ab`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -27,6 +27,7 @@
   - `handoff/p2-gateway-closeout` → `95960d5`
   - `handoff/p2-persistence-v1` → `b1b3ec9` (P2 kalıcılık)
   - `handoff/p2-persistence-closeout` → `be5ac5a`
+  - `handoff/p1-mobile-media-v1` → `91c27ab` (P1 mobil medya merge)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
@@ -172,8 +173,8 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P1 mobil medya dilimi `feat/p1-mobile-media` branch’inde.
-- Ses kaydı, kamera/galeri ve medya yükleme kodu hazır; S21 bağlı.
+- `main` temiz; P1 mobil medya dilimi PR #51 ile merge edildi (`91c27ab`).
+- Ses kaydı, kamera/galeri ve medya yükleme kodu yayında; S21 bağlı.
 - `pnpm test` toplam **134** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı ve galeri görseli Storage + timeline + attachments ile senkronize oldu.
 - Kamera ve Share Sheet cihaz uçtan uca testi bu dilimde yapılmadı; galeri görseli aynı yükleme yolunu kullanıyor.
@@ -183,7 +184,7 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (P2 kalıcılık merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `main` CI (P1 mobil medya merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 134 Vitest testi (mobil 34, shared 16, ai 31, web 50, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -205,8 +206,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. P1 ses/görsel medya e2e’sini S21 üzerinde doğrula; storage nesnesi, `attachments` ve timeline kayıtlarını kontrol et.
-2. Share Sheet’i dev build ile ekle (`expo-share-intent`); Expo Go bu native modülü desteklemiyor.
+1. Share Sheet’i dev build ile ekle (`expo-share-intent`); Expo Go bu native modülü desteklemiyor.
+2. Kamera çekimini cihazda uçtan uca doğrula (galeri yolu doğrulandı).
 3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 4. `@mindloom/db` test yer tutucusunu gerçek kapsama çevir.
 
@@ -244,8 +245,8 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. P1 mobil medya dilimi PR’ını ([#51](https://github.com/cgportakal/mindloom/pull/51)) incele; CI yeşilse merge et ve etiketle.
-7. Sonraki ürün dilimi: Share Sheet (development build) veya P2 kalan işleri.
+6. PR #51 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
+7. Sonraki ürün dilimi: Share Sheet (development build) veya kamera cihaz e2e’si.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -253,11 +254,11 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `be5ac5a`; P1 mobil medya dilimi `feat/p1-mobile-media` branch’inde (`e8b1519`).
-- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`), `handoff/automation-closeout` (`d4c247b`), `handoff/p2-gateway-v1` (`1b902f8`), `handoff/p2-persistence-v1` (`b1b3ec9`), `handoff/p2-persistence-closeout` (`be5ac5a`).
+- `main` son doğrulanmış commit: `91c27ab` (P1 mobil medya merge).
+- Devir etiketleri: `handoff/p2-persistence-closeout` (`be5ac5a`), `handoff/p1-mobile-media-v1` (`91c27ab`).
 - `main` CI: `PASSED`; toplam 134 test.
-- Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, S21 bağlantısı kesildi, çalışma ağacı temiz.
-- Açık PR: [#51](https://github.com/cgportakal/mindloom/pull/51); açık Issue yok.
+- Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, `adb reverse` temizlendi, çalışma ağacı temiz.
+- Açık PR ve açık Issue yok.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
 
