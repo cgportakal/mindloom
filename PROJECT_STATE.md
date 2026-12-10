@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: `P1 — Fikir atölyesi` tamamlandı; sıradaki ürün dilimi **P2 — Katman-1 YZ**
-- Aktif branch: `main`
+- Durum: `P2_GATEWAY_IN_REVIEW`
+- Aktif milestone: **P2 — Katman-1 YZ zenginleştirme**
+- Aktif branch: `feat/p2-ai-gateway`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **HANDOFF otomasyonu (playbook + open/close betikleri)**
-- Son doğrulanmış kod commit’i: `4f321f1`
+- Aktif PR: [#47 — P2: layer-1 AI enrichment gateway with stub and OpenRouter providers](https://github.com/cgportakal/mindloom/pull/47)
+- Son tamamlanan: **P2 YZ ağ geçidi iskeleti (stub + OpenRouter + maliyet)**
+- Son doğrulanmış kod commit’i: `d4c247b`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -131,13 +131,24 @@
 - `README.md` ve `AGENTS.md` referansları güncellendi.
 - Betiklerin uçtan uca doğrulaması bu PR’da yapılıyor.
 
+### P2 — Katman-1 YZ ağ geçidi iskeleti
+
+- `packages/ai` içinde sağlayıcıdan bağımsız `enrichCapture` ağ geçidi.
+- Çağrıdan önce `assertAiAllowed` gizlilik kilidi (Vault ve opt-out engellenir).
+- `Layer1EnrichmentSchema`: başlık, özet, kart türü, etiketler ve sorular.
+- Deterministik **stub** sağlayıcı: internet/anahtar olmadan çalışır; kart türü sezgisi ve TR/EN sorular.
+- **OpenRouter** sağlayıcısı: `response_format=json_object`, sunucu tarafı anahtar, BYOK maliyet kaynağı.
+- `estimateCostUsd`: model başına token fiyatı ve not başına maliyet tahmini.
+- `.env.example`: `AI_PROVIDER`, `AI_MODEL`, `OPENROUTER_API_KEY` (yalnızca sunucu).
+- 27 yeni birim testi; `@mindloom/ai` toplam 31 test.
+- Henüz web’e bağlanmadı, `ai_analyses` tablosuna yazmıyor; sonraki dilim.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; HANDOFF otomasyonu merge edildi.
-- `HANDOFF.md`, `handoff-open.ps1` ve `handoff-close.ps1` yayında; `/session-start` ve `/handoff` komutları bağlı.
-- Docker Desktop kurulu; yerel Supabase kapanış betiği tarafından durduruldu.
-- Betik doğrulaması: açılış → Supabase + env + pgTAP; kapanış → kapılar + verify-handoff + stop. İkisi de **PASSED**.
-- `pnpm test` toplam **89** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- `main` temiz; P2 YZ ağ geçidi `feat/p2-ai-gateway` branch’inde.
+- Sağlayıcılar: `stub` (varsayılan, anahtarsız) ve `openrouter` (sunucu anahtarı gerekir).
+- Gerçek OpenRouter çağrısı `NOT_RUN` (anahtar yok); stub ve gateway testleri geçti.
+- `pnpm test` toplam **116** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - S21 kabul testi tamamlandı; cihaz bağlantısı kesildi (`adb devices` boş).
 - Metro ve web dev sunucuları test sonrası durduruldu; yeniden başlatma komutları `docs/09` içinde.
 - `.env.local` dosyaları gitignored; diğer bilgisayarda yeniden oluşturulmalı.
@@ -149,9 +160,11 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (cihaz kabulü merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
-| `pnpm lint/typecheck` | `PASSED` | Cihaz kabulü branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 89 Vitest testi (mobil 27, shared 16, ai 4, web 39, ui-tokens 3) |
+| `main` CI (HANDOFF closeout) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
+| `pnpm test` | `PASSED` | Toplam 116 Vitest testi (mobil 27, shared 16, ai 31, web 39, ui-tokens 3) |
+| `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
+| OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
@@ -165,9 +178,10 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. P2 Katman-1 zenginleştirme iskeleti: sağlayıcıdan bağımsız YZ ağ geçidi, Zod çıktı şeması ve maliyet kaydı; anahtar yoksa stub sağlayıcı.
-2. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet (cihaz hazır).
-3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla; erişim yoksa `BLOCKED_EXTERNAL_ACCESS`.
+1. P2 kalıcılık: `ai_analyses` yazımı için sunucu tarafı servis/RPC, maliyet ve model alanlarının güvenli kaydı.
+2. P2 web dilimi: detay sayfasında “YZ ile zenginleştir” önizlemesi; başlık/etiketleri uygula.
+3. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet.
+4. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -202,7 +216,7 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. P2 ürün dilimine geç: Katman-1 YZ ağ geçidi ve zenginleştirme iskeleti.
+6. P2 kalıcılık ve web önizleme dilimine geç: `ai_analyses` kaydı + “YZ ile zenginleştir”.
 7. P1 mobil ses/kamera/Share Sheet dilimini planla.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
@@ -211,9 +225,9 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `4f321f1`; son kod commit’i: `4f321f1`.
-- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`).
-- `main` CI: `PASSED`; toplam 89 test.
+- `main` son doğrulanmış commit: `d4c247b`; son kod commit’i: `d4c247b`.
+- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`), `handoff/automation-closeout` (`d4c247b`).
+- `main` CI: `PASSED`; toplam 116 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, S21 bağlantısı kesildi, çalışma ağacı temiz.
 - Açık PR ve açık Issue yok.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.

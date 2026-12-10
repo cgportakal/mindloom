@@ -1,10 +1,9 @@
-export interface AiPrivacyContext {
-  allowAiProcessing: boolean;
-  isVault: boolean;
-}
-
-export function assertAiAllowed(context: AiPrivacyContext): void {
-  if (!context.allowAiProcessing || context.isVault) {
-    throw new Error('AI_PROCESSING_BLOCKED_BY_PRIVACY');
-  }
-}
+export * from './privacy';
+export * from './enrichment-schema';
+export * from './cost';
+export * from './provider-types';
+export * from './prompts';
+export * from './gateway';
+export * from './providers/stub';
+export * from './providers/openrouter';
+export * from './providers/provider-error';
