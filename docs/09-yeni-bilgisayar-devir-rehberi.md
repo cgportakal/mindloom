@@ -35,10 +35,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **P2 (iskelet):** sağlayıcıdan bağımsız YZ ağ geçidi, gizlilik kilidi, Zod şeması, stub/OpenRouter sağlayıcıları ve maliyet tahmini.
 - **P2 (kalıcılık):** detayda “YZ ile zenginleştir” önizlemesi, `ai_analyses` kaydı (service-role, sunucu) ve başlık/etiket uygulama; yerel Supabase e2e doğrulandı.
 - **P1 (mobil medya):** ses kaydı (`expo-audio`), kamera/galeri (`expo-image-picker`), medya kuyruğu ve Storage/timeline/attachments yüklemesi; S21’de ses + galeri + kamera e2e doğrulandı, oturum yenilense de kuyruk veri kaybetmedi.
+- **P1 (Share Sheet):** `expo-share-intent` + development build altyapısı; paylaşılan metin/görseller yerel kuyruğa düşer.
 
 ### ⏳ Sıradaki iş
 
-**P2 — Katman-1 YZ zenginleştirme:** ağ geçidi iskeleti hazır; sıradaki dilim `ai_analyses` kalıcılığı ve web önizlemesi. **M05 — Gemini Connected Apps** Android 16+ cihaz/erişim bekliyor.
+**P1 Share Sheet cihaz kabulü** (S21’de development build) ve **M05 — Gemini Connected Apps** (Android 16+ cihaz/erişim bekliyor).
 
 ---
 
@@ -228,6 +229,38 @@ http://localhost:3000
 ```powershell
 pnpm --filter @mindloom/mobile dev
 ```
+
+#### Development build (Share Sheet için gerekli)
+
+`expo-share-intent` native kod içerdiği için Expo Go’da çalışmaz. Yerel dev build için:
+
+1. **JDK 17** kur (Temurin 17 yeterli) ve `JAVA_HOME` ayarla.
+2. **Android cmdline-tools** indir, `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest` altına aç.
+3. Gerekli SDK paketlerini kur (lisansları kabul et):
+   ```powershell
+   sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+   ```
+   Gerekli sürümler `node_modules/react-native/gradle/libs.versions.toml` ve `expo-modules-core` ile uyumludur; Expo SDK yükseltmesinde yeniden kontrol et.
+4. Native projeyi üret (depoya commit edilmez):
+   ```powershell
+   pnpm --filter @mindloom/mobile exec expo prebuild --platform android --no-install
+   ```
+5. APK’yı derle (yalnızca test cihazının mimarisi yeterli):
+   ```powershell
+   cd apps/mobile/android
+   .\gradlew.bat :app:assembleDebug -PreactNativeArchitectures=arm64-v8a
+   adb install -r app\build\outputs\apk\debug\app-debug.apk
+   ```
+
+   > Depo yolu ASCII dışı karakter içeriyorsa (ör. Türkçe klasör adı) AGP derlemeyi reddeder. `apps/mobile/android/gradle.properties` dosyasına `android.overridePathCheck=true` satırını ekle. JDK 17’de yol çözümlemesi için `JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8` de gerekebilir.
+6. Metro’yu dev-client modunda başlat ve uygulamayı bağla:
+   ```powershell
+   pnpm --filter @mindloom/mobile exec expo start --dev-client --localhost --port 8081
+   adb shell am start -a android.intent.action.VIEW -d "mindloom://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081"
+   ```
+7. Share Sheet testi: başka bir uygulamada metin veya görsel paylaş, hedef olarak **MindLoom**’u seç. Paylaşılan içerik yerel kuyruğa düşer ve mevcut medya senkronizasyonuyla yüklenir.
+
+> `apps/mobile/android` ve `apps/mobile/ios` `.gitignore` içindedir; her makinede `expo prebuild` ile yeniden üretilir. Expo Go ile normal geliştirme akışı bozulmaz: Share Sheet köprüsü yalnızca dev build’de yüklenir.
 
 **USB + Expo Go (önerilen, magic link için en güvenilir yol):**
 
