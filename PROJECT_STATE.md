@@ -175,7 +175,8 @@
 - `main` temiz; P1 mobil medya dilimi `feat/p1-mobile-media` branch’inde.
 - Ses kaydı, kamera/galeri ve medya yükleme kodu hazır; S21 bağlı.
 - `pnpm test` toplam **134** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
-- Cihaz medya e2e doğrulaması bu PR’da yapılıyor.
+- Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı ve galeri görseli Storage + timeline + attachments ile senkronize oldu.
+- Kamera ve Share Sheet cihaz uçtan uca testi bu dilimde yapılmadı; galeri görseli aynı yükleme yolunu kullanıyor.
 - Share Sheet dev build gerektiriyor; bu dilimde yok.
 
 ## 4. Doğrulama sonuçları
@@ -186,7 +187,7 @@
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 134 Vitest testi (mobil 34, shared 16, ai 31, web 50, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
-| P1 cihaz medya e2e | `NOT_RUN` | Bu PR’da S21 üzerinde ses/görsel yükleme doğrulanacak |
+| P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses kaydı → `voice_memo` + `audio-notes` (538 KB); galeri PNG → `image_capture` + `visual-captures` (1080×2400) |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
