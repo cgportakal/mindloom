@@ -10,9 +10,9 @@
 - Aktif milestone: **P1 — Mobil ses, kamera ve medya kuyruğu**
 - Aktif branch: `feat/p1-mobile-media`
 - Aktif issue: Yok
-- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Aktif PR: [#51](https://github.com/cgportakal/mindloom/pull/51)
 - Son tamamlanan: **P1 mobil ses kaydı + kamera/galeri + medya yükleme**
-- Son doğrulanmış kod commit’i: `be5ac5a`
+- Son doğrulanmış kod commit’i: `e8b1519`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -244,8 +244,8 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. P2 kalıcılık ve web önizleme dilimine geç: `ai_analyses` kaydı + “YZ ile zenginleştir”.
-7. P1 mobil ses/kamera/Share Sheet dilimini planla.
+6. P1 mobil medya dilimi PR’ını ([#51](https://github.com/cgportakal/mindloom/pull/51)) incele; CI yeşilse merge et ve etiketle.
+7. Sonraki ürün dilimi: Share Sheet (development build) veya P2 kalan işleri.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -253,11 +253,11 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `b1b3ec9`; son kod commit’i: `b1b3ec9`.
-- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`), `handoff/automation-closeout` (`d4c247b`), `handoff/p2-gateway-v1` (`1b902f8`), `handoff/p2-persistence-v1` (`b1b3ec9`).
-- `main` CI: `PASSED`; toplam 127 test.
+- `main` son doğrulanmış commit: `be5ac5a`; P1 mobil medya dilimi `feat/p1-mobile-media` branch’inde (`e8b1519`).
+- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`), `handoff/automation-closeout` (`d4c247b`), `handoff/p2-gateway-v1` (`1b902f8`), `handoff/p2-persistence-v1` (`b1b3ec9`), `handoff/p2-persistence-closeout` (`be5ac5a`).
+- `main` CI: `PASSED`; toplam 134 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, S21 bağlantısı kesildi, çalışma ağacı temiz.
-- Açık PR ve açık Issue yok.
+- Açık PR: [#51](https://github.com/cgportakal/mindloom/pull/51); açık Issue yok.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
 
