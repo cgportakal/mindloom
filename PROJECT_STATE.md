@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `P1_MEDIA_FIX_IN_REVIEW`
-- Aktif milestone: **P1 — Mobil medya sertleştirme (kuyruk etiketi + kamera e2e)**
-- Aktif branch: `fix/p1-media-queue-label`
+- Durum: `P1_SHARE_SHEET_IN_PROGRESS`
+- Aktif milestone: **P1 — Share Sheet (development build)**
+- Aktif branch: `feat/p1-share-sheet`
 - Aktif issue: Yok
 - Aktif PR: PR açıldıktan sonra eklenecek
-- Son tamamlanan: **P1 kamera e2e + kuyruk dayanıklılığı + etiket düzeltmesi**
-- Son doğrulanmış kod commit’i: `03a25de`
+- Son tamamlanan: **P1 kamera e2e + kuyruk dayanıklılığı + etiket düzeltmesi** (PR #53)
+- Son doğrulanmış kod commit’i: `b818f24`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -169,17 +169,27 @@
 - Yerel dosya kaybolursa `MEDIA_FILE_MISSING` kalıcı hata sayılıyor; sonsuz yeniden deneme yok.
 - UI: kayıt göstergesi/süresi, ses etiketi, görsel önizleme ve kuyrukta tür etiketi.
 - Kuyruk başlığı artık durumdan bağımsız “Bekleyen kayıt” demiyor; metin yoksa tür ve ses süresi gösteriliyor.
-- 7 yeni mobil testi (medya yardımcıları, satır eşlemesi, hata sınıfları); toplam 134 test.
+- 7 yeni mobil testi (medya yardımcıları, satır eşlemesi, hata sınıfları); toplam 136 test.
 - Share Sheet, Expo Go’da native modül gerektirdiği için dev build dilimine bırakıldı.
+
+### P1 — Share Sheet (development build)
+
+- `expo-share-intent@9.0.0` + `expo-dev-client` eklendi; `app.json` içinde `text/*` ve `image/*` (tekli + çoklu) paylaşım filtreleri tanımlı.
+- Android paket kimliği `com.mindloom.app`; `apps/mobile/android` ve `ios` üretilen klasörler `.gitignore` içinde.
+- `ShareIntentBridge` yalnızca dev build’de tembel yükleniyor (`React.lazy`); Expo Go’da native modül hiç değerlendirilmiyor.
+- Paylaşılan metin/URL tek `quick_thought` kaydı; en fazla 4 görsel ayrı `image_capture` kaydı olarak kuyruğa düşer (ilk görselin açıklaması paylaşılan metin).
+- Kuyruk olayları (`capture-events`) ile ana ekran paylaşım sonrası anında yenileniyor ve senkronizasyon tetikleniyor.
+- 2 yeni olay testi; toplam 136 test.
+- Yerel dev build ortamı: JDK 17, Android platform 37, build-tools 37.0.0, NDK 27.1.12297006, CMake 3.22.1.
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P1 mobil medya dilimi PR #51 ile merge edildi (`91c27ab`).
+- `main` temiz; P1 mobil medya dilimleri PR #51 ve #53 ile merge edildi (`b818f24`).
 - Ses kaydı, kamera/galeri ve medya yükleme kodu yayında; S21 bağlı.
-- `pnpm test` toplam **134** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- `pnpm test` toplam **136** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
 - Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
-- Share Sheet dev build gerektiriyor; bu dilimde yok.
+- Share Sheet kodu ve yerel dev build ortamı hazır; APK derlemesi ve cihaz kabulü sürüyor.
 
 ## 4. Doğrulama sonuçları
 
