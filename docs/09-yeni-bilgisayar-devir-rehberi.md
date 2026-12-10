@@ -13,11 +13,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `4f321f1` (otomasyon merge) |
-| Aktif milestone (kilometre taşı) | **P1 — Fikir atölyesi** (web + cihaz kabulü tamam); sıradaki ürün dilimi P2 |
+| Son doğrulanan ana commit | `d4c247b` (HANDOFF otomasyonu) |
+| Aktif milestone (kilometre taşı) | **P2 — Katman-1 YZ zenginleştirme** (ağ geçidi iskeleti) |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
 | Açık PR (pull request) | Yok |
-| Son tamamlanan | **P1 web atölyesi + S21 cihaz kabul testi + UI düzeltmeleri** |
+| Son tamamlanan | **P2 YZ ağ geçidi iskeleti + HANDOFF otomasyonu + S21 cihaz kabulü** |
 | Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, cihaz çıkarıldı |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
@@ -31,10 +31,12 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **M04:** Mobil çevrimdışı yakalama kuyruğu, güvenli oturum saklama, idempotent sync ve gerçek birim testleri.
 - **P1 (web dilimi):** İki panelli atölye, tam metin arama, aşama filtreleri ve üç panelli fikir detayı.
 - **Cihaz kabulü:** Samsung Galaxy S21 (Android 15) üzerinde offline → yeniden başlatma → otomatik sync ve web e2e doğrulandı.
+- **HANDOFF:** `HANDOFF.md` + `handoff-open.ps1` / `handoff-close.ps1` ile açma/kapama otomasyonu doğrulandı.
+- **P2 (iskelet):** sağlayıcıdan bağımsız YZ ağ geçidi, gizlilik kilidi, Zod şeması, stub/OpenRouter sağlayıcıları ve maliyet tahmini.
 
 ### ⏳ Sıradaki iş
 
-**P2 — Katman-1 YZ zenginleştirme:** sağlayıcıdan bağımsız ağ geçidi, Zod çıktı şeması, maliyet kaydı ve stub sağlayıcı. **M05 — Gemini Connected Apps** Android 16+ cihaz/erişim bekliyor.
+**P2 — Katman-1 YZ zenginleştirme:** ağ geçidi iskeleti hazır; sıradaki dilim `ai_analyses` kalıcılığı ve web önizlemesi. **M05 — Gemini Connected Apps** Android 16+ cihaz/erişim bekliyor.
 
 ---
 
@@ -129,6 +131,16 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
+
+YZ için **sunucu tarafı** değişkenler (asla `NEXT_PUBLIC_*` / `EXPO_PUBLIC_*` yapılmaz):
+
+```dotenv
+AI_PROVIDER=stub
+AI_MODEL=google/gemini-2.5-flash
+OPENROUTER_API_KEY=
+```
+
+`AI_PROVIDER=stub` anahtarsız çalışır; `openrouter` için sunucuda `OPENROUTER_API_KEY` gerekir.
 
 Yerel Supabase sihirli bağlantı (magic link) akışı için `supabase/config.toml` içindeki `additional_redirect_urls` listesinde şu adresler bulunmalı:
 
@@ -301,7 +313,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 89 birim testi (mobil 27, shared 16, ai 4, web 39, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 116 birim testi (mobil 27, shared 16, ai 31, web 39, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -369,7 +381,8 @@ Kalan iş:
 - 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
-- 🧪 Toplam 89 Vitest testi var (mobil 27, shared 16, ai 4, web 39, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧪 Toplam 116 Vitest testi var (mobil 27, shared 16, ai 31, web 39, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧠 P2 ağ geçidi iskeleti var (stub + OpenRouter + maliyet); `ai_analyses` yazımı ve web önizlemesi henüz yok.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
 - 📱 S21 **Android 15**; Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
 - 🤖 Siri / Gemini adaptörleri henüz yok.
@@ -447,7 +460,7 @@ pnpm verify:sql
 
 ### Açık işler
 
-1. P2 Katman-1 YZ ağ geçidi ve zenginleştirme iskeleti.
+1. P2 `ai_analyses` kalıcılığı ve web “YZ ile zenginleştir” önizlemesi.
 2. P1 mobil ses/kamera/Share Sheet.
 3. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
 4. M06 Siri (Apple Developer/iPhone bekliyor).
