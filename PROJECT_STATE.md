@@ -163,7 +163,7 @@
 - Sağlayıcılar: `stub` (varsayılan, anahtarsız) ve `openrouter` (sunucu anahtarı gerekir).
 - Gerçek OpenRouter çağrısı `NOT_RUN`; stub yolu ve satır eşlemesi test edildi.
 - `pnpm test` toplam **127** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
-- Yerel Docker açık; Supabase e2e doğrulaması bu PR’da yapılıyor.
+- Yerel Docker açık; Supabase e2e doğrulaması bu PR’da yapıldı: stub önizleme, `ai_analyses` satırı ve başlık/etiket uygulaması **PASSED**.
 - `.env.local` dosyaları gitignored; `handoff-open.ps1 -ForceEnv` service-role anahtarını da yazar.
 
 ## 4. Doğrulama sonuçları
@@ -176,7 +176,7 @@
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
-| P2 web önizleme + DB e2e | `NOT_RUN` | Bu PR’da yerel Supabase ile doğrulanacak |
+| P2 web önizleme + DB e2e | `PASSED` | Stub önizleme, `ai_analyses` satırı ve başlık/etiket uygulaması yerel Supabase’de doğrulandı |
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
