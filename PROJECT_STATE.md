@@ -256,6 +256,12 @@
   - `apps/mobile/.env.local` → `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - Yerel Supabase redirect listesinde `http://localhost:3000/**`, `mindloom://**` ve `exp://**` bulunmalı.
 - Telefon testi için: `adb reverse tcp:54321 tcp:54321`, `tcp:54324`, `tcp:8081`; Expo Go 58.x kurulu olmalı.
+- **Share Sheet / native dev build** için ek araçlar (yalnızca native derleme yapacak makinede gerekir):
+  - JDK 17 (`JAVA_HOME`), Android cmdline-tools.
+  - `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.1.12297006`, `cmake;3.22.1`.
+  - CMake 3.22’nin ninja 1.10’u yerine **ninja 1.12+** (uzun yol desteği).
+  - Depoyu kısa ASCII kökte klonla ve `pnpm install --frozen-lockfile --node-linker hoisted` kullan; adımlar `docs/09` §6’da.
+- S21’de `com.mindloom.app` dev build kurulu; APK depoya commit edilmez, diğer makinede yeniden derlenir.
 - Secret değerleri Git’e veya bu dosyaya yazılmaz.
 - Ayrıntılı adımlar: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 
@@ -275,11 +281,11 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `234c441` (P1 Share Sheet merge).
-- Devir etiketleri: `handoff/p1-mobile-media-v1` (`91c27ab`), `handoff/p1-share-sheet-v1` (`234c441`).
+- `main` son doğrulanmış commit: `f260f15` (P1 Share Sheet kapanışı); kod commit’i `234c441`.
+- Devir etiketleri: `handoff/p1-mobile-media-v1` (`91c27ab`), `handoff/p1-share-sheet-v1` (`234c441`), `handoff/p1-share-sheet-closeout` (`f260f15`).
 - `main` CI: `PASSED`; toplam 136 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, `adb reverse` temizlendi, çalışma ağacı temiz.
-- Açık PR ve açık Issue yok.
+- Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
 
@@ -300,6 +306,8 @@ pnpm build
 ```
 
 Ardından `apps/web/.env.local` ve `apps/mobile/.env.local` dosyalarını `docs/09` bölüm 4’e göre oluştur.
+
+Native dev build gerekiyorsa (Share Sheet): depoyu kısa ASCII bir kökte ayrıca klonla, `pnpm install --frozen-lockfile --node-linker hoisted` çalıştır ve `docs/09` §6’daki JDK/SDK/ninja adımlarını uygula. APK’yı alma; kendi makinenizde derleyip cihaza kurun.
 
 ### Sıradaki iş
 
