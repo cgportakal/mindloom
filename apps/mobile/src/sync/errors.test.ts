@@ -25,6 +25,11 @@ describe('classifySyncError', () => {
     expect(classifySyncError({ code: 'PGRST204' })).toBe('permanent');
   });
 
+  it('treats missing local media as permanent', () => {
+    expect(classifySyncError({ code: 'MEDIA_FILE_MISSING' })).toBe('permanent');
+    expect(classifySyncError({ code: 'MEDIA_URI_MISSING' })).toBe('permanent');
+  });
+
   it('treats network level failures as transient', () => {
     expect(classifySyncError({ message: 'Network request failed' })).toBe('transient');
     expect(classifySyncError({ message: 'fetch failed' })).toBe('transient');

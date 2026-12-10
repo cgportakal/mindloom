@@ -21,6 +21,10 @@ export function classifySyncError(error: SyncErrorLike): 'transient' | 'permanen
     return 'permanent';
   }
 
+  if (error.code === 'MEDIA_FILE_MISSING' || error.code === 'MEDIA_URI_MISSING') {
+    return 'permanent';
+  }
+
   if (error.code && error.code.startsWith('PGRST') && error.code !== 'PGRST000') {
     return 'permanent';
   }
