@@ -209,7 +209,8 @@ try {
         Write-Step 'Uygulama env dosyalari hazirlaniyor'
         $envFiles += Write-EnvFile -Path 'apps/web/.env.local' -Lines @(
             "NEXT_PUBLIC_SUPABASE_URL=$($status.API_URL)",
-            "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$($status.PUBLISHABLE_KEY)"
+            "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$($status.PUBLISHABLE_KEY)",
+            "SUPABASE_SERVICE_ROLE_KEY=$($status.SERVICE_ROLE_KEY)"
         ) -Force:$ForceEnv
 
         $envFiles += Write-EnvFile -Path 'apps/mobile/.env.local' -Lines @(

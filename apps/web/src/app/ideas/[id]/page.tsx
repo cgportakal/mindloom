@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
+import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
 import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
@@ -25,6 +26,8 @@ interface IdeaDetail {
   stage: string;
   created_at: string;
   updated_at: string;
+  allow_ai_processing: boolean;
+  is_vault: boolean;
 }
 
 interface TimelineEntry {
@@ -62,7 +65,7 @@ export default async function IdeaDetailPage({
 
   const { data: ideaData } = await supabase
     .from('mind_nodes')
-    .select('id, title, current_content_md, stage, created_at, updated_at')
+    .select('id, title, current_content_md, stage, created_at, updated_at, allow_ai_processing, is_vault')
     .eq('id', id)
     .eq('created_by', user.id)
     .maybeSingle();
@@ -136,6 +139,14 @@ export default async function IdeaDetailPage({
             ideaId={idea.id}
             initialTitle={idea.title}
             initialContent={idea.current_content_md}
+            messages={messages}
+          />
+
+          <AiEnrichPanel
+            ideaId={idea.id}
+            locale={locale}
+            allowAiProcessing={idea.allow_ai_processing}
+            isVault={idea.is_vault}
             messages={messages}
           />
         </article>
