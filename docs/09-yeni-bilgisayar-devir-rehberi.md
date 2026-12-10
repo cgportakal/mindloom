@@ -34,7 +34,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **HANDOFF:** `HANDOFF.md` + `handoff-open.ps1` / `handoff-close.ps1` ile açma/kapama otomasyonu doğrulandı.
 - **P2 (iskelet):** sağlayıcıdan bağımsız YZ ağ geçidi, gizlilik kilidi, Zod şeması, stub/OpenRouter sağlayıcıları ve maliyet tahmini.
 - **P2 (kalıcılık):** detayda “YZ ile zenginleştir” önizlemesi, `ai_analyses` kaydı (service-role, sunucu) ve başlık/etiket uygulama; yerel Supabase e2e doğrulandı.
-- **P1 (mobil medya):** ses kaydı (`expo-audio`), kamera/galeri (`expo-image-picker`), medya kuyruğu ve Storage/timeline/attachments yüklemesi; S21’de ses + galeri e2e doğrulandı.
+- **P1 (mobil medya):** ses kaydı (`expo-audio`), kamera/galeri (`expo-image-picker`), medya kuyruğu ve Storage/timeline/attachments yüklemesi; S21’de ses + galeri + kamera e2e doğrulandı, oturum yenilense de kuyruk veri kaybetmedi.
 
 ### ⏳ Sıradaki iş
 
@@ -466,6 +466,6 @@ pnpm verify:sql
 ### Açık işler
 
 1. P1 Share Sheet (`expo-share-intent`, development build).
-2. P1 medya cihaz e2e’si (ses/görsel yükleme) doğrulaması.
+2. Dev build ortamı: JDK + Android SDK build-tools kurulumu veya EAS cloud build (EAS CLI hazır).
 3. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
 4. M06 Siri (Apple Developer/iPhone bekliyor).

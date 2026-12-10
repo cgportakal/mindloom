@@ -371,7 +371,10 @@ export default function CaptureScreen() {
                     <Image source={{ uri: capture.mediaUri }} style={styles.queueThumb} />
                   ) : null}
                   <Text style={styles.queueText}>
-                    {capture.text || `${messages.mobilePending} (${kindLabel})`}
+                    {capture.text ||
+                      (capture.captureKind === 'voice' && capture.mediaDurationMs
+                        ? `${kindLabel} · ${formatDuration(capture.mediaDurationMs)}`
+                        : kindLabel)}
                   </Text>
                   <View style={styles.queueFooter}>
                     <Text style={styles.muted}>
