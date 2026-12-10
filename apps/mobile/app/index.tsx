@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -23,6 +23,7 @@ import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../src/components/mobile-login';
 import { enqueueCapture } from '../src/db/capture-queue';
+import { subscribeToCaptureQueue } from '../src/db/capture-events';
 import { useCaptureQueue } from '../src/hooks/use-capture-queue';
 import { useSession } from '../src/hooks/use-session';
 import { getSupabaseClient } from '../src/lib/supabase';
@@ -60,6 +61,15 @@ export default function CaptureScreen() {
 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
+
+  useEffect(() => {
+    return subscribeToCaptureQueue(() => {
+      void refresh();
+      if (session) {
+        void syncNow();
+      }
+    });
+  }, [refresh, session, syncNow]);
 
   if (loading) {
     return (

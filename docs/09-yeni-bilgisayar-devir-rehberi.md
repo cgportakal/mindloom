@@ -35,10 +35,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **P2 (iskelet):** sağlayıcıdan bağımsız YZ ağ geçidi, gizlilik kilidi, Zod şeması, stub/OpenRouter sağlayıcıları ve maliyet tahmini.
 - **P2 (kalıcılık):** detayda “YZ ile zenginleştir” önizlemesi, `ai_analyses` kaydı (service-role, sunucu) ve başlık/etiket uygulama; yerel Supabase e2e doğrulandı.
 - **P1 (mobil medya):** ses kaydı (`expo-audio`), kamera/galeri (`expo-image-picker`), medya kuyruğu ve Storage/timeline/attachments yüklemesi; S21’de ses + galeri + kamera e2e doğrulandı, oturum yenilense de kuyruk veri kaybetmedi.
+- **P1 (Share Sheet):** `expo-share-intent` + development build altyapısı; paylaşılan metin/görseller yerel kuyruğa düşer.
 
 ### ⏳ Sıradaki iş
 
-**P2 — Katman-1 YZ zenginleştirme:** ağ geçidi iskeleti hazır; sıradaki dilim `ai_analyses` kalıcılığı ve web önizlemesi. **M05 — Gemini Connected Apps** Android 16+ cihaz/erişim bekliyor.
+**P1 çoklu görsel paylaşımı ve Vault davranışı** doğrulaması; **M05 — Gemini Connected Apps** (Android 16+ cihaz/erişim bekliyor).
 
 ---
 
@@ -229,6 +230,44 @@ http://localhost:3000
 pnpm --filter @mindloom/mobile dev
 ```
 
+#### Development build (Share Sheet için gerekli)
+
+`expo-share-intent` native kod içerdiği için Expo Go’da çalışmaz. Yerel dev build için:
+
+1. **JDK 17** kur (Temurin 17 yeterli) ve `JAVA_HOME` ayarla.
+2. **Android cmdline-tools** indir, `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest` altına aç.
+3. Gerekli SDK paketlerini kur (lisansları kabul et):
+   ```powershell
+   sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"
+   ```
+   Gerekli sürümler `node_modules/react-native/gradle/libs.versions.toml` ve `expo-modules-core` ile uyumludur; Expo SDK yükseltmesinde yeniden kontrol et.
+4. **Kısa ve ASCII bir kökten klonla.** Windows’ta CMake yolları 260 karakteri aşabildiği için depoyu uzun/Türkçe karakterli bir yolda derlemek güvenilir değildir:
+   ```powershell
+   git clone <depo-url> C:\ml
+   cd C:\ml
+   pnpm install --frozen-lockfile --node-linker hoisted
+   ```
+   `--node-linker hoisted`, `.pnpm/<paket>@<hash>` ara dizinlerini kaldırıp yolları kısaltır.
+5. CMake 3.22’nin `CONFIGURE_DEPENDS` doğrulaması bu makinede sonsuz döngüye girebilir. Depodaki init script ile yeniden üretimi kapat:
+   ```powershell
+   cd C:\ml\apps\mobile\android
+   .\gradlew.bat -I C:\ml\scripts\android\gradle-cmake-workaround.gradle :app:assembleDebug -PreactNativeArchitectures=arm64-v8a
+   ```
+   > CMake 3.22 ile gelen ninja 1.10 uzun yolları desteklemez. Gerekirse ninja 1.12+ indirip `%LOCALAPPDATA%\Android\Sdk\cmake\3.22.1\bin\ninja.exe` dosyasını değiştir (eski sürümü yedekle). JDK 17’de `JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8` ayarla.
+6. Native projeyi üret ve APK’yı kur (depoya commit edilmez):
+   ```powershell
+   pnpm --filter @mindloom/mobile exec expo prebuild --platform android --no-install
+   adb install -r app\build\outputs\apk\debug\app-debug.apk
+   ```
+7. Metro’yu dev-client modunda başlat ve uygulamayı bağla:
+   ```powershell
+   pnpm --filter @mindloom/mobile exec expo start --dev-client --localhost --port 8081
+   adb shell am start -a android.intent.action.VIEW -d "mindloom://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081"
+   ```
+8. Share Sheet testi: Galeri’de bir görsel aç → **Paylaş** → **Daha fazla** → **MindLoom**. Ayrıca metin paylaşımı da aynı kuyruğa düşer.
+
+> `apps/mobile/android` ve `apps/mobile/ios` `.gitignore` içindedir; her makinede `expo prebuild` ile yeniden üretilir. Expo Go ile normal geliştirme akışı bozulmaz: Share Sheet köprüsü yalnızca dev build’de yüklenir. `patches/expo-share-intent@9.0.0.patch`, paylaşılan dosya bilgisi okunamadığında oluşan native çökmeyi engeller.
+
 **USB + Expo Go (önerilen, magic link için en güvenilir yol):**
 
 1. Telefonda **Geliştirici seçenekleri → USB hata ayıklama** açık olsun.
@@ -325,7 +364,7 @@ Kalan iş:
 
 1. Fiziksel cihaz kabul testi **tamamlandı** (2026-12-10, SM-G991B / Android 15).
 2. Web auth + DB e2e **tamamlandı**; sihirli bağlantı ve canlı liste doğrulandı.
-3. Sıradaki ürün dilimi: P1 Share Sheet (dev build) ve M05 Gemini (Android 16+).
+3. Sıradaki ürün dilimi: P1 çoklu görsel paylaşımı ve M05 Gemini (Android 16+).
 
 ### P1 web fikir atölyesi
 
@@ -386,7 +425,7 @@ Kalan iş:
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
 - 🧪 Toplam 134 Vitest testi var (mobil 34, shared 16, ai 31, web 50, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
-- 🎙️ Mobil ses kaydı, kamera/galeri ve medya yükleme var; Share Sheet development build bekliyor.
+- 🎙️ Mobil ses kaydı, kamera/galeri, medya yükleme ve Share Sheet (dev build) çalışıyor.
 - 🧠 P2 ağ geçidi ve web önizlemesi var; gerçek OpenRouter çağrısı anahtar bekliyor, yerel stub varsayılan.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
 - 📱 S21 **Android 15**; Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
@@ -465,7 +504,6 @@ pnpm verify:sql
 
 ### Açık işler
 
-1. P1 Share Sheet (`expo-share-intent`, development build).
-2. Dev build ortamı: JDK + Android SDK build-tools kurulumu veya EAS cloud build (EAS CLI hazır).
-3. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
-4. M06 Siri (Apple Developer/iPhone bekliyor).
+1. P1 çoklu görsel paylaşımı (2–4 dosya) ve Vault davranışı doğrulaması.
+2. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
+3. M06 Siri (Apple Developer/iPhone bekliyor).

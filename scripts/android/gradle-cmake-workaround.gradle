@@ -1,0 +1,28 @@
+// Optional Gradle init script for Windows development builds.
+//
+// CMake 3.22's glob verification can loop forever ("manifest 'build.ninja'
+// still dirty after 100 tries") on some machines. This script disables CMake
+// regeneration for every Android module, which is safe for a one-off local
+// build because native sources do not change while Gradle runs.
+//
+// Usage:
+//   cd apps/mobile/android
+//   .\gradlew.bat -I ../../../scripts/android/gradle-cmake-workaround.gradle :app:assembleDebug
+
+def applyCmakeWorkaround(Project project) {
+  def androidExt = project.extensions.findByName('android')
+  if (androidExt == null) {
+    return
+  }
+
+  androidExt.defaultConfig.externalNativeBuild.cmake.arguments('-DCMAKE_SUPPRESS_REGENERATION=ON')
+}
+
+allprojects { project ->
+  project.plugins.withId('com.android.application') {
+    applyCmakeWorkaround(project)
+  }
+  project.plugins.withId('com.android.library') {
+    applyCmakeWorkaround(project)
+  }
+}

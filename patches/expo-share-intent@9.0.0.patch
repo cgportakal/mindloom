@@ -1,0 +1,28 @@
+diff --git a/android/src/main/java/expo/modules/shareintent/ExpoShareIntentModule.kt b/android/src/main/java/expo/modules/shareintent/ExpoShareIntentModule.kt
+index ff5b1001e7bb3443482727cec48c22579465c73b..9a2673c5ac49180b9c1c05a307104fcae6164d5f 100644
+--- a/android/src/main/java/expo/modules/shareintent/ExpoShareIntentModule.kt
++++ b/android/src/main/java/expo/modules/shareintent/ExpoShareIntentModule.kt
+@@ -66,13 +66,20 @@ class ExpoShareIntentModule : Module() {
+                     "filePath" to instance?.getAbsolutePath(uri),
+                 )
+             }
+-            val queryResult: Cursor = resolver.query(uri, null, null, null, null)!!
+-            queryResult.moveToFirst()
++            val queryResult: Cursor? = resolver.query(uri, null, null, null, null)
++            if (queryResult == null || !queryResult.moveToFirst()) {
++                queryResult?.close()
++                notifyError("Cannot read shared file info")
++                return mapOf(
++                    "contentUri" to uri.toString(),
++                    "filePath" to instance?.getAbsolutePath(uri),
++                )
++            }
+             val fileName = queryResult.getString(queryResult.getColumnIndex(OpenableColumns.DISPLAY_NAME))
+             val fileSize = queryResult.getString(queryResult.getColumnIndex(OpenableColumns.SIZE))
+             queryResult.close()
+
+-            val mimeType = resolver.getType(uri)!!
++            val mimeType = resolver.getType(uri) ?: "application/octet-stream"
+
+             var mediaWidth: String? = null;
+             var mediaHeight: String? = null;
