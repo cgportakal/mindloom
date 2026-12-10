@@ -10,7 +10,7 @@
 - Aktif milestone: **P2 — Katman-1 YZ zenginleştirme**
 - Aktif branch: `feat/p2-ai-gateway`
 - Aktif issue: Yok
-- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Aktif PR: [#47 — P2: layer-1 AI enrichment gateway with stub and OpenRouter providers](https://github.com/cgportakal/mindloom/pull/47)
 - Son tamamlanan: **P2 YZ ağ geçidi iskeleti (stub + OpenRouter + maliyet)**
 - Son doğrulanmış kod commit’i: `d4c247b`
 - `main` CI: `PASSED`
