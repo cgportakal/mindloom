@@ -34,6 +34,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **HANDOFF:** `HANDOFF.md` + `handoff-open.ps1` / `handoff-close.ps1` ile açma/kapama otomasyonu doğrulandı.
 - **P2 (iskelet):** sağlayıcıdan bağımsız YZ ağ geçidi, gizlilik kilidi, Zod şeması, stub/OpenRouter sağlayıcıları ve maliyet tahmini.
 - **P2 (kalıcılık):** detayda “YZ ile zenginleştir” önizlemesi, `ai_analyses` kaydı (service-role, sunucu) ve başlık/etiket uygulama; yerel Supabase e2e doğrulandı.
+- **P1 (mobil medya):** ses kaydı (`expo-audio`), kamera/galeri (`expo-image-picker`), medya kuyruğu ve Storage/timeline/attachments yüklemesi.
 
 ### ⏳ Sıradaki iş
 
@@ -316,7 +317,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 116 birim testi (mobil 27, shared 16, ai 31, web 39, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 134 birim testi (mobil 34, shared 16, ai 31, web 50, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -324,7 +325,7 @@ Kalan iş:
 
 1. Fiziksel cihaz kabul testi **tamamlandı** (2026-12-10, SM-G991B / Android 15).
 2. Web auth + DB e2e **tamamlandı**; sihirli bağlantı ve canlı liste doğrulandı.
-3. Sıradaki ürün dilimi: P2 Katman-1 YZ zenginleştirme; ardından P1 mobil ses/kamera/Share Sheet.
+3. Sıradaki ürün dilimi: P1 Share Sheet (dev build) ve M05 Gemini (Android 16+).
 
 ### P1 web fikir atölyesi
 
@@ -384,7 +385,8 @@ Kalan iş:
 - 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
-- 🧪 Toplam 127 Vitest testi var (mobil 27, shared 16, ai 31, web 50, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧪 Toplam 134 Vitest testi var (mobil 34, shared 16, ai 31, web 50, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🎙️ Mobil ses kaydı, kamera/galeri ve medya yükleme var; Share Sheet development build bekliyor.
 - 🧠 P2 ağ geçidi ve web önizlemesi var; gerçek OpenRouter çağrısı anahtar bekliyor, yerel stub varsayılan.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
 - 📱 S21 **Android 15**; Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
@@ -463,7 +465,7 @@ pnpm verify:sql
 
 ### Açık işler
 
-1. P2 `ai_analyses` kalıcılığı ve web “YZ ile zenginleştir” önizlemesi.
-2. P1 mobil ses/kamera/Share Sheet.
+1. P1 Share Sheet (`expo-share-intent`, development build).
+2. P1 medya cihaz e2e’si (ses/görsel yükleme) doğrulaması.
 3. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
 4. M06 Siri (Apple Developer/iPhone bekliyor).

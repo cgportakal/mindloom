@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **P2 — Katman-1 YZ zenginleştirme** (kalıcılık + web önizlemesi tamam)
-- Aktif branch: `main`
+- Durum: `P1_MOBILE_MEDIA_IN_REVIEW`
+- Aktif milestone: **P1 — Mobil ses, kamera ve medya kuyruğu**
+- Aktif branch: `feat/p1-mobile-media`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **P2 kalıcılık + “YZ ile zenginleştir” önizlemesi**
-- Son doğrulanmış kod commit’i: `b1b3ec9`
+- Aktif PR: PR açıldıktan sonra bu alana eklenecek
+- Son tamamlanan: **P1 mobil ses kaydı + kamera/galeri + medya yükleme**
+- Son doğrulanmış kod commit’i: `be5ac5a`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -26,7 +26,7 @@
   - `handoff/p2-gateway-v1` → `1b902f8` (P2 ağ geçidi)
   - `handoff/p2-gateway-closeout` → `95960d5`
   - `handoff/p2-persistence-v1` → `b1b3ec9` (P2 kalıcılık)
-  - `handoff/p2-persistence-closeout` → bu closeout commit’i
+  - `handoff/p2-persistence-closeout` → `be5ac5a`
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
@@ -158,15 +158,25 @@
 - `.env.example` ve `handoff-open.ps1` web env’ine `SUPABASE_SERVICE_ROLE_KEY` ekliyor.
 - 11 yeni web testi; toplam 127 test.
 
+### P1 — Mobil ses, kamera ve medya kuyruğu
+
+- `capture_queue` v2: `capture_kind`, medya URI/MIME/boyut/süre ve boyut sütunları; mevcut kurulumlar için otomatik migration.
+- Ses kaydı `expo-audio` (`HIGH_QUALITY`, m4a); kamera/galeri `expo-image-picker`.
+- Seçilen medya uygulama belgeler dizinine kopyalanıyor; uygulama kapanıp açılsa da kuyrukta kalıyor.
+- Sync: `audio-notes` / `visual-captures` bucket’larına yükleme, `voice_memo` / `image_capture` timeline kaydı ve `attachments` upsert’i.
+- Depolama yolu `{workspace_id}/{node_id}/{clientMutationId}.{ext}` biçiminde.
+- Yerel dosya kaybolursa `MEDIA_FILE_MISSING` kalıcı hata sayılıyor; sonsuz yeniden deneme yok.
+- UI: kayıt göstergesi/süresi, ses etiketi, görsel önizleme ve kuyrukta tür etiketi.
+- 7 yeni mobil testi (medya yardımcıları, satır eşlemesi, hata sınıfları); toplam 134 test.
+- Share Sheet, Expo Go’da native modül gerektirdiği için dev build dilimine bırakıldı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P2 kalıcılık ve web önizlemesi merge edildi.
-- Detay sayfasında “YZ ile zenginleştir” paneli ve `ai_analyses` yazımı yayında.
-- Sağlayıcılar: `stub` (varsayılan, anahtarsız) ve `openrouter` (sunucu anahtarı gerekir).
-- Gerçek OpenRouter çağrısı `NOT_RUN`; stub yolu ve satır eşlemesi test edildi.
-- `pnpm test` toplam **127** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
-- Yerel Supabase e2e doğrulandı: önizleme, `ai_analyses` satırı, başlık/etiket uygulaması.
-- Yerel Supabase ve web dev sunucusu test sonrası durduruldu; Docker Desktop açık.
+- `main` temiz; P1 mobil medya dilimi `feat/p1-mobile-media` branch’inde.
+- Ses kaydı, kamera/galeri ve medya yükleme kodu hazır; S21 bağlı.
+- `pnpm test` toplam **134** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- Cihaz medya e2e doğrulaması bu PR’da yapılıyor.
+- Share Sheet dev build gerektiriyor; bu dilimde yok.
 
 ## 4. Doğrulama sonuçları
 
@@ -174,7 +184,9 @@
 |---|---|---|
 | `main` CI (P2 kalıcılık merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 127 Vitest testi (mobil 27, shared 16, ai 31, web 50, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 134 Vitest testi (mobil 34, shared 16, ai 31, web 50, ui-tokens 3) |
+| P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
+| P1 cihaz medya e2e | `NOT_RUN` | Bu PR’da S21 üzerinde ses/görsel yükleme doğrulanacak |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -192,8 +204,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. P2 web önizlemesini yerel Supabase ile uçtan uca doğrula; `ai_analyses` satırını ve başlık/etiket uygulamasını kontrol et.
-2. P1 mobil yakalama derinleştirme: ses kaydı, kamera/görsel ve Share Sheet.
+1. P1 ses/görsel medya e2e’sini S21 üzerinde doğrula; storage nesnesi, `attachments` ve timeline kayıtlarını kontrol et.
+2. Share Sheet’i dev build ile ekle (`expo-share-intent`); Expo Go bu native modülü desteklemiyor.
 3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 4. `@mindloom/db` test yer tutucusunu gerçek kapsama çevir.
 
@@ -202,6 +214,7 @@
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker artık kurulu.
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
 - S21 **Android 15** olduğu için Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
+- Share Sheet (`expo-share-intent`) Expo Go’da çalışmaz; development build gerekir.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.
