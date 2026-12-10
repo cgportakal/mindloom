@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `P2_GATEWAY_IN_REVIEW`
-- Aktif milestone: **P2 — Katman-1 YZ zenginleştirme**
-- Aktif branch: `feat/p2-ai-gateway`
+- Durum: `READY_FOR_NEXT_SESSION`
+- Aktif milestone: **P2 — Katman-1 YZ zenginleştirme** (ağ geçidi iskeleti tamam)
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: [#47 — P2: layer-1 AI enrichment gateway with stub and OpenRouter providers](https://github.com/cgportakal/mindloom/pull/47)
+- Aktif PR: Yok
 - Son tamamlanan: **P2 YZ ağ geçidi iskeleti (stub + OpenRouter + maliyet)**
-- Son doğrulanmış kod commit’i: `d4c247b`
+- Son doğrulanmış kod commit’i: `1b902f8`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -22,7 +22,9 @@
   - `handoff/s21-acceptance` → `ab28a21` (cihaz kabulü kapanışı)
   - `handoff/other-computer` → `bd23f84` (kapatma devri)
   - `handoff/automation-v1` → `4f321f1` (otomasyon sürümü)
-  - `handoff/automation-closeout` → bu closeout commit’i
+  - `handoff/automation-closeout` → `d4c247b`
+  - `handoff/p2-gateway-v1` → `1b902f8` (P2 ağ geçidi)
+  - `handoff/p2-gateway-closeout` → bu closeout commit’i
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-10`
 - Başlangıç baseline commit'i: `69456b8`
@@ -145,7 +147,7 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P2 YZ ağ geçidi `feat/p2-ai-gateway` branch’inde.
+- `main` temiz; P2 YZ ağ geçidi iskeleti merge edildi.
 - Sağlayıcılar: `stub` (varsayılan, anahtarsız) ve `openrouter` (sunucu anahtarı gerekir).
 - Gerçek OpenRouter çağrısı `NOT_RUN` (anahtar yok); stub ve gateway testleri geçti.
 - `pnpm test` toplam **116** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
@@ -160,7 +162,7 @@
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (HANDOFF closeout) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `main` CI (P2 ağ geçidi merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 116 Vitest testi (mobil 27, shared 16, ai 31, web 39, ui-tokens 3) |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
@@ -225,8 +227,8 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `d4c247b`; son kod commit’i: `d4c247b`.
-- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`), `handoff/automation-closeout` (`d4c247b`).
+- `main` son doğrulanmış commit: `1b902f8`; son kod commit’i: `1b902f8`.
+- Devir etiketleri: `handoff/other-computer` (`bd23f84`), `handoff/automation-v1` (`4f321f1`), `handoff/automation-closeout` (`d4c247b`), `handoff/p2-gateway-v1` (`1b902f8`).
 - `main` CI: `PASSED`; toplam 116 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, S21 bağlantısı kesildi, çalışma ağacı temiz.
 - Açık PR ve açık Issue yok.
