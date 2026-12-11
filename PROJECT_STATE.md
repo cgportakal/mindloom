@@ -31,6 +31,7 @@
   - `handoff/p1-share-sheet-v1` → `234c441` (Share Sheet merge)
   - `handoff/p1-share-multi-v1` → `3be097a` (çoklu görsel merge)
   - `handoff/p3-versioning-v1` → `1fbc19f` (Git-DAG versiyonlama)
+  - `handoff/p3-versioning-closeout` → `8dc1e94` (P3 kapanışı)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-11`
 - Başlangıç baseline commit'i: `69456b8`
@@ -249,7 +250,7 @@
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
 | `handoff-open.ps1` | `PASSED` | Fetch/pull, install, Supabase start, env korundu, pgTAP 53/53 + smoke 1/1 |
-| `handoff-close.ps1` | `PASSED` | Tüm kapılar + verify-handoff; Supabase durduruldu |
+| `handoff-close.ps1` | `PASSED` | Tüm kapılar + verify-handoff; Supabase durduruldu (2026-12-11) |
 
 ## 5. Sıradaki atomik adımlar
 
@@ -309,9 +310,10 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `1fbc19f` (P3 Git-DAG versiyonlama); önceki kod commit’i `3be097a`.
-- Devir etiketleri: `handoff/p1-share-multi-v1` (`3be097a`), `handoff/other-computer-v2` (`4250794`), `handoff/p3-versioning-v1` (`1fbc19f`).
+- `main` son doğrulanmış commit: `8dc1e94` (P3 kapanışı); son kod commit’i `1fbc19f`.
+- Devir etiketleri: `handoff/p3-versioning-v1` (`1fbc19f`), `handoff/p3-versioning-closeout` (`8dc1e94`), `handoff/other-computer-v2` (`4250794`).
 - `main` CI: `PASSED`; toplam 185 test.
+- Oturum kapanışı: `handoff-close.ps1` tüm kapıları çalıştırdı; Supabase durduruldu, Metro kapalı, `adb reverse` temizlendi.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, `adb reverse` temizlendi, çalışma ağacı temiz.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
