@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 import type { Messages } from '@mindloom/shared';
 import {
@@ -131,13 +132,25 @@ export function BranchPanel({
                 ) : null}
 
                 {!isActive && branch.status === 'active' ? (
-                  <form action={switchAction} className="version-actions">
-                    <input type="hidden" name="ideaId" value={ideaId} />
-                    <input type="hidden" name="branchId" value={branch.id} />
-                    <button className="button button-secondary" type="submit" disabled={switchPending}>
-                      {switchPending ? messages.branchSwitching : messages.branchSwitch}
-                    </button>
-                  </form>
+                  <div className="version-actions">
+                    <Link
+                      className="status"
+                      href={`/ideas/${ideaId}/merge?source=${branch.id}`}
+                    >
+                      {messages.mergeBranchLink}
+                    </Link>
+                    <form action={switchAction} className="version-actions">
+                      <input type="hidden" name="ideaId" value={ideaId} />
+                      <input type="hidden" name="branchId" value={branch.id} />
+                      <button
+                        className="button button-secondary"
+                        type="submit"
+                        disabled={switchPending}
+                      >
+                        {switchPending ? messages.branchSwitching : messages.branchSwitch}
+                      </button>
+                    </form>
+                  </div>
                 ) : null}
               </li>
             );
