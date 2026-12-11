@@ -29,6 +29,8 @@ function splitLines(content: string): string[] {
   return lines;
 }
 
+export { splitLines as splitDocumentLines };
+
 /**
  * Line-level change counts between two document snapshots.
  * Order-insensitive multiset diff is enough for the change summary; the
