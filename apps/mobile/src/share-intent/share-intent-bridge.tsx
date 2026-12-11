@@ -4,8 +4,7 @@ import * as Crypto from 'expo-crypto';
 import { enqueueCapture } from '../db/capture-queue';
 import { notifyCaptureQueued } from '../db/capture-events';
 import { persistMediaFile } from '../media/media-files';
-
-const MAX_SHARED_IMAGES = 4;
+import { planShareCaptures } from './share-plan';
 
 function ShareIntentHandler() {
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntentContext();
@@ -18,16 +17,13 @@ function ShareIntentHandler() {
     let cancelled = false;
 
     async function handleShare() {
-      const text = (shareIntent.text ?? shareIntent.webUrl ?? '').trim();
-      const images = (shareIntent.files ?? [])
-        .filter((file) => (file.mimeType ?? '').startsWith('image/'))
-        .slice(0, MAX_SHARED_IMAGES);
+      const plan = planShareCaptures(shareIntent);
 
-      if (images.length === 0) {
-        if (text) {
+      if (plan.images.length === 0) {
+        if (plan.text) {
           await enqueueCapture({
             clientMutationId: Crypto.randomUUID(),
-            text,
+            text: plan.text,
             locale: 'tr',
             captureSource: 'mobile_quick',
             capturedAt: new Date().toISOString(),
@@ -36,21 +32,21 @@ function ShareIntentHandler() {
         return;
       }
 
-      for (const [index, file] of images.entries()) {
-        const media = await persistMediaFile(file.path, Crypto.randomUUID());
+      for (const image of plan.images) {
+        const media = await persistMediaFile(image.path, Crypto.randomUUID());
 
         await enqueueCapture({
           clientMutationId: Crypto.randomUUID(),
-          text: index === 0 ? text : '',
+          text: image.caption,
           locale: 'tr',
           captureSource: 'mobile_quick',
           capturedAt: new Date().toISOString(),
           captureKind: 'image',
           mediaUri: media.uri,
-          mediaMimeType: file.mimeType ?? 'image/jpeg',
-          mediaSizeBytes: file.size ?? media.sizeBytes,
-          mediaWidth: file.width ?? undefined,
-          mediaHeight: file.height ?? undefined,
+          mediaMimeType: image.mimeType,
+          mediaSizeBytes: image.size ?? media.sizeBytes,
+          mediaWidth: image.width ?? undefined,
+          mediaHeight: image.height ?? undefined,
         });
       }
     }
