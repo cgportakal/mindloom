@@ -714,6 +714,63 @@ textarea {
   padding-top: 12px;
 }
 
+.merge-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.merge-summary dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.merge-summary dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.merge-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.merge-conflict {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.merge-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.merge-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.merge-ours {
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.merge-theirs {
+  background: rgba(59, 130, 246, 0.12);
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {
