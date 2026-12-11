@@ -7,7 +7,7 @@
 
 BEGIN;
 
-SELECT plan(5);
+SELECT plan(7);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data)
 VALUES
@@ -59,6 +59,27 @@ SELECT lives_ok(
         AND v.version_number = 1
     ))$$,
   'public wrapper can roll back to an older version'
+);
+
+SELECT lives_ok(
+  $$SELECT public.commit_node_version(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      'API v4',
+      'API içerik v4',
+      'YZ sentezi uygulandı',
+      'ai_synthesis'
+    )$$,
+  'public wrapper can commit an AI synthesis version'
+);
+
+SELECT is(
+  (
+    SELECT v.author_kind FROM public.node_versions v
+    JOIN public.node_branches b ON b.head_version_id = v.id
+    WHERE b.node_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' AND b.is_default
+  ),
+  'ai_synthesis',
+  'AI synthesis versions record author_kind'
 );
 
 SELECT set_config(

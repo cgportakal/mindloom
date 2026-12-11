@@ -152,9 +152,42 @@ export async function applyIdeaEnrichment(
     return { status: 'error', code: 'UNAUTHENTICATED' };
   }
 
+  const { data: nodeData } = await supabase
+    .from('mind_nodes')
+    .select('id, current_content_md')
+    .eq('id', ideaId)
+    .eq('created_by', user.id)
+    .maybeSingle();
+
+  if (!nodeData) {
+    return { status: 'error', code: 'NOT_FOUND' };
+  }
+
+  const node = nodeData as { id: string; current_content_md: string };
+
+  const { error: commitError } = await supabase.rpc('commit_node_version', {
+    p_node_id: node.id,
+    p_title: cleanTitle,
+    p_content_md: node.current_content_md,
+    p_change_summary: 'YZ sentezi uygulandı',
+    p_author_kind: 'ai_synthesis',
+  });
+
+  if (commitError) {
+    if (commitError.message === 'NODE_NOT_FOUND') {
+      return { status: 'error', code: 'NOT_FOUND' };
+    }
+
+    if (commitError.message === 'UNAUTHENTICATED') {
+      return { status: 'error', code: 'UNAUTHENTICATED' };
+    }
+
+    return { status: 'error', code: 'UPDATE_FAILED' };
+  }
+
   const { error } = await supabase
     .from('mind_nodes')
-    .update({ title: cleanTitle, tags: normalizedTags.tags })
+    .update({ tags: normalizedTags.tags })
     .eq('id', ideaId)
     .eq('created_by', user.id);
 
