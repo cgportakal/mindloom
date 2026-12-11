@@ -17,7 +17,10 @@ export type EntryTypeLabelKey =
   | 'entryWebClip'
   | 'entryAiInsight'
   | 'entrySocraticQa'
-  | 'entryStageChange';
+  | 'entryStageChange'
+  | 'entryVersionSnapshot'
+  | 'entryBranchFork'
+  | 'entryBranchMerge';
 
 const STAGE_LABEL_KEYS: Record<IdeaStage, StageLabelKey> = {
   seed: 'stageSeed',
@@ -34,6 +37,9 @@ const ENTRY_TYPE_LABEL_KEYS: Record<string, EntryTypeLabelKey> = {
   ai_insight: 'entryAiInsight',
   socratic_qa: 'entrySocraticQa',
   stage_change: 'entryStageChange',
+  version_snapshot: 'entryVersionSnapshot',
+  branch_fork: 'entryBranchFork',
+  branch_merge: 'entryBranchMerge',
 };
 
 const UUID_PATTERN =
