@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Image,
@@ -50,6 +51,7 @@ function formatDuration(durationMs: number): string {
 
 export default function CaptureScreen() {
   const { session, loading } = useSession();
+  const router = useRouter();
   const { summary, recent, syncing, isOnline, syncNow, refresh, retry, remove, clearSynced } =
     useCaptureQueue(session?.user.id);
   const [text, setText] = useState('');
@@ -248,9 +250,14 @@ export default function CaptureScreen() {
             <Text style={styles.brand}>{messages.appName}</Text>
             <Text style={styles.muted}>{session.user.email}</Text>
           </View>
-          <Pressable onPress={() => void signOut()}>
-            <Text style={styles.link}>{messages.mobileSignOut}</Text>
-          </Pressable>
+          <View style={styles.topbarActions}>
+            <Pressable onPress={() => router.push('/ideas')}>
+              <Text style={styles.link}>{messages.mobileIdeasTitle}</Text>
+            </Pressable>
+            <Pressable onPress={() => void signOut()}>
+              <Text style={styles.link}>{messages.mobileSignOut}</Text>
+            </Pressable>
+          </View>
         </View>
 
         <Text style={styles.title}>{messages.mobileCaptureTitle}</Text>
@@ -443,6 +450,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  topbarActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
   brand: {
     color: colors.text,
