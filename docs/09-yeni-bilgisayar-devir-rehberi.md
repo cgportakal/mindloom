@@ -36,10 +36,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **P2 (kalıcılık):** detayda “YZ ile zenginleştir” önizlemesi, `ai_analyses` kaydı (service-role, sunucu) ve başlık/etiket uygulama; yerel Supabase e2e doğrulandı.
 - **P1 (mobil medya):** ses kaydı (`expo-audio`), kamera/galeri (`expo-image-picker`), medya kuyruğu ve Storage/timeline/attachments yüklemesi; S21’de ses + galeri + kamera e2e doğrulandı, oturum yenilense de kuyruk veri kaybetmedi.
 - **P1 (Share Sheet):** `expo-share-intent` + development build altyapısı; paylaşılan metin/görseller yerel kuyruğa düşer (en fazla 4 görsel).
+- **P3 (Git-DAG versiyonlama):** atomik sürüm RPC'leri, sürüm paneli + rollback, satır bazlı diff, senaryo dalları (fork/switch), üç yönlü merge/çakışma çözümü, YZ sentezi sürümü ve mobil rollback.
 
 ### ⏳ Sıradaki iş
 
-**P1 medya odası oynatıcısı**; **M05 — Gemini Connected Apps** (Android 16+ cihaz/erişim bekliyor).
+**FR-VER-07 semantik bağlantılar (embedding kararı)**; **medya odası oynatıcısı**; **M05 — Gemini Connected Apps** (Android 16+ cihaz/erişim bekliyor).
 
 ---
 
@@ -359,7 +360,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 144 birim testi (mobil 44, shared 16, ai 31, web 50, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 185 birim testi (mobil 51, shared 16, ai 31, web 84, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -367,7 +368,7 @@ Kalan iş:
 
 1. Fiziksel cihaz kabul testi **tamamlandı** (2026-12-10, SM-G991B / Android 15).
 2. Web auth + DB e2e **tamamlandı**; sihirli bağlantı ve canlı liste doğrulandı.
-3. Sıradaki ürün dilimi: P1 medya odası oynatıcısı ve M05 Gemini (Android 16+).
+3. Sıradaki ürün dilimi: FR-VER-07 embedding kararı veya medya odası oynatıcısı.
 
 ### P1 web fikir atölyesi
 
@@ -427,7 +428,7 @@ Kalan iş:
 - 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
-- 🧪 Toplam 144 Vitest testi var (mobil 44, shared 16, ai 31, web 50, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧪 Toplam 185 Vitest testi var (mobil 51, shared 16, ai 31, web 84, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
 - 🎙️ Mobil ses kaydı, kamera/galeri, medya yükleme ve Share Sheet (dev build) çalışıyor.
 - 🧠 P2 ağ geçidi ve web önizlemesi var; gerçek OpenRouter çağrısı anahtar bekliyor, yerel stub varsayılan.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
@@ -507,6 +508,7 @@ pnpm verify:sql
 
 ### Açık işler
 
-1. P1 medya odası oynatıcısı (ses/görsel önizleme, indirme).
-2. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
-3. M06 Siri (Apple Developer/iPhone bekliyor).
+1. FR-VER-07 semantik bağlantılar (embedding sağlayıcısı kararı + `node_links`).
+2. Medya odası oynatıcısı (ses/görsel önizleme, indirme).
+3. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
+4. M06 Siri (Apple Developer/iPhone bekliyor).
