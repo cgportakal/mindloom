@@ -11,6 +11,7 @@ import { NoteComposer } from '../../../components/note-composer';
 import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
 import { VersionPanel, type VersionItem } from '../../../components/version-panel';
+import { BranchPanel, type BranchItem } from '../../../components/branch-panel';
 import {
   entryTypeLabel,
   isUuid,
@@ -85,7 +86,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: recentData }, { data: versionsData }] =
+  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -105,11 +106,17 @@ export default async function IdeaDetailPage({
         .eq('node_id', idea.id)
         .order('created_at', { ascending: false })
         .limit(50),
+      supabase
+        .from('node_branches')
+        .select('id, name, display_title, hypothesis_note, status, forked_from_version_id')
+        .eq('node_id', idea.id)
+        .order('created_at', { ascending: true }),
     ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
   const recentIdeas = (recentData ?? []) as MindNodeSummary[];
   const versions = (versionsData ?? []) as VersionItem[];
+  const branches = (branchesData ?? []) as BranchItem[];
 
   let headVersionId: string | null = null;
 
@@ -185,6 +192,17 @@ export default async function IdeaDetailPage({
             headVersionId={headVersionId}
             messages={messages}
             dateLocale={dateLocale}
+          />
+
+          <BranchPanel
+            ideaId={idea.id}
+            branches={branches}
+            activeBranchId={idea.active_branch_id}
+            versionOptions={versions.map((version) => ({
+              id: version.id,
+              version_number: version.version_number,
+            }))}
+            messages={messages}
           />
         </article>
 
