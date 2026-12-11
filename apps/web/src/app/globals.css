@@ -531,6 +531,56 @@ textarea {
   line-height: 1.55;
 }
 
+.version-panel {
+  margin-top: 16px;
+}
+
+.version-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.version-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.version-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.version-badge {
+  border: 1px solid #7c6cf0;
+  color: #cfc4ff;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.version-summary {
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.version-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {
