@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 import type { Messages } from '@mindloom/shared';
 import {
@@ -88,15 +89,23 @@ export function VersionPanel({
                   {version.change_summary?.trim() || messages.versionSummaryFallback}
                 </div>
 
-                {isHead ? null : (
-                  <form action={formAction} className="version-actions">
-                    <input type="hidden" name="ideaId" value={ideaId} />
-                    <input type="hidden" name="versionId" value={version.id} />
-                    <button className="button button-secondary" type="submit" disabled={pending}>
-                      {pending ? messages.versionRestoring : messages.versionRestore}
-                    </button>
-                  </form>
-                )}
+                <div className="version-actions">
+                  <Link
+                    className="status"
+                    href={`/ideas/${ideaId}/versions/${version.id}`}
+                  >
+                    {messages.diffCompare}
+                  </Link>
+                  {isHead ? null : (
+                    <form action={formAction} className="version-actions">
+                      <input type="hidden" name="ideaId" value={ideaId} />
+                      <input type="hidden" name="versionId" value={version.id} />
+                      <button className="button button-secondary" type="submit" disabled={pending}>
+                        {pending ? messages.versionRestoring : messages.versionRestore}
+                      </button>
+                    </form>
+                  )}
+                </div>
               </li>
             );
           })}
