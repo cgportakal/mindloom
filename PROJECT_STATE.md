@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **P1 çoklu görsel tamam; sonraki dilim medya odası / M05**
+- Aktif milestone: **P3 — Git-DAG versiyonlama tamam; sonraki dilim FR-VER-07 / medya odası**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **Çoklu görsel paylaşımı (3) + 4’lü üst sınır cihaz doğrulaması** — PR #57
-- Son doğrulanmış kod commit’i: `3be097a`
+- Son tamamlanan: **P3 Git-DAG versiyonlama** — PR #59–#65
+- Son doğrulanmış kod commit’i: `1fbc19f`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -30,6 +30,7 @@
   - `handoff/p1-mobile-media-v1` → `91c27ab` (P1 mobil medya merge)
   - `handoff/p1-share-sheet-v1` → `234c441` (Share Sheet merge)
   - `handoff/p1-share-multi-v1` → `3be097a` (çoklu görsel merge)
+  - `handoff/p3-versioning-v1` → `1fbc19f` (Git-DAG versiyonlama)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-11`
 - Başlangıç baseline commit'i: `69456b8`
@@ -191,22 +192,35 @@
 - Vault varsayılanları doğrulandı: paylaşım kayıtları `is_vault=false`, `allow_ai_processing=true`; mobil yakalama hiçbir YZ çağrısı yapmıyor.
 - 8 yeni paylaşım planı testi; mobil toplam 44, çalışma alanı toplam **144** test.
 
+### P3 — Git-DAG versiyonlama ve senaryo dallanması
+
+- `commit_node_version`: doküman kaydetme + versiyon + kafa + timeline tek atomik RPC'de; aynı içerik no-op. Böylece `mind_nodes` ile `head_version_id` arasındaki drift kapandı.
+- `rollback_node_version`: eski snapshot'ın kopyasıyla yeni versiyon (non-destructive; `author_kind='rollback'`).
+- `fork_node_branch` / `switch_node_branch`: kaynak sürümden kopya v1 ile yeni dal, aktif dal geçişi ve canlı doküman eşitleme.
+- `complete_branch_merge`: hedef dala birleşik versiyon, kaynak dal `merged`, tekrar merge engeli.
+- Web: sürüm paneli + rollback, satır bazlı diff (`/versions/[versionId]`), dal paneli (fork/switch), **üç yönlü merge** ve çakışma çözüm ekranı (`/merge?source=`), YZ sentezi `ai_synthesis` versiyonu.
+- Mobil: fikir listesi, sürüm listesi ve **rollback** ekranı; yakalama/kuyruk akışı değişmedi.
+- Timeline türleri `version_snapshot`, `branch_fork`, `branch_merge` ile genişletildi; TR/EN etiketleri eklendi.
+- Testler: pgTAP **94** assertion (3 dosya), web **84**, mobil **51**; toplam **185**.
+- S21 cihaz e2e: mobilde v1 → v2 → v1'e dönüş; DB'de v3 `rollback`, başlık/içerik v1 ile eşleşti.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P1 mobil medya dilimleri PR #51 ve #53 ile merge edildi (`b818f24`).
-- Ses kaydı, kamera/galeri ve medya yükleme kodu yayında; S21 bağlı.
-- `pnpm test` toplam **144** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- `main` temiz; P1/P3 dilimleri merge edildi; son kod commit’i `1fbc19f`.
+- Ses kaydı, kamera/galeri, medya yükleme ve Share Sheet yayında; S21 bağlı.
+- `pnpm test` toplam **185** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
 - Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
 - Share Sheet dev build’de uçtan uca doğrulandı: metin, tek görsel, 3 görsel ve 5 görselin 4’e sınırlandırılması.
+- P3 versiyonlama uçtan uca doğrulandı: web commit/diff/branch/merge ve mobil rollback; `main` ile `head_version_id` drift'i kapandı.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (P1 mobil medya fix merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `main` CI (P3 versiyonlama merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 144 Vitest testi (mobil 44, shared 16, ai 31, web 50, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 185 Vitest testi (mobil 51, shared 16, ai 31, web 84, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -217,6 +231,11 @@
 | Çoklu görsel üst sınırı (5 → 4) | `PASSED` | 5 görsel seçildi, yalnızca 4 kayıt oluştu; yinelenen dosya yok |
 | Vault varsayılanları | `PASSED` | Paylaşım düğümleri `is_vault=false`, `allow_ai_processing=true`; mobil YZ çağrısı yapmıyor |
 | `expo-share-intent` boş cursor | `PASSED` | Yama eklendi; boş içerik sorgusunda native çökme yok |
+| P3 pgTAP (versiyon RPC) | `PASSED` | 94 assertion: commit/no-op, rollback, fork, switch, merge, RLS/anon |
+| P3 doküman drift | `PASSED` | `document-actions` artık `commit_node_version` kullanıyor; head = canlı içerik |
+| P3 web akışları | `PASSED` | Sürüm paneli, diff, fork/switch, üç yönlü merge, YZ sentez versiyonu |
+| P3 PostgREST e2e | `PASSED` | v1→v2→v3 rollback; fork + merge (kaynak `merged`, hedef yeni sürüm) |
+| P3 mobil rollback | `PASSED` | S21: v1 → v2 → v1'e dönüş; DB'de v3 `rollback` |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -225,7 +244,7 @@
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 20 tablo, 69 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 53/53 rol matrisi + 1/1 schema smoke |
+| Supabase yerel pgTAP | `PASSED` | 94 assertion (3 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -234,10 +253,10 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. Medya odası oynatıcısı dilimini planla (ses kaydı oynatma, görsel önizleme, indirme).
-2. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
-3. `@mindloom/db` test yer tutucusunu gerçek kapsama çevir.
-4. Hatırlatıcı ve zamanlanmış yakalama dilimini planla.
+1. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
+2. Medya odası oynatıcısı dilimini planla (ses kaydı oynatma, görsel önizleme, indirme).
+3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
+4. `@mindloom/db` test yer tutucusu ve hatırlatıcı dilimi.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -246,6 +265,7 @@
 - S21 **Android 15** olduğu için Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
 - Share Sheet yalnızca development build’de çalışır; Expo Go’da köprü yüklenmez.
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
+- FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.
@@ -280,18 +300,18 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. PR #57 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: medya odası oynatıcısı (ses/görsel önizleme, indirme).
+6. PR #65 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
+7. Sonraki ürün dilimi: FR-VER-07 embedding kararı veya medya odası oynatıcısı.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
-## 9. Makine devri ve kapama notu (2026-12-10)
+## 9. Makine devri ve kapama notu (2026-12-11)
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `3be097a` (çoklu görsel paylaşımı); önceki kod commit’i `234c441`.
-- Devir etiketleri: `handoff/p1-mobile-media-v1` (`91c27ab`), `handoff/p1-share-sheet-v1` (`234c441`), `handoff/p1-share-sheet-closeout` (`f260f15`), `handoff/p1-share-multi-v1` (`3be097a`), `handoff/other-computer-v2` (`4250794`).
-- `main` CI: `PASSED`; toplam 144 test.
+- `main` son doğrulanmış commit: `1fbc19f` (P3 Git-DAG versiyonlama); önceki kod commit’i `3be097a`.
+- Devir etiketleri: `handoff/p1-share-multi-v1` (`3be097a`), `handoff/other-computer-v2` (`4250794`), `handoff/p3-versioning-v1` (`1fbc19f`).
+- `main` CI: `PASSED`; toplam 185 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, `adb reverse` temizlendi, çalışma ağacı temiz.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
