@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `P1_SHARE_MULTI_IN_REVIEW`
-- Aktif milestone: **P1 — Çoklu görsel paylaşımı ve medya sertleştirme**
-- Aktif branch: `feat/p1-share-multi-plan`
+- Durum: `READY_FOR_NEXT_SESSION`
+- Aktif milestone: **P1 çoklu görsel tamam; sonraki dilim medya odası / M05**
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: PR açıldıktan sonra eklenecek
-- Son tamamlanan: **Çoklu görsel paylaşımı (3) + 4’lü üst sınır cihaz doğrulaması**
-- Son doğrulanmış kod commit’i: `4250794`
+- Aktif PR: Yok
+- Son tamamlanan: **Çoklu görsel paylaşımı (3) + 4’lü üst sınır cihaz doğrulaması** — PR #57
+- Son doğrulanmış kod commit’i: `3be097a`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -29,8 +29,9 @@
   - `handoff/p2-persistence-closeout` → `be5ac5a`
   - `handoff/p1-mobile-media-v1` → `91c27ab` (P1 mobil medya merge)
   - `handoff/p1-share-sheet-v1` → `234c441` (Share Sheet merge)
+  - `handoff/p1-share-multi-v1` → `3be097a` (çoklu görsel merge)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
-- Son güncelleme: `2026-12-10`
+- Son güncelleme: `2026-12-11`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -279,8 +280,8 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. PR #54 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: çoklu görsel paylaşımı (2–4) ve Vault davranışı; ardından medya odası.
+6. PR #57 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
+7. Sonraki ürün dilimi: medya odası oynatıcısı (ses/görsel önizleme, indirme).
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -288,8 +289,8 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `4250794` (diger bilgisayar devri); son kod commit’i `234c441`.
-- Devir etiketleri: `handoff/p1-mobile-media-v1` (`91c27ab`), `handoff/p1-share-sheet-v1` (`234c441`), `handoff/p1-share-sheet-closeout` (`f260f15`), `handoff/other-computer-v2` (`4250794`).
+- `main` son doğrulanmış commit: `3be097a` (çoklu görsel paylaşımı); önceki kod commit’i `234c441`.
+- Devir etiketleri: `handoff/p1-mobile-media-v1` (`91c27ab`), `handoff/p1-share-sheet-v1` (`234c441`), `handoff/p1-share-sheet-closeout` (`f260f15`), `handoff/p1-share-multi-v1` (`3be097a`), `handoff/other-computer-v2` (`4250794`).
 - `main` CI: `PASSED`; toplam 144 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, `adb reverse` temizlendi, çalışma ağacı temiz.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
