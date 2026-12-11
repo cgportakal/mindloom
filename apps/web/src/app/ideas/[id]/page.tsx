@@ -10,6 +10,7 @@ import { LanguageToggle } from '../../../components/language-toggle';
 import { NoteComposer } from '../../../components/note-composer';
 import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
+import { VersionPanel, type VersionItem } from '../../../components/version-panel';
 import {
   entryTypeLabel,
   isUuid,
@@ -28,13 +29,21 @@ interface IdeaDetail {
   updated_at: string;
   allow_ai_processing: boolean;
   is_vault: boolean;
+  active_branch_id: string | null;
+}
+
+interface TimelinePayload {
+  from_stage?: string;
+  to_stage?: string;
+  change_summary?: string;
+  branch_name?: string;
 }
 
 interface TimelineEntry {
   id: string;
   entry_type: string;
   body_md: string;
-  structured_payload: { from_stage?: string; to_stage?: string } | null;
+  structured_payload: TimelinePayload | null;
   created_at: string;
 }
 
@@ -65,7 +74,7 @@ export default async function IdeaDetailPage({
 
   const { data: ideaData } = await supabase
     .from('mind_nodes')
-    .select('id, title, current_content_md, stage, created_at, updated_at, allow_ai_processing, is_vault')
+    .select('id, title, current_content_md, stage, created_at, updated_at, allow_ai_processing, is_vault, active_branch_id')
     .eq('id', id)
     .eq('created_by', user.id)
     .maybeSingle();
@@ -76,23 +85,43 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: recentData }] = await Promise.all([
-    supabase
-      .from('timeline_entries')
-      .select('id, entry_type, body_md, structured_payload, created_at')
-      .eq('node_id', idea.id)
-      .order('created_at', { ascending: true })
-      .limit(200),
-    supabase
-      .from('mind_nodes')
-      .select('id, title, current_content_md, stage, created_at')
-      .eq('created_by', user.id)
-      .order('created_at', { ascending: false })
-      .limit(30),
-  ]);
+  const [{ data: timelineData }, { data: recentData }, { data: versionsData }] =
+    await Promise.all([
+      supabase
+        .from('timeline_entries')
+        .select('id, entry_type, body_md, structured_payload, created_at')
+        .eq('node_id', idea.id)
+        .order('created_at', { ascending: true })
+        .limit(200),
+      supabase
+        .from('mind_nodes')
+        .select('id, title, current_content_md, stage, created_at')
+        .eq('created_by', user.id)
+        .order('created_at', { ascending: false })
+        .limit(30),
+      supabase
+        .from('node_versions')
+        .select('id, version_number, author_kind, change_summary, created_at')
+        .eq('node_id', idea.id)
+        .order('created_at', { ascending: false })
+        .limit(50),
+    ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
   const recentIdeas = (recentData ?? []) as MindNodeSummary[];
+  const versions = (versionsData ?? []) as VersionItem[];
+
+  let headVersionId: string | null = null;
+
+  if (idea.active_branch_id) {
+    const { data: branchData } = await supabase
+      .from('node_branches')
+      .select('head_version_id')
+      .eq('id', idea.active_branch_id)
+      .maybeSingle();
+
+    headVersionId = (branchData?.head_version_id as string | null) ?? null;
+  }
 
   return (
     <main className="app-shell wide">
@@ -149,6 +178,14 @@ export default async function IdeaDetailPage({
             isVault={idea.is_vault}
             messages={messages}
           />
+
+          <VersionPanel
+            ideaId={idea.id}
+            versions={versions}
+            headVersionId={headVersionId}
+            messages={messages}
+            dateLocale={dateLocale}
+          />
         </article>
 
         <aside className="panel workshop-timeline">
@@ -174,6 +211,14 @@ export default async function IdeaDetailPage({
                         stageLabel(payload.to_stage, messages) ?? payload.to_stage
                       }`
                     : '';
+                const versionText =
+                  entry.entry_type === 'version_snapshot' ||
+                  entry.entry_type === 'branch_merge'
+                    ? (payload?.change_summary ?? '')
+                    : entry.entry_type === 'branch_fork'
+                      ? (payload?.branch_name ?? '')
+                      : '';
+                const entryText = body || stageChangeText || versionText;
 
                 return (
                   <div className="timeline-entry" key={entry.id}>
@@ -185,8 +230,8 @@ export default async function IdeaDetailPage({
                         {new Date(entry.created_at).toLocaleString(dateLocale)}
                       </time>
                     </div>
-                    {body || stageChangeText ? (
-                      <div className="timeline-entry-body">{body || stageChangeText}</div>
+                    {entryText ? (
+                      <div className="timeline-entry-body">{entryText}</div>
                     ) : null}
                   </div>
                 );
