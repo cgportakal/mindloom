@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **P1 Share Sheet tamam; sonraki dilim çoklu görsel ve M05**
-- Aktif branch: `main`
+- Durum: `P1_SHARE_MULTI_IN_REVIEW`
+- Aktif milestone: **P1 — Çoklu görsel paylaşımı ve medya sertleştirme**
+- Aktif branch: `feat/p1-share-multi-plan`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **P1 Share Sheet metin + görsel paylaşımı (dev build)** — PR #54
-- Son doğrulanmış kod commit’i: `234c441`
+- Aktif PR: PR açıldıktan sonra eklenecek
+- Son tamamlanan: **Çoklu görsel paylaşımı (3) + 4’lü üst sınır cihaz doğrulaması**
+- Son doğrulanmış kod commit’i: `4250794`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -170,7 +170,7 @@
 - Yerel dosya kaybolursa `MEDIA_FILE_MISSING` kalıcı hata sayılıyor; sonsuz yeniden deneme yok.
 - UI: kayıt göstergesi/süresi, ses etiketi, görsel önizleme ve kuyrukta tür etiketi.
 - Kuyruk başlığı artık durumdan bağımsız “Bekleyen kayıt” demiyor; metin yoksa tür ve ses süresi gösteriliyor.
-- 7 yeni mobil testi (medya yardımcıları, satır eşlemesi, hata sınıfları); toplam 136 test.
+- 7 yeni mobil testi (medya yardımcıları, satır eşlemesi, hata sınıfları); dilim sonunda toplam 134 test.
 - Share Sheet, Expo Go’da native modül gerektirdiği için dev build dilimine bırakıldı.
 
 ### P1 — Share Sheet (development build)
@@ -180,20 +180,24 @@
 - `ShareIntentBridge` yalnızca dev build’de tembel yükleniyor (`React.lazy`); Expo Go’da native modül hiç değerlendirilmiyor.
 - Paylaşılan metin/URL tek `quick_thought` kaydı; en fazla 4 görsel ayrı `image_capture` kaydı olarak kuyruğa düşer (ilk görselin açıklaması paylaşılan metin).
 - Kuyruk olayları (`capture-events`) ile ana ekran paylaşım sonrası anında yenileniyor ve senkronizasyon tetikleniyor.
-- 2 yeni olay testi; toplam 136 test.
+- 2 yeni olay testi; dilim sonunda toplam 136 test.
 - Yerel dev build ortamı: JDK 17, Android platform 37, build-tools 37.0.0, NDK 27.1.12297006, CMake 3.22.1.
 - Dev build’de oturum yönlendirmesi `mindloom://auth/callback` olarak düzeltildi; Expo Go’da `exp://` korunuyor.
 - `expo-share-intent` boş içerik sorgusunda native çökmeyi önleyen `patches/expo-share-intent@9.0.0.patch` eklendi (pnpm `patchedDependencies`).
 - Windows dev build tarifi: kısa ASCII kök + `--node-linker hoisted`, `scripts/android/gradle-cmake-workaround.gradle` ve ninja 1.12 notu `docs/09` içinde.
+- `share-plan.ts`: paylaşım girdisini saf fonksiyonla yerel yakalamalara çevirir; metin/URL, görsel filtresi, ilk görsel açıklaması ve **4 görsel üst sınırı** burada uygulanır.
+- Cihazda 3 görsel paylaşımı 3 ayrı `image_capture` üretti; 5 görsel paylaşımı **4** kayıtla sınırlandı.
+- Vault varsayılanları doğrulandı: paylaşım kayıtları `is_vault=false`, `allow_ai_processing=true`; mobil yakalama hiçbir YZ çağrısı yapmıyor.
+- 8 yeni paylaşım planı testi; mobil toplam 44, çalışma alanı toplam **144** test.
 
 ## 3. Mevcut çalışma durumu
 
 - `main` temiz; P1 mobil medya dilimleri PR #51 ve #53 ile merge edildi (`b818f24`).
 - Ses kaydı, kamera/galeri ve medya yükleme kodu yayında; S21 bağlı.
-- `pnpm test` toplam **136** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- `pnpm test` toplam **144** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
 - Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
-- Share Sheet dev build’de uçtan uca doğrulandı: metin ve galeri görseli paylaşımı kuyruğa düşüp senkronize oldu.
+- Share Sheet dev build’de uçtan uca doğrulandı: metin, tek görsel, 3 görsel ve 5 görselin 4’e sınırlandırılması.
 
 ## 4. Doğrulama sonuçları
 
@@ -201,13 +205,16 @@
 |---|---|---|
 | `main` CI (P1 mobil medya fix merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 136 Vitest testi (mobil 36, shared 16, ai 31, web 50, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 144 Vitest testi (mobil 44, shared 16, ai 31, web 50, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
 | P1 Share Sheet APK | `PASSED` | Yerel Gradle dev build (arm64, 100 MB) S21’e kuruldu |
 | Paylaşılan metin e2e | `PASSED` | `SEND text/plain` → `mind_nodes` + `text_note`, kaynak `mobile_quick` |
 | Paylaşılan görsel e2e | `PASSED` | Galeri → Paylaş → MindLoom: `image_capture`, `visual-captures`, PNG 1080×2400, 188 KB |
+| Çoklu görsel (3) | `PASSED` | Galeri’de 3 görsel → 3 ayrı `image_capture`, 3 Storage nesnesi |
+| Çoklu görsel üst sınırı (5 → 4) | `PASSED` | 5 görsel seçildi, yalnızca 4 kayıt oluştu; yinelenen dosya yok |
+| Vault varsayılanları | `PASSED` | Paylaşım düğümleri `is_vault=false`, `allow_ai_processing=true`; mobil YZ çağrısı yapmıyor |
 | `expo-share-intent` boş cursor | `PASSED` | Yama eklendi; boş içerik sorgusunda native çökme yok |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
@@ -226,10 +233,10 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. Paylaşımın çoklu görsel (2–4) ve Vault/`allow_ai_processing=false` davranışını cihazda doğrula.
+1. Medya odası oynatıcısı dilimini planla (ses kaydı oynatma, görsel önizleme, indirme).
 2. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 3. `@mindloom/db` test yer tutucusunu gerçek kapsama çevir.
-4. Medya odası oynatıcısı ve hatırlatıcı dilimini planla.
+4. Hatırlatıcı ve zamanlanmış yakalama dilimini planla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -281,9 +288,9 @@
 
 Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `f260f15` (P1 Share Sheet kapanışı); kod commit’i `234c441`.
-- Devir etiketleri: `handoff/p1-mobile-media-v1` (`91c27ab`), `handoff/p1-share-sheet-v1` (`234c441`), `handoff/p1-share-sheet-closeout` (`f260f15`).
-- `main` CI: `PASSED`; toplam 136 test.
+- `main` son doğrulanmış commit: `4250794` (diger bilgisayar devri); son kod commit’i `234c441`.
+- Devir etiketleri: `handoff/p1-mobile-media-v1` (`91c27ab`), `handoff/p1-share-sheet-v1` (`234c441`), `handoff/p1-share-sheet-closeout` (`f260f15`), `handoff/other-computer-v2` (`4250794`).
+- `main` CI: `PASSED`; toplam 144 test.
 - Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, `adb reverse` temizlendi, çalışma ağacı temiz.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
