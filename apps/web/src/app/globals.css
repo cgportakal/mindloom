@@ -581,6 +581,75 @@ textarea {
   justify-content: flex-end;
 }
 
+.diff-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.diff-picker-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.diff-pick {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.diff-pick-active {
+  border-color: #7c6cf0;
+  color: #cfc4ff;
+}
+
+.diff-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.diff-row {
+  display: flex;
+  gap: 8px;
+  padding: 3px 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diff-sign {
+  width: 1ch;
+  color: var(--muted);
+}
+
+.diff-added {
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.diff-removed {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.diff-same {
+  background: transparent;
+}
+
+.diff-title-change {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {
