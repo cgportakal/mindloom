@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { EnrichmentResult } from '@mindloom/ai';
-import { buildAiAnalysisRow, normalizeTags } from './ai-analysis';
+import {
+  buildAiAnalysisRow,
+  buildAiFailureRow,
+  MAX_AI_ERROR_LENGTH,
+  normalizeTags,
+} from './ai-analysis';
 
 const result: EnrichmentResult = {
   enrichment: {
@@ -87,5 +92,45 @@ describe('buildAiAnalysisRow', () => {
 
     expect(row.estimated_cost_usd).toBe(0.000123);
     expect(row.billing_source).toBe('user_byok');
+  });
+});
+
+describe('buildAiFailureRow', () => {
+  it('records a terminal failure without fake tokens or cost', () => {
+    const row = buildAiFailureRow({
+      workspaceId: 'ws-1',
+      nodeId: 'node-1',
+      userId: null,
+      errorMessage: 'AI_MAX_ATTEMPTS',
+    });
+
+    expect(row).toMatchObject({
+      workspace_id: 'ws-1',
+      node_id: 'node-1',
+      requested_by: null,
+      analysis_type: 'tier1_enrichment',
+      status: 'failed',
+      provider_model: 'pending_worker',
+      billing_source: 'platform_credit',
+      prompt_tokens: 0,
+      completion_tokens: 0,
+      estimated_cost_usd: 0,
+      result_markdown: null,
+      result_structured: {},
+      error_message: 'AI_MAX_ATTEMPTS',
+    });
+  });
+
+  it('truncates long provider errors and keeps the model name', () => {
+    const row = buildAiFailureRow({
+      workspaceId: 'ws-1',
+      nodeId: 'node-1',
+      userId: 'user-1',
+      providerModel: 'stub-deterministic',
+      errorMessage: 'x'.repeat(MAX_AI_ERROR_LENGTH + 50),
+    });
+
+    expect(row.provider_model).toBe('stub-deterministic');
+    expect(row.error_message).toHaveLength(MAX_AI_ERROR_LENGTH);
   });
 });
