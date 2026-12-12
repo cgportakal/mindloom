@@ -8,11 +8,11 @@
 
 - Durum: `READY_FOR_NEXT_SESSION`
 - Aktif milestone: **FR-AI-01 dilim 1 tamam (pgmq kuyruğu + stub worker); sırada gerçek sağlayıcı/BYOK, STT/OCR, FR-MED-04**
-- Aktif branch: `feat/fr-ai-01-auto-enrichment`
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: #83 (FR-AI-01 dilim 1)
-- Son tamamlanan: **FR-AI-01 dilim 1 — yakalama sonrası otomatik zenginleştirme kuyruğu (pgmq + worker)**
-- Son doğrulanmış kod commit’i: `00a788e`
+- Aktif PR: Yok (PR #83 merge edildi)
+- Son tamamlanan: **FR-AI-01 dilim 1 — yakalama sonrası otomatik zenginleştirme kuyruğu (pgmq + worker)** — PR #83
+- Son doğrulanmış kod commit’i: `cb846df`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -314,6 +314,7 @@
 | PR #74 CI (FR-MED-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #76 CI (güvenlik) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #80 CI (FR-MED-03) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
+| PR #83 CI (FR-AI-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 254 Vitest testi (mobil 51, shared 16, ai 31, web 153, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -427,11 +428,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `07a9d3e` (FR-MED-03 kapanışı); son kod commit’i `00a788e`.
+- `main` son doğrulanmış commit: `cb846df` (FR-AI-01 merge); son kod commit’i `cb846df`.
 - Devir etiketleri: `handoff/fr-med-02-v1` (`cfd7666`), `handoff/fr-med-03-v1` (`d0b8ac1`), `handoff/fr-med-03-closeout` (`6ebe6df`).
-- `main` CI: `PASSED`; toplam 254 test, pgTAP 111 assertion (yerel).
-- Bu oturumda FR-AI-01 dilim 1 (pgmq otomatik zenginleştirme kuyruğu + stub worker) tamamlandı; feature branch üzerinde yerel doğrulamalar geçti.
-- Açık PR ve açık Issue yok; branch push edildikten sonra PR açılacak.
+- `main` CI: `PASSED`; toplam 254 test, pgTAP 111 assertion (yerel + CI).
+- Bu oturumda FR-AI-01 dilim 1 (pgmq otomatik zenginleştirme kuyruğu + stub worker) tamamlandı ve PR #83 ile `main`'e merge edildi; feature branch silindi.
+- Açık PR ve açık Issue yok.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
