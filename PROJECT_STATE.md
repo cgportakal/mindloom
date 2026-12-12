@@ -8,11 +8,11 @@
 
 - Durum: `READY_FOR_NEXT_SESSION`
 - Aktif milestone: **FR-MED-01 Reader View tamam; sonraki dilim FR-MED-02 metin vurguları / FR-VER-07**
-- Aktif branch: `feat/fr-med-01-reader-view`
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: Açılacak
-- Son tamamlanan: **FR-MED-01 — makale Reader View + okuma yüzdesi**
-- Son doğrulanmış kod commit’i: `5593629`
+- Aktif PR: Yok
+- Son tamamlanan: **FR-MED-01 — makale Reader View + okuma yüzdesi** — PR #74
+- Son doğrulanmış kod commit’i: `389fbcf`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -37,6 +37,7 @@
   - `handoff/media-room-closeout` → `592e55a` (medya odası kapanışı)
   - `handoff/device-media-v1` → `efadd9a` (cihaz medya doğrulaması)
   - `handoff/fr-med-05-v1` → `036ed54` (zaman damgalı fikir çapaları)
+  - `handoff/fr-med-01-v1` → `08c469e` (Reader View)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-12`
 - Başlangıç baseline commit'i: `69456b8`
@@ -244,7 +245,7 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `0ca1569`; FR-MED-01 dilimi `feat/fr-med-01-reader-view` dalında.
+- `main` son doğrulanmış commit `389fbcf` (FR-MED-01 merge).
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
 - `pnpm test` toplam **220** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
@@ -258,6 +259,7 @@
 | Kontrol | Sonuç | Not |
 |---|---|---|
 | `main` CI (medya odası + auth fix merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| PR #74 CI (FR-MED-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 220 Vitest testi (mobil 51, shared 16, ai 31, web 119, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -358,9 +360,9 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `0ca1569` (FR-MED-05); son kod commit’i `0ca1569`.
-- Devir etiketleri: `handoff/p1-media-room-v1` (`5587099`), `handoff/device-media-v1` (`efadd9a`), `handoff/fr-med-05-v1` (`036ed54`).
-- `main` CI: `PASSED`; toplam 202 test, pgTAP 96 assertion.
+- `main` son doğrulanmış commit: `389fbcf` (FR-MED-01); son kod commit’i `389fbcf`.
+- Devir etiketleri: `handoff/device-media-v1` (`efadd9a`), `handoff/fr-med-05-v1` (`036ed54`), `handoff/fr-med-01-v1` (`08c469e`).
+- `main` CI: `PASSED`; toplam 220 test, pgTAP 96 assertion.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
