@@ -175,6 +175,9 @@ export default async function MediaRoomPage({
           <div className="status">{user.email}</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Link className="status" href="/reader">
+            {messages.readerTitle}
+          </Link>
           <LanguageToggle locale={locale} messages={messages} />
           <SignOutButton messages={messages} />
         </div>
