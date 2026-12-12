@@ -431,6 +431,7 @@ Kalan iş:
 - 🧪 Toplam 192 Vitest testi var (mobil 51, shared 16, ai 31, web 91, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
 - 🎙️ Mobil ses kaydı, kamera/galeri, medya yükleme ve Share Sheet (dev build) çalışıyor.
 - 🖼️ Web medya odası `/media`: imzalı URL ile ses oynatma, görsel önizleme ve indirme; tarayıcı e2e geçti.
+- 📲 SM-A276B cihazında 68 sn ses kaydı Storage'a yüklendi ve aynı kayıt web medya odasında oynatıldı.
 - 🧠 P2 ağ geçidi ve web önizlemesi var; gerçek OpenRouter çağrısı anahtar bekliyor, yerel stub varsayılan.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
 - 📱 S21 **Android 15**; SM-A276B **Android 17** M05 cihaz testi için hazır, Gemini erişimi bekleniyor.
