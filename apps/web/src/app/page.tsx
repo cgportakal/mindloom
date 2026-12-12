@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import Link from 'next/link';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { CapturePanel } from '../components/capture-panel';
@@ -75,6 +76,9 @@ export default async function HomePage({
           <div className="status">{user.email}</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Link className="status" href="/media">
+            {messages.mediaTitle}
+          </Link>
           <LanguageToggle locale={locale} messages={messages} />
           <SignOutButton messages={messages} />
         </div>

@@ -137,6 +137,9 @@ export default async function IdeaDetailPage({
           {messages.appName}
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Link className="status" href="/media">
+            {messages.mediaTitle}
+          </Link>
           <LanguageToggle locale={locale} messages={messages} />
           <SignOutButton messages={messages} />
         </div>
