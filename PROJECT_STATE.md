@@ -215,6 +215,7 @@
 - `lib/media.ts`: bucket türü, dosya boyutu ve süre biçimlendirme; 11 yeni test.
 - Tarayıcı e2e: sihirli bağlantı ile giriş, 2 attachment (1 sn WAV + PNG) oynatıldı/görüntülendi, indirme bağlantıları doğrulandı.
 - Yeni test cihazı **SM-A276B / Android 17** üzerinde Expo Go 58.0.6 kuruldu; sihirli bağlantı `exp://` yönlendirmesi ile doğrulandı.
+- Cihazda metin yakalama yerel kuyruğa yazıldı ve eşitlendi; 68 sn ses kaydı (`audio/mp4`, 1.1 MB) Storage + `attachments` ile yüklendi ve web medya odasında oynatıldı.
 - Expo Go 58.0.6 artık `executionEnvironment=bare` bildirdiği için `mobile-login` yönlendirmesi `expoGoConfig.debuggerHost` üzerinden üretiliyor.
 
 ## 3. Mevcut çalışma durumu
@@ -254,6 +255,7 @@
 | Medya odası tarayıcı e2e | `PASSED` | Sihirli bağlantı; WAV oynatma (0:01), PNG önizleme, indirme bağlantıları |
 | Expo Go 58.0.6 giriş | `PASSED` | SM-A276B: `exp://` yönlendirmesi ve sihirli bağlantı girişi |
 | Yeni cihaz yakalama | `PASSED` | SM-A276B: metin → yerel kuyruk → eşitleme; DB'de `quick_thought` kaydı |
+| Cihaz ses kaydı → medya odası | `PASSED` | SM-A276B: 68 sn m4a yüklendi; `/media` sayfasında 1:07 oynatıldı |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -330,8 +332,8 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - `main` son doğrulanmış commit: `1a4db43` (medya odası + Expo Go auth fix); son kod commit’i `1a4db43`.
 - Devir etiketleri: `handoff/p3-versioning-closeout` (`8dc1e94`), `handoff/p1-media-room-v1` (`5587099`), `handoff/device-setup-v1` (`1a4db43`).
 - `main` CI: `PASSED`; toplam 192 test.
-- Bu oturumda yerel Supabase, Metro ve web dev sunucusu cihaz testi için açık bırakıldı; kapatmadan önce `handoff-close.ps1` çalıştırılmalı.
-- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; `adb reverse` açık ve sihirli bağlantı girişi doğrulandı.
+- Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
+- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
