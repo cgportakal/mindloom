@@ -32,17 +32,20 @@ export async function addArticleFromUrl(
     return { status: 'error', code: 'UNAUTHENTICATED' };
   }
 
-  const { data: workspaces, error: workspaceError } = await supabase
-    .from('workspaces')
-    .select('id')
-    .eq('owner_id', user.id)
+  const { data: memberships, error: membershipError } = await supabase
+    .from('workspace_members')
+    .select('workspace_id')
+    .eq('user_id', user.id)
+    .in('role', ['owner', 'admin', 'editor'])
     .order('created_at', { ascending: true })
     .limit(1);
 
-  const workspace = workspaces?.[0] ?? null;
-  if (workspaceError || !workspace) {
+  const membership = memberships?.[0] ?? null;
+  if (membershipError || !membership) {
     return { status: 'error', code: 'WORKSPACE_NOT_FOUND' };
   }
+
+  const workspaceId = (membership as { workspace_id: string }).workspace_id;
 
   const fetched = await fetchArticle(normalized.url);
   if (!fetched.ok) {
@@ -54,7 +57,7 @@ export async function addArticleFromUrl(
   const { data: insertedNode, error: nodeError } = await supabase
     .from('mind_nodes')
     .insert({
-      workspace_id: workspace.id,
+      workspace_id: workspaceId,
       created_by: user.id,
       client_mutation_id: crypto.randomUUID(),
       node_type: 'media_item',
@@ -73,7 +76,7 @@ export async function addArticleFromUrl(
 
   const { error: mediaError } = await supabase.from('media_items').insert({
     node_id: node.id,
-    workspace_id: workspace.id,
+    workspace_id: workspaceId,
     media_subtype: 'article',
     consumption_status: 'queued',
     source_url: finalUrl,

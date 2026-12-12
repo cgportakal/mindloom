@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-MED-01 Reader View tamam; sonraki dilim FR-MED-02 metin vurguları / FR-VER-07**
-- Aktif branch: `main`
+- Aktif milestone: **FR-MED-01 Reader View güvenlik sertleştirmesi; sonraki dilim FR-MED-02 / FR-VER-07**
+- Aktif branch: `fix/reader-security-hardening`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-MED-01 — makale Reader View + okuma yüzdesi** — PR #74
-- Son doğrulanmış kod commit’i: `389fbcf`
+- Aktif PR: Açılacak
+- Son tamamlanan: **Reader View güvenlik sertleştirmesi (SSRF, parser, XSS)**
+- Son doğrulanmış kod commit’i: `2923ec8`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -241,11 +241,22 @@
 - `/reader/[id]`: tipografi odaklı okuma ekranı, ilerleme çubuğu, “Okundu işaretle”, kaynak bağlantısı.
 - Okuma yüzdesi debounce ile `media_items.progress_percent` alanına yazılır; sayfa yeniden açıldığında kaldığı yere kaydırılır; %98+ okundu sayılır.
 - `lib/reader.ts` + `lib/article-markdown.ts`: URL/IP doğrulama, HTML→markdown çıkarma, blok/inline ayrıştırma (24 test).
-- Tarayıcı e2e: gnu.org makalesi (4454 kelime) çıkarıldı; %50'de kayıt, yenilemede aynı konum, “Okundu” 100% ve listede tamamlandı; `127.0.0.1` adresi güvenlik hatasıyla reddedildi.
+- Tarayıcı e2e: gnu.org makalesi (4454 kelime) çıkarıldı; %50'de kayıt, yenilemede aynı konum, "Okundu" 100% ve listede tamamlandı; `127.0.0.1` adresi güvenlik hatasıyla reddedildi.
+
+### Güvenlik sertleştirmesi — Reader View
+
+- **Parser sonsuz döngüsü (yüksek):** `----` / `---note` satırlarında ilerlememe hatası giderildi; paragraf toplayıcı her durumda en az bir satır tüketir.
+- **DNS rebinding:** doğrulanan IP'ye sabitlenmiş undici `Agent` ile bağlantı kurulur; DNS doğrulaması ile bağlantı arasındaki TOCTOU kapatıldı.
+- **Protokol-göreli bağlantılar:** `//evil.com` ve `/\evil.com` markdown bağlantılarında reddedilir.
+- **HTML işleme maliyeti:** gövde sınırı 512 KB'a indirildi; toplam istek için tek 12 sn bütçe, yönlendirmeler arası paylaşılır.
+- **Entity sağlamlığı:** geçersiz kod noktaları (`&#x110000;`, vekil aralığı) artık hata fırlatmaz.
+- **IP kapsamı:** 192.0.0/24, 198.18/15, 192.88.99/24, multicast/rezerve IPv4, fec0::/10, ff00::/8, IPv4-uyumlu ve NAT64 IPv6 aralıkları engellendi.
+- **Kimlik bilgili URL'ler** (`user:pass@`) reddedilir; yanıt gövdeleri erken dönüşlerde iptal edilir.
+- **Workspace seçimi:** makale ekleme, kullanıcının yazma yetkili ilk workspace üyeliğini kullanır (salt sahip varsayımı kaldırıldı).
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `389fbcf` (FR-MED-01 merge).
+- `main` son doğrulanmış commit `2923ec8`; güvenlik sertleştirmesi `fix/reader-security-hardening` dalında.
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
 - `pnpm test` toplam **220** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
@@ -261,7 +272,7 @@
 | `main` CI (medya odası + auth fix merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | PR #74 CI (FR-MED-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 220 Vitest testi (mobil 51, shared 16, ai 31, web 119, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 224 Vitest testi (mobil 51, shared 16, ai 31, web 123, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -287,6 +298,7 @@
 | FR-MED-05 tarayıcı e2e | `PASSED` | WAV 0:02 yeni fikir + 0:03 mevcut fikir; fikir detayı ve `?t=` atlaması |
 | FR-MED-01 birim testleri | `PASSED` | URL/IP doğrulama, HTML→markdown, blok/inline ayrıştırma (24 test) |
 | FR-MED-01 tarayıcı e2e | `PASSED` | gnu.org 4454 kelime; %50 kayıt, yenilemede konum, Okundu, 127.0.0.1 reddi |
+| Reader güvenlik testleri | `PASSED` | Parser ilerleme, `//`/`\` link reddi, özel IP aralıkları, geçersiz entity |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |

@@ -1,4 +1,4 @@
-export const MAX_ARTICLE_BYTES = 2_000_000;
+export const MAX_ARTICLE_BYTES = 512_000;
 export const ARTICLE_FETCH_TIMEOUT_MS = 12_000;
 
 export type ArticleUrlError = 'INVALID_URL' | 'UNSUPPORTED_PROTOCOL' | 'BLOCKED_HOST';
@@ -44,7 +44,11 @@ export function isPrivateIpv4(host: string): boolean {
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||
-    (a === 100 && b >= 64 && b <= 127)
+    (a === 192 && b === 0) ||
+    (a === 192 && b === 88 && numbers[2] === 99) ||
+    (a === 198 && b >= 18 && b <= 19) ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    a >= 224
   );
 }
 
@@ -94,13 +98,32 @@ export function isPrivateIpv6(host: string): boolean {
   const isUnspecified = bytes.every((byte) => byte === 0);
   const isUniqueLocal = (bytes[0] & 0xfe) === 0xfc;
   const isLinkLocal = bytes[0] === 0xfe && (bytes[1] & 0xc0) === 0x80;
+  const isSiteLocal = bytes[0] === 0xfe && (bytes[1] & 0xc0) === 0xc0;
+  const isMulticast = bytes[0] === 0xff;
+  const isIpv4Compatible = bytes.slice(0, 12).every((byte) => byte === 0);
+  const isNat64 =
+    bytes[0] === 0x00 &&
+    bytes[1] === 0x64 &&
+    bytes[2] === 0xff &&
+    bytes[3] === 0x9b &&
+    bytes.slice(4, 12).every((byte) => byte === 0);
   const isMappedIpv4 =
     bytes.slice(0, 10).every((byte) => byte === 0) &&
     bytes[10] === 0xff &&
     bytes[11] === 0xff &&
     isPrivateIpv4(`${bytes[12]}.${bytes[13]}.${bytes[14]}.${bytes[15]}`);
 
-  return isLoopback || isUnspecified || isUniqueLocal || isLinkLocal || isMappedIpv4;
+  return (
+    isLoopback ||
+    isUnspecified ||
+    isUniqueLocal ||
+    isLinkLocal ||
+    isSiteLocal ||
+    isMulticast ||
+    isIpv4Compatible ||
+    isNat64 ||
+    isMappedIpv4
+  );
 }
 
 export function isBlockedIpAddress(address: string): boolean {
@@ -141,6 +164,10 @@ export function normalizeArticleUrl(raw: unknown): ArticleUrlResult {
     return { ok: false, code: 'INVALID_URL' };
   }
 
+  if (url.username || url.password) {
+    return { ok: false, code: 'INVALID_URL' };
+  }
+
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     return { ok: false, code: 'UNSUPPORTED_PROTOCOL' };
   }
@@ -172,12 +199,31 @@ const NAMED_ENTITIES: Record<string, string> = {
   ldquo: '“',
 };
 
+function codePointToString(value: number, fallback: string): string {
+  if (
+    !Number.isInteger(value) ||
+    value <= 0 ||
+    value > 0x10ffff ||
+    (value >= 0xd800 && value <= 0xdfff)
+  ) {
+    return fallback;
+  }
+
+  try {
+    return String.fromCodePoint(value);
+  } catch {
+    return fallback;
+  }
+}
+
 export function decodeHtmlEntities(value: string): string {
   return value
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
-      String.fromCodePoint(Number.parseInt(hex, 16)),
+    .replace(/&#x([0-9a-f]+);/gi, (match, hex: string) =>
+      codePointToString(Number.parseInt(hex, 16), match),
     )
-    .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number.parseInt(dec, 10)))
+    .replace(/&#(\d+);/g, (match, dec: string) =>
+      codePointToString(Number.parseInt(dec, 10), match),
+    )
     .replace(/&([a-z]+);/gi, (match, name: string) => NAMED_ENTITIES[name.toLowerCase()] ?? match);
 }
 
