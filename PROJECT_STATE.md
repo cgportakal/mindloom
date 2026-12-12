@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-MED-05 zaman damgalı fikir çapaları tamam; sonraki dilim FR-MED Reader View / FR-VER-07**
-- Aktif branch: `main`
+- Aktif milestone: **FR-MED-01 Reader View tamam; sonraki dilim FR-MED-02 metin vurguları / FR-VER-07**
+- Aktif branch: `feat/fr-med-01-reader-view`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-MED-05 — ses kaydında bir saniyeye fikir bağlama** — PR #72
-- Son doğrulanmış kod commit’i: `0ca1569`
+- Aktif PR: Açılacak
+- Son tamamlanan: **FR-MED-01 — makale Reader View + okuma yüzdesi**
+- Son doğrulanmış kod commit’i: `5593629`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -232,11 +232,21 @@
 - pgTAP: public çapa görünür, Vault çapası viewer’a görünmez (96 assertion).
 - Tarayıcı e2e: 4 sn WAV üzerinde 0:02 (yeni fikir) ve 0:03 (mevcut fikir) çapaları oluşturuldu; DB satırları, fikir detayı ve oynatıcı atlaması doğrulandı.
 
+### P1 — FR-MED-01 Reader View
+
+- `/reader`: makale bağlantısı yapıştırılır, sunucu sayfayı indirir, reklam/menü gürültüsünden arındırıp temiz markdown üretir.
+- `media_items` kaydı (`media_subtype='article'`, `source_url`, `reader_clean_markdown`, `estimated_duration_minutes`) + `media_item` fikir düğümü; ek migration gerekmedi.
+- SSRF koruması: yalnızca http/https, standart portlar; localhost/özel IP/`.local` engeli; DNS çözümlemesi ve her yönlendirme adımı doğrulanır; 12 sn zaman aşımı ve 2 MB üst sınır.
+- `/reader/[id]`: tipografi odaklı okuma ekranı, ilerleme çubuğu, “Okundu işaretle”, kaynak bağlantısı.
+- Okuma yüzdesi debounce ile `media_items.progress_percent` alanına yazılır; sayfa yeniden açıldığında kaldığı yere kaydırılır; %98+ okundu sayılır.
+- `lib/reader.ts` + `lib/article-markdown.ts`: URL/IP doğrulama, HTML→markdown çıkarma, blok/inline ayrıştırma (24 test).
+- Tarayıcı e2e: gnu.org makalesi (4454 kelime) çıkarıldı; %50'de kayıt, yenilemede aynı konum, “Okundu” 100% ve listede tamamlandı; `127.0.0.1` adresi güvenlik hatasıyla reddedildi.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `0ca1569` (FR-MED-05 merge).
-- Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası ve zaman damgalı fikir çapaları yayında.
-- `pnpm test` toplam **202** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- `main` son doğrulanmış commit `0ca1569`; FR-MED-01 dilimi `feat/fr-med-01-reader-view` dalında.
+- Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
+- `pnpm test` toplam **220** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
 - Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
 - Share Sheet dev build’de uçtan uca doğrulandı: metin, tek görsel, 3 görsel ve 5 görselin 4’e sınırlandırılması.
@@ -249,7 +259,7 @@
 |---|---|---|
 | `main` CI (medya odası + auth fix merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 202 Vitest testi (mobil 51, shared 16, ai 31, web 101, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 220 Vitest testi (mobil 51, shared 16, ai 31, web 119, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -273,6 +283,8 @@
 | FR-MED-05 birim testleri | `PASSED` | Girdi doğrulama, başlık türetme, sınırlar (10 test) |
 | FR-MED-05 pgTAP | `PASSED` | 96 assertion; public çapa görünür, Vault çapası viewer’a kapalı |
 | FR-MED-05 tarayıcı e2e | `PASSED` | WAV 0:02 yeni fikir + 0:03 mevcut fikir; fikir detayı ve `?t=` atlaması |
+| FR-MED-01 birim testleri | `PASSED` | URL/IP doğrulama, HTML→markdown, blok/inline ayrıştırma (24 test) |
+| FR-MED-01 tarayıcı e2e | `PASSED` | gnu.org 4454 kelime; %50 kayıt, yenilemede konum, Okundu, 127.0.0.1 reddi |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -290,7 +302,7 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. FR-MED-01 Reader View: makale linkinden temiz metin çıkarma + okuma yüzdesi.
+1. FR-MED-02 metin vurguları: Reader View içinde altı çizme, yorum ve fikir düğümüne bağlama.
 2. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
 3. M05 (Gemini Connected Apps): SM-A276B Android 17 cihaz hazır, Gemini erişimi sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 4. `@mindloom/db` test yer tutucusu ve hatırlatıcı dilimi.
