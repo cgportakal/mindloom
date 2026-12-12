@@ -186,6 +186,8 @@ export default async function ReaderDetailPage({
         {markdown ? (
           <ArticleReader
             nodeId={article.node_id}
+            title={title}
+            locale={locale}
             markdown={markdown}
             initialProgress={article.progress_percent}
             messages={messages}
