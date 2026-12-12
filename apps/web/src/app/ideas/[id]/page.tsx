@@ -172,6 +172,9 @@ export default async function IdeaDetailPage({
           <Link className="status" href="/media">
             {messages.mediaTitle}
           </Link>
+          <Link className="status" href="/reader">
+            {messages.readerTitle}
+          </Link>
           <LanguageToggle locale={locale} messages={messages} />
           <SignOutButton messages={messages} />
         </div>
