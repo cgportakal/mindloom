@@ -1,0 +1,49 @@
+# MindLoom — Birleşik Yol Haritası
+
+> Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
+> Son hizalama: 13.12.2026 · `main` = `0575c6d` (FR-AI-01 dilim 1 merge) · `main` CI PASSED.
+> Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
+
+---
+
+## Sıra (değer + bağımlılığa göre)
+
+1. **P2-A — Otomatik zenginleştirme kuyruğu** 🧠 — ✅ **Dilim 1 tamam (PR #83):** pgmq kuyruğu, stub worker, `ai_analyses` ledger, capture sonrası otomatik akış. **Dilim 2 (sıradaki):** OpenRouter canlı çağrı + BYOK şifreli anahtar saklama + mobil yakalamalar için periyodik worker tetikleyicisi (Cron/Edge).
+2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — Aynı işçiyle medya/attachment işleme; `transcript_text` / `ocr_text` doldurma.
+3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — Embedding sağlayıcı kararı; `node_links` doldurma; kuyruk işçisiyle asenkron üretim.
+4. **FR-MED-04 — Gömülü oynatıcı (YouTube/Spotify/podcast)** 📺 — Küçük, cihazsız; 1–3 blokeli iken sıçranan dilim.
+5. **FR-REM-01/02 — Hatırlatıcılar + cron** ⏰ — `reminders` şeması hazır; pg_cron + bildirim kanalları.
+6. **Yakalama kanalları — Telegram/WhatsApp botu** 🤖 — `supabase/functions` + aynı capture sözleşmesi.
+7. **Güvenlik & dışa aktarım** 🔒 — FR-SEC-04 ZIP dışa aktarım, FR-SEC-02 Vault istemci biyometrik kilidi. M05/M06 dış erişim çözülünce sıraya girer.
+8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.
+
+**Kural:** Ana hat “beyin” zinciri (1→3); her blokaj anında 4’e sıçranır. Her dilim feature branch + PR + CI + pgTAP + cihazsız e2e ile kapatılır.
+
+---
+
+## Sapma kontrolü — eski planlamaların doğrulanması
+
+Her dilim **başında ve sonunda** aşağıdaki kaynaklar okunur; çelişki varsa önce kullanıcıya raporlanır, sonra dilim yeniden hizalanır:
+
+1. `AGENTS.md` — mimari kurallar (RLS, uuidv7, i18n, test kapıları, git protokolü).
+2. `PROJECT_STATE.md` — aktif milestone/branch/PR, doğrulama tablosu, sıradaki adımlar.
+3. `HANDOFF.md` + `scripts/handoff-open.ps1` — oturum açılış/kapanış prosedürü (kapanış `main` üzerinde yapılmaz).
+4. `docs/03-fonksiyonel-ve-teknik-gereksinimler.md` — ilgili FR matrisi.
+5. `docs/06-hizli-prototipleme-sureci.md` — orijinal sıra; sapma varsa gerekçesi kaydedilir.
+6. İlgili `docs/01–09` — mimari/devir uyumu.
+7. GitHub Issues + son CI/tag durumu.
+
+### Dilim yaşam döngüsü
+
+1. **Ön kontrol:** `git status --short --branch`, `git fetch --tags`, `main` CI PASSED, sapma raporu.
+2. **Hizalama:** kapsamı FR matrisi + docs ile karşılaştır; büyüyorsa küçük dilimlere böl.
+3. **Uygulama:** feature branch, Zod, i18n `tr`/`en`, migration + pgTAP + policy doğrulaması.
+4. **Doğrulama:** lint / typecheck / test / build / `verify:sql` / pgTAP+smoke / markdownlint / `verify-handoff.ps1`.
+5. **Kapanış:** `PROJECT_STATE.md` + `docs/09` güncelle, PR, CI 6/6, squash merge, tag, blokaj/NOT_RUN raporu.
+
+### Bilinen blokajlar
+
+- OpenRouter sunucu anahtarı yok (dilim 2’de gerekli), Gemini/Connected Apps ve Apple erişimi yok (M05/M06).
+- Production DB kullanılmaz; doğrulama yerel Supabase + CI pgTAP.
+- TTS işitsel çıktısı programatik doğrulanamıyor (`NOT_RUN`).
+- FR-AI-01 dilim 1 sınırı: mobil yakalamalar yalnızca manuel `/api/ai/worker` ile boşalır; periyodik tetikleyici dilim 2’de.
