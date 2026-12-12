@@ -8,18 +8,17 @@ import {
   View,
 } from 'react-native';
 import * as Linking from 'expo-linking';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import Constants from 'expo-constants';
 import type { Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { getSupabaseClient } from '../lib/supabase';
 
 function getAuthRedirectUrl(): string {
-  const hostUri = Constants.expoConfig?.hostUri;
-  const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+  // Expo Go exposes its dev host; Expo Go can only open exp:// links.
+  const expoGoHost = Constants.expoGoConfig?.debuggerHost;
 
-  // Expo Go cannot open the custom app scheme; use its exp:// dev URL instead.
-  if (isExpoGo && hostUri) {
-    return `exp://${hostUri}/--/auth/callback`;
+  if (expoGoHost) {
+    return `exp://${expoGoHost}/--/auth/callback`;
   }
 
   return Linking.createURL('auth/callback');
