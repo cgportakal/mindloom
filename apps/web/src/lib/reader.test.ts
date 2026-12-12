@@ -42,10 +42,26 @@ describe('normalizeArticleUrl', () => {
       'http://[::1]/',
       'http://router.local/',
       'http://intranet/',
+      'http://0x7f000001/',
+      'http://2130706433/',
+      'http://127.1/',
+      'http://192.0.0.5/',
+      'http://198.18.0.1/',
+      'http://224.0.0.1/',
+      'http://240.0.0.1/',
+      'http://[::ffff:169.254.169.254]/',
+      'http://[::a9fe:a9fe]/',
+      'http://[fec0::1]/',
+      'http://[ff02::1]/',
+      'http://[64:ff9b::7f00:1]/',
     ]) {
       const result = normalizeArticleUrl(url);
       expect(result, url).toEqual({ ok: false, code: 'BLOCKED_HOST' });
     }
+  });
+
+  it('rejects credentialed urls', () => {
+    expect(normalizeArticleUrl('https://user:pass@example.com/').ok).toBe(false);
   });
 
   it('allows public ip literals', () => {
@@ -76,6 +92,10 @@ describe('decodeHtmlEntities', () => {
     expect(decodeHtmlEntities('A &amp; B &lt;tag&gt; &#39;x&#39; &#x263A;')).toBe(
       "A & B <tag> 'x' ☺",
     );
+  });
+
+  it('keeps invalid code points unchanged', () => {
+    expect(decodeHtmlEntities('&#x110000; &#xD800;')).toBe('&#x110000; &#xD800;');
   });
 });
 

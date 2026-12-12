@@ -38,6 +38,15 @@ describe('parseArticleMarkdown', () => {
       { type: 'heading', level: 3, text: 'Alt başlık' },
     ]);
   });
+
+  it('terminates on dash lines that are not dividers', () => {
+    expect(parseArticleMarkdown('----')).toEqual([{ type: 'paragraph', text: '----' }]);
+    expect(parseArticleMarkdown('---note')).toEqual([{ type: 'paragraph', text: '---note' }]);
+    expect(parseArticleMarkdown('---\ntext')).toEqual([
+      { type: 'divider' },
+      { type: 'paragraph', text: 'text' },
+    ]);
+  });
 });
 
 describe('parseInlineMarkdown', () => {
@@ -61,5 +70,12 @@ describe('parseInlineMarkdown', () => {
     expect(parseInlineMarkdown('[e](javascript:alert(1))')).toEqual([
       { type: 'text', text: '[e](javascript:alert(1))' },
     ]);
+  });
+
+  it('rejects protocol-relative and backslash links', () => {
+    for (const target of ['//evil.com/login', '/\\evil.com', '\\\\evil.com']) {
+      const tokens = parseInlineMarkdown(`[e](${target})`);
+      expect(tokens.some((token) => token.type === 'link'), target).toBe(false);
+    }
   });
 });
