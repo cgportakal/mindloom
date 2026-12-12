@@ -1,5 +1,6 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { after, NextResponse, type NextRequest } from 'next/server';
 import { CaptureRequestSchema } from '@mindloom/shared';
+import { processAiEnrichmentBatch } from '../../../lib/ai-enrichment-worker';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
 interface CreatedNode {
@@ -105,6 +106,16 @@ export async function POST(request: NextRequest) {
   if (timelineError) {
     return NextResponse.json({ error: 'TIMELINE_INSERT_FAILED' }, { status: 500 });
   }
+
+  // FR-AI-01: drain the enrichment queue after the capture is persisted so the
+  // response is never blocked by an AI provider call.
+  after(async () => {
+    try {
+      await processAiEnrichmentBatch();
+    } catch {
+      // The queue keeps the job; the next capture or worker call retries it.
+    }
+  });
 
   return NextResponse.json({ nodeId: node.id, status: 'saved' });
 }

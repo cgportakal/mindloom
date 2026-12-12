@@ -7,11 +7,11 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-MED-03 TTS tamam; sonraki dilim FR-MED-04 gömülü oynatıcı / FR-VER-07**
-- Aktif branch: `main`
+- Aktif milestone: **FR-AI-01 dilim 1 tamam (pgmq kuyruğu + stub worker); sırada gerçek sağlayıcı/BYOK, STT/OCR, FR-MED-04**
+- Aktif branch: `feat/fr-ai-01-auto-enrichment`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-MED-03 — makale sesli okuma + arka plan çalar** — PR #80
+- Aktif PR: #83 (FR-AI-01 dilim 1)
+- Son tamamlanan: **FR-AI-01 dilim 1 — yakalama sonrası otomatik zenginleştirme kuyruğu (pgmq + worker)**
 - Son doğrulanmış kod commit’i: `00a788e`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
@@ -172,6 +172,19 @@
 - `.env.example` ve `handoff-open.ps1` web env’ine `SUPABASE_SERVICE_ROLE_KEY` ekliyor.
 - 11 yeni web testi; toplam 127 test.
 
+### P2 — FR-AI-01 otomatik zenginleştirme kuyruğu (dilim 1)
+
+- `pgmq` eklentisi ve `ai_enrichment` kuyruğu migration ile kuruldu; `pgmq` şeması PostgREST'e kapalı.
+- `mind_nodes` insert tetikleyicisi (`after_mind_node_insert_enqueue_ai_enrichment`) yalnızca kullanıcı oturumlu, `allow_ai_processing = true` ve `is_vault = false` yakalamaları kuyruğa alır.
+- Kuyruk okuma/arşivleme sarmalayıcıları (`read_ai_enrichment_jobs`, `archive_ai_enrichment_job`) yalnızca `service_role` için açık; `authenticated`/`anon` EXECUTE yetkisi geri alındı.
+- `/api/capture` yanıtı bloklanmadan `after()` ile worker tetiklenir; `/api/ai/worker` uç noktası oturum veya `AI_WORKER_SECRET` ile manuel/cron tüketimi sağlar.
+- Worker: pgmq mesajını okur (90 sn görünürlük, 3 deneme), gizlilik kapısını yeniden doğrular, `enrichCapture` stub/openrouter sağlayıcısıyla çalışır ve sonucu `ai_analyses` ledger'ına yazar.
+- Idempotency: düğüm için tamamlanmış `tier1_enrichment` varsa mesaj arşivlenir; kalıcı hatalar `status='failed'` ledger satırı ve `error_message` ile kaydedilir.
+- `ai-enrichment.ts` saf yardımcıları: payload doğrulama, Vault/opt-out/boş içerik kapısı, terminal hata sınıflandırması, deneme sınırı.
+- Testler: 13 yeni web birimi (toplam web 153) + 15 pgTAP assertion (`p4_ai_enrichment_queue_test.sql`).
+- Uçtan uca doğrulandı: authenticated `/api/capture` → kuyruk → `after()` worker → `ai_analyses` `completed` (stub), kuyruk 0 / arşiv 2.
+- Sınır: kuyruk şu an web yakalaması veya manuel worker çağrısıyla boşalır; yalnızca mobil yakalamalarda periyodik tetikleyici (cron/Edge) henüz yok (dilim 2).
+
 ### P1 — Mobil ses, kamera ve medya kuyruğu
 
 - `capture_queue` v2: `capture_kind`, medya URI/MIME/boyut/süre ve boyut sütunları; mevcut kurulumlar için otomatik migration.
@@ -284,8 +297,9 @@
 ## 3. Mevcut çalışma durumu
 
 - `main` son doğrulanmış commit `00a788e` (FR-MED-03 merge).
+- FR-AI-01 dilim 1: yakalama sonrası pgmq kuyruğu + stub worker + `ai_analyses` ledger otomatik akışı çalışıyor.
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
-- `pnpm test` toplam **220** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- `pnpm test` toplam **254** test çalıştırıyor (mobil 51, shared 16, ai 31, web 153, ui-tokens 3); yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
 - Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
 - Share Sheet dev build’de uçtan uca doğrulandı: metin, tek görsel, 3 görsel ve 5 görselin 4’e sınırlandırılması.
@@ -301,7 +315,7 @@
 | PR #76 CI (güvenlik) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #80 CI (FR-MED-03) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 241 Vitest testi (mobil 51, shared 16, ai 31, web 140, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 254 Vitest testi (mobil 51, shared 16, ai 31, web 153, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -333,6 +347,10 @@
 | FR-MED-03 birim testleri | `PASSED` | Metin temizleme, parça bölme, ses seçimi, ilerleme (9 test) |
 | FR-MED-03 tarayıcı e2e | `PASSED` | Oynat/duraklat/devam/durdur, mini çalar, 4/141'den devam |
 | FR-MED-03 işitsel çıktı | `NOT_RUN` | Ses kaydı alınmadı; OS/tarayıcı seslerine bağlı |
+| FR-AI-01 birim testleri | `PASSED` | Payload doğrulama, Vault/opt-out/boş içerik kapısı, terminal hata, deneme sınırı (13 test) |
+| FR-AI-01 pgTAP | `PASSED` | 15 assertion: kuyruk varlığı, payload, opt-out/Vault filtresi, service_role yetkisi, arşiv |
+| FR-AI-01 API e2e | `PASSED` | Authenticated `/api/capture` → `after()` worker → `ai_analyses` `completed` (stub); kuyruk 0, arşiv 2 |
+| FR-AI-01 PostgREST e2e | `PASSED` | Authenticated doğrudan `mind_nodes` insert → pgmq mesajı → `/api/ai/worker` → `completed` |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -341,7 +359,7 @@
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 21 tablo, 73 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 96 assertion (3 dosya) + 1/1 schema smoke |
+| Supabase yerel pgTAP | `PASSED` | 111 assertion (4 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -350,15 +368,17 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. FR-MED-04 gömülü medya oynatıcı: YouTube/Spotify/podcast bağlantısını uygulama içinde açma.
-2. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
-3. M05 (Gemini Connected Apps): SM-A276B Android 17 cihaz hazır, Gemini erişimi sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
-4. `@mindloom/db` test yer tutucusu ve hatırlatıcı dilimi.
+1. FR-AI-01 dilim 2: OpenRouter canlı çağrı + BYOK anahtar saklama; mobil yakalamalar için periyodik worker tetikleyicisi (Supabase Cron/Edge veya benzeri).
+2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
+3. FR-MED-04 gömülü medya oynatıcı: YouTube/Spotify/podcast bağlantısını uygulama içinde açma.
+4. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker kurulu.
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
+- **FR-AI-01 dilim 1 sınırı:** kuyruk web yakalaması veya manuel `/api/ai/worker` çağrısıyla boşalır; yalnızca mobil yakalamalar biriktiğinde periyodik tetikleyici yok. Dilim 2'de cron/Edge scheduler eklenecek.
+- OpenRouter canlı çağrı hâlâ `NOT_RUN`; `AI_PROVIDER=stub` varsayılan, gerçek maliyet/anahtar testi BYOK diliminde.
 - S21 **Android 15**; yeni **SM-A276B Android 17** M05 cihaz testi için uygun, ancak Gemini/Connected Apps erişimi hâlâ yok.
 - Share Sheet yalnızca development build’de çalışır; Expo Go’da köprü yüklenmez.
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
@@ -399,7 +419,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. PR #69 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: FR-MED derinleştirme (Reader View / zaman damgası) veya FR-VER-07.
+7. Sonraki ürün dilimi: FR-AI-01 dilim 2 (gerçek sağlayıcı + mobil tetikleyici) veya FR-MED-04 / FR-VER-07.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -409,8 +429,9 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `07a9d3e` (FR-MED-03 kapanışı); son kod commit’i `00a788e`.
 - Devir etiketleri: `handoff/fr-med-02-v1` (`cfd7666`), `handoff/fr-med-03-v1` (`d0b8ac1`), `handoff/fr-med-03-closeout` (`6ebe6df`).
-- `main` CI: `PASSED`; toplam 241 test, pgTAP 96 assertion.
-- Bu oturumda FR-MED-01 (Reader View), FR-MED-02 (metin alıntıları) ve FR-MED-03 (sesli okuma) tamamlandı; ek kod değişikliği yok, servisler kapalı.
+- `main` CI: `PASSED`; toplam 254 test, pgTAP 111 assertion (yerel).
+- Bu oturumda FR-AI-01 dilim 1 (pgmq otomatik zenginleştirme kuyruğu + stub worker) tamamlandı; feature branch üzerinde yerel doğrulamalar geçti.
+- Açık PR ve açık Issue yok; branch push edildikten sonra PR açılacak.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
@@ -439,6 +460,6 @@ Native dev build gerekiyorsa (Share Sheet): depoyu kısa ASCII bir kökte ayrıc
 
 ### Sıradaki iş
 
-1. P2 Katman-1 YZ ağ geçidi ve zenginleştirme iskeleti.
-2. P1 mobil ses/kamera/Share Sheet.
+1. FR-AI-01 dilim 2: gerçek sağlayıcı + BYOK + mobil yakalamalar için periyodik worker tetikleyicisi.
+2. FR-CAP-02 STT / FR-CAP-03 OCR: aynı pgmq işçi hattına ekle.
 3. M05 Gemini (Android 16+ cihaz/erişim bekliyor).
