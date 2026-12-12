@@ -8,11 +8,11 @@
 
 - Durum: `READY_FOR_NEXT_SESSION`
 - Aktif milestone: **FR-MED-02 metin alıntıları tamam; sonraki dilim FR-MED-03/04**
-- Aktif branch: `feat/fr-med-02-text-highlights`
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: Açılacak
-- Son tamamlanan: **FR-MED-02 — Reader View metin alıntısı + fikre bağlama**
-- Son doğrulanmış kod commit’i: `59bcdcb`
+- Aktif PR: Yok
+- Son tamamlanan: **FR-MED-02 — Reader View metin alıntısı + fikre bağlama** — PR #78
+- Son doğrulanmış kod commit’i: `d88d451`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -39,6 +39,7 @@
   - `handoff/fr-med-05-v1` → `036ed54` (zaman damgalı fikir çapaları)
   - `handoff/fr-med-01-v1` → `08c469e` (Reader View)
   - `handoff/reader-security-v1` → `eca8377` (güvenlik sertleştirmesi)
+  - `handoff/fr-med-02-v1` → `cfd7666` (metin alıntıları)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-12`
 - Başlangıç baseline commit'i: `69456b8`
@@ -269,7 +270,7 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `82003e7`; FR-MED-02 dilimi `feat/fr-med-02-text-highlights` dalında.
+- `main` son doğrulanmış commit `d88d451` (FR-MED-02 merge).
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
 - `pnpm test` toplam **220** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
@@ -388,9 +389,9 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `82003e7` (Reader güvenlik sertleştirmesi); son kod commit’i `82003e7`.
-- Devir etiketleri: `handoff/fr-med-05-v1` (`036ed54`), `handoff/fr-med-01-v1` (`08c469e`), `handoff/reader-security-v1` (`eca8377`).
-- `main` CI: `PASSED`; toplam 224 test, pgTAP 96 assertion.
+- `main` son doğrulanmış commit: `d88d451` (FR-MED-02); son kod commit’i `d88d451`.
+- Devir etiketleri: `handoff/fr-med-01-v1` (`08c469e`), `handoff/reader-security-v1` (`eca8377`), `handoff/fr-med-02-v1` (`cfd7666`).
+- `main` CI: `PASSED`; toplam 233 test, pgTAP 96 assertion.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
