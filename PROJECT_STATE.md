@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-MED-02 metin alıntıları tamam; sonraki dilim FR-MED-03/04**
-- Aktif branch: `main`
+- Aktif milestone: **FR-MED-03 TTS tamam; sonraki dilim FR-MED-04 gömülü oynatıcı / FR-VER-07**
+- Aktif branch: `feat/fr-med-03-tts`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-MED-02 — Reader View metin alıntısı + fikre bağlama** — PR #78
-- Son doğrulanmış kod commit’i: `d88d451`
+- Aktif PR: Açılacak
+- Son tamamlanan: **FR-MED-03 — makale sesli okuma + arka plan çalar**
+- Son doğrulanmış kod commit’i: `2f5a7ad`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -268,9 +268,21 @@
 - `lib/highlight.ts`: doğrulama, başlık türetme, offset toleransı (8 test).
 - Tarayıcı e2e: "What is Free Software?" alıntısı yeni fikre, ikinci alıntı mevcut fikre bağlandı; fikir detayı, `?highlight=` atlaması ve düğüm sayısının artmaması doğrulandı.
 
+### P1 — FR-MED-03 sesli okuma (TTS)
+
+- Tarayıcının yerel `speechSynthesis` motoru kullanılır; harici API/anahtar veya sunucu maliyeti yok.
+- Makale markdown'ı düz metne çevrilir, cümle sınırlarına göre ~220 karakterlik parçalara bölünür.
+- `TtsProvider` kök layout'ta yaşar: sayfa içinde ve uygulama içi gezinmede okuma sürer (mini çalar).
+- Kontroller: oynat/duraklat/devam/durdur, hız (0.8–1.5×), ses seçimi (TR/EN), cümle vurgusu ve otomatik kaydırma.
+- Kaldığı parça `localStorage`'da tutulur; makale yeniden açıldığında kaldığı cümleden devam eder.
+- Sesli okuma ilerlemesi her 5 parçada `media_items.progress_percent` alanına yazılır; bitince %100.
+- `lib/tts.ts`: metin temizleme, cümle/parça bölme, ses seçimi, ilerleme (9 test).
+- Tarayıcı e2e (Microsoft Tolga tr-TR): oynatma, 1→3. parça ilerleme, duraklat/devam, ayrı sayfaya geçişte mini çalar, durdurma ve 4/141'den devam.
+- Not: işitsel çıktı programatik olarak doğrulanmadı (`NOT_RUN`); ses motoru işletim sistemi/tarayıcı seslerine bağlıdır.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `d88d451` (FR-MED-02 merge).
+- `main` son doğrulanmış commit `d88d451`; FR-MED-03 dilimi `feat/fr-med-03-tts` dalında.
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
 - `pnpm test` toplam **220** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
@@ -287,7 +299,7 @@
 | PR #74 CI (FR-MED-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #76 CI (güvenlik) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 233 Vitest testi (mobil 51, shared 16, ai 31, web 132, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 241 Vitest testi (mobil 51, shared 16, ai 31, web 140, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -316,6 +328,9 @@
 | Reader güvenlik testleri | `PASSED` | Parser ilerleme, `//`/`\` link reddi, özel IP aralıkları, geçersiz entity |
 | FR-MED-02 birim testleri | `PASSED` | Alıntı doğrulama, offset toleransı, başlık türetme (8 test) |
 | FR-MED-02 tarayıcı e2e | `PASSED` | Yeni + mevcut fikir hedefi, fikir detayı, `?highlight=` atlaması |
+| FR-MED-03 birim testleri | `PASSED` | Metin temizleme, parça bölme, ses seçimi, ilerleme (9 test) |
+| FR-MED-03 tarayıcı e2e | `PASSED` | Oynat/duraklat/devam/durdur, mini çalar, 4/141'den devam |
+| FR-MED-03 işitsel çıktı | `NOT_RUN` | Ses kaydı alınmadı; OS/tarayıcı seslerine bağlı |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -333,7 +348,7 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. FR-MED-03 (TTS) veya FR-MED-04 (YouTube/Spotify/podcast gömülü oynatıcı) dilimini seç ve uygula.
+1. FR-MED-04 gömülü medya oynatıcı: YouTube/Spotify/podcast bağlantısını uygulama içinde açma.
 2. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
 3. M05 (Gemini Connected Apps): SM-A276B Android 17 cihaz hazır, Gemini erişimi sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 4. `@mindloom/db` test yer tutucusu ve hatırlatıcı dilimi.
@@ -346,6 +361,7 @@
 - Share Sheet yalnızca development build’de çalışır; Expo Go’da köprü yüklenmez.
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
+- FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.
