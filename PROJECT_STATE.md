@@ -42,6 +42,7 @@
   - `handoff/fr-med-02-v1` → `cfd7666` (metin alıntıları)
   - `handoff/fr-med-03-v1` → `d0b8ac1` (sesli okuma)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
@@ -369,10 +370,12 @@
 
 ## 5. Sıradaki atomik adımlar
 
+> Sıra ve sapma kontrolü: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md).
+
 1. FR-AI-01 dilim 2: OpenRouter canlı çağrı + BYOK anahtar saklama; mobil yakalamalar için periyodik worker tetikleyicisi (Supabase Cron/Edge veya benzeri).
 2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
-3. FR-MED-04 gömülü medya oynatıcı: YouTube/Spotify/podcast bağlantısını uygulama içinde açma.
-4. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
+3. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
+4. FR-MED-04 gömülü medya oynatıcı: YouTube/Spotify/podcast bağlantısını uygulama içinde açma (blokaj anında sıçrama dilimi).
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -432,7 +435,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - Devir etiketleri: `handoff/fr-med-02-v1` (`cfd7666`), `handoff/fr-med-03-v1` (`d0b8ac1`), `handoff/fr-med-03-closeout` (`6ebe6df`).
 - `main` CI: `PASSED`; toplam 254 test, pgTAP 111 assertion (yerel + CI).
 - Bu oturumda FR-AI-01 dilim 1 (pgmq otomatik zenginleştirme kuyruğu + stub worker) tamamlandı ve PR #83 ile `main`'e merge edildi; feature branch silindi.
-- Açık PR ve açık Issue yok.
+- Yol haritası repoya işlendi: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim FR-AI-01 dilim 2.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.

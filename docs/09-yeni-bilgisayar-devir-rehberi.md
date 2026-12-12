@@ -40,7 +40,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**FR-MED-04 gömülü medya oynatıcı (YouTube/Spotify/podcast)**; **FR-VER-07 semantik bağlantılar (embedding kararı)**; **M05 — Gemini Connected Apps** (SM-A276B Android 17 cihaz hazır, Gemini erişimi bekleniyor).
+**FR-AI-01 dilim 2 (OpenRouter canlı çağrı + BYOK + periyodik worker tetikleyicisi)**; **FR-CAP-02/03 STT + OCR**; **FR-VER-07 semantik bağlantılar (embedding kararı)**. Tüm sıra: `docs/10-birlesik-yol-haritasi.md`.
 
 ---
 
@@ -360,7 +360,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 241 birim testi (mobil 51, shared 16, ai 31, web 140, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 254 birim testi (mobil 51, shared 16, ai 31, web 153, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -368,7 +368,7 @@ Kalan iş:
 
 1. Fiziksel cihaz kabul testi **tamamlandı** (2026-12-10, SM-G991B / Android 15).
 2. Web auth + DB e2e **tamamlandı**; sihirli bağlantı ve canlı liste doğrulandı.
-3. Reader View (FR-MED-01), metin alıntıları (FR-MED-02) ve sesli okuma (FR-MED-03) tamamlandı: TTS yerel ses motoruyla cümle cümle okur, mini çalar uygulama içi gezinmede sürer. Sıradaki ürün dilimi FR-MED-04 gömülü oynatıcı.
+3. Reader View (FR-MED-01), metin alıntıları (FR-MED-02), sesli okuma (FR-MED-03) ve FR-AI-01 dilim 1 (otomatik zenginleştirme kuyruğu) tamamlandı. Sıradaki ürün dilimi FR-AI-01 dilim 2 (gerçek sağlayıcı + BYOK + periyodik tetikleyici) — sıra `docs/10-birlesik-yol-haritasi.md`.
 
 ### P1 web fikir atölyesi
 
@@ -428,7 +428,7 @@ Kalan iş:
 - 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
-- 🧪 Toplam 241 Vitest testi var (mobil 51, shared 16, ai 31, web 140, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧪 Toplam 254 Vitest testi var (mobil 51, shared 16, ai 31, web 153, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
 - 🎙️ Mobil ses kaydı, kamera/galeri, medya yükleme ve Share Sheet (dev build) çalışıyor.
 - 🖼️ Web medya odası `/media`: imzalı URL ile ses oynatma, görsel önizleme ve indirme; tarayıcı e2e geçti.
 - ⏱️ FR-MED-05: oynatıcıda “Bu saniyeye fikir bağla” ile zaman damgalı çapa; fikir detayında “Medya çapaları” ve doğru saniyeye atlayan oynatıcı bağlantısı.
@@ -514,7 +514,9 @@ pnpm verify:sql
 
 ### Açık işler
 
-1. FR-MED-04 gömülü medya oynatıcı: YouTube/Spotify/podcast bağlantısını uygulama içinde açma.
-2. FR-VER-07 semantik bağlantılar (embedding sağlayıcısı kararı + `node_links`).
-3. M05 Gemini (SM-A276B Android 17 hazır; Gemini/Connected Apps erişimi bekleniyor).
-4. M06 Siri (Apple Developer/iPhone bekliyor).
+1. FR-AI-01 dilim 2: OpenRouter canlı çağrı + BYOK + mobil yakalamalar için periyodik worker tetikleyicisi.
+2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
+3. FR-VER-07 semantik bağlantılar (embedding sağlayıcısı kararı + `node_links`).
+4. FR-MED-04 gömülü oynatıcı: YouTube/Spotify/podcast (blokaj anında sıçrama dilimi).
+5. M05 Gemini (SM-A276B Android 17 hazır; Gemini/Connected Apps erişimi bekleniyor).
+6. M06 Siri (Apple Developer/iPhone bekliyor).
