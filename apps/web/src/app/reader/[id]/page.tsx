@@ -2,10 +2,11 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { getMessages, isLocale } from '@mindloom/shared';
-import { ArticleReader } from '../../../components/article-reader';
+import { ArticleReader, type HighlightTarget } from '../../../components/article-reader';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { SignOutButton } from '../../../components/sign-out-button';
 import { isUuid } from '../../../lib/ideas';
+import type { ArticleHighlight } from '../../../lib/highlight';
 import { countWords } from '../../../lib/reader';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
@@ -20,6 +21,20 @@ interface ArticleDetail {
   consumption_status: string;
   created_at: string;
   mind_nodes: { title: string } | { title: string }[] | null;
+}
+
+interface HighlightRow {
+  id: string;
+  quoted_text: string | null;
+  user_annotation: string | null;
+  linked_idea_node_id: string | null;
+  created_at: string;
+  mind_nodes: { title: string } | { title: string }[] | null;
+}
+
+interface IdeaOption {
+  id: string;
+  title: string;
 }
 
 function relationTitle(relation: ArticleDetail['mind_nodes']): string {
@@ -41,10 +56,16 @@ function sourceHost(sourceUrl: string | null): string {
 
 export default async function ReaderDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ highlight?: string | string[] }>;
 }) {
   const { id } = await params;
+  const { highlight: highlightParam } = await searchParams;
+  const focusHighlightId =
+    typeof highlightParam === 'string' ? highlightParam : highlightParam?.[0] ?? null;
+
   if (!isUuid(id)) {
     notFound();
   }
@@ -81,6 +102,37 @@ export default async function ReaderDetailPage({
   const markdown = article.reader_clean_markdown ?? '';
   const host = sourceHost(article.source_url);
   const words = countWords(markdown);
+
+  const [{ data: highlightData }, { data: ideaData }] = await Promise.all([
+    supabase
+      .from('media_highlights')
+      .select(
+        'id, quoted_text, user_annotation, linked_idea_node_id, created_at, mind_nodes!media_highlights_linked_idea_node_id_fkey(title)',
+      )
+      .eq('media_node_id', id)
+      .eq('highlight_kind', 'text_quote')
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('mind_nodes')
+      .select('id, title')
+      .eq('created_by', user.id)
+      .order('created_at', { ascending: false })
+      .limit(20),
+  ]);
+
+  const highlightRows = (highlightData ?? []) as HighlightRow[];
+  const highlights: ArticleHighlight[] = highlightRows.map((row) => ({
+    id: row.id,
+    quotedText: row.quoted_text ?? '',
+    annotation: row.user_annotation ?? '',
+    ideaId: row.linked_idea_node_id,
+    ideaTitle: relationTitle(row.mind_nodes),
+    createdAt: row.created_at,
+  }));
+  const targets: HighlightTarget[] = ((ideaData ?? []) as IdeaOption[]).map((idea) => ({
+    id: idea.id,
+    title: idea.title,
+  }));
 
   return (
     <main className="app-shell reader-shell">
@@ -137,6 +189,9 @@ export default async function ReaderDetailPage({
             markdown={markdown}
             initialProgress={article.progress_percent}
             messages={messages}
+            targets={targets}
+            highlights={highlights}
+            focusHighlightId={focusHighlightId}
           />
         ) : (
           <p className="status status-error">{messages.readerUnavailable}</p>
