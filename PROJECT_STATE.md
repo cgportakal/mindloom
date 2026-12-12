@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **P1 medya odası tamam; sonraki dilim FR-MED derinleştirme / FR-VER-07**
-- Aktif branch: `main`
+- Aktif milestone: **FR-MED-05 zaman damgalı fikir çapaları tamam; sonraki dilim FR-MED Reader View / FR-VER-07**
+- Aktif branch: `feat/fr-med-timestamp-anchors`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **Medya odası (web) + Expo Go giriş düzeltmesi + yeni cihaz kurulumu** — PR #68, #69
-- Son doğrulanmış kod commit’i: `1a4db43`
+- Aktif PR: Açılacak
+- Son tamamlanan: **FR-MED-05 — ses kaydında bir saniyeye fikir bağlama**
+- Son doğrulanmış kod commit’i: `086e8c3`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -218,11 +218,22 @@
 - Cihazda metin yakalama yerel kuyruğa yazıldı ve eşitlendi; 68 sn ses kaydı (`audio/mp4`, 1.1 MB) Storage + `attachments` ile yüklendi ve web medya odasında oynatıldı.
 - Expo Go 58.0.6 artık `executionEnvironment=bare` bildirdiği için `mobile-login` yönlendirmesi `expoGoConfig.debuggerHost` üzerinden üretiliyor.
 
+### P1 — FR-MED-05 zaman damgalı fikir çapaları
+
+- Yeni `attachment_highlights` tablosu: ses/görsel eki + saniye + fikir düğümü arasında çift yönlü bağ; FK indeksleri ve Vault-güvenli RLS.
+- RLS yardımcıları: `private.can_read_attachment_in_workspace`, `can_write_attachment_in_workspace`, `can_read/write_attachment_highlight_in_workspace`; `search_path=''`, `(select auth.uid())` ve execute kısıtları.
+- `/media` oynatıcısında **“Bu saniyeye fikir bağla”**: o anki saniye yakalanır, not yazılır, hedef olarak yeni fikir veya mevcut fikir seçilir.
+- Yeni fikir `capture_source='media_timestamp'` ile oluşturulur; başlık notun ilk satırından türetilir.
+- Bağlanan fikir detayında **Medya çapaları** bölümü; “Oynatıcıda aç” bağlantısı `/media?attachment=…&t=…` ile doğru saniyeye atlar.
+- `lib/media-anchor.ts`: girdi doğrulama, başlık türetme (10 test).
+- pgTAP: public çapa görünür, Vault çapası viewer’a görünmez (96 assertion).
+- Tarayıcı e2e: 4 sn WAV üzerinde 0:02 (yeni fikir) ve 0:03 (mevcut fikir) çapaları oluşturuldu; DB satırları, fikir detayı ve oynatıcı atlaması doğrulandı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P1/P3 dilimleri merge edildi; son kod commit’i `1a4db43`.
-- Ses kaydı, kamera/galeri, medya yükleme, Share Sheet ve web medya odası yayında.
-- `pnpm test` toplam **192** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- `main` son doğrulanmış commit `1a4db43`; FR-MED-05 dilimi `feat/fr-med-timestamp-anchors` dalında.
+- Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası ve zaman damgalı fikir çapaları yayında.
+- `pnpm test` toplam **202** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
 - Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
 - Share Sheet dev build’de uçtan uca doğrulandı: metin, tek görsel, 3 görsel ve 5 görselin 4’e sınırlandırılması.
@@ -235,7 +246,7 @@
 |---|---|---|
 | `main` CI (medya odası + auth fix merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 192 Vitest testi (mobil 51, shared 16, ai 31, web 91, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 202 Vitest testi (mobil 51, shared 16, ai 31, web 101, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -256,6 +267,9 @@
 | Expo Go 58.0.6 giriş | `PASSED` | SM-A276B: `exp://` yönlendirmesi ve sihirli bağlantı girişi |
 | Yeni cihaz yakalama | `PASSED` | SM-A276B: metin → yerel kuyruk → eşitleme; DB'de `quick_thought` kaydı |
 | Cihaz ses kaydı → medya odası | `PASSED` | SM-A276B: 68 sn m4a yüklendi; `/media` sayfasında 1:07 oynatıldı |
+| FR-MED-05 birim testleri | `PASSED` | Girdi doğrulama, başlık türetme, sınırlar (10 test) |
+| FR-MED-05 pgTAP | `PASSED` | 96 assertion; public çapa görünür, Vault çapası viewer’a kapalı |
+| FR-MED-05 tarayıcı e2e | `PASSED` | WAV 0:02 yeni fikir + 0:03 mevcut fikir; fikir detayı ve `?t=` atlaması |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -263,8 +277,8 @@
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
-| `pnpm verify:sql` | `PASSED` | 20 tablo, 69 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 94 assertion (3 dosya) + 1/1 schema smoke |
+| `pnpm verify:sql` | `PASSED` | 21 tablo, 73 policy, 33 constraint |
+| Supabase yerel pgTAP | `PASSED` | 96 assertion (3 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -273,9 +287,9 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. FR-MED derinleştirme: Reader View (temiz okuma), zaman damgasından fikir bağlama, gömülü medya.
+1. FR-MED-01 Reader View: makale linkinden temiz metin çıkarma + okuma yüzdesi.
 2. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
-3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
+3. M05 (Gemini Connected Apps): SM-A276B Android 17 cihaz hazır, Gemini erişimi sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 4. `@mindloom/db` test yer tutucusu ve hatırlatıcı dilimi.
 
 ## 6. Blokajlar ve dış bağımlılıklar
