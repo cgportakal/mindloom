@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Reader View güvenlik sertleştirmesi tamam; sonraki dilim FR-MED-02 / FR-VER-07**
-- Aktif branch: `main`
+- Aktif milestone: **FR-MED-02 metin alıntıları tamam; sonraki dilim FR-MED-03/04**
+- Aktif branch: `feat/fr-med-02-text-highlights`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **Reader View güvenlik sertleştirmesi (SSRF, parser, XSS)** — PR #76
-- Son doğrulanmış kod commit’i: `82003e7`
+- Aktif PR: Açılacak
+- Son tamamlanan: **FR-MED-02 — Reader View metin alıntısı + fikre bağlama**
+- Son doğrulanmış kod commit’i: `59bcdcb`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -255,9 +255,21 @@
 - **Kimlik bilgili URL'ler** (`user:pass@`) reddedilir; yanıt gövdeleri erken dönüşlerde iptal edilir.
 - **Workspace seçimi:** makale ekleme, kullanıcının yazma yetkili ilk workspace üyeliğini kullanır (salt sahip varsayımı kaldırıldı).
 
+### P1 — FR-MED-02 metin alıntıları
+
+- Reader View'de metin seçimi yakalanır; seçim kartında alıntı, yorum ve hedef fikir seçimi gösterilir.
+- Yeni fikir: kısa başlık (yorumun ilk satırı veya alıntı), içerik `> alıntı` + yorum; `capture_source='web_studio'`.
+- Mevcut fikir: yalnızca `media_highlights` satırı eklenir, yeni düğüm oluşmaz.
+- `media_highlights`: `highlight_kind='text_quote'`, `quoted_text`, `user_annotation`, `char_range_start/end`; mevcut RLS kullanılır (ek migration yok).
+- Fikir detayında **Metin alıntıları** bölümü; "Metne git" bağlantısı `/reader/{id}?highlight={id}` ile alıntıyı kaydırır ve seçer.
+- Makale altında alıntı listesi; alıntıya tıklayınca metne atlama.
+- Yerel testte makale kuyruğundaki dil seçici/copyright blokları da temizlendi.
+- `lib/highlight.ts`: doğrulama, başlık türetme, offset toleransı (8 test).
+- Tarayıcı e2e: "What is Free Software?" alıntısı yeni fikre, ikinci alıntı mevcut fikre bağlandı; fikir detayı, `?highlight=` atlaması ve düğüm sayısının artmaması doğrulandı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `82003e7` (güvenlik sertleştirmesi merge).
+- `main` son doğrulanmış commit `82003e7`; FR-MED-02 dilimi `feat/fr-med-02-text-highlights` dalında.
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
 - `pnpm test` toplam **220** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
@@ -274,7 +286,7 @@
 | PR #74 CI (FR-MED-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #76 CI (güvenlik) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 224 Vitest testi (mobil 51, shared 16, ai 31, web 123, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 233 Vitest testi (mobil 51, shared 16, ai 31, web 132, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -301,6 +313,8 @@
 | FR-MED-01 birim testleri | `PASSED` | URL/IP doğrulama, HTML→markdown, blok/inline ayrıştırma (24 test) |
 | FR-MED-01 tarayıcı e2e | `PASSED` | gnu.org 4454 kelime; %50 kayıt, yenilemede konum, Okundu, 127.0.0.1 reddi |
 | Reader güvenlik testleri | `PASSED` | Parser ilerleme, `//`/`\` link reddi, özel IP aralıkları, geçersiz entity |
+| FR-MED-02 birim testleri | `PASSED` | Alıntı doğrulama, offset toleransı, başlık türetme (8 test) |
+| FR-MED-02 tarayıcı e2e | `PASSED` | Yeni + mevcut fikir hedefi, fikir detayı, `?highlight=` atlaması |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -318,7 +332,7 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. FR-MED-02 metin vurguları: Reader View içinde altı çizme, yorum ve fikir düğümüne bağlama.
+1. FR-MED-03 (TTS) veya FR-MED-04 (YouTube/Spotify/podcast gömülü oynatıcı) dilimini seç ve uygula.
 2. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
 3. M05 (Gemini Connected Apps): SM-A276B Android 17 cihaz hazır, Gemini erişimi sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 4. `@mindloom/db` test yer tutucusu ve hatırlatıcı dilimi.
