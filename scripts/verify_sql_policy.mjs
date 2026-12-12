@@ -193,6 +193,10 @@ const vaultChildPolicyRequirements = {
     read: 'can_read_media_highlight_in_workspace',
     write: 'can_write_media_highlight_in_workspace',
   },
+  attachment_highlights: {
+    read: 'can_read_attachment_highlight_in_workspace',
+    write: 'can_write_attachment_highlight_in_workspace',
+  },
   project_tasks: {
     read: 'can_read_mind_node_in_workspace',
     write: 'can_write_mind_node_in_workspace',
@@ -436,11 +440,11 @@ if (!fs.existsSync(roleMatrixTestPath)) {
   const roleMatrixTest = fs.readFileSync(roleMatrixTestPath, 'utf8');
   const roleMatrixTestCount = (roleMatrixTest.match(/^SELECT (?:ok|results_eq)\(/gm) ?? []).length;
 
-  if (!/SELECT\s+plan\(53\)/i.test(roleMatrixTest)) {
-    fail('tests', 'M02 role matrix must declare SELECT plan(53).');
+  if (!/SELECT\s+plan\(55\)/i.test(roleMatrixTest)) {
+    fail('tests', 'M02 role matrix must declare SELECT plan(55).');
   }
-  if (roleMatrixTestCount !== 53) {
-    fail('tests', `M02 role matrix must contain 53 pgTAP assertions; found ${roleMatrixTestCount}.`);
+  if (roleMatrixTestCount !== 55) {
+    fail('tests', `M02 role matrix must contain 55 pgTAP assertions; found ${roleMatrixTestCount}.`);
   }
   if (!/SELECT\s+\*\s+FROM\s+finish\(\)/i.test(roleMatrixTest)) {
     fail('tests', 'M02 role matrix must call pgTAP finish().');
@@ -453,6 +457,7 @@ if (!fs.existsSync(roleMatrixTestPath)) {
     'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
     'storage.objects',
     'external_identity_link_challenges',
+    'attachment_highlights',
     'has_table_privilege(\'authenticated\', \'public.node_versions\', \'UPDATE\')',
     'has_column_privilege(\'authenticated\', \'public.workspaces\', \'plan_tier\', \'UPDATE\')',
   ];

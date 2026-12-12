@@ -862,6 +862,100 @@ textarea {
   color: var(--muted);
 }
 
+.media-anchor-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.media-anchor-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.media-anchor-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #cfc4ff;
+}
+
+.media-anchor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(124, 92, 255, 0.06);
+}
+
+.media-anchor-form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.media-anchor-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.media-anchor-success {
+  margin: 0;
+}
+
+.media-anchor-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.media-anchor-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(124, 92, 255, 0.08);
+  font-size: 0.8rem;
+}
+
+.media-anchor-jump {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  color: #cfc4ff;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.media-anchor-note {
+  color: var(--text);
+  flex: 1;
+  min-width: 120px;
+}
+
+.media-anchor-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.media-anchor-section .media-anchor-chip {
+  background: rgba(124, 92, 255, 0.06);
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {
