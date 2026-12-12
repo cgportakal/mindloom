@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { getMessages, isLocale } from '@mindloom/shared';
+import { TtsProvider } from '../components/tts-provider';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -12,11 +13,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const cookieStore = await cookies();
   const rawLocale = cookieStore.get('mindloom_locale')?.value;
   const locale = isLocale(rawLocale) ? rawLocale : 'tr';
-  const _messages = getMessages(locale);
+  const messages = getMessages(locale);
 
   return (
     <html lang={locale}>
-      <body>{children}</body>
+      <body>
+        <TtsProvider messages={messages}>{children}</TtsProvider>
+      </body>
     </html>
   );
 }

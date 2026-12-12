@@ -9,8 +9,16 @@ import {
   type ArticleHighlight,
   type HighlightActionState,
 } from '../lib/highlight';
+import {
+  plainTextFromMarkdown,
+  progressPercentForChunk,
+  resumeChunkIndex,
+  splitIntoChunks,
+  ttsLanguageFor,
+} from '../lib/tts';
 import { saveArticleProgress } from '../app/reader/actions';
 import { createTextHighlight } from '../app/reader/highlight-actions';
+import { useTts } from './tts-provider';
 
 const SAVE_DEBOUNCE_MS = 1200;
 const initialHighlightState: HighlightActionState = { status: 'idle' };
@@ -124,6 +132,16 @@ function locateQuote(root: HTMLElement, quotedText: string) {
   return range;
 }
 
+function scrollToText(root: HTMLElement, quotedText: string) {
+  const range = locateQuote(root, quotedText);
+  if (!range) {
+    return;
+  }
+
+  const rect = range.getBoundingClientRect();
+  window.scrollTo({ top: window.scrollY + rect.top - 140, behavior: 'smooth' });
+}
+
 function scrollToQuote(root: HTMLElement, quotedText: string) {
   const range = locateQuote(root, quotedText);
   if (!range) {
@@ -142,6 +160,8 @@ function scrollToQuote(root: HTMLElement, quotedText: string) {
 
 export function ArticleReader({
   nodeId,
+  title,
+  locale,
   markdown,
   initialProgress,
   messages,
@@ -150,6 +170,8 @@ export function ArticleReader({
   focusHighlightId,
 }: {
   nodeId: string;
+  title: string;
+  locale: 'tr' | 'en';
   markdown: string;
   initialProgress: number;
   messages: Messages;
@@ -173,8 +195,36 @@ export function ArticleReader({
   const completedRef = useRef(initialProgress >= 98);
   const noteId = useId();
   const targetSelectId = useId();
+  const rateSelectId = useId();
+  const voiceSelectId = useId();
+  const tts = useTts();
+  const listening = tts.status !== 'idle' && tts.nodeId === nodeId;
+  const listeningRef = useRef(false);
+  const ttsVoices = tts.voices.filter((voice) =>
+    voice.lang.toLowerCase().startsWith(ttsLanguageFor(locale).slice(0, 2)),
+  );
 
   const blocks = useMemo(() => parseArticleMarkdown(markdown), [markdown]);
+  const chunks = useMemo(() => splitIntoChunks(plainTextFromMarkdown(markdown)), [markdown]);
+
+  useEffect(() => {
+    listeningRef.current = listening;
+  }, [listening]);
+
+  useEffect(() => {
+    if (!listening) {
+      return;
+    }
+
+    const element = containerRef.current;
+    const chunk = tts.chunks[tts.index];
+    if (!element || !chunk) {
+      return;
+    }
+
+    const frame = requestAnimationFrame(() => scrollToText(element, chunk.slice(0, 80)));
+    return () => cancelAnimationFrame(frame);
+  }, [listening, tts.chunks, tts.index]);
 
   const persist = (value: number) => {
     startTransition(async () => {
@@ -232,7 +282,7 @@ export function ArticleReader({
 
   useEffect(() => {
     const handleScroll = () => {
-      if (completedRef.current) {
+      if (completedRef.current || listeningRef.current) {
         return;
       }
 
@@ -282,6 +332,34 @@ export function ArticleReader({
     progressRef.current = 100;
     setProgress(100);
     persist(100);
+  };
+
+  const startListening = () => {
+    const rawIndex = Number(window.localStorage.getItem(`mindloom_tts_index_${nodeId}`));
+    const startIndex = resumeChunkIndex(Number.isFinite(rawIndex) ? rawIndex : null, chunks.length);
+
+    tts.start({
+      nodeId,
+      title,
+      chunks,
+      lang: ttsLanguageFor(locale),
+      startIndex,
+      rate: tts.rate,
+      voiceURI: tts.voiceURI,
+      onChunk: (next) => {
+        window.localStorage.setItem(`mindloom_tts_index_${nodeId}`, String(next));
+        if (next % 5 === 0) {
+          void saveArticleProgress(nodeId, progressPercentForChunk(next, chunks.length));
+        }
+      },
+      onFinish: () => {
+        window.localStorage.setItem(`mindloom_tts_index_${nodeId}`, '0');
+        completedRef.current = true;
+        progressRef.current = 100;
+        setProgress(100);
+        void saveArticleProgress(nodeId, 100);
+      },
+    });
   };
 
   const captureSelection = () => {
@@ -340,6 +418,87 @@ export function ArticleReader({
           {progress >= 100 ? messages.readerCompleted : messages.readerMarkCompleted}
         </button>
       </div>
+
+      <div className="tts-controls">
+        {listening ? (
+          <>
+            <span className="status">
+              {tts.status === 'speaking' ? messages.readerListening : messages.readerPaused}
+            </span>
+            {tts.status === 'speaking' ? (
+              <button type="button" className="button-secondary" onClick={tts.pause}>
+                {messages.readerPause}
+              </button>
+            ) : (
+              <button type="button" className="button-secondary" onClick={tts.resume}>
+                {messages.readerResume}
+              </button>
+            )}
+            <button type="button" className="button-secondary" onClick={tts.stop}>
+              {messages.readerStop}
+            </button>
+
+            <label className="status" htmlFor={rateSelectId}>
+              {messages.readerSpeed}
+            </label>
+            <select
+              id={rateSelectId}
+              className="input tts-select"
+              value={tts.rate}
+              onChange={(event) => tts.setRate(Number(event.target.value))}
+            >
+              {[0.8, 1, 1.2, 1.5].map((value) => (
+                <option key={value} value={value}>
+                  {value}×
+                </option>
+              ))}
+            </select>
+
+            <label className="status" htmlFor={voiceSelectId}>
+              {messages.readerVoice}
+            </label>
+            <select
+              id={voiceSelectId}
+              className="input tts-select"
+              value={tts.voiceURI ?? ''}
+              onChange={(event) => tts.setVoiceURI(event.target.value || null)}
+            >
+              <option value="">{messages.readerAutoVoice}</option>
+              {ttsVoices.map((voice) => (
+                <option key={voice.voiceURI} value={voice.voiceURI}>
+                  {voice.name}
+                </option>
+              ))}
+            </select>
+
+            <span className="status">
+              {Math.min(tts.index + 1, tts.chunks.length)}/{tts.chunks.length}
+            </span>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="button-secondary"
+              onClick={startListening}
+              disabled={!tts.supported || chunks.length === 0}
+            >
+              {messages.readerListen}
+            </button>
+            {tts.supported ? (
+              <span className="status">
+                {chunks.length} {messages.readerTtsChunksSuffix}
+              </span>
+            ) : (
+              <span className="status status-error">{messages.readerTtsUnsupported}</span>
+            )}
+          </>
+        )}
+      </div>
+
+      {listening && tts.chunks[tts.index] ? (
+        <p className="tts-now-playing">{tts.chunks[tts.index]}</p>
+      ) : null}
 
       {selection ? (
         <form className="article-highlight-bar" action={highlightAction}>
