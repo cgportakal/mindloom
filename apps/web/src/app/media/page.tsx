@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { LanguageToggle } from '../../components/language-toggle';
+import { MediaAnchorPlayer, type AnchorTarget, type MediaAnchorItem } from '../../components/media-anchor-player';
 import { SignOutButton } from '../../components/sign-out-button';
 import {
   formatDurationSeconds,
@@ -33,6 +35,15 @@ interface MediaEntry extends AttachmentRow {
   url: string | null;
 }
 
+interface AnchorRow {
+  id: string;
+  attachment_id: string;
+  timestamp_seconds: number;
+  note_md: string;
+  linked_idea_node_id: string | null;
+  mind_nodes: { title: string } | { title: string }[] | null;
+}
+
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
 
 function nodeTitle(row: AttachmentRow): string {
@@ -41,7 +52,33 @@ function nodeTitle(row: AttachmentRow): string {
   return node?.title?.trim() ?? '';
 }
 
-export default async function MediaRoomPage() {
+function relationTitle(
+  relation: { title: string } | { title: string }[] | null,
+): string {
+  const node = Array.isArray(relation) ? relation[0] : relation;
+  return node?.title?.trim() ?? '';
+}
+
+function parseInitialSeek(raw: string | string[] | undefined): number | null {
+  const value = Array.isArray(raw) ? raw[0] : raw;
+  if (!value) {
+    return null;
+  }
+
+  const seconds = Number(value);
+  if (!Number.isInteger(seconds) || seconds < 0 || seconds > 86_400) {
+    return null;
+  }
+
+  return seconds;
+}
+
+export default async function MediaRoomPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ attachment?: string | string[]; t?: string | string[] }>;
+}) {
+  const { attachment: attachmentParam, t: timeParam } = await searchParams;
   const cookieStore = await cookies();
   const rawLocale = cookieStore.get('mindloom_locale')?.value;
   const locale = isLocale(rawLocale) ? rawLocale : 'tr';
@@ -84,6 +121,49 @@ export default async function MediaRoomPage() {
 
   const audioEntries = entries.filter((entry) => entry.kind === 'audio');
   const imageEntries = entries.filter((entry) => entry.kind === 'image');
+
+  const audioIds = audioEntries.map((entry) => entry.id);
+
+  const { data: anchorData } =
+    audioIds.length > 0
+      ? await supabase
+          .from('attachment_highlights')
+          .select(
+            'id, attachment_id, timestamp_seconds, note_md, linked_idea_node_id, mind_nodes!attachment_highlights_linked_idea_node_id_fkey(title)',
+          )
+          .in('attachment_id', audioIds)
+          .order('timestamp_seconds', { ascending: true })
+      : { data: [] };
+
+  const { data: targetData } = await supabase
+    .from('mind_nodes')
+    .select('id, title')
+    .eq('created_by', user.id)
+    .order('created_at', { ascending: false })
+    .limit(20);
+
+  const anchorRows = (anchorData ?? []) as AnchorRow[];
+  const targets: AnchorTarget[] = ((targetData ?? []) as MindNodeSummary[]).map((node) => ({
+    id: node.id,
+    title: node.title,
+  }));
+
+  const anchorsByAttachment = new Map<string, MediaAnchorItem[]>();
+  for (const row of anchorRows) {
+    const list = anchorsByAttachment.get(row.attachment_id) ?? [];
+    list.push({
+      id: row.id,
+      timestampSeconds: row.timestamp_seconds,
+      note: row.note_md,
+      ideaId: row.linked_idea_node_id,
+      ideaTitle: relationTitle(row.mind_nodes),
+    });
+    anchorsByAttachment.set(row.attachment_id, list);
+  }
+
+  const focusedAttachmentId =
+    typeof attachmentParam === 'string' ? attachmentParam : attachmentParam?.[0] ?? null;
+  const requestedSeek = parseInitialSeek(timeParam);
 
   return (
     <main className="app-shell wide">
@@ -134,7 +214,16 @@ export default async function MediaRoomPage() {
                     </div>
 
                     {entry.url ? (
-                      <audio className="media-audio" controls preload="none" src={entry.url} />
+                      <MediaAnchorPlayer
+                        attachmentId={entry.id}
+                        src={entry.url}
+                        messages={messages}
+                        targets={targets}
+                        anchors={anchorsByAttachment.get(entry.id) ?? []}
+                        initialSeekSeconds={
+                          focusedAttachmentId === entry.id ? requestedSeek : null
+                        }
+                      />
                     ) : (
                       <span className="status status-error">{messages.mediaUnavailable}</span>
                     )}

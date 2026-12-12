@@ -17,6 +17,7 @@ import {
   isUuid,
   stageLabel,
 } from '../../../lib/ideas';
+import { formatDurationSeconds } from '../../../lib/media';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -46,6 +47,29 @@ interface TimelineEntry {
   body_md: string;
   structured_payload: TimelinePayload | null;
   created_at: string;
+}
+
+interface IdeaAnchorAttachment {
+  bucket_id: string;
+  storage_path: string;
+  duration_seconds: number | null;
+  mind_nodes: { title: string } | { title: string }[] | null;
+}
+
+interface IdeaAnchorRow {
+  id: string;
+  attachment_id: string;
+  timestamp_seconds: number;
+  note_md: string;
+  attachments: IdeaAnchorAttachment | IdeaAnchorAttachment[] | null;
+}
+
+function firstRelation<T>(relation: T | T[] | null): T | null {
+  if (!relation) {
+    return null;
+  }
+
+  return Array.isArray(relation) ? relation[0] ?? null : relation;
 }
 
 export default async function IdeaDetailPage({
@@ -86,7 +110,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }] =
+  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -111,12 +135,20 @@ export default async function IdeaDetailPage({
         .select('id, name, display_title, hypothesis_note, status, forked_from_version_id')
         .eq('node_id', idea.id)
         .order('created_at', { ascending: true }),
+      supabase
+        .from('attachment_highlights')
+        .select(
+          'id, attachment_id, timestamp_seconds, note_md, attachments!attachment_highlights_attachment_id_fkey(bucket_id, storage_path, duration_seconds, mind_nodes!attachments_node_id_fkey(title))',
+        )
+        .eq('linked_idea_node_id', idea.id)
+        .order('timestamp_seconds', { ascending: true }),
     ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
   const recentIdeas = (recentData ?? []) as MindNodeSummary[];
   const versions = (versionsData ?? []) as VersionItem[];
   const branches = (branchesData ?? []) as BranchItem[];
+  const ideaAnchors = (anchorData ?? []) as IdeaAnchorRow[];
 
   let headVersionId: string | null = null;
 
@@ -188,6 +220,38 @@ export default async function IdeaDetailPage({
             isVault={idea.is_vault}
             messages={messages}
           />
+
+          {ideaAnchors.length > 0 ? (
+            <section className="media-anchor-section">
+              <div className="panel-heading">
+                <h2 className="panel-title">{messages.mediaAnchorsTitle}</h2>
+                <span className="status">{ideaAnchors.length}</span>
+              </div>
+              <ul className="media-anchor-list">
+                {ideaAnchors.map((anchor) => {
+                  const attachment = firstRelation(anchor.attachments);
+                  const mediaTitle =
+                    firstRelation(attachment?.mind_nodes ?? null)?.title?.trim() ??
+                    messages.untitledIdea;
+                  const stamp = formatDurationSeconds(anchor.timestamp_seconds) ?? '0:00';
+                  const playerHref = `/media?attachment=${anchor.attachment_id}&t=${anchor.timestamp_seconds}`;
+
+                  return (
+                    <li className="media-anchor-chip" key={anchor.id}>
+                      <Link className="media-anchor-jump" href={playerHref}>
+                        {stamp}
+                      </Link>
+                      <span className="media-anchor-note">{anchor.note_md}</span>
+                      <span className="status">{mediaTitle}</span>
+                      <Link className="media-download" href={playerHref}>
+                        {messages.mediaAnchorPlay}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
 
           <VersionPanel
             ideaId={idea.id}

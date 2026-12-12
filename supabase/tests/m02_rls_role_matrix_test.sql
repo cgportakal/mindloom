@@ -14,7 +14,7 @@
 
 BEGIN;
 
-SELECT plan(53);
+SELECT plan(55);
 
 -- Test kullanıcıları ve A'nın kişisel workspace'i.
 INSERT INTO auth.users (id, email, raw_user_meta_data)
@@ -241,6 +241,24 @@ INSERT INTO public.media_highlights (
     'text_quote', 'Vault quote'
   );
 
+INSERT INTO public.attachment_highlights (
+  workspace_id, attachment_id, linked_idea_node_id, created_by, timestamp_seconds, note_md
+) VALUES
+  (
+    (SELECT id FROM public.workspaces WHERE owner_id = '11111111-1111-4111-8111-111111111111' LIMIT 1),
+    (SELECT id FROM public.attachments WHERE storage_path = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/public.m4a'),
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    '11111111-1111-4111-8111-111111111111',
+    42, 'Public anchor'
+  ),
+  (
+    (SELECT id FROM public.workspaces WHERE owner_id = '11111111-1111-4111-8111-111111111111' LIMIT 1),
+    (SELECT id FROM public.attachments WHERE storage_path = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/vault.m4a'),
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    '11111111-1111-4111-8111-111111111111',
+    90, 'Vault anchor'
+  );
+
 INSERT INTO public.project_tasks (workspace_id, node_id, branch_id, title)
 VALUES
   (
@@ -420,6 +438,22 @@ SELECT results_eq(
   $$SELECT count(*)::int FROM public.media_highlights WHERE media_node_id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'$$,
   ARRAY[0],
   'viewer cannot read the vault media highlight'
+);
+
+SELECT results_eq(
+  $$SELECT count(*)::int FROM public.attachment_highlights WHERE attachment_id IN (
+      SELECT id FROM public.attachments WHERE node_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    )$$,
+  ARRAY[1],
+  'viewer can read the public attachment highlight'
+);
+
+SELECT results_eq(
+  $$SELECT count(*)::int FROM public.attachment_highlights WHERE attachment_id IN (
+      SELECT id FROM public.attachments WHERE node_id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    )$$,
+  ARRAY[0],
+  'viewer cannot read the vault attachment highlight'
 );
 
 SELECT results_eq(
