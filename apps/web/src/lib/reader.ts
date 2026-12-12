@@ -359,14 +359,23 @@ function stripBoilerplateBlocks(markdown: string): string {
         return false;
       }
 
-      if (/^(skip to|jump to|navigation|menu)\b/i.test(trimmed.replace(/[*_`>#]/g, '').trim())) {
-        return false;
-      }
-
       const plain = trimmed
         .replace(/[#>*`_[\]()]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+
+      if (/^(skip to|jump to|navigation|menu)\b/i.test(plain)) {
+        return false;
+      }
+
+      // Language pickers and link farms.
+      if ((trimmed.match(/\]\(/g) ?? []).length >= 5) {
+        return false;
+      }
+
+      if (/^(copyright\b|©|this page is licensed\b|all rights reserved\b)/i.test(plain)) {
+        return false;
+      }
 
       const isStructured =
         /^#{2,3}\s/.test(trimmed) || /^>/.test(trimmed) || /^[-*]\s/.test(trimmed) || /^```/.test(trimmed);
