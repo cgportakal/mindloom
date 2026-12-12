@@ -42,7 +42,7 @@
   - `handoff/fr-med-02-v1` → `cfd7666` (metin alıntıları)
   - `handoff/fr-med-03-v1` → `d0b8ac1` (sesli okuma)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
-- Son güncelleme: `2026-12-12`
+- Son güncelleme: `2026-12-13`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -403,13 +403,14 @@
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
-## 9. Makine devri ve kapama notu (2026-12-12)
+## 9. Makine devri ve kapama notu (2026-12-13)
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `00a788e` (FR-MED-03); son kod commit’i `00a788e`.
-- Devir etiketleri: `handoff/reader-security-v1` (`eca8377`), `handoff/fr-med-02-v1` (`cfd7666`), `handoff/fr-med-03-v1` (`d0b8ac1`).
+- `main` son doğrulanmış commit: `07a9d3e` (FR-MED-03 kapanışı); son kod commit’i `00a788e`.
+- Devir etiketleri: `handoff/fr-med-02-v1` (`cfd7666`), `handoff/fr-med-03-v1` (`d0b8ac1`), `handoff/fr-med-03-closeout` (`6ebe6df`).
 - `main` CI: `PASSED`; toplam 241 test, pgTAP 96 assertion.
+- Bu oturumda FR-MED-01 (Reader View), FR-MED-02 (metin alıntıları) ve FR-MED-03 (sesli okuma) tamamlandı; ek kod değişikliği yok, servisler kapalı.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
