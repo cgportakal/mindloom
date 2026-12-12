@@ -10,7 +10,7 @@
 - Aktif milestone: **FR-AI-01 dilim 1 tamam (pgmq kuyruğu + stub worker); sırada gerçek sağlayıcı/BYOK, STT/OCR, FR-MED-04**
 - Aktif branch: `feat/fr-ai-01-auto-enrichment`
 - Aktif issue: Yok
-- Aktif PR: Yok (branch push edilecek)
+- Aktif PR: #83 (FR-AI-01 dilim 1)
 - Son tamamlanan: **FR-AI-01 dilim 1 — yakalama sonrası otomatik zenginleştirme kuyruğu (pgmq + worker)**
 - Son doğrulanmış kod commit’i: `00a788e`
 - `main` CI: `PASSED`
