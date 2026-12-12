@@ -170,6 +170,26 @@ describe('extractArticle', () => {
     expect(article.markdown).not.toContain('paylaş');
     expect(article.markdown).not.toContain('Skip to');
   });
+
+  it('drops language pickers and copyright footers', () => {
+    const html = `<html><body><main>
+      <p>${'Makale gövdesi burada devam ediyor. '.repeat(12)}</p>
+      <p><a href="https://a.example">Türkçe</a> <a href="https://b.example">English</a> <a href="https://c.example">Deutsch</a> <a href="https://d.example">Français</a> <a href="https://e.example">Español</a> <a href="https://f.example">Italiano</a></p>
+      <p>Copyright © 2026 Example Foundation, Inc.</p>
+      <p>This page is licensed under a Creative Commons license.</p>
+    </main></body></html>`;
+
+    const article = extractArticle(html, 'https://example.com/post');
+    expect(article).not.toBeNull();
+    if (!article) {
+      return;
+    }
+
+    expect(article.markdown).toContain('Makale gövdesi');
+    expect(article.markdown).not.toContain('Türkçe');
+    expect(article.markdown).not.toContain('Copyright');
+    expect(article.markdown).not.toContain('licensed');
+  });
 });
 
 describe('countWords', () => {

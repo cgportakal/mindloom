@@ -64,6 +64,18 @@ interface IdeaAnchorRow {
   attachments: IdeaAnchorAttachment | IdeaAnchorAttachment[] | null;
 }
 
+interface IdeaQuoteMedia {
+  mind_nodes: { title: string } | { title: string }[] | null;
+}
+
+interface IdeaQuoteRow {
+  id: string;
+  media_node_id: string;
+  quoted_text: string | null;
+  user_annotation: string | null;
+  media_items: IdeaQuoteMedia | IdeaQuoteMedia[] | null;
+}
+
 function firstRelation<T>(relation: T | T[] | null): T | null {
   if (!relation) {
     return null;
@@ -110,7 +122,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }] =
+  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -142,6 +154,14 @@ export default async function IdeaDetailPage({
         )
         .eq('linked_idea_node_id', idea.id)
         .order('timestamp_seconds', { ascending: true }),
+      supabase
+        .from('media_highlights')
+        .select(
+          'id, media_node_id, quoted_text, user_annotation, media_items!media_highlights_media_node_id_fkey(mind_nodes!media_items_node_id_fkey(title))',
+        )
+        .eq('linked_idea_node_id', idea.id)
+        .eq('highlight_kind', 'text_quote')
+        .order('created_at', { ascending: true }),
     ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
@@ -149,6 +169,7 @@ export default async function IdeaDetailPage({
   const versions = (versionsData ?? []) as VersionItem[];
   const branches = (branchesData ?? []) as BranchItem[];
   const ideaAnchors = (anchorData ?? []) as IdeaAnchorRow[];
+  const ideaQuotes = (quoteData ?? []) as IdeaQuoteRow[];
 
   let headVersionId: string | null = null;
 
@@ -249,6 +270,39 @@ export default async function IdeaDetailPage({
                       <Link className="media-download" href={playerHref}>
                         {messages.mediaAnchorPlay}
                       </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
+
+          {ideaQuotes.length > 0 ? (
+            <section className="article-highlights">
+              <div className="panel-heading">
+                <h2 className="panel-title">{messages.readerIdeaQuotesTitle}</h2>
+                <span className="status">{ideaQuotes.length}</span>
+              </div>
+              <ul className="article-quote-list">
+                {ideaQuotes.map((quote) => {
+                  const media = firstRelation(quote.media_items);
+                  const sourceTitle =
+                    firstRelation(media?.mind_nodes ?? null)?.title?.trim() ??
+                    messages.untitledIdea;
+                  const readerHref = `/reader/${quote.media_node_id}?highlight=${quote.id}`;
+
+                  return (
+                    <li className="article-quote" key={quote.id}>
+                      <blockquote>{quote.quoted_text}</blockquote>
+                      {quote.user_annotation ? (
+                        <p className="article-quote-note">{quote.user_annotation}</p>
+                      ) : null}
+                      <div className="article-quote-meta">
+                        <Link className="media-anchor-jump" href={readerHref}>
+                          {messages.readerHighlightGoToText}
+                        </Link>
+                        <span className="status">{sourceTitle}</span>
+                      </div>
                     </li>
                   );
                 })}
