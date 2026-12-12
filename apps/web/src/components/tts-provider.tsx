@@ -29,6 +29,7 @@ export interface TtsStartOptions {
 }
 
 interface TtsContextValue {
+  ready: boolean;
   supported: boolean;
   status: TtsStatus;
   nodeId: string | null;
@@ -62,7 +63,8 @@ export function useTts(): TtsContextValue {
 }
 
 export function TtsProvider({ messages, children }: { messages: Messages; children: ReactNode }) {
-  const supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  const [ready, setReady] = useState(false);
+  const [supported, setSupported] = useState(false);
   const [status, setStatus] = useState<TtsStatus>('idle');
   const [nodeId, setNodeId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
@@ -74,6 +76,11 @@ export function TtsProvider({ messages, children }: { messages: Messages; childr
   const [voiceURI, setVoiceURIState] = useState<string | null>(null);
   const optionsRef = useRef<TtsStartOptions | null>(null);
   const generationRef = useRef(0);
+
+  useEffect(() => {
+    setSupported(typeof window !== 'undefined' && 'speechSynthesis' in window);
+    setReady(true);
+  }, []);
 
   useEffect(() => {
     if (!supported) {
@@ -218,6 +225,7 @@ export function TtsProvider({ messages, children }: { messages: Messages; childr
 
   const value = useMemo<TtsContextValue>(
     () => ({
+      ready,
       supported,
       status,
       nodeId,
@@ -236,6 +244,7 @@ export function TtsProvider({ messages, children }: { messages: Messages; childr
       setVoiceURI,
     }),
     [
+      ready,
       supported,
       status,
       nodeId,

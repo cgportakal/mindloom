@@ -481,17 +481,19 @@ export function ArticleReader({
               type="button"
               className="button-secondary"
               onClick={startListening}
-              disabled={!tts.supported || chunks.length === 0}
+              disabled={!tts.ready || !tts.supported || chunks.length === 0}
             >
               {messages.readerListen}
             </button>
-            {tts.supported ? (
-              <span className="status">
-                {chunks.length} {messages.readerTtsChunksSuffix}
-              </span>
-            ) : (
-              <span className="status status-error">{messages.readerTtsUnsupported}</span>
-            )}
+            {tts.ready ? (
+              tts.supported ? (
+                <span className="status">
+                  {chunks.length} {messages.readerTtsChunksSuffix}
+                </span>
+              ) : (
+                <span className="status status-error">{messages.readerTtsUnsupported}</span>
+              )
+            ) : null}
           </>
         )}
       </div>
