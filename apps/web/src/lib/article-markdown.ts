@@ -19,6 +19,11 @@ function safeHref(href: string): string | null {
     return null;
   }
 
+  // Protocol-relative and backslash-normalized URLs escape the app origin.
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\') || trimmed.startsWith('\\\\')) {
+    return null;
+  }
+
   if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
     return trimmed;
   }
@@ -98,17 +103,26 @@ export function parseArticleMarkdown(markdown: string): ArticleBlock[] {
 
   const collectParagraph = (): string => {
     const parts: string[] = [];
+    const start = index;
     while (index < lines.length) {
       const line = lines[index];
       if (!line.trim()) {
         break;
       }
-      if (/^(#{2,3}\s|>\s|-\s|```|---)/.test(line.trim())) {
+      if (/^(?:#{2,3}\s|>\s|-\s|```|---$)/.test(line.trim())) {
         break;
       }
       parts.push(line.trim());
       index += 1;
     }
+
+    // Guarantee progress even if a line starts like a block but is not one.
+    if (index === start) {
+      const fallback = lines[index]?.trim() ?? '';
+      index += 1;
+      return fallback;
+    }
+
     return parts.join(' ');
   };
 
