@@ -78,3 +78,53 @@ export function buildAiAnalysisRow(params: {
     completed_at: new Date().toISOString(),
   };
 }
+
+export const MAX_AI_ERROR_LENGTH = 500;
+
+export interface AiAnalysisFailureRow {
+  workspace_id: string;
+  node_id: string;
+  requested_by: string | null;
+  analysis_type: 'tier1_enrichment';
+  status: 'failed';
+  provider_model: string;
+  billing_source: AiBillingSource;
+  prompt_tokens: number;
+  completion_tokens: number;
+  estimated_cost_usd: number;
+  result_markdown: null;
+  result_structured: Record<string, never>;
+  error_message: string;
+  completed_at: string;
+}
+
+/**
+ * Terminal worker failures still produce an append-only ledger row so the user
+ * can see that enrichment was attempted and why it stopped.
+ */
+export function buildAiFailureRow(params: {
+  workspaceId: string;
+  nodeId: string;
+  userId: string | null;
+  providerModel?: string;
+  errorMessage: string;
+}): AiAnalysisFailureRow {
+  const { workspaceId, nodeId, userId, providerModel, errorMessage } = params;
+
+  return {
+    workspace_id: workspaceId,
+    node_id: nodeId,
+    requested_by: userId,
+    analysis_type: 'tier1_enrichment',
+    status: 'failed',
+    provider_model: providerModel?.trim() || 'pending_worker',
+    billing_source: 'platform_credit',
+    prompt_tokens: 0,
+    completion_tokens: 0,
+    estimated_cost_usd: 0,
+    result_markdown: null,
+    result_structured: {},
+    error_message: errorMessage.slice(0, MAX_AI_ERROR_LENGTH),
+    completed_at: new Date().toISOString(),
+  };
+}
