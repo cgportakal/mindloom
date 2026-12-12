@@ -956,6 +956,171 @@ textarea {
   background: rgba(124, 92, 255, 0.06);
 }
 
+.reader-room {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.article-link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(124, 92, 255, 0.06);
+}
+
+.article-link-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.article-link-row .input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.reader-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reader-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reader-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.reader-card-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reader-card-progress .article-progress {
+  flex: 1;
+}
+
+.article-reader {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.article-progress {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.article-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #7c5cff, #b39bff);
+  transition: width 0.2s ease;
+}
+
+.article-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reader-shell {
+  max-width: 860px;
+}
+
+.reader-article {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reader-source {
+  align-self: flex-start;
+}
+
+.article-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  line-height: 1.75;
+  font-size: 1.02rem;
+  color: var(--text);
+}
+
+.article-body h2 {
+  margin: 18px 0 0;
+  font-size: 1.35rem;
+}
+
+.article-body h3 {
+  margin: 14px 0 0;
+  font-size: 1.15rem;
+}
+
+.article-body p {
+  margin: 0;
+}
+
+.article-body blockquote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid #7c5cff;
+  background: rgba(124, 92, 255, 0.07);
+  border-radius: 0 10px 10px 0;
+}
+
+.article-body ul {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.article-body pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow-x: auto;
+}
+
+.article-body code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+}
+
+.article-body a {
+  color: #cfc4ff;
+}
+
+.article-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  width: 100%;
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {
