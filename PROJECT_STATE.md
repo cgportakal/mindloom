@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **P3 — Git-DAG versiyonlama tamam; sonraki dilim FR-VER-07 / medya odası**
+- Aktif milestone: **P1 medya odası tamam; sonraki dilim FR-MED derinleştirme / FR-VER-07**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **P3 Git-DAG versiyonlama** — PR #59–#65
-- Son doğrulanmış kod commit’i: `1fbc19f`
+- Son tamamlanan: **Medya odası (web) + Expo Go giriş düzeltmesi + yeni cihaz kurulumu** — PR #68, #69
+- Son doğrulanmış kod commit’i: `1a4db43`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -32,6 +32,8 @@
   - `handoff/p1-share-multi-v1` → `3be097a` (çoklu görsel merge)
   - `handoff/p3-versioning-v1` → `1fbc19f` (Git-DAG versiyonlama)
   - `handoff/p3-versioning-closeout` → `8dc1e94` (P3 kapanışı)
+  - `handoff/p1-media-room-v1` → `5587099` (medya odası)
+  - `handoff/device-setup-v1` → `1a4db43` (Expo Go giriş düzeltmesi)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Son güncelleme: `2026-12-11`
 - Başlangıç baseline commit'i: `69456b8`
@@ -205,23 +207,34 @@
 - Testler: pgTAP **94** assertion (3 dosya), web **84**, mobil **51**; toplam **185**.
 - S21 cihaz e2e: mobilde v1 → v2 → v1'e dönüş; DB'de v3 `rollback`, başlık/içerik v1 ile eşleşti.
 
+### P1 — Medya odası (web)
+
+- `/media`: kullanıcının ses (`audio-notes`) ve görsellerini (`visual-captures`) tek yerde toplar; RLS kapsamlı `attachments` sorgusu.
+- Her öğe için 1 saatlik imzalı Storage URL'i üretilir; ses HTML5 oynatıcıda çalınır, görsel önizlenir, indirme bağlantısı verilir.
+- Ana sayfa ve fikir detayında “Medya odası” bağlantısı.
+- `lib/media.ts`: bucket türü, dosya boyutu ve süre biçimlendirme; 11 yeni test.
+- Tarayıcı e2e: sihirli bağlantı ile giriş, 2 attachment (1 sn WAV + PNG) oynatıldı/görüntülendi, indirme bağlantıları doğrulandı.
+- Yeni test cihazı **SM-A276B / Android 17** üzerinde Expo Go 58.0.6 kuruldu; sihirli bağlantı `exp://` yönlendirmesi ile doğrulandı.
+- Expo Go 58.0.6 artık `executionEnvironment=bare` bildirdiği için `mobile-login` yönlendirmesi `expoGoConfig.debuggerHost` üzerinden üretiliyor.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` temiz; P1/P3 dilimleri merge edildi; son kod commit’i `1fbc19f`.
-- Ses kaydı, kamera/galeri, medya yükleme ve Share Sheet yayında; S21 bağlı.
-- `pnpm test` toplam **185** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
+- `main` temiz; P1/P3 dilimleri merge edildi; son kod commit’i `1a4db43`.
+- Ses kaydı, kamera/galeri, medya yükleme, Share Sheet ve web medya odası yayında.
+- `pnpm test` toplam **192** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
 - Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
 - Share Sheet dev build’de uçtan uca doğrulandı: metin, tek görsel, 3 görsel ve 5 görselin 4’e sınırlandırılması.
 - P3 versiyonlama uçtan uca doğrulandı: web commit/diff/branch/merge ve mobil rollback; `main` ile `head_version_id` drift'i kapandı.
+- Medya odası web'de tarayıcı e2e ile doğrulandı; yeni SM-A276B cihazında Expo Go 58.0.6 ve `exp://` giriş akışı çalışıyor.
 
 ## 4. Doğrulama sonuçları
 
 | Kontrol | Sonuç | Not |
 |---|---|---|
-| `main` CI (P3 versiyonlama merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
+| `main` CI (medya odası + auth fix merge) | `PASSED` | Frontend + test, Markdown, SQL/RLS, pgTAP, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 185 Vitest testi (mobil 51, shared 16, ai 31, web 84, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 192 Vitest testi (mobil 51, shared 16, ai 31, web 91, ui-tokens 3) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -237,6 +250,10 @@
 | P3 web akışları | `PASSED` | Sürüm paneli, diff, fork/switch, üç yönlü merge, YZ sentez versiyonu |
 | P3 PostgREST e2e | `PASSED` | v1→v2→v3 rollback; fork + merge (kaynak `merged`, hedef yeni sürüm) |
 | P3 mobil rollback | `PASSED` | S21: v1 → v2 → v1'e dönüş; DB'de v3 `rollback` |
+| Medya odası birim testleri | `PASSED` | Bucket türü, boyut/süre biçimlendirme (11 test) |
+| Medya odası tarayıcı e2e | `PASSED` | Sihirli bağlantı; WAV oynatma (0:01), PNG önizleme, indirme bağlantıları |
+| Expo Go 58.0.6 giriş | `PASSED` | SM-A276B: `exp://` yönlendirmesi ve sihirli bağlantı girişi |
+| Yeni cihaz yakalama | `PASSED` | SM-A276B: metin → yerel kuyruk → eşitleme; DB'de `quick_thought` kaydı |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -254,8 +271,8 @@
 
 ## 5. Sıradaki atomik adımlar
 
-1. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
-2. Medya odası oynatıcısı dilimini planla (ses kaydı oynatma, görsel önizleme, indirme).
+1. FR-MED derinleştirme: Reader View (temiz okuma), zaman damgasından fikir bağlama, gömülü medya.
+2. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
 3. M05 (Gemini Connected Apps) için Android 16+ cihaz/erişim sağlandığında asistan yakalama yolunu mevcut kuyruğa bağla.
 4. `@mindloom/db` test yer tutucusu ve hatırlatıcı dilimi.
 
@@ -263,7 +280,7 @@
 
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker kurulu.
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
-- S21 **Android 15** olduğu için Android 16+ AppFunctions/Gemini uçtan uca testi bu cihazda yapılamaz.
+- S21 **Android 15**; yeni **SM-A276B Android 17** M05 cihaz testi için uygun, ancak Gemini/Connected Apps erişimi hâlâ yok.
 - Share Sheet yalnızca development build’de çalışır; Expo Go’da köprü yüklenmez.
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
@@ -301,20 +318,20 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. PR #65 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: FR-VER-07 embedding kararı veya medya odası oynatıcısı.
+6. PR #69 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
+7. Sonraki ürün dilimi: FR-MED derinleştirme (Reader View / zaman damgası) veya FR-VER-07.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
-## 9. Makine devri ve kapama notu (2026-12-11)
+## 9. Makine devri ve kapama notu (2026-12-12)
 
-Son kapama devri tamamlandı. Açma/kapama artık [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
+Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `8dc1e94` (P3 kapanışı); son kod commit’i `1fbc19f`.
-- Devir etiketleri: `handoff/p3-versioning-v1` (`1fbc19f`), `handoff/p3-versioning-closeout` (`8dc1e94`), `handoff/other-computer-v2` (`4250794`).
-- `main` CI: `PASSED`; toplam 185 test.
-- Oturum kapanışı: `handoff-close.ps1` tüm kapıları çalıştırdı; Supabase durduruldu, Metro kapalı, `adb reverse` temizlendi.
-- Kapatma öncesi: yerel Supabase durduruldu, Metro/web kapalı, `adb reverse` temizlendi, çalışma ağacı temiz.
+- `main` son doğrulanmış commit: `1a4db43` (medya odası + Expo Go auth fix); son kod commit’i `1a4db43`.
+- Devir etiketleri: `handoff/p3-versioning-closeout` (`8dc1e94`), `handoff/p1-media-room-v1` (`5587099`), `handoff/device-setup-v1` (`1a4db43`).
+- `main` CI: `PASSED`; toplam 192 test.
+- Bu oturumda yerel Supabase, Metro ve web dev sunucusu cihaz testi için açık bırakıldı; kapatmadan önce `handoff-close.ps1` çalıştırılmalı.
+- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; `adb reverse` açık ve sihirli bağlantı girişi doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
