@@ -8,11 +8,11 @@
 
 - Durum: `READY_FOR_NEXT_SESSION`
 - Aktif milestone: **FR-MED-05 zaman damgalı fikir çapaları tamam; sonraki dilim FR-MED Reader View / FR-VER-07**
-- Aktif branch: `feat/fr-med-timestamp-anchors`
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: Açılacak
-- Son tamamlanan: **FR-MED-05 — ses kaydında bir saniyeye fikir bağlama**
-- Son doğrulanmış kod commit’i: `086e8c3`
+- Aktif PR: Yok
+- Son tamamlanan: **FR-MED-05 — ses kaydında bir saniyeye fikir bağlama** — PR #72
+- Son doğrulanmış kod commit’i: `0ca1569`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -34,8 +34,11 @@
   - `handoff/p3-versioning-closeout` → `8dc1e94` (P3 kapanışı)
   - `handoff/p1-media-room-v1` → `5587099` (medya odası)
   - `handoff/device-setup-v1` → `1a4db43` (Expo Go giriş düzeltmesi)
+  - `handoff/media-room-closeout` → `592e55a` (medya odası kapanışı)
+  - `handoff/device-media-v1` → `efadd9a` (cihaz medya doğrulaması)
+  - `handoff/fr-med-05-v1` → `036ed54` (zaman damgalı fikir çapaları)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
-- Son güncelleme: `2026-12-11`
+- Son güncelleme: `2026-12-12`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -231,7 +234,7 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `1a4db43`; FR-MED-05 dilimi `feat/fr-med-timestamp-anchors` dalında.
+- `main` son doğrulanmış commit `0ca1569` (FR-MED-05 merge).
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası ve zaman damgalı fikir çapaları yayında.
 - `pnpm test` toplam **202** test çalıştırıyor; yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
@@ -343,9 +346,9 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `1a4db43` (medya odası + Expo Go auth fix); son kod commit’i `1a4db43`.
-- Devir etiketleri: `handoff/p3-versioning-closeout` (`8dc1e94`), `handoff/p1-media-room-v1` (`5587099`), `handoff/device-setup-v1` (`1a4db43`).
-- `main` CI: `PASSED`; toplam 192 test.
+- `main` son doğrulanmış commit: `0ca1569` (FR-MED-05); son kod commit’i `0ca1569`.
+- Devir etiketleri: `handoff/p1-media-room-v1` (`5587099`), `handoff/device-media-v1` (`efadd9a`), `handoff/fr-med-05-v1` (`036ed54`).
+- `main` CI: `PASSED`; toplam 202 test, pgTAP 96 assertion.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
