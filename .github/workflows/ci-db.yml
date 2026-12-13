@@ -1,0 +1,74 @@
+name: CI database
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'packages/db/**'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - '.github/workflows/ci-db.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'supabase/**'
+      - 'packages/db/**'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - '.github/workflows/ci-db.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-db-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database:
+    name: Supabase migrations and pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Enable pinned pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.26.0 --activate
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install pinned Supabase CLI
+        run: pnpm install --frozen-lockfile
+
+      - name: Start local Supabase Postgres
+        run: |
+          for attempt in 1 2 3; do
+            if pnpm exec supabase db start; then
+              exit 0
+            fi
+            echo "Supabase start failed (attempt $attempt); cleaning containers before retry."
+            pnpm exec supabase stop --no-backup || true
+            sleep 5
+          done
+          exit 1
+
+      - name: Apply all migrations from a clean database
+        run: pnpm exec supabase db reset
+
+      - name: Run pgTAP database tests
+        run: pnpm exec supabase test db
+
+      - name: Run schema smoke check
+        run: pnpm exec supabase test db supabase/checks/rls_and_schema_smoke_test.sql
+
+      - name: Stop local Supabase Postgres
+        if: always()
+        run: pnpm exec supabase stop --no-backup
