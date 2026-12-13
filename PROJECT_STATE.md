@@ -310,6 +310,16 @@
 - Sağlayıcı çözümleme: BYOK anahtarı varsa `billing_source = user_byok` ile kullanılır; yoksa platform anahtarına düşer. Embedding çözümlemede sohbet modeli yerine yalnızca `*embedding*` modelleri dikkate alınır.
 - Canlı doğrulama: anahtar kaydedildi → tabloda `****nJEQ`; yeni fikir zenginleştirme ve embedding kayıtları `user_byok`; anahtar tarayıcıya dönmedi.
 
+### Yakalama kanalı — Telegram (MVP)
+
+- `/settings/channels`: tek kullanımlık bağlama kodu (8 karakter, 15 dk); kod veritabanında yalnızca HMAC-SHA256 olarak saklanır, düz metin yok.
+- Bot: `/start KOD` ile kimlik doğrular (`external_identities.is_verified` yalnızca server-side yazılır), ardından metin, ses kaydı ve fotoğraf yakalar.
+- `capture_source = telegram_bot`, `client_mutation_id = tg:<chat>:<update_id>` ile idempotent; node + timeline + attachment satırları oluşur.
+- Servis tarafı ek yüklemeleri `public.enqueue_media_processing` (yalnızca `service_role`) ile kuyruğa alınır.
+- `pnpm telegram:bot` / `pnpm telegram:bot:once`; `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `CHANNEL_LINK_SECRET` env ile.
+- Mock Telegram API ile uçtan uca doğrulandı: bağlama → metin yakalama → fotoğraf yükleme → OCR; AI başlık/etiket + embedding üretildi.
+- Gerçek bot token’ı henüz yok (`BLOCKED_EXTERNAL_CREDENTIALS`); BotFather’dan alınınca aynı komutla canlı çalışır.
+
 ### FR-REM-02 — Haftalık zihin özeti (Serendipity)
 
 - Yeni `serendipity_offers` tablosu: kullanıcı/düğüm/hafta bazında teklif, `pending|promoted|snoozed|archived`, `snooze_until`; RLS yalnızca sahibine açık, FK indeksleri eklendi.
@@ -464,7 +474,7 @@
 | PR #108 CI (işçi zamanlayıcısı) | `PASSED` | 6/6 |
 | PR #110 CI (BYOK) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 341 Vitest + 16 node:test (mobil 59, shared 16, ai 58, web 205, ui-tokens 3 + worker/push/scheduler CLI 16) |
+| `pnpm test` | `PASSED` | Toplam 347 Vitest + 25 node:test (mobil 59, shared 16, ai 58, web 211, ui-tokens 3 + worker/push/scheduler/telegram CLI 25) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -533,6 +543,9 @@
 | BYOK RLS | `PASSED` | pgTAP: sahibi görür, diğer kullanıcı göremez; service_role çözebilir |
 | BYOK ile worker | `PASSED` | Zenginleştirme + embedding kayıtları `billing_source = user_byok` |
 | BYOK silme | `PASSED` | Satır ve Vault kaydı birlikte silinir (pgTAP) |
+| Kanal bağlama kodu | `PASSED` | Kod yalnızca HMAC olarak saklandı; hash eşleşti, düz metin yok |
+| Telegram bot e2e (mock) | `PASSED` | Bağlama → metin → fotoğraf; `capture_source=telegram_bot`, attachment + OCR |
+| Kanal pgTAP | `PASSED` | İstemci `is_verified` yazamaz; medya RPC yalnızca service_role |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -541,7 +554,7 @@
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 21 tablo, 73 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 165 assertion (10 dosya) + 1/1 schema smoke |
+| Supabase yerel pgTAP | `PASSED` | 169 assertion (11 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -617,7 +630,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `55324aa` (BYOK); son kod commit’i `55324aa`.
 - Devir etiketleri: `handoff/worker-scheduler-v1` (`ee5b036`), `handoff/worker-scheduler-closeout` (`7f8a28b`), `handoff/byok-v1` (`66662eb`).
-- `main` CI: `PASSED`; toplam 341 Vitest + 16 node:test, pgTAP 165 assertion (yerel + CI).
+- `main` CI: `PASSED`; toplam 347 Vitest + 25 node:test, pgTAP 169 assertion (yerel + CI).
 - Bu oturumda işçi zamanlayıcısı ve BYOK tamamlandı; cihazda yeni fikir → `user_byok` zenginleştirme + embedding doğrulandı.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim yakalama kanalları veya dışa aktarım.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
