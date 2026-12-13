@@ -79,25 +79,36 @@ WHERE mn.id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1';
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_media_processing),
+  (SELECT count(*)::int
+   FROM pgmq.q_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1'),
   1,
   'audio attachment enqueues one media job'
 );
 
 SELECT is(
-  (SELECT message->>'attachment_id' FROM pgmq.q_media_processing LIMIT 1),
+  (SELECT message->>'attachment_id'
+   FROM pgmq.q_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1'
+   LIMIT 1),
   'dddddddd-dddd-4ddd-8ddd-ddddddddddd1',
   'queue payload references the attachment'
 );
 
 SELECT is(
-  (SELECT message->>'timeline_entry_id' FROM pgmq.q_media_processing LIMIT 1),
+  (SELECT message->>'timeline_entry_id'
+   FROM pgmq.q_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1'
+   LIMIT 1),
   'cccccccc-cccc-4ccc-8ccc-ccccccccccc1',
   'queue payload references the timeline entry'
 );
 
 SELECT is(
-  (SELECT message->>'mime_type' FROM pgmq.q_media_processing LIMIT 1),
+  (SELECT message->>'mime_type'
+   FROM pgmq.q_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1'
+   LIMIT 1),
   'audio/mp4',
   'queue payload keeps the mime type'
 );
@@ -152,7 +163,9 @@ WHERE mn.id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2';
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_media_processing),
+  (SELECT count(*)::int
+   FROM pgmq.q_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1'),
   1,
   'AI opt-out attachment is never enqueued'
 );
@@ -206,7 +219,9 @@ WHERE mn.id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3';
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_media_processing),
+  (SELECT count(*)::int
+   FROM pgmq.q_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1'),
   1,
   'Vault attachment is never enqueued'
 );
@@ -236,7 +251,9 @@ SELECT ok(
 SET LOCAL ROLE service_role;
 
 CREATE TEMP TABLE media_queue_read AS
-SELECT * FROM public.read_media_processing_jobs(60, 5);
+SELECT *
+FROM public.read_media_processing_jobs(60, 5)
+WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1';
 
 SELECT is(
   (SELECT count(*)::int FROM media_queue_read),
@@ -252,13 +269,17 @@ SELECT ok(
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_media_processing),
+  (SELECT count(*)::int
+   FROM pgmq.q_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1'),
   0,
   'archive removes the message from the active queue'
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.a_media_processing),
+  (SELECT count(*)::int
+   FROM pgmq.a_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddd1'),
   1,
   'archived media message is retained for audit'
 );

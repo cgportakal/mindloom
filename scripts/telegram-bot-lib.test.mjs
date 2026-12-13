@@ -55,15 +55,45 @@ test('classifyMessage handles voice and audio documents', () => {
   );
 
   assert.equal(
-    classifyMessage({ document: { file_id: 'p1', mime_type: 'application/pdf' } }).kind,
+    classifyMessage({ document: { file_id: 'p1', mime_type: 'application/zip' } }).kind,
     'unsupported',
+  );
+});
+
+test('classifyMessage accepts documents', () => {
+  assert.deepEqual(
+    classifyMessage({
+      document: {
+        file_id: 'doc1',
+        mime_type: 'application/pdf',
+        file_name: 'rapor.pdf',
+        file_size: 1024,
+      },
+      caption: ' rapor ',
+    }),
+    {
+      kind: 'document',
+      fileId: 'doc1',
+      mimeType: 'application/pdf',
+      fileName: 'rapor.pdf',
+      fileSize: 1024,
+      caption: 'rapor',
+    },
+  );
+
+  assert.equal(
+    classifyMessage({
+      document: { file_id: 'doc2', mime_type: 'application/octet-stream', file_name: 'tablo.xlsx' },
+    }).mimeType,
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   );
 });
 
 test('extensionForMime maps supported types', () => {
   assert.equal(extensionForMime('image/png'), '.png');
   assert.equal(extensionForMime('audio/ogg'), '.ogg');
-  assert.equal(extensionForMime('application/pdf'), '.bin');
+  assert.equal(extensionForMime('application/pdf'), '.pdf');
+  assert.equal(extensionForMime('application/zip'), '.bin');
 });
 
 test('buildCaptureRows creates node and timeline rows for text', () => {
@@ -99,6 +129,8 @@ test('buildCaptureRows adds media metadata for voice and photos', () => {
     mimeType: 'audio/ogg',
     bucket: 'audio-notes',
     extension: '.ogg',
+    fileName: null,
+    fileSize: null,
   });
 
   const photo = buildCaptureRows({
@@ -111,6 +143,34 @@ test('buildCaptureRows adds media metadata for voice and photos', () => {
   assert.equal(photo.timeline.entry_type, 'image_capture');
   assert.equal(photo.node.current_content_md, 'fiş');
   assert.equal(photo.media.bucket, 'visual-captures');
+});
+
+test('buildCaptureRows treats documents as document_capture', () => {
+  const doc = buildCaptureRows({
+    workspaceId: 'ws',
+    userId: 'user',
+    chatId: 1,
+    updateId: 4,
+    classified: {
+      kind: 'document',
+      fileId: 'd',
+      mimeType: 'application/pdf',
+      fileName: 'sozlesme.pdf',
+      fileSize: 2048,
+      caption: 'sözleşme',
+    },
+  });
+
+  assert.equal(doc.timeline.entry_type, 'document_capture');
+  assert.equal(doc.node.current_content_md, 'sözleşme');
+  assert.deepEqual(doc.media, {
+    fileId: 'd',
+    mimeType: 'application/pdf',
+    bucket: 'documents',
+    extension: '.pdf',
+    fileName: 'sozlesme.pdf',
+    fileSize: 2048,
+  });
 });
 
 test('nextOffset advances past the highest update id', () => {

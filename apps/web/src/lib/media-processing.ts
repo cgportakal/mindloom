@@ -9,8 +9,8 @@ export const MEDIA_PROCESSING_MAX_ATTEMPTS = 3;
 /** Her işçi turunda işlenecek iş sayısı (medya indirmeleri ağır). */
 export const MEDIA_PROCESSING_BATCH_SIZE = 3;
 
-/** Yalnızca medya kovaları işlenir; dışa aktarımlar ve makale anlık görüntüleri hariç. */
-const MEDIA_BUCKETS = new Set(['audio-notes', 'visual-captures']);
+/** Yalnızca medya ve belge kovaları işlenir; dışa aktarımlar hariç. */
+const MEDIA_BUCKETS = new Set(['audio-notes', 'visual-captures', 'documents']);
 
 export type MediaJobKind = 'transcribe' | 'ocr';
 
@@ -23,6 +23,7 @@ export interface MediaProcessingJob {
   bucketId: string;
   storagePath: string;
   mimeType: string;
+  originalFileName: string | null;
 }
 
 export interface MediaNodeSnapshot {
@@ -69,6 +70,8 @@ export function parseMediaProcessingJob(raw: unknown): MediaProcessingJob | null
   const bucketId = typeof record.bucket_id === 'string' ? record.bucket_id : undefined;
   const storagePath = typeof record.storage_path === 'string' ? record.storage_path : undefined;
   const mimeType = typeof record.mime_type === 'string' ? record.mime_type : undefined;
+  const originalFileName =
+    typeof record.original_file_name === 'string' ? record.original_file_name : undefined;
 
   if (
     !isUuid(attachmentId) ||
@@ -92,6 +95,7 @@ export function parseMediaProcessingJob(raw: unknown): MediaProcessingJob | null
     bucketId,
     storagePath,
     mimeType,
+    originalFileName: originalFileName ?? null,
   };
 }
 

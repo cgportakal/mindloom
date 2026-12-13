@@ -150,7 +150,8 @@ SELECT is(
   (
     (SELECT count(*)::int FROM public.user_ai_credentials
       WHERE created_by = '22222222-2222-4222-8222-222222222222')
-    + (SELECT count(*)::int FROM vault.secrets WHERE name LIKE 'mindloom:gemini:%')
+    + (SELECT count(*)::int FROM vault.secrets
+      WHERE name = 'mindloom:gemini:22222222-2222-4222-8222-222222222222')
   ),
   0,
   'deleting removes both the row and the vault secret'

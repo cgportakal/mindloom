@@ -38,6 +38,7 @@ describe('parseMediaProcessingJob', () => {
       bucketId: 'audio-notes',
       storagePath: `${workspaceId}/${nodeId}/voice.m4a`,
       mimeType: 'audio/mp4',
+      originalFileName: null,
     });
   });
 
@@ -51,6 +52,22 @@ describe('parseMediaProcessingJob', () => {
   it('treats an unknown requester as null', () => {
     const job = parseMediaProcessingJob({ ...validJob(), requested_by: 'nobody' });
     expect(job?.requestedBy).toBeNull();
+  });
+
+  it('accepts documents and keeps the original file name', () => {
+    const job = parseMediaProcessingJob({
+      ...validJob(),
+      bucket_id: 'documents',
+      storage_path: `${workspaceId}/${nodeId}/rapor.pdf`,
+      mime_type: 'application/pdf',
+      original_file_name: '2026 Raporu.pdf',
+    });
+
+    expect(job).toMatchObject({
+      bucketId: 'documents',
+      mimeType: 'application/pdf',
+      originalFileName: '2026 Raporu.pdf',
+    });
   });
 });
 

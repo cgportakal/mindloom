@@ -16,6 +16,7 @@ import { BranchPanel, type BranchItem } from '../../../components/branch-panel';
 import {
   entryTypeLabel,
   isUuid,
+  previewDocumentText,
   stageLabel,
 } from '../../../lib/ideas';
 import { formatDurationSeconds } from '../../../lib/media';
@@ -48,6 +49,7 @@ interface TimelineEntry {
   body_md: string;
   transcript_text: string | null;
   ocr_text: string | null;
+  extracted_text: string | null;
   structured_payload: TimelinePayload | null;
   created_at: string;
 }
@@ -145,7 +147,7 @@ export default async function IdeaDetailPage({
     await Promise.all([
       supabase
         .from('timeline_entries')
-        .select('id, entry_type, body_md, transcript_text, ocr_text, structured_payload, created_at')
+        .select('id, entry_type, body_md, transcript_text, ocr_text, extracted_text, structured_payload, created_at')
         .eq('node_id', idea.id)
         .order('created_at', { ascending: true })
         .limit(200),
@@ -462,6 +464,9 @@ export default async function IdeaDetailPage({
                       ? (payload?.branch_name ?? '')
                       : '';
                 const entryText = body || stageChangeText || versionText;
+                const documentPreview = entry.extracted_text
+                  ? previewDocumentText(entry.extracted_text)
+                  : null;
 
                 return (
                   <div className="timeline-entry" key={entry.id}>
@@ -490,6 +495,19 @@ export default async function IdeaDetailPage({
                           {messages.timelineOcrLabel}
                         </span>
                         {entry.ocr_text}
+                      </div>
+                    ) : null}
+                    {documentPreview ? (
+                      <div className="timeline-entry-media-text">
+                        <span className="timeline-entry-media-label">
+                          {messages.entryDocument}
+                        </span>
+                        {documentPreview.text}
+                        {documentPreview.truncated ? (
+                          <span className="timeline-entry-media-label">
+                            {messages.timelineDocumentTruncated}
+                          </span>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>
