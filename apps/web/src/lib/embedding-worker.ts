@@ -15,6 +15,7 @@ import {
   type EmbeddingMatchRow,
 } from './embedding-jobs';
 import { resolveEmbeddingProvider } from './embedding-provider';
+import { combineNodeText, loadNodeMediaText } from './node-media-text';
 import { createSupabaseAdminClient } from './supabase/admin';
 
 interface QueueRow {
@@ -185,7 +186,9 @@ async function processMessage(
     {
       isVault: node.is_vault,
       allowAiProcessing: node.allow_ai_processing,
-      contentMd: node.current_content_md ?? '',
+      contentMd: combineNodeText(node.current_content_md, [
+        await loadNodeMediaText(admin, job.nodeId),
+      ]),
       title: node.title ?? '',
     },
     await loadExistingHash(admin, job.nodeId),

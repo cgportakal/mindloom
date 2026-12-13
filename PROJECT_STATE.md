@@ -270,6 +270,7 @@
 - `POST /api/media/worker`, `pnpm media:worker` / `pnpm media:worker:once`.
 - Fikir detayında transkript ve OCR metni zaman akışında gösterilir (tr/en).
 - Yerel e2e: ses eki → `completed 1` → transkript; görsel eki → `completed 1` → OCR metni.
+- Medya metni yazıldıktan sonra `enqueue_node_processing` ile düğümün YZ ve embedding işleri yenilenir; `current_content_md` boş olan ses/görsel yakalamaları da AI başlık/etiket ve vektör kazanır.
 
 ### FR-VER-07 — Embedding ve anlamsal bağlar
 
@@ -441,7 +442,7 @@
 | PR #102 CI (haftalık özet) | `PASSED` | 6/6 |
 | PR #104 CI (Gemini sağlayıcıları) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 332 Vitest + 9 node:test (mobil 59, shared 16, ai 58, web 196, ui-tokens 3 + worker/push CLI 9) |
+| `pnpm test` | `PASSED` | Toplam 336 Vitest + 9 node:test (mobil 59, shared 16, ai 58, web 200, ui-tokens 3 + worker/push CLI 9) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -503,6 +504,7 @@
 | Gemini canlı OCR | `PASSED` | Görsel → “Kafe butcesi 120 TL” (`media_ocr`) |
 | Gemini canlı embedding | `PASSED` | `gemini-embedding-001` 1536 boyut; benzerlik 0.946 ile bağ |
 | Cihazdan yakalama → YZ | `PASSED` | SM-A276B: cihazda yazılan fikir → AI başlık/tür/etiket + embedding |
+| Medya → YZ zinciri | `PASSED` | Galeri görseli → OCR metni → AI başlık/etiket + embedding (yeniden kuyruk) |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -511,7 +513,7 @@
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 21 tablo, 73 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 153 assertion (8 dosya) + 1/1 schema smoke |
+| Supabase yerel pgTAP | `PASSED` | 157 assertion (9 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -587,7 +589,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `8e516a2` (Gemini sağlayıcıları); son kod commit’i `8e516a2`.
 - Devir etiketleri: `handoff/fr-rem-02-v1` (`ab82465`), `handoff/stt-ocr-ver-serendipity-closeout` (`d9f9caf`), `handoff/gemini-providers-v1` (`2d0143c`).
-- `main` CI: `PASSED`; toplam 332 Vitest + 9 node:test, pgTAP 153 assertion (yerel + CI).
+- `main` CI: `PASSED`; toplam 336 Vitest + 9 node:test, pgTAP 157 assertion (yerel + CI).
 - Bu oturumda FR-CAP-02/03, FR-VER-07, FR-REM-02 ve gerçek Gemini sağlayıcıları tamamlandı; cihazdan yakalama → AI başlık/tür/etiket + embedding zinciri canlı doğrulandı.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim BYOK/zamanlayıcılar, yakalama kanalları veya dışa aktarım.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
