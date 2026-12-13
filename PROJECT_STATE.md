@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Gerçek Gemini sağlayıcısı bağlı: zenginleştirme, STT, OCR, embedding**
+- Aktif milestone: **Medya metni (STT/OCR) YZ zenginleştirmesine ve embedding’e bağlandı**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **Gemini sağlayıcıları + otomatik kategorileştirme** — PR #104
-- Son doğrulanmış kod commit’i: `8e516a2`
+- Son tamamlanan: **Ses/görsel yakalamaları medya metniyle zenginleştirme** — PR #106
+- Son doğrulanmış kod commit’i: `9d12dd3`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -54,6 +54,7 @@
 - `handoff/fr-ver-07-v1` → `885531e` (embedding + semantik bağlar)
 - `handoff/fr-rem-02-v1` → `ab82465` (haftalık zihin özeti)
 - `handoff/gemini-providers-v1` → `2d0143c` (Gemini sağlayıcıları)
+- `handoff/media-text-enrichment-v1` → `41e8e2d` (medya → YZ zinciri)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -441,6 +442,7 @@
 | PR #101 CI (semantik bağlar) | `PASSED` | 6/6 |
 | PR #102 CI (haftalık özet) | `PASSED` | 6/6 |
 | PR #104 CI (Gemini sağlayıcıları) | `PASSED` | 6/6 |
+| PR #106 CI (medya → YZ) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 336 Vitest + 9 node:test (mobil 59, shared 16, ai 58, web 200, ui-tokens 3 + worker/push CLI 9) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -587,10 +589,10 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `8e516a2` (Gemini sağlayıcıları); son kod commit’i `8e516a2`.
-- Devir etiketleri: `handoff/fr-rem-02-v1` (`ab82465`), `handoff/stt-ocr-ver-serendipity-closeout` (`d9f9caf`), `handoff/gemini-providers-v1` (`2d0143c`).
+- `main` son doğrulanmış commit: `9d12dd3` (medya → YZ zinciri); son kod commit’i `9d12dd3`.
+- Devir etiketleri: `handoff/gemini-providers-v1` (`2d0143c`), `handoff/gemini-providers-closeout` (`42b7a5d`), `handoff/media-text-enrichment-v1` (`41e8e2d`).
 - `main` CI: `PASSED`; toplam 336 Vitest + 9 node:test, pgTAP 157 assertion (yerel + CI).
-- Bu oturumda FR-CAP-02/03, FR-VER-07, FR-REM-02 ve gerçek Gemini sağlayıcıları tamamlandı; cihazdan yakalama → AI başlık/tür/etiket + embedding zinciri canlı doğrulandı.
+- Bu oturumda gerçek Gemini sağlayıcıları (zenginleştirme/STT/OCR/embedding) ve medya metninin YZ zincirine bağlanması tamamlandı; cihaz kabul testleri (yakalama, galeri OCR, FCM push) geçti.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim BYOK/zamanlayıcılar, yakalama kanalları veya dışa aktarım.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; kamera, mikrofon ve bildirim izinleri verildi, sihirli bağlantı, medya yükleme ve uzak push doğrulandı.

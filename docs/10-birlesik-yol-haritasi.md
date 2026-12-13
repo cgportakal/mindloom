@@ -1,7 +1,7 @@
 # MindLoom — Birleşik Yol Haritası
 
 > Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
-> Son hizalama: 13.12.2026 · `main` = `8e516a2` (Gemini sağlayıcıları) · `main` CI PASSED.
+> Son hizalama: 13.12.2026 · `main` = `9d12dd3` (medya → YZ zinciri) · `main` CI PASSED.
 > Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
 
 ---
@@ -9,7 +9,7 @@
 ## Sıra (değer + bağımlılığa göre)
 
 1. **P2-A — Otomatik zenginleştirme kuyruğu** 🧠 — ✅ **Dilim 1 (PR #83):** pgmq kuyruğu, stub worker, `ai_analyses` ledger. ✅ **Dilim 2a (PR #86):** periyodik/tek sefer CLI işçisi (`pnpm ai:worker`, `pnpm ai:worker:once`), 401/backoff davranışı, mobil birikimi için harici zamanlayıcı. ✅ **Gerçek sağlayıcı (Gemini, yerel):** `AI_PROVIDER=google` ile canlı başlık/etiket/tür/sorular. 🔶 **Dilim 2b:** BYOK şifreli anahtar saklama ve OpenRouter yönlendirmesi hâlâ sırada.
-2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — ✅ **Tamamlandı (PR #100):** `media_processing` kuyruğu, gizlilik kapısı, `MediaProvider` + stub, `transcript_text`/`ocr_text`, maliyet defteri, UI. Gerçek sağlayıcı anahtarı (`BLOCKED_PROVIDER_KEY`) ile Whisper/Vision bağlanacak.
+2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — ✅ **Tamamlandı (PR #100):** `media_processing` kuyruğu, gizlilik kapısı, `MediaProvider` + stub, `transcript_text`/`ocr_text`, maliyet defteri, UI. ✅ **Medya → YZ (PR #106):** transkript/OCR metni AI zenginleştirmesine ve embedding’e girdi; işler yeniden kuyruğa alınır.
 3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — ✅ **Tamamlandı (PR #101):** `node_embeddings` kuyruğu, yerel hash embedding + OpenAI istemcisi, `node_links` otomatik bağlar, “İlgili fikirler” paneli. Gerçek anlamsal kalite için `EMBEDDING_PROVIDER=openai`.
 4. **FR-MED-04 — Gömülü oynatıcı (YouTube/Spotify/podcast)** 📺 — ✅ **Tamamlandı (PR #88):** bağlantı tanıma, nocookie/Spotify embed, doğrudan ses oynatıcı; blokaj anında sıçrama dilimi artık hazır.
 5. **FR-REM-01/02 — Hatırlatıcılar** ⏰ — ✅ **FR-REM-01 MVP (PR #90)**, ✅ **cihaz yerel bildirimleri (PR #92)**, ✅ **uzak push altyapısı (PR #94)**, ✅ **Zihinos paket + Firebase (PR #96)**, ✅ **uzak push teslimi (PR #98)**, ✅ **FR-REM-02 haftalık zihin özeti (PR #102):** tohum seçimi + hızlı kararlar. FR-REM-03 yok.
