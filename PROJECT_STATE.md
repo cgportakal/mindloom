@@ -460,7 +460,7 @@
 - Mobil: `expo-document-picker`, kuyruk v3 (`media_file_name`), belge yükleme/senkron ve “Belge” butonu.
 - Web zaman tüneli belge metninin ilk 4.000 karakterini gösterir; tam metin veritabanında kalır.
 - Testler: 8 çıkarım testi, worker belge e2e (yerel Supabase), `documents_intake_test.sql` (8 assertion).
-- Sınırlar: mobil belge seçici Expo Go'da PASSED (SM-A276B); development build `expo-document-picker` native modülü için yeniden derlenmeli. LibreOffice bu makinede kurulu değil (`.doc`/`.xls` → `CONVERTER_MISSING`); web belge yükleme ve taranmış PDF OCR **D2**'de tamamlandı.
+- Sınırlar: mobil belge seçici Expo Go ve development build’de PASSED (SM-A276B, EAS rebuild). LibreOffice bu makinede kurulu değil (`.doc`/`.xls` → `CONVERTER_MISSING`); web belge yükleme ve taranmış PDF OCR **D2**'de tamamlandı.
 
 ### D2 — Web belge yükleme + taranmış PDF OCR
 
@@ -484,6 +484,7 @@
 - D2 web yükleme tarayıcı e2e geçti: oturumlu kullanıcı PDF seçti → `/api/documents` 200 → zaman tünelinde `Belge` → worker `extracted_text` (“MindLoom web yukleme testi”).
 - Gerçek Gemini taranmış PDF OCR geçti: yalnızca görsel içeren PDF → `gemini-3.5-flash-lite` → “Kafe butcesi 120 TL” → `document_ocr`, `ocr_pages=1`.
 - D1 cihaz kabulü geçti: SM-A276B / Expo Go 58’de PDF seçimi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; PR #121 copy düzeltmesi.
+- Development build (EAS rebuild) kuruldu; aynı akış `Belge - mindloom-dev-belge.pdf` → `extracted_text="Dev build belge testi"` ile PASSED.
 - Medya işçisi belge metnini `extracted_text` alanına yazar, düğüm işlerini yeniden kuyruğa alır ve `document_extraction` / `document_ocr` maliyet kaydı üretir.
 - Belge metni UI'da ilk 4.000 karakterle sınırlı gösteriliyor; tam metin veritabanında ve YZ girdisinde (ilk 50.000) kullanılıyor.
 - Cihaz medya e2e, Share Sheet, P3 versiyonlama ve medya odası önceki oturumlarda doğrulandı; belge seçici cihaz testi beklemede.
@@ -593,7 +594,7 @@
 | D1 belge çıkarımı | `PASSED` | PDF/DOCX/XLSX, 25 MB/200k limitleri, eski format `CONVERTER_MISSING` (8 test) |
 | D1 worker belge e2e | `PASSED` | Yerel Supabase: PDF → `extracted_text` (38 karakter) + `document_extraction` defteri |
 | D1 `documents` pgTAP | `PASSED` | Private bucket, 25 MB, MIME listesi, `document_capture`, kuyruk `original_file_name` (8 assertion) |
-| D1 mobil belge seçici | `PASSED` | SM-A276B / Expo Go 58: PDF seç → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; dev build native rebuild bekliyor |
+| D1 mobil belge seçici | `PASSED` | Expo Go 58 + development build (EAS rebuild): PDF seç → `Belge · Eşitlendi` → worker `extracted_text`; dev build native modülü doğrulandı |
 | D1 `.doc`/`.xls` dönüştürme | `NOT_RUN` | Bu makinede LibreOffice yok; `CONVERTER_MISSING` yolu doğrulandı |
 | D2 web belge API/UI | `PASSED` | `/api/documents`, 25 MB/MIME doğrulaması, “Belge yükle” düğmesi; lint/typecheck/build/test |
 | D2 web yükleme tarayıcı e2e | `PASSED` | Oturumlu kullanıcı PDF seçti; `/api/documents` 200, zaman tünelinde `Belge`, worker metni çıkardı |
@@ -618,16 +619,16 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md).
 
-1. Development build’i yeniden derle: `expo-document-picker` native modülü eklensin; aynı belge akışını dev build’de doğrula.
-2. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
-3. FR-SEC-02 Vault biyometrik kilidi: cihaz native kimlik doğrulaması + Vault unlock akışı.
-4. M05 hazırlığı: Android 16+ cihaz ve Gemini/Connected Apps erişim durumu.
+1. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
+2. FR-SEC-02 Vault biyometrik kilidi: cihaz native kimlik doğrulaması + Vault unlock akışı.
+3. M05 hazırlığı: Android 16+ cihaz ve Gemini/Connected Apps erişim durumu.
+4. Kalan D1/D2 kabul kayıtlarını ve sürüm notlarını güncel tut.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker kurulu.
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
-- **Development build:** `expo-document-picker` native modülü eklenmeden önce derlenen `com.mindloomzihinos.app` belge seçicide `Cannot find native module` verir; yeniden derlenmeli. Expo Go 58 akışı doğrulandı.
+- **Development build:** `expo-document-picker` native modülü EAS development rebuild ile eklendi; API 37 cihazda belge akışı doğrulandı. Gelecekte native bağımlılık eklenirse yeniden derleme gerekir.
 - **FR-AI-01 dilim 1 sınırı:** kuyruk web yakalaması veya manuel `/api/ai/worker` çağrısıyla boşalır; yalnızca mobil yakalamalar biriktiğinde periyodik tetikleyici yok. Dilim 2'de cron/Edge scheduler eklenecek.
 - OpenRouter canlı çağrı `NOT_RUN`; Gemini (`AI_PROVIDER=google`) canlı doğrulandı, `AI_PROVIDER=stub` varsayılan. BYOK şifreli anahtar saklama dilim 2b’de.
 - S21 **Android 15**; yeni **SM-A276B Android 17** M05 cihaz testi için uygun, ancak Gemini/Connected Apps erişimi hâlâ yok.
@@ -674,7 +675,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117) ve D2 (#118) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: development build yeniden derleme + LibreOffice doğrulaması; ardından FR-SEC-02 Vault biyometrik kilidi. Sıra `docs/10`.
+7. Sonraki ürün dilimi: LibreOffice doğrulaması; ardından FR-SEC-02 Vault biyometrik kilidi. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -688,9 +689,10 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş development build yeniden derleme ve LibreOffice doğrulaması.
+- Development build kabulü: EAS development rebuild (`expo-document-picker` dahil) kuruldu; PDF → `Belge · Eşitlendi` → `extracted_text="Dev build belge testi"` PASSED.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
 - Kapatma: yerel Supabase açık; Metro ve web dev bu oturum sonunda kapatıldı.
-- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; belge seçici Expo Go’da doğrulandı, dev build native rebuild bekliyor.
+- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
