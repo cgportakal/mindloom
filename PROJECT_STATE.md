@@ -8,11 +8,11 @@
 
 - Durum: `READY_FOR_NEXT_SESSION`
 - Aktif milestone: **Uzak push altyapısı hazır (EAS projesi, push_tokens, kayıt, gönderici); FCM kimliği bekliyor**
-- Aktif branch: `feat/remote-push-plumbing`
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: Açılacak
-- Son tamamlanan: **Uzak push altyapısı — token tablosu, cihaz kaydı, Expo gönderici CLI**
-- Son doğrulanmış kod commit’i: `_güncellenecek_`
+- Aktif PR: Yok
+- Son tamamlanan: **Uzak push altyapısı — token tablosu, cihaz kaydı, Expo gönderici CLI** — PR #94
+- Son doğrulanmış kod commit’i: `c7fd84f`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -46,6 +46,7 @@
   - `handoff/fr-med-04-v1` → `482800b` (gömülü oynatıcı)
   - `handoff/fr-rem-01-v1` → `1e6418a` (hatırlatıcı MVP)
   - `handoff/fr-rem-notifications-v1` → `b4dbcd8` (cihaz bildirimleri)
+  - `handoff/remote-push-v1` → `39b63ca` (uzak push altyapısı)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -377,6 +378,7 @@
 | PR #88 CI (FR-MED-04) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #90 CI (FR-REM-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #92 CI (bildirimler) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
+| PR #94 CI (uzak push) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 276 Vitest + 9 node:test (mobil 59, shared 16, ai 31, web 168, ui-tokens 3 + worker/push CLI 9) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -507,12 +509,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `8ec51d6` (FR-REM-01 bildirimleri); son kod commit’i `8ec51d6`.
-- Devir etiketleri: `handoff/fr-med-04-v1` (`482800b`), `handoff/fr-rem-01-v1` (`1e6418a`), `handoff/fr-rem-notifications-v1` (`b4dbcd8`).
-- `main` CI: `PASSED`; toplam 272 Vitest + 5 node:test, pgTAP 111 assertion (yerel + CI).
-- Bu oturumda FR-AI-01 dilim 2a, FR-MED-04, FR-REM-01 MVP ve cihaz bildirimleri tamamlandı; uzak push için dev build + EAS/FCM, dilim 2b için sunucu anahtarı bekliyor.
-- Bu oturumda FR-AI-01 dilim 2a (PR #86), FR-MED-04 (PR #88) ve FR-REM-01 MVP (PR #90) tamamlandı; push bildirimi ve dilim 2b dış bağımlılık bekliyor.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim STT/OCR veya FR-VER-07 (dilim 2b anahtar bekliyor).
+- `main` son doğrulanmış commit: `c7fd84f` (uzak push altyapısı); son kod commit’i `c7fd84f`.
+- Devir etiketleri: `handoff/fr-rem-01-v1` (`1e6418a`), `handoff/fr-rem-notifications-v1` (`b4dbcd8`), `handoff/remote-push-v1` (`39b63ca`).
+- `main` CI: `PASSED`; toplam 276 Vitest + 9 node:test, pgTAP 115 assertion (yerel + CI).
+- Bu oturumda FR-AI-01 dilim 2a, FR-MED-04, FR-REM-01 MVP, cihaz bildirimleri ve uzak push altyapısı tamamlandı; FCM `google-services.json` ile dev build dış bağımlılık olarak bekliyor; dilim 2b sunucu anahtarı bekliyor.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim FCM ile uzak push teslimi, STT/OCR veya FR-VER-07.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
