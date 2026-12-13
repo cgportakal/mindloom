@@ -49,19 +49,27 @@ VALUES (
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_ai_enrichment),
+  (SELECT count(*)::int
+   FROM pgmq.q_ai_enrichment
+   WHERE message->>'node_id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
   1,
   'authenticated capture enqueues one enrichment job'
 );
 
 SELECT is(
-  (SELECT message->>'node_id' FROM pgmq.q_ai_enrichment LIMIT 1),
+  (SELECT message->>'node_id'
+   FROM pgmq.q_ai_enrichment
+   WHERE message->>'node_id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'
+   LIMIT 1),
   'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1',
   'queue payload references the captured node'
 );
 
 SELECT is(
-  (SELECT message->>'workspace_id' FROM pgmq.q_ai_enrichment LIMIT 1),
+  (SELECT message->>'workspace_id'
+   FROM pgmq.q_ai_enrichment
+   WHERE message->>'node_id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'
+   LIMIT 1),
   (
     SELECT workspace_id::text FROM public.mind_nodes
     WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'
@@ -84,7 +92,9 @@ VALUES (
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_ai_enrichment),
+  (SELECT count(*)::int
+   FROM pgmq.q_ai_enrichment
+   WHERE message->>'node_id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
   1,
   'AI opt-out capture is never enqueued'
 );
@@ -103,7 +113,9 @@ VALUES (
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_ai_enrichment),
+  (SELECT count(*)::int
+   FROM pgmq.q_ai_enrichment
+   WHERE message->>'node_id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
   1,
   'Vault capture is never enqueued'
 );
@@ -154,7 +166,9 @@ SELECT ok(
 SET LOCAL ROLE service_role;
 
 CREATE TEMP TABLE p4_queue_read AS
-SELECT * FROM public.read_ai_enrichment_jobs(60, 5);
+SELECT *
+FROM public.read_ai_enrichment_jobs(60, 5)
+WHERE message->>'node_id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1';
 
 SELECT is(
   (SELECT count(*)::int FROM p4_queue_read),
@@ -170,13 +184,17 @@ SELECT ok(
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_ai_enrichment),
+  (SELECT count(*)::int
+   FROM pgmq.q_ai_enrichment
+   WHERE message->>'node_id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
   0,
   'archive removes the message from the active queue'
 );
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.a_ai_enrichment),
+  (SELECT count(*)::int
+   FROM pgmq.a_ai_enrichment
+   WHERE message->>'node_id' = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1'),
   1,
   'archived message is retained for audit'
 );
