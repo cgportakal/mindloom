@@ -12,7 +12,7 @@
 2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — Aynı işçiyle medya/attachment işleme; `transcript_text` / `ocr_text` doldurma.
 3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — Embedding sağlayıcı kararı; `node_links` doldurma; kuyruk işçisiyle asenkron üretim.
 4. **FR-MED-04 — Gömülü oynatıcı (YouTube/Spotify/podcast)** 📺 — ✅ **Tamamlandı (PR #88):** bağlantı tanıma, nocookie/Spotify embed, doğrudan ses oynatıcı; blokaj anında sıçrama dilimi artık hazır.
-5. **FR-REM-01/02 — Hatırlatıcılar + cron** ⏰ — `reminders` şeması hazır; pg_cron + bildirim kanalları.
+5. **FR-REM-01/02 — Hatırlatıcılar + cron** ⏰ — 🔶 **FR-REM-01 MVP (PR #90):** doğal dil/tarih hatırlatıcı, uygulama içi “şimdi” yüzeyi, snooze/kapat. Push bildirimi ve FR-REM-02/03 henüz yok.
 6. **Yakalama kanalları — Telegram/WhatsApp botu** 🤖 — `supabase/functions` + aynı capture sözleşmesi.
 7. **Güvenlik & dışa aktarım** 🔒 — FR-SEC-04 ZIP dışa aktarım, FR-SEC-02 Vault istemci biyometrik kilidi. M05/M06 dış erişim çözülünce sıraya girer.
 8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.
@@ -47,3 +47,4 @@ Her dilim **başında ve sonunda** aşağıdaki kaynaklar okunur; çelişki vars
 - Production DB kullanılmaz; doğrulama yerel Supabase + CI pgTAP.
 - TTS işitsel çıktısı programatik doğrulanamıyor (`NOT_RUN`).
 - FR-AI-01 dilim 2a sınırı: mobil yakalamalar için CLI işçisi (`pnpm ai:worker`) harici zamanlayıcıyla çalıştırılmalı; yerleşik Supabase Cron/Edge tetikleyicisi yok. Dilim 2b’de sağlayıcıyla birlikte değerlendirilecek.
+- FR-REM-01 push/e-posta kanalı yok; hatırlatıcılar yalnızca uygulama içinde yüzeye çıkar (`NOT_RUN`).

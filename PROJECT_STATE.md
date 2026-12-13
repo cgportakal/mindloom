@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-MED-04 gömülü oynatıcı tamam; dilim 2b anahtar bekliyor; sırada STT/OCR veya FR-VER-07**
-- Aktif branch: `main`
+- Aktif milestone: **FR-REM-01 MVP tamam (uygulama içi hatırlatıcı + snooze); push bildirimi yok; sırada STT/OCR veya FR-VER-07**
+- Aktif branch: `feat/fr-rem-01-reminders`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-MED-04 — YouTube/Spotify/podcast gömülü oynatıcı** — PR #88
-- Son doğrulanmış kod commit’i: `67bf06d`
+- Aktif PR: Açılacak
+- Son tamamlanan: **FR-REM-01 MVP — doğal dil/tarih hatırlatıcı, uygulama içi “şimdi” yüzeyi, snooze**
+- Son doğrulanmış kod commit’i: `_güncellenecek_`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -209,6 +209,17 @@
 - 6 birim testi; TR/EN metinleri; medya odası öğe sayacı bağlantıları da kapsıyor.
 - Tarayıcı e2e: YouTube, Spotify episode ve MP3 bağlantıları eklendi; iframe src/audio src doğru, DB satırları video/podcast/web; desteklenmeyen link hatası gösterildi.
 
+### FR-REM-01 — Uygulama içi hatırlatıcılar (MVP)
+
+- `lib/reminder-nlp.ts`: Türkçe/İngilizce deterministik ifadeler — yarın/bugün, sabah/akşam/öğlen/gece, “N saat/gün/hafta sonra”, “in N days”, hafta günleri, `HH:MM`/“saat 8”; geçmiş ifade reddi.
+- Fikir detayında `ReminderPanel`: doğal dil alanı veya `datetime-local`; liste, durum rozeti, 1 saat/yarın erteleme, tamamla, kapat.
+- Ana sayfada `DueReminders`: zamanı gelenler `pending → sent` olarak işaretlenir ve “Şimdi hatırlatmalar” bandında gösterilir; buradan snooze/kapat.
+- `reminders` tablosunun mevcut kullanıcı-bazlı RLS politikaları kullanılır; ek migration yok.
+- `lib/reminder-action.ts`: snooze süresi 15 dk–7 gün aralığında doğrulanır.
+- 8 birim testi (NLP + snooze sınırları); TR/EN metinleri.
+- Tarayıcı e2e: “2 saat sonra” hatırlatıcı oluşturuldu; DB’de ileri tarihli `pending`; zamanı geçmişe çekilince ana sayfa bandında göründü, `sent` oldu; snooze → `pending` + `snooze_count=1`; kapat → `dismissed`.
+- **Sınır:** Push/e-posta bildirimi yok (`NOT_RUN`); hatırlatıcı yalnızca uygulama açıldığında yüzeye çıkar. FR-REM-02/03 yok.
+
 ### P1 — Mobil ses, kamera ve medya kuyruğu
 
 - `capture_queue` v2: `capture_kind`, medya URI/MIME/boyut/süre ve boyut sütunları; mevcut kurulumlar için otomatik migration.
@@ -343,7 +354,7 @@
 | PR #86 CI (FR-AI-01 2a) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #88 CI (FR-MED-04) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 259 Vitest + 5 node:test (mobil 51, shared 16, ai 31, web 159, ui-tokens 3 + worker CLI 5) |
+| `pnpm test` | `PASSED` | Toplam 268 Vitest + 5 node:test (mobil 51, shared 16, ai 31, web 168, ui-tokens 3 + worker CLI 5) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -383,6 +394,9 @@
 | FR-AI-01 dilim 2a e2e | `PASSED` | Mobil benzeri insert → `pnpm ai:worker:once` → claimed/completed 1; yanlış sır 401 |
 | FR-MED-04 birim testleri | `PASSED` | YouTube/Spotify/ses tanıma, kimlik/host doğrulama (6 test) |
 | FR-MED-04 tarayıcı e2e | `PASSED` | 3 bağlantı: nocookie iframe, Spotify embed, MP3 audio; DB satırları; desteklenmeyen link hatası |
+| FR-REM-01 birim testleri | `PASSED` | NLP (TR/EN, göreli gün/hafta, hafta günü) + snooze sınırları (8 test) |
+| FR-REM-01 tarayıcı e2e | `PASSED` | Oluştur → due bandı → snooze → kapat; DB durumları doğrulandı |
+| FR-REM-01 push bildirimi | `NOT_RUN` | Push/e-posta kanalı yok; yalnızca uygulama içi yüzey |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -405,7 +419,7 @@
 1. FR-AI-01 dilim 2b (`BLOCKED_PROVIDER_KEY`): OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
 2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
 3. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
-4. FR-REM-01/02 hatırlatıcılar + cron (blokaj anında sıçrama dilimi).
+4. FR-SEC-04 tam veri dışa aktarımı (MD+JSON ZIP) veya FR-MED-06 TMDB/kitap kartları (blokaj anında sıçrama dilimi).
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -418,6 +432,7 @@
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
+- FR-REM-01 push/e-posta bildirimi yok; hatırlatıcılar yalnızca uygulama açıldığında yüzeye çıkar.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.
