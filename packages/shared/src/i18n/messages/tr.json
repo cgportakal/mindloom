@@ -118,6 +118,7 @@
   "channelsUnlink": "Bağlantıyı kaldır",
   "channelsBotUsername": "Bot",
   "channelsBotMissing": "TELEGRAM_BOT_USERNAME tanımlı değil; botu BotFather'dan oluşturup env'e ekle.",
+  "exportLink": "Dışa aktar",
   "untitledIdea": "Başlıksız fikir",
   "notFoundTitle": "Fikir bulunamadı",
   "notFoundBody": "Bu fikir silinmiş veya bu çalışma alanına erişimin yok.",

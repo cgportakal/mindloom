@@ -388,6 +388,13 @@ pnpm telegram:bot:once   # tek tur (test)
 - Bot mesajları `capture_source=telegram_bot` ile kaydedilir; `tg:<chat>:<update_id>` idempotenttir.
 - Webhook yerine long-polling kullanılır; sunucuya public HTTPS gerekmez.
 
+### 6.1.4 Veri dışa aktarımı (FR-SEC-04)
+
+- Web: ana sayfada **Dışa aktar** veya doğrudan `GET /api/export`.
+- Oturum çerezi yoksa `Authorization: Bearer <access_token>` ile de çağrılabilir.
+- Arşiv: `README.md`, `export.json`, `workspaces.json`, `ideas.json`, `links.json`, `attachments.json`, fikir bazlı Markdown/JSON ve `files/` medya kopyaları.
+- RLS kullanıcı istemcisi kullanılır; yalnızca erişilebilen veriler paketlenir.
+
 ### 6.2 Uzak push bildirimleri (FR-REM-01)
 
 Yerel bildirimler cihazda çalışır; uygulama kapalıyken sunucudan bildirim için **development build + FCM** gerekir. Expo Go SDK 53+ uzak push desteklemez.
