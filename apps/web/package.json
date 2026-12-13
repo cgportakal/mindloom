@@ -18,10 +18,13 @@
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
     "jszip": "^3.10.2",
+    "mammoth": "^1.13.1",
     "next": "16.5.1",
+    "pdf-parse": "^2.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "undici": "^7.30.5"
+    "undici": "^7.30.5",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@types/node": "22.18.6",

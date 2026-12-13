@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     '@mindloom/ai',
     '@mindloom/ui-tokens',
   ],
+  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', 'mammoth', 'xlsx'],
 };
 
 export default nextConfig;
