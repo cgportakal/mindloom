@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Telegram yakalama kanalı hazır (bağlama + metin/ses/fotoğraf); canlı token bekliyor**
+- Aktif milestone: **Tam veri dışa aktarımı (Markdown + JSON ZIP) hazır**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **Telegram botu + kanal bağlama** — PR #112
-- Son doğrulanmış kod commit’i: `20cfa2b`
+- Son tamamlanan: **FR-SEC-04 ZIP dışa aktarımı** — PR #114
+- Son doğrulanmış kod commit’i: `9897cd0`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -58,6 +58,7 @@
 - `handoff/worker-scheduler-v1` → `ee5b036` (işçi zamanlayıcısı)
 - `handoff/byok-v1` → `66662eb` (BYOK)
 - `handoff/telegram-channel-v1` → `cfb8366` (Telegram kanalı)
+- `handoff/data-export-v1` → `aea5243` (ZIP dışa aktarım)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -483,6 +484,7 @@
 | PR #108 CI (işçi zamanlayıcısı) | `PASSED` | 6/6 |
 | PR #110 CI (BYOK) | `PASSED` | 6/6 |
 | PR #112 CI (Telegram) | `PASSED` | 6/6 |
+| PR #114 CI (ZIP export) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 355 Vitest + 25 node:test (mobil 59, shared 16, ai 58, web 219, ui-tokens 3 + worker/push/scheduler/telegram CLI 25) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -639,11 +641,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `20cfa2b` (Telegram kanalı); son kod commit’i `20cfa2b`.
-- Devir etiketleri: `handoff/byok-v1` (`66662eb`), `handoff/byok-closeout` (`3f523b2`), `handoff/telegram-channel-v1` (`cfb8366`).
+- `main` son doğrulanmış commit: `9897cd0` (ZIP dışa aktarım); son kod commit’i `9897cd0`.
+- Devir etiketleri: `handoff/telegram-channel-v1` (`cfb8366`), `handoff/telegram-channel-closeout` (`441cef4`), `handoff/data-export-v1` (`aea5243`).
 - `main` CI: `PASSED`; toplam 355 Vitest + 25 node:test, pgTAP 169 assertion (yerel + CI).
-- Bu oturumda işçi zamanlayıcısı, BYOK ve Telegram kanalı tamamlandı; mock Telegram API ile bağlama + metin/ses/fotoğraf + OCR/AI zinciri doğrulandı.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim canlı bot token testi veya FR-SEC-04 dışa aktarım.
+- Bu oturumda Telegram kanalı ve FR-SEC-04 ZIP dışa aktarımı tamamlandı; export 43 girişli arşivle doğrulandı.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim canlı Telegram token testi veya FR-SEC-02 Vault kilidi.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; kamera, mikrofon ve bildirim izinleri verildi, sihirli bağlantı, medya yükleme ve uzak push doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
