@@ -42,6 +42,8 @@
   "mobileCamera": "Camera",
   "mobileLibrary": "Gallery",
   "mobileRemoveMedia": "Remove media",
+  "mobileReminderChannelName": "MindLoom Reminders",
+  "mobileReminderNotificationBody": "Time to grow your idea.",
   "mobileKindVoice": "Voice",
   "mobileKindImage": "Image",
   "mobileKindText": "Text",
