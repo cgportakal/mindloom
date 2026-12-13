@@ -7,19 +7,21 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Public repo + geçmiş temizliği + güvenlik sertleştirme + final handoff**
-- Aktif branch: `handoff/final-2026-12-14`
+- Aktif milestone: **Public repo + geçmiş temizliği + güvenlik sertleştirme + CI hafifletme tamamlandı**
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: #124 (quality CI PASSED; merge hazır)
-- Son tamamlanan: **D1/D2 belge alımı + web/cihaz/gerçek OCR kabulü + public repo + geçmiş PII temizliği + CI hafifletme**
+- Aktif PR: Yok
+- Son tamamlanan: **D1/D2 belge alımı + public repo + PII geçmiş temizliği + güvenlik/CI kapanışı**
 - Son doğrulanmış kod commit’i: `c4dddba` (`main`, history rewrite sonrası #121)
-- `main` CI: `ci-quality` `PASSED`; ağır `ci-web`/`ci-mobile`/`ci-db` iş akışları path eşleşince çalışacak
+- `main` son commit: `7d87b90` (public handoff PR #124)
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
   - `handoff/documents-acceptance-v1` → `1d005b4`
   - `handoff/mobile-documents-acceptance-v1` → `c802b29`
   - `handoff/dev-build-document-acceptance-v1` → `798a5e0`
-  - `handoff/final-2026-12-14` → PR #124 merge edildikten sonra oluşturulacak
+  - `handoff/final-2026-12-14` → `7d87b90` (public handoff merge)
+  - `handoff/public-ci-closeout` → bu kapanış PR’ının merge commit’i
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash’ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
@@ -437,7 +439,8 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `ce69203`; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
+- `main` son doğrulanmış commit `7d87b90`; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
+- PR #124 public repo/history rewrite/güvenlik/CI kapanışıyla merge edildi; `handoff/final-2026-12-14` etiketi `7d87b90` üzerinde.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -566,6 +569,7 @@
 | D2 taranmış PDF OCR (Gemini) | `PASSED` | Görsel-only PDF → `gemini-3.5-flash-lite` → “Kafe butcesi 120 TL”; `document_ocr`, `ocr_pages=1` |
 | Final handoff lokal kapıları | `PASSED` | `handoff-close.ps1`: lint/typecheck/test/build, mobile export, verify:sql, markdownlint, verify-handoff |
 | Final handoff PR #124 CI | `PASSED` | `ci-quality` 21 sn; docs/workflow değişiminde ağır job çalışmadı |
+| Public CI ağır iş akışları | `PASSED` | `ci-web`, `ci-mobile`, `ci-db` workflow_dispatch ile 3/3 success |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -592,7 +596,7 @@
 ## 6. Blokajlar ve dış bağımlılıklar
 
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker kurulu.
-- GitHub Actions public repolarda ücretsizdir; `ci-quality` public repo ile başarıyla çalıştı. Ağır `ci-web`/`ci-mobile`/`ci-db` iş akışları ilk path eşleşmesinde doğrulanacak.
+- GitHub Actions public repolarda ücretsizdir; `ci-quality`, `ci-web`, `ci-mobile` ve `ci-db` başarıyla çalıştı. Ağır iş akışları path filtresiyle yalnızca ilgili değişimde tetiklenir.
 - Public repo olduğu için branch protection/ruleset artık kullanılabilir; mevcut akış CI + PR disipliniyle devam ediyor.
 - GitHub Free private depo sınırı geçersiz; depo public ve lisanssız (tüm haklar saklı).
 - **Development build:** `expo-document-picker` native modülü EAS development rebuild ile eklendi; API 37 cihazda belge akışı doğrulandı. Gelecekte native bağımlılık eklenirse yeniden derleme gerekir.
@@ -652,10 +656,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış kod commit: `c4dddba` (history rewrite sonrası mobil belge düzeltmesi); kapanış PR’ı bunun üzerine dokümantasyon ekler.
+- `main` son doğrulanmış kod commit: `c4dddba` (history rewrite sonrası mobil belge düzeltmesi); `main` son commit `7d87b90` (PR #124).
+- `handoff/final-2026-12-14` → `7d87b90`; bu state PR’ı merge edilince `handoff/public-ci-closeout` etiketi eklenecek.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski PR/log/cache kopyaları GitHub tarafında kalabilir.
-- `main` CI: `ci-quality` `PASSED`; ağır `ci-web`/`ci-mobile`/`ci-db` iş akışları yalnızca ilgili path değişiminde çalışır. Toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
 - Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
 - Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.
@@ -665,7 +670,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
-- Açık PR #124: public repo/history rewrite/güvenlik/CI kapanışı; `ci-quality` PASSED. Merge sonrası `handoff/final-2026-12-14` etiketi oluşturulacak.
+- PR #124 merge edildi; `handoff/final-2026-12-14` etiketi `7d87b90` üzerinde. Açık PR/Issue yok.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda `handoff-open.ps1` yeniden oluşturur. Telegram/Gemini/EAS/FCM anahtarları yalnızca bu makinenin yerel env/EAS kimliklerinde; repoya eklenmedi.
 
