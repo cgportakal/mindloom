@@ -2,6 +2,11 @@ import { AiGatewayError, mediaKindForMimeType, processMedia } from '@mindloom/ai
 import type { MediaProvider } from '@mindloom/ai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  DocumentExtractionError,
+  documentKindForMime,
+  extractDocumentText,
+} from './document-extraction';
+import {
   MEDIA_PROCESSING_BATCH_SIZE,
   MEDIA_PROCESSING_MAX_ATTEMPTS,
   MEDIA_PROCESSING_VISIBILITY_SECONDS,
@@ -11,7 +16,6 @@ import {
   parseMediaProcessingJob,
   shouldArchiveMediaAfterRead,
   timelineTextField,
-  type MediaJobKind,
   type MediaProcessingJob,
 } from './media-processing';
 import { resolveMediaProviderForUser } from './ai-provider-resolve';
@@ -36,6 +40,7 @@ interface TimelineRow {
   id: string;
   transcript_text: string | null;
   ocr_text: string | null;
+  extracted_text: string | null;
 }
 
 export type MediaMessageOutcome = 'completed' | 'skipped' | 'failed' | 'retried';
@@ -73,14 +78,20 @@ async function recordFailure(
   providerModel: string | undefined,
   errorMessage: string,
 ): Promise<void> {
-  const kind: MediaJobKind = mediaKindForMimeType(job.mimeType) ?? 'transcribe';
+  const mediaKind = mediaKindForMimeType(job.mimeType);
+  const documentKind = documentKindForMime(job.mimeType, job.originalFileName ?? job.storagePath);
+  const analysisType = mediaKind
+    ? analysisTypeForKind(mediaKind)
+    : documentKind
+      ? 'document_extraction'
+      : 'media_transcription';
 
   try {
     await admin.from('ai_analyses').insert({
       workspace_id: job.workspaceId,
       node_id: job.nodeId,
       requested_by: job.requestedBy,
-      analysis_type: analysisTypeForKind(kind),
+      analysis_type: analysisType,
       status: 'failed',
       provider_model: providerModel?.trim() || 'pending_worker',
       billing_source: 'platform_credit',
@@ -121,7 +132,7 @@ async function loadTimelineEntry(
 ): Promise<TimelineRow | null> {
   const { data, error } = await admin
     .from('timeline_entries')
-    .select('id, transcript_text, ocr_text')
+    .select('id, transcript_text, ocr_text, extracted_text')
     .eq('id', job.timelineEntryId)
     .eq('node_id', job.nodeId)
     .maybeSingle();
@@ -159,7 +170,13 @@ async function processMessage(
     return 'skipped';
   }
 
-  const kind = mediaKindForMimeType(job.mimeType);
+  const mediaKind = mediaKindForMimeType(job.mimeType);
+  const documentKind = documentKindForMime(job.mimeType, job.originalFileName ?? job.storagePath);
+
+  if (!mediaKind && !documentKind) {
+    await archiveMessage(admin, row.msg_id);
+    return 'skipped';
+  }
 
   if (shouldArchiveMediaAfterRead(row.read_ct)) {
     await recordFailure(admin, job, undefined, 'MEDIA_MAX_ATTEMPTS');
@@ -172,15 +189,16 @@ async function processMessage(
     loadTimelineEntry(admin, job),
   ]);
 
-  if (!node || !timelineEntry || kind === null) {
+  if (!node || !timelineEntry) {
     await archiveMessage(admin, row.msg_id);
     return 'skipped';
   }
 
-  const alreadyProcessed =
-    kind === 'transcribe'
+  const alreadyProcessed = mediaKind
+    ? mediaKind === 'transcribe'
       ? (timelineEntry.transcript_text?.trim().length ?? 0) > 0
-      : (timelineEntry.ocr_text?.trim().length ?? 0) > 0;
+      : (timelineEntry.ocr_text?.trim().length ?? 0) > 0
+    : (timelineEntry.extracted_text?.trim().length ?? 0) > 0;
 
   const decision = mediaProcessingDecision({
     isVault: node.is_vault,
@@ -191,6 +209,91 @@ async function processMessage(
   if (!decision.process) {
     await archiveMessage(admin, row.msg_id);
     return 'skipped';
+  }
+
+  const { data: file, error: downloadError } = await admin.storage
+    .from(job.bucketId)
+    .download(job.storagePath);
+
+  if (downloadError || !file) {
+    // Depolama geçici olarak erişilemez olabilir; visibility timeout ile yeniden dene.
+    return 'retried';
+  }
+
+  const arrayBuffer = await file.arrayBuffer();
+
+  if (!mediaKind) {
+    try {
+      const extracted = await extractDocumentText(new Uint8Array(arrayBuffer), {
+        mimeType: job.mimeType,
+        fileName: job.originalFileName ?? job.storagePath.split('/').pop(),
+      });
+
+      const { error: updateError } = await admin
+        .from('timeline_entries')
+        .update({ extracted_text: extracted.text })
+        .eq('id', job.timelineEntryId)
+        .eq('node_id', job.nodeId);
+
+      if (updateError) {
+        return 'retried';
+      }
+
+      if (extracted.pageCount !== null) {
+        await admin
+          .from('attachments')
+          .update({ page_count: extracted.pageCount })
+          .eq('id', job.attachmentId);
+      }
+
+      const { error: enqueueError } = await admin.rpc('enqueue_node_processing', {
+        p_node_id: job.nodeId,
+      });
+
+      if (enqueueError) {
+        return 'retried';
+      }
+
+      const { error: ledgerError } = await admin.from('ai_analyses').insert({
+        workspace_id: job.workspaceId,
+        node_id: job.nodeId,
+        requested_by: job.requestedBy ?? node.created_by,
+        analysis_type: 'document_extraction',
+        status: 'completed',
+        provider_model: 'local-document-parser',
+        billing_source: 'platform_credit',
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        estimated_cost_usd: 0,
+        result_markdown: extracted.text.slice(0, 4000),
+        result_structured: {
+          attachment_id: job.attachmentId,
+          timeline_entry_id: job.timelineEntryId,
+          kind: extracted.kind,
+          page_count: extracted.pageCount,
+          char_count: extracted.text.length,
+        },
+        completed_at: new Date().toISOString(),
+      });
+
+      if (ledgerError) {
+        return 'retried';
+      }
+
+      await archiveMessage(admin, row.msg_id);
+      return 'completed';
+    } catch (error) {
+      if (error instanceof DocumentExtractionError) {
+        if (error.code === 'CONVERSION_FAILED') {
+          return 'retried';
+        }
+        await recordFailure(admin, job, 'local-document-parser', error.code);
+        await archiveMessage(admin, row.msg_id);
+        return 'failed';
+      }
+
+      return 'retried';
+    }
   }
 
   let provider = providerCache.get(node.created_by);
@@ -205,22 +308,11 @@ async function processMessage(
     return 'failed';
   }
 
-  const { data: file, error: downloadError } = await admin.storage
-    .from(job.bucketId)
-    .download(job.storagePath);
-
-  if (downloadError || !file) {
-    // Depolama geçici olarak erişilemez olabilir; visibility timeout ile yeniden dene.
-    return 'retried';
-  }
-
-  const bytes = await file.arrayBuffer();
-
   try {
     const result = await processMedia(
       {
-        kind,
-        data: bytes,
+        kind: mediaKind,
+        data: arrayBuffer,
         mimeType: job.mimeType,
         locale: normalizeAiLocale(await loadWorkspaceLocale(admin, job.workspaceId)),
         privacy: {
@@ -232,7 +324,7 @@ async function processMessage(
       provider,
     );
 
-    const textField = timelineTextField(kind);
+    const textField = timelineTextField(mediaKind);
     const { error: updateError } = await admin
       .from('timeline_entries')
       .update({ [textField]: result.text })
@@ -256,7 +348,7 @@ async function processMessage(
       workspace_id: job.workspaceId,
       node_id: job.nodeId,
       requested_by: job.requestedBy ?? node.created_by,
-      analysis_type: analysisTypeForKind(kind),
+      analysis_type: analysisTypeForKind(mediaKind),
       status: 'completed',
       provider_model: result.model,
       billing_source: result.billingSource,

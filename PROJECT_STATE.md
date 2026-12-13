@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Tam veri dışa aktarımı (Markdown + JSON ZIP) hazır**
-- Aktif branch: `main`
+- Durum: `IN_PROGRESS`
+- Aktif milestone: **D1 belge alımı (PDF/DOCX/XLSX)**
+- Aktif branch: `feature/documents-intake-d1`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-SEC-04 ZIP dışa aktarımı** — PR #114
-- Son doğrulanmış kod commit’i: `9897cd0`
+- Aktif PR: Hazırlanıyor
+- Son tamamlanan: **D1 belge alımı** — `documents` bucket, PDF/DOCX/XLSX çıkarımı, worker + Telegram + mobil kuyruk
+- Son doğrulanmış kod commit’i: `705f1ac` (`main`); D1 commit’i PR ile
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -59,9 +59,10 @@
 - `handoff/byok-v1` → `66662eb` (BYOK)
 - `handoff/telegram-channel-v1` → `cfb8366` (Telegram kanalı)
 - `handoff/data-export-v1` → `aea5243` (ZIP dışa aktarım)
+- `handoff/ai-output-repair-v1` → `ee6ca52` (AI şema onarımı)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
-- Son güncelleme: `2026-12-13`
+- Son güncelleme: `2026-12-14`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -448,18 +449,27 @@
 - Tarayıcı e2e (Microsoft Tolga tr-TR): oynatma, 1→3. parça ilerleme, duraklat/devam, ayrı sayfaya geçişte mini çalar, durdurma ve 4/141'den devam.
 - Not: işitsel çıktı programatik olarak doğrulanmadı (`NOT_RUN`); ses motoru işletim sistemi/tarayıcı seslerine bağlıdır.
 
+### D1 — Belge alımı (PDF/DOCX/XLSX)
+
+- Yeni `documents` bucket'ı private, 25 MB limitli; path sözleşmesi `{workspace_id}/{node_id}/{mutation}.{ext}`.
+- `attachments.original_file_name` + `page_count`, `timeline_entries.extracted_text` ve `document_capture` zaman tüneli türü eklendi.
+- Parser: `pdf-parse` (PDF), `mammoth` (DOCX), `xlsx` (XLSX); eski `.doc`/`.xls` LibreOffice (`LIBREOFFICE_PATH`, yoksa `CONVERTER_MISSING`) ile otomatik dönüştürülür.
+- Metin 200.000 karakterde saklanır; YZ ağ geçidi ilk 50.000 karakteri kullanır. Boş/şifreli/çok büyük dosyalar terminal hata koduyla işaretlenir.
+- `media_processing` işçisi belge dalını işler: indir → çıkar → `extracted_text` → `enqueue_node_processing` → `document_extraction` maliyet kaydı.
+- Kuyruk mesajı `original_file_name` taşır (trigger + servis RPC); Telegram `document` mesajları `documents` bucket'ına yüklenir.
+- Mobil: `expo-document-picker`, kuyruk v3 (`media_file_name`), belge yükleme/senkron ve “Belge” butonu.
+- Web zaman tüneli belge metninin ilk 4.000 karakterini gösterir; tam metin veritabanında kalır.
+- Testler: 8 çıkarım testi, worker belge e2e (yerel Supabase), `documents_intake_test.sql` (8 assertion).
+- Sınırlar: mobil belge seçici cihazda denenmedi (`BLOCKED_DEVICE_REQUIRED`); LibreOffice bu makinede kurulu değil (`.doc`/`.xls` → `CONVERTER_MISSING`); web belge yükleme ve taranmış PDF OCR **D2**'ye bırakıldı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `e65bae9` (FR-AI-01 dilim 2a).
-- FR-AI-01 dilim 1: yakalama sonrası pgmq kuyruğu + stub worker + `ai_analyses` ledger otomatik akışı çalışıyor.
-- FR-AI-01 dilim 2a: mobil birikimi için `pnpm ai:worker` / `pnpm ai:worker:once` periyodik CLI işçisi eklendi (401/backoff).
-- Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
-- `pnpm test` toplam **254** test çalıştırıyor (mobil 51, shared 16, ai 31, web 153, ui-tokens 3); yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
-- Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
-- Oturum geçersizken (yerel DB sıfırlanmış) çevrimdışı biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; kuyruk yeniden başlatma ve auth değişiminde veri kaybetmedi.
-- Share Sheet dev build’de uçtan uca doğrulandı: metin, tek görsel, 3 görsel ve 5 görselin 4’e sınırlandırılması.
-- P3 versiyonlama uçtan uca doğrulandı: web commit/diff/branch/merge ve mobil rollback; `main` ile `head_version_id` drift'i kapandı.
-- Medya odası web'de tarayıcı e2e ile doğrulandı; yeni SM-A276B cihazında Expo Go 58.0.6 ve `exp://` giriş akışı çalışıyor.
+- `main` son doğrulanmış commit `705f1ac` (AI şema onarımı); D1 çalışması `feature/documents-intake-d1` üzerinde.
+- YZ zenginleştirme/embedding/medya/BYOK/Telegram/ZIP dışa aktarım zincirleri canlı Gemini anahtarıyla çalışıyor.
+- D1 belge alımı: `documents` bucket, PDF/DOCX/XLSX çıkarımı, worker belge dalı, Telegram belge mesajı ve mobil belge kuyruğu eklendi.
+- Medya işçisi belge metnini `extracted_text` alanına yazar, düğüm işlerini yeniden kuyruğa alır ve `document_extraction` maliyet kaydı üretir.
+- Belge metni UI'da ilk 4.000 karakterle sınırlı gösteriliyor; tam metin veritabanında ve YZ girdisinde (ilk 50.000) kullanılıyor.
+- Cihaz medya e2e, Share Sheet, P3 versiyonlama ve medya odası önceki oturumlarda doğrulandı; belge seçici cihaz testi beklemede.
 
 ## 4. Doğrulama sonuçları
 
@@ -486,6 +496,7 @@
 | PR #110 CI (BYOK) | `PASSED` | 6/6 |
 | PR #112 CI (Telegram) | `PASSED` | 6/6 |
 | PR #114 CI (ZIP export) | `PASSED` | 6/6 |
+| PR #116 CI (AI onarım) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 356 Vitest + 25 node:test (mobil 59, shared 16, ai 59, web 219, ui-tokens 3 + worker/push/scheduler/telegram CLI 25) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -562,6 +573,11 @@
 | AI şema onarımı | `PASSED` | Geçersiz JSON’da tek onarım denemesi; “Merhabalar” → “Karşılama” |
 | Kanal pgTAP | `PASSED` | İstemci `is_verified` yazamaz; medya RPC yalnızca service_role |
 | FR-SEC-04 ZIP | `PASSED` | 200 + `application/zip`; 43 giriş, `export.json` sayaçları, medya dosyası dahil |
+| D1 belge çıkarımı | `PASSED` | PDF/DOCX/XLSX, 25 MB/200k limitleri, eski format `CONVERTER_MISSING` (8 test) |
+| D1 worker belge e2e | `PASSED` | Yerel Supabase: PDF → `extracted_text` (38 karakter) + `document_extraction` defteri |
+| D1 `documents` pgTAP | `PASSED` | Private bucket, 25 MB, MIME listesi, `document_capture`, kuyruk `original_file_name` (8 assertion) |
+| D1 mobil belge seçici | `NOT_RUN` | `BLOCKED_DEVICE_REQUIRED`; Expo Go/development build cihaz testi bekliyor |
+| D1 `.doc`/`.xls` dönüştürme | `NOT_RUN` | Bu makinede LibreOffice yok; `CONVERTER_MISSING` yolu doğrulandı |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -570,7 +586,7 @@
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 21 tablo, 73 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 169 assertion (11 dosya) + 1/1 schema smoke |
+| Supabase yerel pgTAP | `PASSED` | 177 assertion (12 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -581,10 +597,10 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md).
 
-1. FR-AI-01 dilim 2b (`BLOCKED_PROVIDER_KEY`): OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
-2. Medya gerçek sağlayıcıları (`BLOCKED_PROVIDER_KEY`): Whisper/OCR ve OpenAI embedding anahtarları; `MEDIA_PROVIDER` / `EMBEDDING_PROVIDER` ile devreye alınacak.
-3. Yakalama kanalları: Telegram/WhatsApp botu veya FR-SEC-04 ZIP dışa aktarımı.
-4. Zamanlayıcılar: `ai:worker`, `media:worker`, `embed:worker`, `reminder:push` periyodik çalışacak şekilde Task Scheduler/cron’a bağlanacak.
+1. D2 — Web belge yükleme: `/api` yükleme akışı, `/ideas/[id]` içinde dosya seçici, bucket/RLS ve i18n metinleri.
+2. D2 — Taranmış PDF OCR: sayfa görüntüsü → mevcut OCR hattı → `extracted_text`; Gemini/Google Vision kararı.
+3. D1 cihaz kabulü: Android’de `expo-document-picker` ile PDF/DOCX/XLSX seç → offline kuyruk → sync → worker çıkarımı.
+4. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -636,7 +652,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. PR #69 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: gerçek sağlayıcı anahtarları (AI/STT/OCR/embedding) veya yakalama kanalları; sıra `docs/10`.
+7. Sonraki ürün dilimi: **D2 web belge yükleme + taranmış PDF OCR**; ardından cihazda D1 belge seçici kabulü ve LibreOffice doğrulaması. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -646,7 +662,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `9897cd0` (ZIP dışa aktarım); son kod commit’i `9897cd0`.
 - Devir etiketleri: `handoff/telegram-channel-v1` (`cfb8366`), `handoff/telegram-channel-closeout` (`441cef4`), `handoff/data-export-v1` (`aea5243`).
-- `main` CI: `PASSED`; toplam 356 Vitest + 25 node:test, pgTAP 169 assertion (yerel + CI).
+- `main` CI: `PASSED`; D1 sonrası toplam **368 Vitest + 27 node:test**, pgTAP **177 assertion** (12 dosya) + schema smoke.
 - Bu oturumda Telegram kanalı ve FR-SEC-04 ZIP dışa aktarımı tamamlandı; export 43 girişli arşivle doğrulandı.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim canlı Telegram token testi veya FR-SEC-02 Vault kilidi.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.

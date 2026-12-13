@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 import { existsSync } from 'node:fs';
 import { createHmac } from 'node:crypto';
 import { isRetryableStatus, nextDelayMs, parseWorkerArgs } from './ai-worker-lib.mjs';
@@ -290,6 +290,7 @@ async function uploadMedia(rows, nodeId, timelineId, media) {
       bucket_id: media.bucket,
       storage_path: storagePath,
       mime_type: media.mimeType,
+      original_file_name: media.fileName ?? null,
       file_size_bytes: bytes.length,
     }),
   });
@@ -338,24 +339,24 @@ async function processUpdate(update) {
     if (!classified.code) {
       await sendMessage(
         chatId,
-        'Merhaba! MindLoom web arayÃ¼zÃ¼nde Ayarlar â†’ Kanallar bÃ¶lÃ¼mÃ¼nden kod al, sonra /start KOD ÅŸeklinde yaz.',
+        'Merhaba! MindLoom web arayüzünde Ayarlar → Kanallar bölümünden kod al, sonra /start KOD şeklinde yaz.',
       );
       return;
     }
 
     const challenge = await consumeLinkChallenge(classified.code, message);
     if (!challenge) {
-      await sendMessage(chatId, 'Kod geÃ§ersiz veya sÃ¼resi dolmuÅŸ. Yeni kod oluÅŸturup tekrar dene.');
+      await sendMessage(chatId, 'Kod geçersiz veya süresi dolmuş. Yeni kod oluşturup tekrar dene.');
       return;
     }
 
-    await sendMessage(chatId, 'BaÄŸlandÄ±! ArtÄ±k bu sohbetten metin, ses ve fotoÄŸraf gÃ¶nderebilirsin.');
+    await sendMessage(chatId, 'Bağlandı! Artık bu sohbetten metin, ses ve fotoğraf gönderebilirsin.');
     log('linked', { chatId });
     return;
   }
 
   if (classified.kind === 'unsupported') {
-    await sendMessage(chatId, 'Bu tÃ¼rÃ¼ alamÄ±yorum. Metin, ses kaydÄ± veya fotoÄŸraf gÃ¶nder.');
+    await sendMessage(chatId, 'Bu türü alamıyorum. Metin, ses kaydı veya fotoğraf gönder.');
     return;
   }
 
@@ -363,7 +364,7 @@ async function processUpdate(update) {
   if (!identity) {
     await sendMessage(
       chatId,
-      'Ã–nce hesabÄ±nÄ± baÄŸla: web arayÃ¼zÃ¼ â†’ Ayarlar â†’ Kanallar â†’ kod al â†’ /start KOD.',
+      'Önce hesabını bağla: web arayüzü → Ayarlar → Kanallar → kod al → /start KOD.',
     );
     return;
   }
@@ -392,10 +393,12 @@ async function processUpdate(update) {
 
   const label =
     classified.kind === 'audio'
-      ? 'Ses kaydÄ± alÄ±ndÄ±.'
+      ? 'Ses kaydı alındı.'
       : classified.kind === 'photo'
-        ? 'FotoÄŸraf alÄ±ndÄ±.'
-        : `Kaydedildi: ${replyPreview(classified.text)}`;
+        ? 'Fotoğraf alındı.'
+        : classified.kind === 'document'
+          ? 'Belge alındı, metni çıkarılıyor.'
+          : `Kaydedildi: ${replyPreview(classified.text)}`;
 
   await sendMessage(chatId, label);
   log('captured', { chatId, kind: classified.kind, nodeId: node.id });

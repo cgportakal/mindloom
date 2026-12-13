@@ -9,6 +9,11 @@ const MIME_EXTENSIONS = {
   'audio/mpeg': '.mp3',
   'audio/mp4': '.m4a',
   'audio/wav': '.wav',
+  'application/pdf': '.pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/msword': '.doc',
+  'application/vnd.ms-excel': '.xls',
 };
 
 export function parseStartCommand(text) {
@@ -30,6 +35,32 @@ function largestPhoto(photos) {
     const bestSize = (best.file_size ?? 0) || (best.width ?? 0) * (best.height ?? 0);
     return size > bestSize ? item : best;
   }, photos[0]);
+}
+
+const DOCUMENT_MIME_TYPES = new Set([
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/msword',
+  'application/vnd.ms-excel',
+]);
+
+const DOCUMENT_EXTENSIONS = {
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.doc': 'application/msword',
+  '.xls': 'application/vnd.ms-excel',
+};
+
+export function documentMimeFor(fileName, mimeType) {
+  const normalized = (mimeType ?? '').toLowerCase();
+  if (DOCUMENT_MIME_TYPES.has(normalized)) {
+    return normalized;
+  }
+
+  const match = /\.(pdf|docx|xlsx|doc|xls)$/i.exec(fileName ?? '');
+  return match ? DOCUMENT_EXTENSIONS[`.${match[1].toLowerCase()}`] : null;
 }
 
 export function classifyMessage(message) {
@@ -83,6 +114,21 @@ export function classifyMessage(message) {
     };
   }
 
+  if (message.document) {
+    const documentMime = documentMimeFor(message.document.file_name, message.document.mime_type);
+
+    if (documentMime) {
+      return {
+        kind: 'document',
+        fileId: message.document.file_id,
+        mimeType: documentMime,
+        fileName: message.document.file_name ?? null,
+        fileSize: typeof message.document.file_size === 'number' ? message.document.file_size : null,
+        caption: typeof message.caption === 'string' ? message.caption.trim() : '',
+      };
+    }
+  }
+
   return { kind: 'unsupported' };
 }
 
@@ -109,7 +155,13 @@ export function buildCaptureRows({ workspaceId, userId, chatId, updateId, classi
     current_content_md: text,
   };
 
-  const entryType = kind === 'audio' ? 'voice_memo' : kind === 'photo' ? 'image_capture' : 'text_note';
+  const entryType = kind === 'audio'
+    ? 'voice_memo'
+    : kind === 'photo'
+      ? 'image_capture'
+      : kind === 'document'
+        ? 'document_capture'
+        : 'text_note';
 
   const timeline = {
     workspace_id: workspaceId,
@@ -120,17 +172,20 @@ export function buildCaptureRows({ workspaceId, userId, chatId, updateId, classi
       captured_at: (now ?? new Date()).toISOString(),
       channel: 'telegram',
       telegram_update_id: updateId,
-      ...(kind === 'audio' || kind === 'photo' ? { capture_kind: kind } : {}),
+      ...(kind === 'audio' || kind === 'photo' || kind === 'document' ? { capture_kind: kind } : {}),
     },
   };
 
   const media =
-    kind === 'audio' || kind === 'photo'
+    kind === 'audio' || kind === 'photo' || kind === 'document'
       ? {
           fileId: classified.fileId,
           mimeType: classified.mimeType,
-          bucket: kind === 'audio' ? 'audio-notes' : 'visual-captures',
+          bucket:
+            kind === 'audio' ? 'audio-notes' : kind === 'document' ? 'documents' : 'visual-captures',
           extension: extensionForMime(classified.mimeType),
+          fileName: classified.fileName ?? null,
+          fileSize: classified.fileSize ?? null,
         }
       : null;
 

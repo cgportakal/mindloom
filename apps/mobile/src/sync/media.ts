@@ -1,7 +1,11 @@
 import type { CaptureKind } from '../db/capture-queue';
 
-export type MediaBucket = 'audio-notes' | 'visual-captures';
-export type TimelineEntryType = 'text_note' | 'voice_memo' | 'image_capture';
+export type MediaBucket = 'audio-notes' | 'visual-captures' | 'documents';
+export type TimelineEntryType =
+  | 'text_note'
+  | 'voice_memo'
+  | 'image_capture'
+  | 'document_capture';
 
 const MIME_EXTENSIONS: Record<string, string> = {
   'audio/mp4': '.m4a',
@@ -14,17 +18,24 @@ const MIME_EXTENSIONS: Record<string, string> = {
   'image/png': '.png',
   'image/webp': '.webp',
   'image/heic': '.heic',
+  'application/pdf': '.pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/msword': '.doc',
+  'application/vnd.ms-excel': '.xls',
 };
 
 export function bucketForKind(kind: CaptureKind): MediaBucket | null {
   if (kind === 'voice') return 'audio-notes';
   if (kind === 'image') return 'visual-captures';
+  if (kind === 'document') return 'documents';
   return null;
 }
 
 export function timelineEntryTypeForKind(kind: CaptureKind): TimelineEntryType {
   if (kind === 'voice') return 'voice_memo';
   if (kind === 'image') return 'image_capture';
+  if (kind === 'document') return 'document_capture';
   return 'text_note';
 }
 
@@ -47,3 +58,26 @@ export function buildStoragePath(params: {
   const extension = normalizeExtension(params.extension);
   return `${params.workspaceId}/${params.nodeId}/${params.clientMutationId}${extension}`;
 }
+
+export const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
+
+export const DOCUMENT_EXTENSION_MIMES: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.doc': 'application/msword',
+  '.xls': 'application/vnd.ms-excel',
+};
+
+export function documentMimeFor(
+  fileName: string | null | undefined,
+  fallback = 'application/pdf',
+): string {
+  const extension = normalizeExtension(
+    fileName?.includes('.') ? fileName.slice(fileName.lastIndexOf('.')) : '',
+  );
+  return DOCUMENT_EXTENSION_MIMES[extension] ?? fallback;
+}
+
+/** Belge seçicide kabul edilen MIME türleri. */
+export const DOCUMENT_PICKER_MIME_TYPES = Object.values(DOCUMENT_EXTENSION_MIMES);

@@ -2,7 +2,7 @@ import * as SQLite from 'expo-sqlite';
 import type { CaptureSource, Locale } from '@mindloom/shared';
 
 export type QueueStatus = 'pending' | 'syncing' | 'synced' | 'retry_wait' | 'failed';
-export type CaptureKind = 'text' | 'voice' | 'image';
+export type CaptureKind = 'text' | 'voice' | 'image' | 'document';
 
 export interface QueuedCapture {
   clientMutationId: string;
@@ -14,6 +14,7 @@ export interface QueuedCapture {
   mediaUri: string | null;
   mediaMimeType: string | null;
   mediaSizeBytes: number | null;
+  mediaFileName: string | null;
   mediaDurationMs: number | null;
   mediaWidth: number | null;
   mediaHeight: number | null;
@@ -36,6 +37,7 @@ export interface EnqueueCaptureInput {
   mediaUri?: string;
   mediaMimeType?: string;
   mediaSizeBytes?: number;
+  mediaFileName?: string;
   mediaDurationMs?: number;
   mediaWidth?: number;
   mediaHeight?: number;
@@ -59,6 +61,7 @@ interface CaptureQueueRow {
   media_uri: string | null;
   media_mime_type: string | null;
   media_size_bytes: number | null;
+  media_file_name: string | null;
   media_duration_ms: number | null;
   media_width: number | null;
   media_height: number | null;
@@ -77,7 +80,7 @@ interface CountRow {
 }
 
 const DATABASE_NAME = 'mindloom.db';
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 function mapRow(row: CaptureQueueRow): QueuedCapture {
@@ -91,6 +94,7 @@ function mapRow(row: CaptureQueueRow): QueuedCapture {
     mediaUri: row.media_uri,
     mediaMimeType: row.media_mime_type,
     mediaSizeBytes: row.media_size_bytes,
+    mediaFileName: row.media_file_name,
     mediaDurationMs: row.media_duration_ms,
     mediaWidth: row.media_width,
     mediaHeight: row.media_height,
@@ -126,6 +130,7 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
         media_duration_ms INTEGER,
         media_width INTEGER,
         media_height INTEGER,
+        media_file_name TEXT,
         status TEXT NOT NULL default 'pending',
         attempt_count INTEGER NOT NULL default 0,
         next_retry_at INTEGER NOT NULL default 0,
@@ -148,6 +153,12 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
       ALTER TABLE capture_queue ADD COLUMN media_duration_ms INTEGER;
       ALTER TABLE capture_queue ADD COLUMN media_width INTEGER;
       ALTER TABLE capture_queue ADD COLUMN media_height INTEGER;
+    `);
+  }
+
+  if (currentVersion >= 1 && currentVersion < 3) {
+    await db.execAsync(`
+      ALTER TABLE capture_queue ADD COLUMN media_file_name TEXT;
     `);
   }
 
@@ -177,10 +188,10 @@ export async function enqueueCapture(input: EnqueueCaptureInput): Promise<Queued
   await db.runAsync(
     `INSERT OR IGNORE INTO capture_queue (
       client_mutation_id, text, locale, capture_source, captured_at,
-      capture_kind, media_uri, media_mime_type, media_size_bytes,
+      capture_kind, media_uri, media_mime_type, media_size_bytes, media_file_name,
       media_duration_ms, media_width, media_height,
       status, attempt_count, next_retry_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, ?, ?)`,
     [
       input.clientMutationId,
       input.text,
@@ -191,6 +202,7 @@ export async function enqueueCapture(input: EnqueueCaptureInput): Promise<Queued
       input.mediaUri ?? null,
       input.mediaMimeType ?? null,
       input.mediaSizeBytes ?? null,
+      input.mediaFileName ?? null,
       input.mediaDurationMs ?? null,
       input.mediaWidth ?? null,
       input.mediaHeight ?? null,
