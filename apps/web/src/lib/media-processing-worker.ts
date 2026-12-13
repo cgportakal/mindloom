@@ -237,6 +237,15 @@ async function processMessage(
       return 'retried';
     }
 
+    // Transkript/OCR yazıldı; düğümün YZ ve embedding işlerini yenile.
+    const { error: enqueueError } = await admin.rpc('enqueue_node_processing', {
+      p_node_id: job.nodeId,
+    });
+
+    if (enqueueError) {
+      return 'retried';
+    }
+
     const { error: ledgerError } = await admin.from('ai_analyses').insert({
       workspace_id: job.workspaceId,
       node_id: job.nodeId,
