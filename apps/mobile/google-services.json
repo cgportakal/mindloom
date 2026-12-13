@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "781996243936",
-    "project_id": "mindloomzihinos",
-    "storage_bucket": "mindloomzihinos.firebasestorage.app"
+    "project_number": "169105044994",
+    "project_id": "mindloomzihin",
+    "storage_bucket": "mindloomzihin.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:781996243936:android:942e9499dff1b99e9f4985",
+        "mobilesdk_app_id": "1:169105044994:android:7ec55a12f2036335a2591b",
         "android_client_info": {
           "package_name": "com.mindloomzihinos.app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyATqAdRmhhT05OaeZ1M0wN4YlezMTvL6UY"
+          "current_key": "AIzaSyBpABLMKIYRQdofYvz9mFxF2vc_i4Jkn6U"
         }
       ],
       "services": {
