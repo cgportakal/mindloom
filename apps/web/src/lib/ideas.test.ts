@@ -3,6 +3,7 @@ import { getMessages } from '@mindloom/shared';
 import {
   buildIdeaHref,
   buildIdeaSearchQuery,
+  DOCUMENT_PREVIEW_CHARS,
   entryTypeLabel,
   entryTypeLabelKey,
   firstParam,
@@ -11,6 +12,7 @@ import {
   isIdeaStage,
   isUuid,
   parseStageFilter,
+  previewDocumentText,
   stageLabel,
   stageLabelKey,
 } from './ideas';
@@ -62,6 +64,7 @@ describe('stage helpers', () => {
 describe('entryTypeLabel', () => {
   it('maps known timeline entry types', () => {
     expect(entryTypeLabelKey('voice_memo')).toBe('entryVoiceMemo');
+    expect(entryTypeLabelKey('document_capture')).toBe('entryDocument');
     expect(entryTypeLabel('text_note', messages)).toBe(messages.entryTextNote);
   });
 
@@ -129,5 +132,21 @@ describe('buildIdeaHref', () => {
 
   it('combines stage and query', () => {
     expect(buildIdeaHref('sprout', 'kafe')).toBe('/?stage=sprout&q=kafe');
+  });
+});
+
+describe('previewDocumentText', () => {
+  it('keeps short documents unchanged', () => {
+    expect(previewDocumentText('  kısa belge  ')).toEqual({
+      text: 'kısa belge',
+      truncated: false,
+    });
+  });
+
+  it('truncates long documents for the timeline', () => {
+    const preview = previewDocumentText('a'.repeat(DOCUMENT_PREVIEW_CHARS + 100));
+    expect(preview.truncated).toBe(true);
+    expect(preview.text.length).toBeLessThanOrEqual(DOCUMENT_PREVIEW_CHARS + 1);
+    expect(preview.text.endsWith('…')).toBe(true);
   });
 });

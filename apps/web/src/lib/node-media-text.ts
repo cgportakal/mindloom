@@ -3,12 +3,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 interface TimelineTextRow {
   transcript_text: string | null;
   ocr_text: string | null;
+  extracted_text: string | null;
 }
 
 /**
- * Düğüm metnini medya çıktılarıyla birleştirir. Ses/görsel yakalamalarında
- * `current_content_md` boş olabilir; transkript/OCR metni hem YZ
- * zenginleştirmesine hem embedding'e girdi olur.
+ * Düğüm metnini medya çıktılarıyla birleştirir. Ses/görsel/belge
+ * yakalamalarında `current_content_md` boş olabilir; transkript/OCR/belge
+ * metni hem YZ zenginleştirmesine hem embedding'e girdi olur.
  */
 export function combineNodeText(
   contentMd: string,
@@ -40,7 +41,7 @@ export async function loadNodeMediaText(
 ): Promise<string> {
   const { data, error } = await admin
     .from('timeline_entries')
-    .select('transcript_text, ocr_text')
+    .select('transcript_text, ocr_text, extracted_text')
     .eq('node_id', nodeId)
     .order('created_at', { ascending: false })
     .limit(10);
@@ -51,6 +52,10 @@ export async function loadNodeMediaText(
 
   return combineNodeText(
     '',
-    (data as TimelineTextRow[]).flatMap((row) => [row.transcript_text, row.ocr_text]),
+    (data as TimelineTextRow[]).flatMap((row) => [
+      row.transcript_text,
+      row.ocr_text,
+      row.extracted_text,
+    ]),
   );
 }

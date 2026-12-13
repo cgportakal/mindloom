@@ -14,6 +14,7 @@ export type EntryTypeLabelKey =
   | 'entryTextNote'
   | 'entryVoiceMemo'
   | 'entryImageCapture'
+  | 'entryDocument'
   | 'entryWebClip'
   | 'entryAiInsight'
   | 'entrySocraticQa'
@@ -33,6 +34,7 @@ const ENTRY_TYPE_LABEL_KEYS: Record<string, EntryTypeLabelKey> = {
   text_note: 'entryTextNote',
   voice_memo: 'entryVoiceMemo',
   image_capture: 'entryImageCapture',
+  document_capture: 'entryDocument',
   web_clip: 'entryWebClip',
   ai_insight: 'entryAiInsight',
   socratic_qa: 'entrySocraticQa',
@@ -41,6 +43,21 @@ const ENTRY_TYPE_LABEL_KEYS: Record<string, EntryTypeLabelKey> = {
   branch_fork: 'entryBranchFork',
   branch_merge: 'entryBranchMerge',
 };
+
+/** Zaman tünelinde uzun belge metninin yalnızca başını göster. */
+export const DOCUMENT_PREVIEW_CHARS = 4000;
+
+export function previewDocumentText(text: string): { text: string; truncated: boolean } {
+  const trimmed = text.trim();
+  if (trimmed.length <= DOCUMENT_PREVIEW_CHARS) {
+    return { text: trimmed, truncated: false };
+  }
+
+  return {
+    text: `${trimmed.slice(0, DOCUMENT_PREVIEW_CHARS).trimEnd()}…`,
+    truncated: true,
+  };
+}
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
