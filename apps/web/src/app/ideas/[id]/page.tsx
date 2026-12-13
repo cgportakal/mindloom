@@ -52,6 +52,22 @@ interface TimelineEntry {
   created_at: string;
 }
 
+interface RelatedNodeRelation {
+  id: string;
+  title: string;
+}
+
+interface RelatedLinkRow {
+  similarity_score: number | null;
+  mind_nodes: RelatedNodeRelation | RelatedNodeRelation[] | null;
+}
+
+interface RelatedIdea {
+  id: string;
+  title: string;
+  similarity: number;
+}
+
 interface IdeaAnchorAttachment {
   bucket_id: string;
   storage_path: string;
@@ -125,7 +141,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }] =
+  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -172,9 +188,43 @@ export default async function IdeaDetailPage({
         .eq('user_id', user.id)
         .order('remind_at', { ascending: true })
         .limit(20),
+      supabase
+        .from('node_links')
+        .select(
+          'similarity_score, mind_nodes!node_links_target_node_id_fkey(id, title)',
+        )
+        .eq('source_node_id', idea.id)
+        .eq('link_type', 'semantic_auto')
+        .order('similarity_score', { ascending: false })
+        .limit(5),
+      supabase
+        .from('node_links')
+        .select(
+          'similarity_score, mind_nodes!node_links_source_node_id_fkey(id, title)',
+        )
+        .eq('target_node_id', idea.id)
+        .eq('link_type', 'semantic_auto')
+        .order('similarity_score', { ascending: false })
+        .limit(5),
     ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
+  const relatedIdeas: RelatedIdea[] = [];
+  for (const row of [...((outgoingLinks ?? []) as RelatedLinkRow[]), ...((incomingLinks ?? []) as RelatedLinkRow[])]) {
+    const node = firstRelation(row.mind_nodes);
+    if (!node || node.id === idea.id) {
+      continue;
+    }
+    if (relatedIdeas.some((item) => item.id === node.id)) {
+      continue;
+    }
+    relatedIdeas.push({
+      id: node.id,
+      title: node.title?.trim() || messages.untitledIdea,
+      similarity: row.similarity_score ?? 0,
+    });
+  }
+  relatedIdeas.sort((a, b) => b.similarity - a.similarity);
   const recentIdeas = (recentData ?? []) as MindNodeSummary[];
   const versions = (versionsData ?? []) as VersionItem[];
   const branches = (branchesData ?? []) as BranchItem[];
@@ -267,6 +317,27 @@ export default async function IdeaDetailPage({
             isVault={idea.is_vault}
             messages={messages}
           />
+
+          {relatedIdeas.length > 0 ? (
+            <section className="related-idea-section">
+              <div className="panel-heading">
+                <h2 className="panel-title">{messages.relatedIdeasTitle}</h2>
+                <span className="status">{relatedIdeas.length}</span>
+              </div>
+              <ul className="related-idea-list">
+                {relatedIdeas.map((related) => (
+                  <li className="related-idea-item" key={related.id}>
+                    <Link className="related-idea-link" href={`/ideas/${related.id}`}>
+                      {related.title}
+                    </Link>
+                    <span className="status">
+                      {Math.round(related.similarity * 100)}%
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           {ideaAnchors.length > 0 ? (
             <section className="media-anchor-section">
