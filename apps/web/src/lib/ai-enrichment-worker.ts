@@ -2,6 +2,7 @@ import { AiGatewayError, enrichCapture } from '@mindloom/ai';
 import type { EnrichmentProvider } from '@mindloom/ai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildAiAnalysisRow, buildAiFailureRow } from './ai-analysis';
+import { buildClassificationPatch } from './ai-classification';
 import {
   AI_ENRICHMENT_BATCH_SIZE,
   AI_ENRICHMENT_VISIBILITY_SECONDS,
@@ -27,6 +28,8 @@ interface EnrichmentNodeRow {
   created_by: string;
   title: string;
   current_content_md: string;
+  node_type: string;
+  metadata: unknown;
   allow_ai_processing: boolean;
   is_vault: boolean;
 }
@@ -95,7 +98,7 @@ async function loadNode(
   const { data, error } = await admin
     .from('mind_nodes')
     .select(
-      'id, workspace_id, created_by, title, current_content_md, allow_ai_processing, is_vault',
+      'id, workspace_id, created_by, title, current_content_md, node_type, metadata, allow_ai_processing, is_vault',
     )
     .eq('id', job.nodeId)
     .eq('workspace_id', job.workspaceId)
@@ -216,6 +219,24 @@ async function processMessage(
       // can be written on the next delivery.
       return 'retried';
     }
+
+    // Otomatik kategorileştirme: node_type ve metadata.ai güncellenir; başlık
+    // kullanıcı onaylı versiyon akışında kalır.
+    await admin
+      .from('mind_nodes')
+      .update(
+        buildClassificationPatch({
+          currentNodeType: node.node_type,
+          currentTitle: node.title,
+          metadata: node.metadata,
+          enrichment: result.enrichment,
+          provider: result.provider,
+          model: result.model,
+          appliedAt: new Date(),
+        }),
+      )
+      .eq('id', job.nodeId)
+      .eq('workspace_id', job.workspaceId);
 
     await archiveMessage(admin, row.msg_id);
     return 'completed';

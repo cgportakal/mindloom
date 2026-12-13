@@ -279,6 +279,16 @@
 - Fikir detayında “İlgili fikirler” paneli (gelen + giden bağlar, benzerlik yüzdesi; tr/en).
 - Yerel e2e: 2 benzer fikir → 2 embedding + 1 `semantic_auto` bağ (benzerlik 1.0).
 
+### Gerçek sağlayıcı — Google Gemini
+
+- `packages/ai`: `createGoogleEnrichmentProvider`, `createGoogleMediaProvider` (STT+OCR, inline base64) ve `createGoogleEmbeddingProvider` (1536 boyut, `gemini-embedding-001`).
+- Sağlayıcı seçimi env ile: `AI_PROVIDER=google`, `MEDIA_PROVIDER=google`, `EMBEDDING_PROVIDER=google`; model varsayılanı `gemini-3.5-flash-lite` (2.5-flash yeni anahtarlara kapalı).
+- Anahtar yalnızca `apps/web/.env.local` içinde (`GOOGLE_AI_API_KEY`); Git’e girmez, stub fallback korunur.
+- Otomatik kategorileştirme: başarılı zenginleştirme sonunda `node_type` yalnızca `quick_thought` ise yükseltilir, başlık yalnızca boşsa AI başlığıyla doldurulur; özet/etiket/sorular `metadata.ai` içine yazılır. Kullanıcı başlığı ve elle seçilen tür ezilmez.
+- Maliyet defteri: `gemini-3.5-flash-lite` ve `gemini-embedding-001` fiyatları eklendi; embedding kayıtlarına tahmini token/maliyet yazılıyor.
+- STT dili: transkript artık çeviri yapmadan özgün dilde alınır.
+- Canlı e2e (yerel): cihazdan yakalama → gerçek başlık/etiket/tür/sorular; ses kaydı → transkript; görsel → OCR; 2 benzer fikir → 0.946 benzerlikle bağ.
+
 ### FR-REM-02 — Haftalık zihin özeti (Serendipity)
 
 - Yeni `serendipity_offers` tablosu: kullanıcı/düğüm/hafta bazında teklif, `pending|promoted|snoozed|archived`, `snooze_until`; RLS yalnızca sahibine açık, FK indeksleri eklendi.
@@ -429,7 +439,7 @@
 | PR #101 CI (semantik bağlar) | `PASSED` | 6/6 |
 | PR #102 CI (haftalık özet) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 321 Vitest + 9 node:test (mobil 59, shared 16, ai 50, web 193, ui-tokens 3 + worker/push CLI 9) |
+| `pnpm test` | `PASSED` | Toplam 332 Vitest + 9 node:test (mobil 59, shared 16, ai 58, web 196, ui-tokens 3 + worker/push CLI 9) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -486,6 +496,11 @@
 | Embedding e2e | `PASSED` | 2 benzer fikir → 2 embedding + 1 `semantic_auto` bağ (1.0) |
 | Serendipity pgTAP | `PASSED` | Sahiplik/izolasyon/unique/check (8 assertion) |
 | Serendipity tarayıcı e2e | `PASSED` | Panel → “Şimdi geliştir” → fikir `Filiz` + `stage_change` |
+| Gemini canlı zenginleştirme | `PASSED` | `gemini-3.5-flash-lite`: başlık/özet/etiket/sorular + `metadata.ai`, maliyet defteri |
+| Gemini canlı STT | `PASSED` | Ses kaydı → özgün dilde transkript (`media_transcription`) |
+| Gemini canlı OCR | `PASSED` | Görsel → “Kafe butcesi 120 TL” (`media_ocr`) |
+| Gemini canlı embedding | `PASSED` | `gemini-embedding-001` 1536 boyut; benzerlik 0.946 ile bağ |
+| Cihazdan yakalama → YZ | `PASSED` | SM-A276B: cihazda yazılan fikir → AI başlık/tür/etiket + embedding |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -570,7 +585,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `ab82465` (STT/OCR + semantik bağlar + haftalık özet); son kod commit’i `ab82465`.
 - Devir etiketleri: `handoff/remote-push-delivery-v1` (`45929a6`), `handoff/fr-cap-stt-ocr-v1` (`27982e9`), `handoff/fr-ver-07-v1` (`885531e`), `handoff/fr-rem-02-v1` (`ab82465`).
-- `main` CI: `PASSED`; toplam 321 Vitest + 9 node:test, pgTAP 153 assertion (yerel + CI).
+- `main` CI: `PASSED`; toplam 332 Vitest + 9 node:test, pgTAP 153 assertion (yerel + CI).
 - Bu oturumda FR-AI-01 dilim 2a, FR-MED-04, FR-REM-01 MVP, cihaz bildirimleri, uzak push teslimi, **FR-CAP-02/03 STT+OCR**, **FR-VER-07 embedding/semantik bağlar** ve **FR-REM-02 haftalık zihin özeti** tamamlandı; dilim 2b ve gerçek medya/embedding sağlayıcıları anahtar bekliyor.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim gerçek sağlayıcı anahtarları, yakalama kanalları veya zamanlayıcı otomasyonu.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
