@@ -79,6 +79,8 @@
   "documentTitle": "Main document",
   "timelineTitle": "Timeline",
   "timelineEmpty": "No entries yet.",
+  "timelineTranscriptLabel": "Audio transcript",
+  "timelineOcrLabel": "Text found in image",
   "untitledIdea": "Untitled idea",
   "notFoundTitle": "Idea not found",
   "notFoundBody": "This idea was deleted or you do not have access to this workspace.",
