@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `IN_PROGRESS`
-- Aktif milestone: **D2 web belge yükleme + taranmış PDF OCR**
-- Aktif branch: `feature/documents-intake-d2`
+- Durum: `READY_FOR_NEXT_SESSION`
+- Aktif milestone: **D1/D2 belge alımı tamamlandı (PDF/DOCX/XLSX + web yükleme + taranmış PDF OCR)**
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: Hazırlanıyor
-- Son tamamlanan: **D1 belge alımı** — PR #117; D2 aynı oturumda geliştiriliyor
-- Son doğrulanmış kod commit’i: `e283681` (`main`, D1)
+- Aktif PR: Yok
+- Son tamamlanan: **D1 belge alımı (#117) + D2 web yükleme/OCR (#118)**
+- Son doğrulanmış kod commit’i: `5c88f8d`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -471,14 +471,16 @@
 - OCR çıktısı 200.000 karakterde birleştirilir; maliyet defterine `document_ocr`, sayfa sayısı ve `ocr_pages` yazılır; düğüm işleri yeniden kuyruğa alınır.
 - PDF worker'a verilen `ArrayBuffer` detach olduğu için OCR öncesi sağlam kopya tutulur.
 - Testler: web yükleme doğrulama/path (4), PDF OCR bayrağı + PNG render (2), yerel worker OCR e2e (stub sağlayıcı: 1 sayfa → `document_ocr`), pgTAP 178 assertion.
+- PR #118 ile `main`e alındı.
 - Sınırlar: web yükleme tarayıcı e2e `NOT_RUN`; gerçek Gemini ile taranmış PDF OCR `NOT_RUN`; cihaz belge seçici hâlâ `BLOCKED_DEVICE_REQUIRED`.
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `705f1ac` (AI şema onarımı); D1 çalışması `feature/documents-intake-d1` üzerinde.
+- `main` son doğrulanmış commit `5c88f8d` (D2). D1/D2 belge alımı tamamlandı; kalan işler cihaz/tarayıcı/gerçek OCR kabul testleri.
 - YZ zenginleştirme/embedding/medya/BYOK/Telegram/ZIP dışa aktarım zincirleri canlı Gemini anahtarıyla çalışıyor.
 - D1 belge alımı: `documents` bucket, PDF/DOCX/XLSX çıkarımı, worker belge dalı, Telegram belge mesajı ve mobil belge kuyruğu eklendi.
 - D2 web belge yükleme: `/api/documents` + fikir detayında dosya seçici; D2 taranmış PDF OCR: ilk 10 sayfa render + `document_ocr` maliyet kaydı.
+- D1 PR #117 ve D2 PR #118 squash merge edildi; `main` CI 6/6 yeşil.
 - Medya işçisi belge metnini `extracted_text` alanına yazar, düğüm işlerini yeniden kuyruğa alır ve `document_extraction` / `document_ocr` maliyet kaydı üretir.
 - Belge metni UI'da ilk 4.000 karakterle sınırlı gösteriliyor; tam metin veritabanında ve YZ girdisinde (ilk 50.000) kullanılıyor.
 - Cihaz medya e2e, Share Sheet, P3 versiyonlama ve medya odası önceki oturumlarda doğrulandı; belge seçici cihaz testi beklemede.
@@ -667,22 +669,22 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. PR #69 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
+6. D1 (#117) ve D2 (#118) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
 7. Sonraki ürün dilimi: D1/D2 cihaz kabulü + gerçek Gemini taranmış PDF OCR; ardından FR-SEC-02 Vault kilidi. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
-## 9. Makine devri ve kapama notu (2026-12-13)
+## 9. Makine devri ve kapama notu (2026-12-14)
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `9897cd0` (ZIP dışa aktarım); son kod commit’i `9897cd0`.
-- Devir etiketleri: `handoff/telegram-channel-v1` (`cfb8366`), `handoff/telegram-channel-closeout` (`441cef4`), `handoff/data-export-v1` (`aea5243`).
-- `main` CI: `PASSED`; D2 sonrası toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
-- Bu oturumda Telegram kanalı ve FR-SEC-04 ZIP dışa aktarımı tamamlandı; export 43 girişli arşivle doğrulandı.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim canlı Telegram token testi veya FR-SEC-02 Vault kilidi.
-- Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
-- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; kamera, mikrofon ve bildirim izinleri verildi, sihirli bağlantı, medya yükleme ve uzak push doğrulandı.
+- `main` son doğrulanmış commit: `5c88f8d` (D2); son kod commit’i `5c88f8d`.
+- D1 PR #117 (`e283681`), D2 PR #118 (`5c88f8d`) squash merge edildi; CI 6/6 yeşil.
+- `main` CI: `PASSED`; toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
+- Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş cihaz/tarayıcı kabulü, gerçek Gemini OCR ve LibreOffice doğrulaması.
+- Kapatma: yerel Supabase, Metro ve web dev bu oturumda açık bırakıldı; kapanışta `handoff-close.ps1` ile durdurulmalı.
+- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; belge seçici kabulü henüz yapılmadı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
