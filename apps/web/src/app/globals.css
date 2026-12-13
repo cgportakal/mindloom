@@ -584,6 +584,74 @@ textarea {
   color: #cfc4ff;
 }
 
+.serendipity-panel {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.serendipity-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.serendipity-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.serendipity-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.serendipity-title {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.serendipity-title:hover {
+  color: #cfc4ff;
+}
+
+.serendipity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.serendipity-button {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.serendipity-button.primary {
+  background: var(--primary, #7c5cff);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+
+.serendipity-button:hover {
+  border-color: #cfc4ff;
+}
+
 .version-panel {
   margin-top: 16px;
 }
