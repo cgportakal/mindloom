@@ -320,7 +320,8 @@
 - Servis tarafı ek yüklemeleri `public.enqueue_media_processing` (yalnızca `service_role`) ile kuyruğa alınır.
 - `pnpm telegram:bot` / `pnpm telegram:bot:once`; `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `CHANNEL_LINK_SECRET` env ile.
 - Mock Telegram API ile uçtan uca doğrulandı: bağlama → metin yakalama → fotoğraf yükleme → OCR; AI başlık/etiket + embedding üretildi.
-- Gerçek bot token’ı henüz yok (`BLOCKED_EXTERNAL_CREDENTIALS`); BotFather’dan alınınca aynı komutla canlı çalışır.
+- **Canlı test (13.12.2026):** `@MindLoomZihinOS_bot` ile `/start KOD` bağlandı (`@Im_N0tH3r3`); metin “Karşılama”, ses kaydı transkripti, kat planı fotoğrafı OCR’ı (“Konut Kat Planı ve Ölçüleri”, 5 etiket) ve `user_byok` AI/embedding kayıtları doğrulandı.
+- Kısa/selamlama içeriklerinde model şemayı tutturamazsa `AI_OUTPUT_INVALID` yerine bir kez onarım denemesi yapılır; “Merhabalar” bu sayede “Karşılama” olarak zenginleşti.
 
 ### FR-SEC-04 — Tam veri dışa aktarımı (ZIP)
 
@@ -486,7 +487,7 @@
 | PR #112 CI (Telegram) | `PASSED` | 6/6 |
 | PR #114 CI (ZIP export) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 355 Vitest + 25 node:test (mobil 59, shared 16, ai 58, web 219, ui-tokens 3 + worker/push/scheduler/telegram CLI 25) |
+| `pnpm test` | `PASSED` | Toplam 356 Vitest + 25 node:test (mobil 59, shared 16, ai 59, web 219, ui-tokens 3 + worker/push/scheduler/telegram CLI 25) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -557,6 +558,8 @@
 | BYOK silme | `PASSED` | Satır ve Vault kaydı birlikte silinir (pgTAP) |
 | Kanal bağlama kodu | `PASSED` | Kod yalnızca HMAC olarak saklandı; hash eşleşti, düz metin yok |
 | Telegram bot e2e (mock) | `PASSED` | Bağlama → metin → fotoğraf; `capture_source=telegram_bot`, attachment + OCR |
+| Canlı Telegram testi | `PASSED` | `@MindLoomZihinOS_bot`: metin, ses transkripti, fotoğraf OCR, `user_byok` AI + embedding |
+| AI şema onarımı | `PASSED` | Geçersiz JSON’da tek onarım denemesi; “Merhabalar” → “Karşılama” |
 | Kanal pgTAP | `PASSED` | İstemci `is_verified` yazamaz; medya RPC yalnızca service_role |
 | FR-SEC-04 ZIP | `PASSED` | 200 + `application/zip`; 43 giriş, `export.json` sayaçları, medya dosyası dahil |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
@@ -643,7 +646,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `9897cd0` (ZIP dışa aktarım); son kod commit’i `9897cd0`.
 - Devir etiketleri: `handoff/telegram-channel-v1` (`cfb8366`), `handoff/telegram-channel-closeout` (`441cef4`), `handoff/data-export-v1` (`aea5243`).
-- `main` CI: `PASSED`; toplam 355 Vitest + 25 node:test, pgTAP 169 assertion (yerel + CI).
+- `main` CI: `PASSED`; toplam 356 Vitest + 25 node:test, pgTAP 169 assertion (yerel + CI).
 - Bu oturumda Telegram kanalı ve FR-SEC-04 ZIP dışa aktarımı tamamlandı; export 43 girişli arşivle doğrulandı.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim canlı Telegram token testi veya FR-SEC-02 Vault kilidi.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.

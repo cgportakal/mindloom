@@ -10,6 +10,8 @@ export interface EnrichmentInput {
   locale: AiLocale;
   privacy: AiPrivacyContext;
   existingTitle?: string;
+  /** Önceki geçersiz çıktıdan gelen düzeltme ipucu (tek yeniden deneme). */
+  repairHint?: string;
 }
 
 export interface ProviderCompletion {
