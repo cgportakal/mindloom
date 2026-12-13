@@ -20,8 +20,9 @@
   - `handoff/documents-acceptance-v1` → `1d005b4`
   - `handoff/mobile-documents-acceptance-v1` → `c802b29`
   - `handoff/dev-build-document-acceptance-v1` → `798a5e0`
-  - `handoff/final-2026-12-14` → `7d87b90` (public handoff merge)
-  - `handoff/public-ci-closeout` → `286f068` (public CI/security closeout)
+  - `handoff/final-2026-12-14` → `ab6095b` (public handoff merge)
+  - `handoff/public-ci-closeout` → `a951bad` (public CI/security closeout)
+  - `handoff/public-ci-final-state` → `71a878c` (final state)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash’ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
@@ -440,7 +441,7 @@
 ## 3. Mevcut çalışma durumu
 
 - `main` son doğrulanmış commit: bu state PR’ının merge commit’i; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
-- PR #124 ve #125 merge edildi; `handoff/final-2026-12-14` → `7d87b90`, `handoff/public-ci-closeout` → `286f068`.
+- PR #124, #125 ve #126 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -656,8 +657,8 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış kod commit: `c4dddba` (history rewrite sonrası mobil belge düzeltmesi); `main` son commit `7d87b90` (PR #124).
-- `handoff/final-2026-12-14` → `7d87b90`; bu state PR’ı merge edilince `handoff/public-ci-closeout` etiketi eklenecek.
+- `main` son doğrulanmış kod commit: `c4dddba` (history rewrite sonrası mobil belge düzeltmesi); `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
@@ -670,7 +671,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
-- PR #124 merge edildi; `handoff/final-2026-12-14` etiketi `7d87b90` üzerinde. Açık PR/Issue yok.
+- PR #124, #125 ve #126 merge edildi; etiketler `ab6095b`, `a951bad`, `71a878c` üzerinde. Açık PR/Issue yok.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda `handoff-open.ps1` yeniden oluşturur. Telegram/Gemini/EAS/FCM anahtarları yalnızca bu makinenin yerel env/EAS kimliklerinde; repoya eklenmedi.
 
