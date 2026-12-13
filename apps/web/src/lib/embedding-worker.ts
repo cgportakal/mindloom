@@ -1,4 +1,4 @@
-import { EmbeddingError, toPgVector } from '@mindloom/ai';
+import { EmbeddingError, estimateCostUsd, toPgVector } from '@mindloom/ai';
 import type { EmbeddingProvider } from '@mindloom/ai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
@@ -131,6 +131,8 @@ async function recordLedger(
   provider: EmbeddingProvider,
   links: number,
   similarityTop: number | null,
+  promptTokens: number,
+  estimatedCostUsd: number | null,
 ): Promise<boolean> {
   const { error } = await admin.from('ai_analyses').insert({
     workspace_id: job.workspaceId,
@@ -140,9 +142,9 @@ async function recordLedger(
     status: 'completed',
     provider_model: provider.model,
     billing_source: provider.billingSource,
-    prompt_tokens: 0,
+    prompt_tokens: promptTokens,
     completion_tokens: 0,
-    estimated_cost_usd: 0,
+    estimated_cost_usd: estimatedCostUsd ?? 0,
     result_markdown: null,
     result_structured: {
       dimension: provider.dimension,
@@ -272,7 +274,20 @@ async function processMessage(
     }
   }
 
-  if (!(await recordLedger(admin, job, provider, links.length, links[0]?.similarity_score ?? null))) {
+  if (
+    !(await recordLedger(
+      admin,
+      job,
+      provider,
+      links.length,
+      links[0]?.similarity_score ?? null,
+      Math.max(1, Math.ceil(decision.sourceText.length / 4)),
+      estimateCostUsd(provider.model, {
+        promptTokens: Math.max(1, Math.ceil(decision.sourceText.length / 4)),
+        completionTokens: 0,
+      }),
+    ))
+  ) {
     return 'retried';
   }
 

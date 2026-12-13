@@ -8,7 +8,7 @@
 
 ## Sıra (değer + bağımlılığa göre)
 
-1. **P2-A — Otomatik zenginleştirme kuyruğu** 🧠 — ✅ **Dilim 1 (PR #83):** pgmq kuyruğu, stub worker, `ai_analyses` ledger. ✅ **Dilim 2a (PR #86):** periyodik/tek sefer CLI işçisi (`pnpm ai:worker`, `pnpm ai:worker:once`), 401/backoff davranışı, mobil birikimi için harici zamanlayıcı. **Dilim 2b (blokeli):** OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
+1. **P2-A — Otomatik zenginleştirme kuyruğu** 🧠 — ✅ **Dilim 1 (PR #83):** pgmq kuyruğu, stub worker, `ai_analyses` ledger. ✅ **Dilim 2a (PR #86):** periyodik/tek sefer CLI işçisi (`pnpm ai:worker`, `pnpm ai:worker:once`), 401/backoff davranışı, mobil birikimi için harici zamanlayıcı. ✅ **Gerçek sağlayıcı (Gemini, yerel):** `AI_PROVIDER=google` ile canlı başlık/etiket/tür/sorular. 🔶 **Dilim 2b:** BYOK şifreli anahtar saklama ve OpenRouter yönlendirmesi hâlâ sırada.
 2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — ✅ **Tamamlandı (PR #100):** `media_processing` kuyruğu, gizlilik kapısı, `MediaProvider` + stub, `transcript_text`/`ocr_text`, maliyet defteri, UI. Gerçek sağlayıcı anahtarı (`BLOCKED_PROVIDER_KEY`) ile Whisper/Vision bağlanacak.
 3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — ✅ **Tamamlandı (PR #101):** `node_embeddings` kuyruğu, yerel hash embedding + OpenAI istemcisi, `node_links` otomatik bağlar, “İlgili fikirler” paneli. Gerçek anlamsal kalite için `EMBEDDING_PROVIDER=openai`.
 4. **FR-MED-04 — Gömülü oynatıcı (YouTube/Spotify/podcast)** 📺 — ✅ **Tamamlandı (PR #88):** bağlantı tanıma, nocookie/Spotify embed, doğrudan ses oynatıcı; blokaj anında sıçrama dilimi artık hazır.
