@@ -327,6 +327,23 @@ pnpm ai:worker          # 60 sn döngü, hata halinde üstel geri çekilme
 - İşçi yalnızca sayaç/JSON özeti loglar; not içeriği loglanmaz.
 - Sağlayıcı anahtarı yokken stub çalışır; gerçek OpenRouter + BYOK dilim 2b olarak blokeli.
 
+### 6.2 Uzak push bildirimleri (FR-REM-01)
+
+Yerel bildirimler cihazda çalışır; uygulama kapalıyken sunucudan bildirim için **development build + FCM** gerekir. Expo Go SDK 53+ uzak push desteklemez.
+
+#### Hazır olanlar
+- EAS projesi bağlı: `@cgportakal/mindloom` (`extra.eas.projectId`).
+- `eas.json` development profili (APK, developmentClient).
+- `push_tokens` tablosu + RLS; uygulama giriş sonrası `getExpoPushTokenAsync` ile token kaydeder (dev build’de).
+- Gönderici: `pnpm reminder:push` / `pnpm reminder:push:once` (`EXPO_ACCESS_TOKEN` opsiyonel).
+
+#### Kalan dış adım (BLOCKED_EXTERNAL_CREDENTIALS)
+1. Firebase’de Android uygulaması `com.mindloom.app` oluştur, `google-services.json` indir.
+2. `pnpm --filter @mindloom/mobile exec eas credentials -p android` → Push Notifications → FCM V1 → JSON’u yükle.
+3. `pnpm --filter @mindloom/mobile exec eas build -p android --profile development` → APK’yı cihaza kur.
+4. Uygulamayı aç (bildirim izni ver) → token `push_tokens` tablosuna düşer.
+5. Zamanlayıcı: 1 dk’da bir `pnpm reminder:push:once` (Task Scheduler/cron).
+
 ---
 
 ## 7. Zorunlu kalite kontrolleri
@@ -376,7 +393,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 272 birim testi + 5 node:test (mobil 55, shared 16, ai 31, web 168, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 276 birim testi + 9 node:test (mobil 59, shared 16, ai 31, web 168, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -444,7 +461,7 @@ Kalan iş:
 - 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
-- 🧪 Toplam 272 Vitest + 5 node:test var (mobil 55, shared 16, ai 31, web 168, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧪 Toplam 276 Vitest + 9 node:test var (mobil 59, shared 16, ai 31, web 168, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
 - 🎙️ Mobil ses kaydı, kamera/galeri, medya yükleme ve Share Sheet (dev build) çalışıyor.
 - 🖼️ Web medya odası `/media`: imzalı URL ile ses oynatma, görsel önizleme ve indirme; tarayıcı e2e geçti.
 - ⏱️ FR-MED-05: oynatıcıda “Bu saniyeye fikir bağla” ile zaman damgalı çapa; fikir detayında “Medya çapaları” ve doğru saniyeye atlayan oynatıcı bağlantısı.
@@ -454,7 +471,8 @@ Kalan iş:
 - 📺 FR-MED-04 gömülü oynatıcı: YouTube/Spotify bağlantıları nocookie/embed olarak, doğrudan ses dosyaları HTML5 oynatıcıyla medya odasında açılır.
 - ⏰ FR-REM-01 MVP: doğal dil/tarih hatırlatıcı, ana sayfada “şimdi” bandı, snooze/kapat; push bildirimi yok (uygulama içi).
 - 📲 FR-REM-01 cihaz bildirimi: yaklaşan hatırlatıcılar yerel bildirim olarak planlanır; dokununca ilgili fikir açılır (Expo Go’da yerel, uzak push değil).
-- 🚫 Uzak push: Expo Go SDK 53+ remote push desteklemiyor; development build + EAS/FCM kimliği gerekli (`NOT_RUN`).
+- ☁️ Uzak push altyapısı: EAS projesi, `push_tokens` (+RLS), token kaydı ve `pnpm reminder:push` göndericisi hazır; yalnızca Firebase/FCM `google-services.json` eksik.
+- 🚫 Uzak push: altyapı hazır, ancak Firebase/FCM `google-services.json` ve dev build kurulumu olmadan cihazda teslim edilemez (`BLOCKED_EXTERNAL_CREDENTIALS`).
 - 📲 SM-A276B cihazında 68 sn ses kaydı Storage'a yüklendi ve aynı kayıt web medya odasında oynatıldı.
 - 🧠 P2 ağ geçidi ve web önizlemesi var; gerçek OpenRouter çağrısı anahtar bekliyor, yerel stub varsayılan.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
