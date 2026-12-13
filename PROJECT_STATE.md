@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Medya metni (STT/OCR) YZ zenginleştirmesine ve embedding’e bağlandı**
+- Aktif milestone: **Arka plan işçileri zamanlandı (workers + Windows Task Scheduler)**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **Ses/görsel yakalamaları medya metniyle zenginleştirme** — PR #106
-- Son doğrulanmış kod commit’i: `9d12dd3`
+- Son tamamlanan: **Birleşik işçi zamanlayıcısı ve Task Scheduler kurulumu** — PR #108
+- Son doğrulanmış kod commit’i: `f820809`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -55,6 +55,7 @@
 - `handoff/fr-rem-02-v1` → `ab82465` (haftalık zihin özeti)
 - `handoff/gemini-providers-v1` → `2d0143c` (Gemini sağlayıcıları)
 - `handoff/media-text-enrichment-v1` → `41e8e2d` (medya → YZ zinciri)
+- `handoff/worker-scheduler-v1` → `ee5b036` (işçi zamanlayıcısı)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -450,6 +451,7 @@
 | PR #102 CI (haftalık özet) | `PASSED` | 6/6 |
 | PR #104 CI (Gemini sağlayıcıları) | `PASSED` | 6/6 |
 | PR #106 CI (medya → YZ) | `PASSED` | 6/6 |
+| PR #108 CI (işçi zamanlayıcısı) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 336 Vitest + 16 node:test (mobil 59, shared 16, ai 58, web 200, ui-tokens 3 + worker/push/scheduler CLI 16) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -598,11 +600,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `9d12dd3` (medya → YZ zinciri); son kod commit’i `9d12dd3`.
-- Devir etiketleri: `handoff/gemini-providers-v1` (`2d0143c`), `handoff/gemini-providers-closeout` (`42b7a5d`), `handoff/media-text-enrichment-v1` (`41e8e2d`).
+- `main` son doğrulanmış commit: `f820809` (işçi zamanlayıcısı); son kod commit’i `f820809`.
+- Devir etiketleri: `handoff/media-text-enrichment-v1` (`41e8e2d`), `handoff/media-text-enrichment-closeout` (`8ba6b02`), `handoff/worker-scheduler-v1` (`ee5b036`).
 - `main` CI: `PASSED`; toplam 336 Vitest + 16 node:test, pgTAP 157 assertion (yerel + CI).
-- Bu oturumda gerçek Gemini sağlayıcıları (zenginleştirme/STT/OCR/embedding) ve medya metninin YZ zincirine bağlanması tamamlandı; cihaz kabul testleri (yakalama, galeri OCR, FCM push) geçti.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim BYOK/zamanlayıcılar, yakalama kanalları veya dışa aktarım.
+- Bu oturumda medya → YZ zinciri tamamlandı ve birleşik işçi zamanlayıcısı Windows Task Scheduler’a kaydedildi (her 1 dk, `LastTaskResult = 0`).
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim BYOK, yakalama kanalları veya dışa aktarım.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; kamera, mikrofon ve bildirim izinleri verildi, sihirli bağlantı, medya yükleme ve uzak push doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
