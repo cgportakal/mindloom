@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bucketForKind,
   buildStoragePath,
+  documentMimeFor,
   extensionForMime,
   normalizeExtension,
   timelineEntryTypeForKind,
@@ -12,9 +13,11 @@ describe('media helpers', () => {
     expect(bucketForKind('text')).toBeNull();
     expect(bucketForKind('voice')).toBe('audio-notes');
     expect(bucketForKind('image')).toBe('visual-captures');
+    expect(bucketForKind('document')).toBe('documents');
     expect(timelineEntryTypeForKind('text')).toBe('text_note');
     expect(timelineEntryTypeForKind('voice')).toBe('voice_memo');
     expect(timelineEntryTypeForKind('image')).toBe('image_capture');
+    expect(timelineEntryTypeForKind('document')).toBe('document_capture');
   });
 
   it('maps common mime types to extensions', () => {
@@ -40,5 +43,17 @@ describe('media helpers', () => {
         extension: '.m4a',
       }),
     ).toBe('ws-1/node-1/mutation-1.m4a');
+  });
+
+  it('derives document mime types from file names', () => {
+    expect(documentMimeFor('rapor.PDF')).toBe('application/pdf');
+    expect(documentMimeFor('tablo.xlsx')).toBe(
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    expect(documentMimeFor('eski.doc')).toBe('application/msword');
+    expect(documentMimeFor('bilinmeyen.bin')).toBe('application/pdf');
+    expect(documentMimeFor(null, 'application/octet-stream')).toBe(
+      'application/octet-stream',
+    );
   });
 });

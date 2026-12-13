@@ -13,6 +13,7 @@ function createCapture(overrides: Partial<QueuedCapture> = {}): QueuedCapture {
     mediaUri: null,
     mediaMimeType: null,
     mediaSizeBytes: null,
+    mediaFileName: null,
     mediaDurationMs: null,
     mediaWidth: null,
     mediaHeight: null,
