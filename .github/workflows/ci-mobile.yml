@@ -10,7 +10,6 @@ on:
       - 'pnpm-workspace.yaml'
       - 'turbo.json'
       - 'tsconfig*.json'
-      - '.github/workflows/ci-mobile.yml'
   push:
     branches:
       - main
@@ -22,7 +21,6 @@ on:
       - 'pnpm-workspace.yaml'
       - 'turbo.json'
       - 'tsconfig*.json'
-      - '.github/workflows/ci-mobile.yml'
 
 permissions:
   contents: read
