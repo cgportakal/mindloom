@@ -365,6 +365,29 @@ Web arayüzü: `http://localhost:3000/settings/ai`
 - “Kaldır” hem tablo satırını hem Vault kaydını siler.
 - Sunucu tarafı okuma yalnızca `service_role` RPC’si ile yapılır; istemciye açık değildir.
 
+### 6.1.3 Telegram yakalama kanalı
+
+1. BotFather’dan bot oluştur, token’ı al.
+1. `apps/web/.env.local` içine ekle:
+
+```dotenv
+TELEGRAM_BOT_TOKEN=123456:abc...
+TELEGRAM_BOT_USERNAME=mindloom_bot
+CHANNEL_LINK_SECRET=<32+ bayt rastgele>
+```
+
+1. Web arayüzünde **Ayarlar → Kanallar** → “Bağlama kodu oluştur”; çıkan kodu bottan `/start KOD` olarak gönder.
+1. Botu çalıştır:
+
+```powershell
+pnpm telegram:bot        # uzun yoklama
+pnpm telegram:bot:once   # tek tur (test)
+```
+
+- Metin, ses kaydı ve fotoğraf desteklenir; ses/görsel otomatik olarak STT/OCR hattına girer.
+- Bot mesajları `capture_source=telegram_bot` ile kaydedilir; `tg:<chat>:<update_id>` idempotenttir.
+- Webhook yerine long-polling kullanılır; sunucuya public HTTPS gerekmez.
+
 ### 6.2 Uzak push bildirimleri (FR-REM-01)
 
 Yerel bildirimler cihazda çalışır; uygulama kapalıyken sunucudan bildirim için **development build + FCM** gerekir. Expo Go SDK 53+ uzak push desteklemez.
