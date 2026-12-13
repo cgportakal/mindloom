@@ -125,6 +125,9 @@ export default async function HomePage({
           <Link className="status" href="/settings/channels">
             {messages.channelsSettingsLink}
           </Link>
+          <a className="status" href="/api/export" download>
+            {messages.exportLink}
+          </a>
           <LanguageToggle locale={locale} messages={messages} />
           <SignOutButton messages={messages} />
         </div>

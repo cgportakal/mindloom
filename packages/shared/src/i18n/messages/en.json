@@ -118,6 +118,7 @@
   "channelsUnlink": "Unlink",
   "channelsBotUsername": "Bot",
   "channelsBotMissing": "TELEGRAM_BOT_USERNAME is not set; create the bot via BotFather and add it to env.",
+  "exportLink": "Export",
   "untitledIdea": "Untitled idea",
   "notFoundTitle": "Idea not found",
   "notFoundBody": "This idea was deleted or you do not have access to this workspace.",
