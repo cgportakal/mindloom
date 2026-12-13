@@ -14,6 +14,7 @@ import {
   type AiEnrichmentJob,
 } from './ai-enrichment';
 import { resolveEnrichmentProvider } from './ai-provider';
+import { combineNodeText, loadNodeMediaText } from './node-media-text';
 import { createSupabaseAdminClient } from './supabase/admin';
 
 interface QueueRow {
@@ -173,10 +174,14 @@ async function processMessage(
     return 'skipped';
   }
 
+  const contentForAi = combineNodeText(node.current_content_md, [
+    await loadNodeMediaText(admin, job.nodeId),
+  ]);
+
   const decision = enrichDecision({
     isVault: node.is_vault,
     allowAiProcessing: node.allow_ai_processing,
-    contentMd: node.current_content_md,
+    contentMd: contentForAi,
     hasCompletedAnalysis: await hasCompletedAnalysis(admin, job),
   });
 
@@ -194,7 +199,7 @@ async function processMessage(
   try {
     const result = await enrichCapture(
       {
-        text: node.current_content_md,
+        text: contentForAi,
         locale: normalizeAiLocale(await loadWorkspaceLocale(admin, job.workspaceId)),
         privacy: {
           allowAiProcessing: node.allow_ai_processing,
