@@ -8,11 +8,11 @@
 
 - Durum: `READY_FOR_NEXT_SESSION`
 - Aktif milestone: **FR-AI-01 dilim 2a tamam (periyodik CLI işçisi); dilim 2b anahtar bekliyor; sırada STT/OCR veya FR-MED-04**
-- Aktif branch: `feat/fr-ai-01-worker-scheduler`
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: Açılacak
-- Son tamamlanan: **FR-AI-01 dilim 2a — periyodik/tek sefer YZ işçisi (`pnpm ai:worker`)**
-- Son doğrulanmış kod commit’i: `_güncellenecek_`
+- Aktif PR: Yok
+- Son tamamlanan: **FR-AI-01 dilim 2a — periyodik/tek sefer YZ işçisi (`pnpm ai:worker`)** — PR #86
+- Son doğrulanmış kod commit’i: `e65bae9`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -41,6 +41,8 @@
   - `handoff/reader-security-v1` → `eca8377` (güvenlik sertleştirmesi)
   - `handoff/fr-med-02-v1` → `cfd7666` (metin alıntıları)
   - `handoff/fr-med-03-v1` → `d0b8ac1` (sesli okuma)
+  - `handoff/unified-roadmap-2026-12-13` → `baa02bb` (birleşik yol haritası)
+  - `handoff/fr-ai-01-2a-v1` → `d368541` (periyodik YZ işçisi)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -307,7 +309,7 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `00a788e` (FR-MED-03 merge).
+- `main` son doğrulanmış commit `e65bae9` (FR-AI-01 dilim 2a).
 - FR-AI-01 dilim 1: yakalama sonrası pgmq kuyruğu + stub worker + `ai_analyses` ledger otomatik akışı çalışıyor.
 - FR-AI-01 dilim 2a: mobil birikimi için `pnpm ai:worker` / `pnpm ai:worker:once` periyodik CLI işçisi eklendi (401/backoff).
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
@@ -327,6 +329,7 @@
 | PR #76 CI (güvenlik) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #80 CI (FR-MED-03) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #83 CI (FR-AI-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
+| PR #86 CI (FR-AI-01 2a) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 254 Vitest + 5 node:test (mobil 51, shared 16, ai 31, web 153, ui-tokens 3 + worker CLI 5) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -444,11 +447,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `cb846df` (FR-AI-01 merge); son kod commit’i `cb846df`.
-- Devir etiketleri: `handoff/fr-med-02-v1` (`cfd7666`), `handoff/fr-med-03-v1` (`d0b8ac1`), `handoff/fr-med-03-closeout` (`6ebe6df`).
-- `main` CI: `PASSED`; toplam 254 test, pgTAP 111 assertion (yerel + CI).
-- Bu oturumda FR-AI-01 dilim 1 (pgmq otomatik zenginleştirme kuyruğu + stub worker) tamamlandı ve PR #83 ile `main`'e merge edildi; feature branch silindi.
-- Yol haritası repoya işlendi: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim FR-AI-01 dilim 2.
+- `main` son doğrulanmış commit: `e65bae9` (FR-AI-01 dilim 2a); son kod commit’i `e65bae9`.
+- Devir etiketleri: `handoff/fr-med-03-v1` (`d0b8ac1`), `handoff/unified-roadmap-2026-12-13` (`baa02bb`), `handoff/fr-ai-01-2a-v1` (`d368541`).
+- `main` CI: `PASSED`; toplam 254 Vitest + 5 node:test, pgTAP 111 assertion (yerel + CI).
+- Bu oturumda FR-AI-01 dilim 2a (periyodik/tek sefer YZ işçisi) tamamlandı ve PR #86 ile `main`'e merge edildi; dilim 2b OpenRouter/BYOK için sunucu anahtarı bekliyor.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim FR-AI-01 dilim 2b (blokeli) veya STT/OCR.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
