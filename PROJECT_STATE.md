@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **STT/OCR, anlamsal bağlar ve haftalık zihin özeti tamamlandı**
+- Aktif milestone: **Gerçek Gemini sağlayıcısı bağlı: zenginleştirme, STT, OCR, embedding**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **FR-CAP-02/03 medya işleme, FR-VER-07 semantik bağlar, FR-REM-02 haftalık özet** — PR #100/#101/#102
-- Son doğrulanmış kod commit’i: `ab82465`
+- Son tamamlanan: **Gemini sağlayıcıları + otomatik kategorileştirme** — PR #104
+- Son doğrulanmış kod commit’i: `8e516a2`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -53,6 +53,7 @@
 - `handoff/fr-cap-stt-ocr-v1` → `27982e9` (STT + OCR hattı)
 - `handoff/fr-ver-07-v1` → `885531e` (embedding + semantik bağlar)
 - `handoff/fr-rem-02-v1` → `ab82465` (haftalık zihin özeti)
+- `handoff/gemini-providers-v1` → `2d0143c` (Gemini sağlayıcıları)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -438,6 +439,7 @@
 | PR #100 CI (STT/OCR) | `PASSED` | 6/6 |
 | PR #101 CI (semantik bağlar) | `PASSED` | 6/6 |
 | PR #102 CI (haftalık özet) | `PASSED` | 6/6 |
+| PR #104 CI (Gemini sağlayıcıları) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 332 Vitest + 9 node:test (mobil 59, shared 16, ai 58, web 196, ui-tokens 3 + worker/push CLI 9) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -530,12 +532,12 @@
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker kurulu.
 - GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
 - **FR-AI-01 dilim 1 sınırı:** kuyruk web yakalaması veya manuel `/api/ai/worker` çağrısıyla boşalır; yalnızca mobil yakalamalar biriktiğinde periyodik tetikleyici yok. Dilim 2'de cron/Edge scheduler eklenecek.
-- OpenRouter canlı çağrı hâlâ `NOT_RUN`; `AI_PROVIDER=stub` varsayılan, gerçek maliyet/anahtar testi BYOK diliminde.
+- OpenRouter canlı çağrı `NOT_RUN`; Gemini (`AI_PROVIDER=google`) canlı doğrulandı, `AI_PROVIDER=stub` varsayılan. BYOK şifreli anahtar saklama dilim 2b’de.
 - S21 **Android 15**; yeni **SM-A276B Android 17** M05 cihaz testi için uygun, ancak Gemini/Connected Apps erişimi hâlâ yok.
 - Share Sheet yalnızca development build’de çalışır; Expo Go’da köprü yüklenmez.
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
-- FR-VER-07 tamamlandı; gerçek anlamsal kalite için `EMBEDDING_PROVIDER=openai` + `OPENAI_API_KEY` gerekir, varsayılan yerel hash sağlayıcısı anahtarsız çalışır.
-- STT/OCR gerçek sağlayıcısı henüz bağlanmadı (`BLOCKED_PROVIDER_KEY`); kuyruk, gizlilik kapısı ve arayüz stub ile doğrulandı.
+- FR-VER-07 tamamlandı; `EMBEDDING_PROVIDER=google` (`gemini-embedding-001`) canlı doğrulandı, yerel hash sağlayıcısı anahtarsız yedek.
+- STT/OCR Gemini (`MEDIA_PROVIDER=google`) ile canlı doğrulandı; anahtar yalnızca `apps/web/.env.local` içinde, stub yedek korunuyor.
 - İşçi zamanlaması: `ai:worker`, `media:worker`, `embed:worker`, `reminder:push` elle/CLI çalışıyor; periyodik zamanlayıcı production’a bağlanacak.
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
 - Uzak push: Firebase `mindloomzihin` + `com.mindloomzihinos.app` paketi, `google-services.json`, EAS FCM V1 servis hesabı anahtarı ve development build tamam; cihazda teslim doğrulandı. Kalan: periyodik gönderici zamanlaması (Task Scheduler/cron) production’a bağlanacak.
@@ -583,11 +585,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `ab82465` (STT/OCR + semantik bağlar + haftalık özet); son kod commit’i `ab82465`.
-- Devir etiketleri: `handoff/remote-push-delivery-v1` (`45929a6`), `handoff/fr-cap-stt-ocr-v1` (`27982e9`), `handoff/fr-ver-07-v1` (`885531e`), `handoff/fr-rem-02-v1` (`ab82465`).
+- `main` son doğrulanmış commit: `8e516a2` (Gemini sağlayıcıları); son kod commit’i `8e516a2`.
+- Devir etiketleri: `handoff/fr-rem-02-v1` (`ab82465`), `handoff/stt-ocr-ver-serendipity-closeout` (`d9f9caf`), `handoff/gemini-providers-v1` (`2d0143c`).
 - `main` CI: `PASSED`; toplam 332 Vitest + 9 node:test, pgTAP 153 assertion (yerel + CI).
-- Bu oturumda FR-AI-01 dilim 2a, FR-MED-04, FR-REM-01 MVP, cihaz bildirimleri, uzak push teslimi, **FR-CAP-02/03 STT+OCR**, **FR-VER-07 embedding/semantik bağlar** ve **FR-REM-02 haftalık zihin özeti** tamamlandı; dilim 2b ve gerçek medya/embedding sağlayıcıları anahtar bekliyor.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim gerçek sağlayıcı anahtarları, yakalama kanalları veya zamanlayıcı otomasyonu.
+- Bu oturumda FR-CAP-02/03, FR-VER-07, FR-REM-02 ve gerçek Gemini sağlayıcıları tamamlandı; cihazdan yakalama → AI başlık/tür/etiket + embedding zinciri canlı doğrulandı.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim BYOK/zamanlayıcılar, yakalama kanalları veya dışa aktarım.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; kamera, mikrofon ve bildirim izinleri verildi, sihirli bağlantı, medya yükleme ve uzak push doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
