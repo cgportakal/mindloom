@@ -12,7 +12,7 @@
 - Aktif issue: Yok
 - Aktif PR: Yok
 - Son tamamlanan: **Uzak push teslimi — dev build, token kaydı, cihaz bildirimi** — PR #98
-- Son doğrulanmış kod commit’i: `_PR #98 sonrası_`
+- Son doğrulanmış kod commit’i: `180e57b`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -48,6 +48,8 @@
   - `handoff/fr-rem-notifications-v1` → `b4dbcd8` (cihaz bildirimleri)
   - `handoff/remote-push-v1` → `39b63ca` (uzak push altyapısı)
   - `handoff/zihinos-package-v1` → `a92d0c4` (Zihinos paket + Firebase)
+- `handoff/zihinos-package-closeout` → `30fc967`
+- `handoff/remote-push-delivery-v1` → `45929a6` (uzak push teslimi)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -392,6 +394,7 @@
 | PR #92 CI (bildirimler) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #94 CI (uzak push) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #96 CI (zihinos paket) | `PASSED` | Secret scan allowlist dahil 6/6 |
+| PR #98 CI (uzak push teslimi) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 276 Vitest + 9 node:test (mobil 59, shared 16, ai 31, web 168, ui-tokens 3 + worker/push CLI 9) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -523,13 +526,13 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `a5c887c` (Zihinos paket + Firebase); son kod commit’i `a5c887c`.
-- Devir etiketleri: `handoff/fr-rem-notifications-v1` (`b4dbcd8`), `handoff/remote-push-v1` (`39b63ca`), `handoff/zihinos-package-v1` (`a92d0c4`).
-- `main` CI: `PASSED`; toplam 276 Vitest + 9 node:test, pgTAP 115 assertion (yerel + CI).
-- Bu oturumda FR-AI-01 dilim 2a, FR-MED-04, FR-REM-01 MVP, cihaz bildirimleri ve uzak push altyapısı tamamlandı; FCM `google-services.json` ile dev build dış bağımlılık olarak bekliyor; dilim 2b sunucu anahtarı bekliyor.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim FCM ile uzak push teslimi, STT/OCR veya FR-VER-07.
+- `main` son doğrulanmış commit: `180e57b` (uzak push teslimi); son kod commit’i `180e57b`.
+- Devir etiketleri: `handoff/fr-rem-notifications-v1` (`b4dbcd8`), `handoff/remote-push-v1` (`39b63ca`), `handoff/zihinos-package-v1` (`a92d0c4`), `handoff/remote-push-delivery-v1` (`45929a6`).
+- `main` CI: `PASSED`; toplam 283 Vitest + 9 node:test, pgTAP 115 assertion (yerel + CI).
+- Bu oturumda FR-AI-01 dilim 2a, FR-MED-04, FR-REM-01 MVP, cihaz bildirimleri, uzak push altyapısı ve **uzak push teslimi** (EAS/FCM dev build + cihaz e2e) tamamlandı; dilim 2b sunucu anahtarı bekliyor.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim STT/OCR, FR-VER-07 veya FR-REM-02.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
-- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
+- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; kamera, mikrofon ve bildirim izinleri verildi, sihirli bağlantı, medya yükleme ve uzak push doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
