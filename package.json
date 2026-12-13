@@ -21,6 +21,8 @@
     "embed:worker:once": "node scripts/embed-worker.mjs --once",
     "workers": "node scripts/workers.mjs --interval=60",
     "workers:once": "node scripts/workers.mjs --once",
+    "telegram:bot": "node scripts/telegram-bot.mjs",
+    "telegram:bot:once": "node scripts/telegram-bot.mjs --once",
     "reminder:push": "node --env-file=apps/web/.env.local scripts/reminder-push.mjs --interval=60",
     "reminder:push:once": "node --env-file=apps/web/.env.local scripts/reminder-push.mjs --once",
     "supabase:start": "pnpm exec supabase start",
