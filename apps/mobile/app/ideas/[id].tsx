@@ -173,9 +173,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
+    flexGrow: 1,
     padding: spacing.lg,
     paddingTop: 64,
     gap: spacing.md,
+    backgroundColor: colors.background,
   },
   topbar: {
     flexDirection: 'row',

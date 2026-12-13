@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Zihinos paket kimliği + Firebase yapılandırması hazır; FCM servis hesabı anahtarı org policy engelinde**
+- Aktif milestone: **Uzak push uçtan uca çalışıyor (EAS/FCM dev build + cihaz teslimi)**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **Zihinos paket kimliği + Firebase `google-services.json`** — PR #96
-- Son doğrulanmış kod commit’i: `a5c887c`
+- Son tamamlanan: **Uzak push teslimi — dev build, token kaydı, cihaz bildirimi** — PR #98
+- Son doğrulanmış kod commit’i: `_PR #98 sonrası_`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -222,7 +222,7 @@
 - `lib/reminder-action.ts`: snooze süresi 15 dk–7 gün aralığında doğrulanır.
 - 8 birim testi (NLP + snooze sınırları); TR/EN metinleri.
 - Tarayıcı e2e: “2 saat sonra” hatırlatıcı oluşturuldu; DB’de ileri tarihli `pending`; zamanı geçmişe çekilince ana sayfa bandında göründü, `sent` oldu; snooze → `pending` + `snooze_count=1`; kapat → `dismissed`.
-- **Sınır:** Push/e-posta bildirimi yok (`NOT_RUN`); hatırlatıcı yalnızca uygulama açıldığında yüzeye çıkar. FR-REM-02/03 yok.
+- **Sınır:** Yerel bildirimler uygulama açılışında/öne gelişte planlanır; uzak push ayrı bölümde ele alınır.
 
 ### FR-REM-01 — Cihaz bildirimleri (yerel)
 
@@ -232,7 +232,7 @@
 - Android’de özel kanal yalnızca development build’de oluşturulur; Expo Go’nun kanal proxy’si hata verdiği için varsayılan kanal kullanılır.
 - Bildirime dokununca `nodeId` ile ilgili fikir ekranına yönlendirme dinleyicisi eklendi.
 - Cihaz e2e (SM-A276B / Android 17, Expo Go 58): bildirim izni verildi, +70 sn’lik hatırlatıcı planlandı (`scheduled 1`), bildirim panelinde “Bildirim testi — Fikrini geliştirme zamanı.” görüldü.
-- **Sınır:** Uzak push (uygulama kapalıyken sunucudan bildirim) yok: Expo Go SDK 53+ remote push desteklemiyor, EAS/FCM kimlik bilgileri yok (`NOT_RUN`).
+- **Sınır:** Expo Go’da uzak push yok (SDK 53+); uzak teslim development build ile doğrulandı (aşağıdaki bölüm).
 
 ### FR-REM-01 — Uzak push altyapısı
 
@@ -242,7 +242,18 @@
 - Gönderici: `pnpm reminder:push` / `pnpm reminder:push:once` (`node --env-file=apps/web/.env.local`); zamanı gelen `pending` hatırlatıcıları token’lara Expo Push API ile yollar, başarılıysa `sent` işaretler.
 - Gönderici birimleri: mesaj üretimi, token’sız kullanıcı, 100’lük parti, ticket sayımı (4 node:test).
 - Mock Expo uç noktasıyla e2e: 1 due → 1 mesaj → 1 ok ticket; `reminders.status='sent'`, `last_sent_at` dolu.
-- **Kalan dış adım (BLOCKED_EXTERNAL_CREDENTIALS):** Firebase Android (`com.mindloom.app`) + `google-services.json` → `eas credentials` FCM V1 → `eas build -p android --profile development` → APK kur → token kaydı. Kurulum adımları `docs/09` §6.2.
+
+### FR-REM-01 — Uzak push teslimi (development build)
+
+- Paket kimliği `com.mindloomzihinos.app` (Android + iOS), Firebase projesi `mindloomzihin`; `apps/mobile/google-services.json` ve `android.googleServicesFile` bağlı.
+- FCM V1 servis hesabı anahtarı EAS’e yüklendi (`Google Service Account`); keystore mevcut EAS kimliğinden kullanıldı.
+- `eas build -p android --profile development` → APK cihaza kuruldu (`com.mindloomzihinos.app`), dev client Metro’ya bağlandı.
+- Expo Go tespiti düzeltildi: `executionEnvironment` development build’de de `storeClient` döndüğü için `isRunningInExpoGo()` (Expo Go native modülü) kullanılıyor; ortak yardımcı `src/lib/runtime.ts`.
+- `mobile-login` yönlendirmesi aynı yardımcıyla `mindloom://auth/callback` üretiyor; magic-link PKCE akışı cihazda tamamlandı.
+- Cihaz token kaydı: `[push] registration registered`; `push_tokens` satırı (`android`, `SM-A276B`, `ExponentPushToken[pk09…]`).
+- Uzak teslim e2e: `pnpm reminder:push:once` → `due 1 / messages 1 / ok 1`; bildirim panelinde “Uzak push testi — Fikrini geliştirme zamanı.” (`channel=reminders`), bildirime dokununca fikir ekranı açıldı.
+- Android kanalında `sound: 'default'` kaldırıldı: expo-notifications “Custom sound 'default' not found” hatası veriyordu; kanal artık sistem varsayılan sesini kullanıyor.
+- Fikir detay ekranına eksik `backgroundColor` eklendi (derin bağlantıda beyaz zemin görünüyordu).
 
 ### P1 — Mobil ses, kamera ve medya kuyruğu
 
@@ -424,14 +435,14 @@
 | FR-MED-04 tarayıcı e2e | `PASSED` | 3 bağlantı: nocookie iframe, Spotify embed, MP3 audio; DB satırları; desteklenmeyen link hatası |
 | FR-REM-01 birim testleri | `PASSED` | NLP (TR/EN, göreli gün/hafta, hafta günü) + snooze sınırları (8 test) |
 | FR-REM-01 tarayıcı e2e | `PASSED` | Oluştur → due bandı → snooze → kapat; DB durumları doğrulandı |
-| FR-REM-01 push bildirimi | `NOT_RUN` | Push/e-posta kanalı yok; yalnızca uygulama içi yüzey |
+| FR-REM-01 push bildirimi | `PASSED` | Yerel cihaz bildirimi + uzak push development build ile teslim edildi |
 | FR-REM-01 birim testleri (bildirim) | `PASSED` | Planlama/filtre/eski temizlik (4 test) |
 | FR-REM-01 cihaz bildirimi | `PASSED` | SM-A276B: +70 sn hatırlatıcı planlandı; panelde “Bildirim testi” görüldü |
-| FR-REM-01 uzak push | `NOT_RUN` | Expo Go SDK 53+ remote push yok; EAS/FCM kimliği yok |
+| FR-REM-01 uzak push | `PASSED` | Dev build + EAS/FCM: `push_tokens` kaydı, panelde “Uzak push testi”, dokunuşta fikir ekranı |
 | Uzak push pgTAP | `PASSED` | `push_tokens` sahiplik/RLS (4 assertion; toplam 115) |
 | Push token birimleri | `PASSED` | ProjectId, token formatı, satır üretimi (4 test) |
 | Gönderici e2e (mock) | `PASSED` | 1 due → 1 mesaj → 1 ok; `reminders` `sent` + `last_sent_at` |
-| Cihaz uzak push | `BLOCKED_EXTERNAL_CREDENTIALS` | Firebase/paket/google-services hazır; FCM V1 anahtarı org policy engelinde |
+| Cihaz uzak push | `PASSED` | SM-A276B: `due 1 / messages 1 / ok 1`; bildirim `channel=reminders` |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -467,7 +478,8 @@
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
-- Uzak push: Firebase `mindloomzihinos` + `com.mindloomzihinos.app` paketi ve `google-services.json` hazır; FCM V1 servis hesabı anahtarı Google org policy (`iam.disableServiceAccountKeyCreation`) nedeniyle oluşturulamıyor (`BLOCKED_EXTERNAL_CREDENTIALS`).
+- Uzak push: Firebase `mindloomzihin` + `com.mindloomzihinos.app` paketi, `google-services.json`, EAS FCM V1 servis hesabı anahtarı ve development build tamam; cihazda teslim doğrulandı. Kalan: periyodik gönderici zamanlaması (Task Scheduler/cron) production’a bağlanacak.
+- FCM servis hesabı anahtarı Google Workspace org policy (`iam.disableServiceAccountKeyCreation`) nedeniyle kişisel Google hesabındaki ayrı Firebase projesinde üretildi; anahtar yalnızca EAS credentials’ta, repoda değil.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.

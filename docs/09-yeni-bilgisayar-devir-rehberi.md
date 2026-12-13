@@ -337,16 +337,19 @@ Yerel bildirimler cihazda çalışır; uygulama kapalıyken sunucudan bildirim i
 - `push_tokens` tablosu + RLS; uygulama giriş sonrası `getExpoPushTokenAsync` ile token kaydeder (dev build’de).
 - Gönderici: `pnpm reminder:push` / `pnpm reminder:push:once` (`EXPO_ACCESS_TOKEN` opsiyonel).
 
-#### Kalan dış adım (BLOCKED_EXTERNAL_CREDENTIALS)
+#### Tamamlanan kurulum (13.12.2026)
 
-- ✅ Firebase projesi `mindloomzihinos`, Android paketi `com.mindloomzihinos.app`; `apps/mobile/google-services.json` repoda.
-- ⛔ FCM V1 **servis hesabı anahtarı** oluşturulamıyor: Google Cloud org policy `iam.disableServiceAccountKeyCreation` engelliyor.
-  - Çözüm 1 (en hızlı): Firebase projesini org dışında (kişisel Google hesabı) oluştur.
-  - Çözüm 2: Org admin → IAM & Admin → Organization policies → “Disable service account key creation” → proje için override (Off).
-  - Çözüm 3: Admin `gcloud resource-manager org-policies disable-enforce iam.disableServiceAccountKeyCreation --project=mindloomzihinos` çalıştırır.
-- Anahtar alınınca: `pnpm --filter @mindloom/mobile exec eas credentials -p android` → Push Notifications → FCM V1 → JSON yükle.
-- `eas build -p android --profile development` → APK’yı cihaza kur → token `push_tokens`’a düşer.
-- Zamanlayıcı: 1 dk’da bir `pnpm reminder:push:once` (Task Scheduler/cron).
+- ✅ Firebase projesi `mindloomzihin`, Android paketi `com.mindloomzihinos.app`; `apps/mobile/google-services.json` repoda ve `android.googleServicesFile` bağlı.
+- ✅ FCM V1 **servis hesabı anahtarı** EAS’e yüklendi (`eas credentials -p android` → Google Service Account). Workspace org policy’si anahtar üretimini engellediği için proje kişisel Google hesabında oluşturuldu.
+- ✅ `eas build -p android --profile development` → APK cihaza kuruldu; keystore mevcut EAS kimliğinden kullanıldı.
+- ✅ Expo Go tespiti `isRunningInExpoGo()` ile yapılıyor (`apps/mobile/src/lib/runtime.ts`); development build artık `expo-go` durumuna düşmüyor.
+- ✅ Cihazda giriş sonrası `[push] registration registered`; `push_tokens` satırı düştü.
+- ✅ `pnpm reminder:push:once` → `due 1 / messages 1 / ok 1`; bildirim panelinde “Uzak push testi” görüldü, dokunuşta fikir ekranı açıldı.
+
+#### İşletim
+
+- Zamanlayıcı: 1 dk’da bir `pnpm reminder:push:once` (Task Scheduler/cron) veya sürekli `pnpm reminder:push`.
+- Servis hesabı anahtarı yalnızca EAS credentials’ta tutulur; repoya eklenmez. `google-services.json` istemci yapılandırmasıdır ve `.gitleaks.toml` allowlist’indedir.
 
 ---
 
