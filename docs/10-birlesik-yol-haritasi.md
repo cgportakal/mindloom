@@ -1,7 +1,7 @@
 # MindLoom — Birleşik Yol Haritası
 
 > Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
-> Son hizalama: 14.12.2026 · `main` = `e283681` (D1 belge alımı) · D2 `feature/documents-intake-d2` üzerinde.
+> Son hizalama: 14.12.2026 · `main` = `5c88f8d` (D1 + D2)
 > Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
 
 ---
@@ -17,7 +17,7 @@
 7. **Güvenlik & dışa aktarım** 🔒 — ✅ **FR-SEC-04 (PR #114):** `/api/export` Markdown + JSON ZIP (fikirler, versiyonlar, zaman akışı, bağlar, medya). 🔶 FR-SEC-02 Vault biyometrik kilidi mobilde sırada.
 8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.
 9. **D1 — Belge alımı (PDF/DOCX/XLSX)** 📄 — ✅ **Tamamlandı (PR hazırlanıyor):** `documents` bucket (25 MB, private), `pdf-parse`/`mammoth`/`xlsx`, `.doc`/`.xls` için LibreOffice otomatik dönüştürme, `extracted_text`, worker belge dalı, Telegram `document` mesajı, mobil `expo-document-picker` + kuyruk v3.
-10. **D2 — Web belge yükleme + taranmış PDF OCR** 🖼️ — ✅ **Tamamlandı (PR hazırlanıyor):** `/api/documents` multipart yükleme + fikir detayında “Belge yükle”, oturum/RLS doğrulaması, 25 MB/MIME kontrolü; taranmış PDF’de ilk 10 sayfa 2× PNG → OCR → `document_ocr` maliyet kaydı.
+10. **D2 — Web belge yükleme + taranmış PDF OCR** 🖼️ — ✅ **Tamamlandı (PR #118):** `/api/documents` multipart yükleme + fikir detayında “Belge yükle”, oturum/RLS doğrulaması, 25 MB/MIME kontrolü; taranmış PDF’de ilk 10 sayfa 2× PNG → OCR → `document_ocr` maliyet kaydı.
 11. **D1/D2 cihaz kabulü + gerçek OCR** 📱 — 🔜 Sırada: Android belge seçici, gerçek Gemini taranmış PDF OCR, web yükleme tarayıcı e2e, LibreOffice `.doc`/`.xls` doğrulaması.
 
 **D1 sınırları:** Mobil belge seçici cihazda denenmedi (`BLOCKED_DEVICE_REQUIRED`); LibreOffice bu makinede yok (`.doc`/`.xls` → `CONVERTER_MISSING`).
