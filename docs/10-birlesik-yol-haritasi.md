@@ -18,10 +18,10 @@
 8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.
 9. **D1 — Belge alımı (PDF/DOCX/XLSX)** 📄 — ✅ **Tamamlandı (PR hazırlanıyor):** `documents` bucket (25 MB, private), `pdf-parse`/`mammoth`/`xlsx`, `.doc`/`.xls` için LibreOffice otomatik dönüştürme, `extracted_text`, worker belge dalı, Telegram `document` mesajı, mobil `expo-document-picker` + kuyruk v3.
 10. **D2 — Web belge yükleme + taranmış PDF OCR** 🖼️ — ✅ **Tamamlandı (PR #118):** `/api/documents` multipart yükleme + fikir detayında “Belge yükle”, oturum/RLS doğrulaması, 25 MB/MIME kontrolü; taranmış PDF’de ilk 10 sayfa 2× PNG → OCR → `document_ocr` maliyet kaydı.
-11. **D1/D2 cihaz kabulü + gerçek OCR** 📱 — 🔜 Sırada: Android belge seçici, gerçek Gemini taranmış PDF OCR, web yükleme tarayıcı e2e, LibreOffice `.doc`/`.xls` doğrulaması.
+11. **D1/D2 kabul testleri** 📱 — ✅ **Web yükleme + gerçek Gemini OCR geçti.** 🔜 Kalan: Android belge seçici cihaz kabulü ve LibreOffice `.doc`/`.xls` doğrulaması.
 
 **D1 sınırları:** Mobil belge seçici cihazda denenmedi (`BLOCKED_DEVICE_REQUIRED`); LibreOffice bu makinede yok (`.doc`/`.xls` → `CONVERTER_MISSING`).
-**D2 sınırları:** Web yükleme tarayıcı e2e ve gerçek Gemini OCR `NOT_RUN`; OCR yolu stub sağlayıcıyla yerel worker e2e'de doğrulandı.
+**D2 sınırları:** Web yükleme tarayıcı e2e ve gerçek Gemini taranmış PDF OCR tamamlandı; kalan iş cihaz ve eski format dönüştürme doğrulaması.
 
 **Kural:** Ana hat “beyin” zinciri (1→3) tamamlandı; sıradaki odak D2 belge yükleme/OCR ve gerçek sağlayıcı anahtarları. Her dilim feature branch + PR + CI + pgTAP + cihazsız e2e ile kapatılır.
 
