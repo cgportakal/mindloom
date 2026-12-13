@@ -8,12 +8,14 @@ import { IdeaFilters } from '../components/idea-filters';
 import { IdeaList } from '../components/idea-list';
 import { LanguageToggle } from '../components/language-toggle';
 import { LoginForm } from '../components/login-form';
+import { SerendipityPanel } from '../components/serendipity-panel';
 import { SignOutButton } from '../components/sign-out-button';
 import {
   buildIdeaSearchQuery,
   firstParam,
   parseStageFilter,
 } from '../lib/ideas';
+import { ensureWeeklyOffers } from '../lib/serendipity-data';
 import { createSupabaseServerClient } from '../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -101,6 +103,8 @@ export default async function HomePage({
     };
   });
 
+  const weeklySeeds = await ensureWeeklyOffers(supabase, user.id);
+
   return (
     <main className="app-shell wide">
       <header className="topbar">
@@ -127,6 +131,8 @@ export default async function HomePage({
         messages={messages}
         dateLocale={dateLocale}
       />
+
+      <SerendipityPanel items={weeklySeeds} messages={messages} />
 
       <section className="workshop">
         <aside className="panel workshop-sidebar">
