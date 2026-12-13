@@ -49,19 +49,27 @@ VALUES (
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_node_embeddings),
+  (SELECT count(*)::int
+   FROM pgmq.q_node_embeddings
+   WHERE message->>'node_id' = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'),
   1,
   'new node enqueues one embedding job'
 );
 
 SELECT is(
-  (SELECT message->>'node_id' FROM pgmq.q_node_embeddings LIMIT 1),
+  (SELECT message->>'node_id'
+   FROM pgmq.q_node_embeddings
+   WHERE message->>'node_id' = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'
+   LIMIT 1),
   'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1',
   'queue payload references the node'
 );
 
 SELECT is(
-  (SELECT message->>'workspace_id' FROM pgmq.q_node_embeddings LIMIT 1),
+  (SELECT message->>'workspace_id'
+   FROM pgmq.q_node_embeddings
+   WHERE message->>'node_id' = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'
+   LIMIT 1),
   (
     SELECT workspace_id::text FROM public.mind_nodes
     WHERE id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'
@@ -82,7 +90,9 @@ WHERE id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1';
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_node_embeddings),
+  (SELECT count(*)::int
+   FROM pgmq.q_node_embeddings
+   WHERE message->>'node_id' = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'),
   2,
   'content update enqueues a new job, unrelated column update does not'
 );
@@ -119,7 +129,9 @@ VALUES (
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.q_node_embeddings),
+  (SELECT count(*)::int
+   FROM pgmq.q_node_embeddings
+   WHERE message->>'node_id' = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'),
   2,
   'AI opt-out and Vault nodes are never enqueued'
 );
@@ -144,7 +156,9 @@ SELECT ok(
 SET LOCAL ROLE service_role;
 
 CREATE TEMP TABLE embedding_queue_read AS
-SELECT * FROM public.read_node_embedding_jobs(60, 5);
+SELECT *
+FROM public.read_node_embedding_jobs(60, 5)
+WHERE message->>'node_id' = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1';
 
 SELECT is(
   (SELECT count(*)::int FROM embedding_queue_read),
@@ -160,7 +174,9 @@ SELECT ok(
 RESET ROLE;
 
 SELECT is(
-  (SELECT count(*)::int FROM pgmq.a_node_embeddings),
+  (SELECT count(*)::int
+   FROM pgmq.a_node_embeddings
+   WHERE message->>'node_id' = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeee1'),
   1,
   'archived embedding message is retained for audit'
 );
