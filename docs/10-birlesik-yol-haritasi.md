@@ -1,7 +1,7 @@
 # MindLoom — Birleşik Yol Haritası
 
 > Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
-> Son hizalama: 13.12.2026 · `main` = `180e57b` (uzak push teslimi) · `main` CI PASSED.
+> Son hizalama: 13.12.2026 · `main` = `ab82465` (STT/OCR + semantik bağlar + haftalık özet) · `main` CI PASSED.
 > Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
 
 ---
@@ -9,15 +9,15 @@
 ## Sıra (değer + bağımlılığa göre)
 
 1. **P2-A — Otomatik zenginleştirme kuyruğu** 🧠 — ✅ **Dilim 1 (PR #83):** pgmq kuyruğu, stub worker, `ai_analyses` ledger. ✅ **Dilim 2a (PR #86):** periyodik/tek sefer CLI işçisi (`pnpm ai:worker`, `pnpm ai:worker:once`), 401/backoff davranışı, mobil birikimi için harici zamanlayıcı. **Dilim 2b (blokeli):** OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
-2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — Aynı işçiyle medya/attachment işleme; `transcript_text` / `ocr_text` doldurma.
-3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — Embedding sağlayıcı kararı; `node_links` doldurma; kuyruk işçisiyle asenkron üretim.
+2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — ✅ **Tamamlandı (PR #100):** `media_processing` kuyruğu, gizlilik kapısı, `MediaProvider` + stub, `transcript_text`/`ocr_text`, maliyet defteri, UI. Gerçek sağlayıcı anahtarı (`BLOCKED_PROVIDER_KEY`) ile Whisper/Vision bağlanacak.
+3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — ✅ **Tamamlandı (PR #101):** `node_embeddings` kuyruğu, yerel hash embedding + OpenAI istemcisi, `node_links` otomatik bağlar, “İlgili fikirler” paneli. Gerçek anlamsal kalite için `EMBEDDING_PROVIDER=openai`.
 4. **FR-MED-04 — Gömülü oynatıcı (YouTube/Spotify/podcast)** 📺 — ✅ **Tamamlandı (PR #88):** bağlantı tanıma, nocookie/Spotify embed, doğrudan ses oynatıcı; blokaj anında sıçrama dilimi artık hazır.
-5. **FR-REM-01/02 — Hatırlatıcılar** ⏰ — ✅ **FR-REM-01 MVP (PR #90)**, ✅ **cihaz yerel bildirimleri (PR #92)**, ✅ **uzak push altyapısı (PR #94)**, ✅ **Zihinos paket + Firebase (PR #96)**, ✅ **uzak push teslimi (PR #98): dev build + FCM + cihaz doğrulaması**. FR-REM-02/03 yok.
+5. **FR-REM-01/02 — Hatırlatıcılar** ⏰ — ✅ **FR-REM-01 MVP (PR #90)**, ✅ **cihaz yerel bildirimleri (PR #92)**, ✅ **uzak push altyapısı (PR #94)**, ✅ **Zihinos paket + Firebase (PR #96)**, ✅ **uzak push teslimi (PR #98)**, ✅ **FR-REM-02 haftalık zihin özeti (PR #102):** tohum seçimi + hızlı kararlar. FR-REM-03 yok.
 6. **Yakalama kanalları — Telegram/WhatsApp botu** 🤖 — `supabase/functions` + aynı capture sözleşmesi.
 7. **Güvenlik & dışa aktarım** 🔒 — FR-SEC-04 ZIP dışa aktarım, FR-SEC-02 Vault istemci biyometrik kilidi. M05/M06 dış erişim çözülünce sıraya girer.
 8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.
 
-**Kural:** Ana hat “beyin” zinciri (1→3); her blokaj anında 4’e sıçranır. Her dilim feature branch + PR + CI + pgTAP + cihazsız e2e ile kapatılır.
+**Kural:** Ana hat “beyin” zinciri (1→3) tamamlandı; sıradaki odak gerçek sağlayıcı anahtarları ve yakalama kanalları. Her dilim feature branch + PR + CI + pgTAP + cihazsız e2e ile kapatılır.
 
 ---
 

@@ -40,7 +40,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**FR-AI-01 dilim 2b (OpenRouter canlı + BYOK — sunucu anahtarı bekliyor)**; **FR-CAP-02/03 STT + OCR**; **FR-VER-07 semantik bağlantılar**. Periyodik işçi (2a) hazır: `pnpm ai:worker`. Tüm sıra: `docs/10-birlesik-yol-haritasi.md`.
+**FR-AI-01 dilim 2b (OpenRouter canlı + BYOK - sunucu anahtarı bekliyor)**; işçi hattı hazır: `pnpm ai:worker`, `pnpm media:worker` (STT/OCR), `pnpm embed:worker`, `pnpm reminder:push`. Tüm sıra: `docs/10-birlesik-yol-haritasi.md`.
 
 ---
 
@@ -408,7 +408,7 @@ Kalan iş:
 
 1. Fiziksel cihaz kabul testi **tamamlandı** (2026-12-10, SM-G991B / Android 15).
 2. Web auth + DB e2e **tamamlandı**; sihirli bağlantı ve canlı liste doğrulandı.
-3. Reader View (FR-MED-01), metin alıntıları (FR-MED-02), sesli okuma (FR-MED-03), gömülü oynatıcı (FR-MED-04), FR-AI-01 dilim 1+2a ve FR-REM-01 MVP tamamlandı. Sıradaki: FR-AI-01 dilim 2b (anahtar bekliyor), STT/OCR veya FR-VER-07 — sıra `docs/10-birlesik-yol-haritasi.md`.
+3. Reader View (FR-MED-01), metin alıntıları (FR-MED-02), sesli okuma (FR-MED-03), gömülü oynatıcı (FR-MED-04), FR-AI-01 dilim 1+2a, FR-REM-01 MVP, STT/OCR (FR-CAP-02/03), semantik bağlar (FR-VER-07) ve haftalık zihin özeti (FR-REM-02) tamamlandı. Sıradaki: gerçek sağlayıcı anahtarları veya yakalama kanalları - sıra `docs/10-birlesik-yol-haritasi.md`.
 
 ### P1 web fikir atölyesi
 
@@ -559,9 +559,10 @@ pnpm verify:sql
 
 ### Açık işler
 
-1. FR-AI-01 dilim 2: OpenRouter canlı çağrı + BYOK + mobil yakalamalar için periyodik worker tetikleyicisi.
-2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
-3. FR-VER-07 semantik bağlantılar (embedding sağlayıcısı kararı + `node_links`).
-4. FR-SEC-04 tam veri dışa aktarımı (MD+JSON ZIP) veya FR-MED-06 TMDB/kitap kartları (blokaj anında sıçrama dilimi).
-5. M05 Gemini (SM-A276B Android 17 hazır; Gemini/Connected Apps erişimi bekleniyor).
-6. M06 Siri (Apple Developer/iPhone bekliyor).
+1. FR-AI-01 dilim 2b: OpenRouter canlı çağrı + BYOK + mobil yakalamalar için periyodik worker tetikleyicisi.
+2. Gerçek medya sağlayıcıları: STT (Whisper/Groq) ve OCR; anahtar gelince `MEDIA_PROVIDER` ile devreye alınacak. Kuyruk ve UI hazır (`pnpm media:worker`).
+3. Gerçek embedding sağlayıcısı: `EMBEDDING_PROVIDER=openai` + `OPENAI_API_KEY`; yerel hash sağlayıcısı varsayılan.
+4. İşçi zamanlayıcıları: `ai:worker`, `media:worker`, `embed:worker`, `reminder:push` için Task Scheduler/cron.
+5. FR-SEC-04 tam veri dışa aktarımı (MD+JSON ZIP) veya FR-MED-06 TMDB/kitap kartları.
+6. M05 Gemini (SM-A276B Android 17 hazır; Gemini/Connected Apps erişimi bekleniyor).
+7. M06 Siri (Apple Developer/iPhone bekliyor).
