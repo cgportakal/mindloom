@@ -13,7 +13,7 @@
 3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — ✅ **Tamamlandı (PR #101):** `node_embeddings` kuyruğu, yerel hash embedding + OpenAI istemcisi, `node_links` otomatik bağlar, “İlgili fikirler” paneli. Gerçek anlamsal kalite için `EMBEDDING_PROVIDER=openai`.
 4. **FR-MED-04 — Gömülü oynatıcı (YouTube/Spotify/podcast)** 📺 — ✅ **Tamamlandı (PR #88):** bağlantı tanıma, nocookie/Spotify embed, doğrudan ses oynatıcı; blokaj anında sıçrama dilimi artık hazır.
 5. **FR-REM-01/02 — Hatırlatıcılar** ⏰ — ✅ **FR-REM-01 MVP (PR #90)**, ✅ **cihaz yerel bildirimleri (PR #92)**, ✅ **uzak push altyapısı (PR #94)**, ✅ **Zihinos paket + Firebase (PR #96)**, ✅ **uzak push teslimi (PR #98)**, ✅ **FR-REM-02 haftalık zihin özeti (PR #102):** tohum seçimi + hızlı kararlar. FR-REM-03 yok.
-6. **Yakalama kanalları — Telegram/WhatsApp botu** 🤖 — ✅ **Telegram MVP (PR #112):** bağlama kodu, metin/ses/fotoğraf yakalama, `capture_source=telegram_bot`, mock ile uçtan uca. 🔶 Canlı test `TELEGRAM_BOT_TOKEN` bekliyor. WhatsApp yok.
+6. **Yakalama kanalları — Telegram/WhatsApp botu** 🤖 — ✅ **Telegram MVP (PR #112)** + ✅ **canlı test (13.12.2026):** `@MindLoomZihinOS_bot`, metin/ses/fotoğraf → OCR/transkript → `user_byok` AI + embedding. WhatsApp yok.
 7. **Güvenlik & dışa aktarım** 🔒 — ✅ **FR-SEC-04 (PR #114):** `/api/export` Markdown + JSON ZIP (fikirler, versiyonlar, zaman akışı, bağlar, medya). 🔶 FR-SEC-02 Vault biyometrik kilidi mobilde sırada.
 8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.
 

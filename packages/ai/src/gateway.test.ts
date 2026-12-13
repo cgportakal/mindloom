@@ -130,4 +130,30 @@ describe('enrichCapture', () => {
       ),
     ).rejects.toThrow('PROVIDER_DOWN');
   });
+
+  it('retries once with a repair hint when the schema fails', async () => {
+    let calls = 0;
+    const provider = createFakeProvider(undefined, {
+      async complete() {
+        calls += 1;
+        if (calls === 1) {
+          return { raw: { title: '' }, usage: { promptTokens: 100, completionTokens: 10 } };
+        }
+        return { raw: validEnrichment, usage: { promptTokens: 120, completionTokens: 40 } };
+      },
+    });
+
+    const result = await enrichCapture(
+      {
+        text: 'Kadıköy’de kafe açmak istiyorum',
+        locale: 'tr',
+        privacy: { allowAiProcessing: true, isVault: false },
+      },
+      provider,
+    );
+
+    expect(calls).toBe(2);
+    expect(result.enrichment).toEqual(validEnrichment);
+    expect(result.usage).toEqual({ promptTokens: 220, completionTokens: 50 });
+  });
 });

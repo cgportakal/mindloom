@@ -27,5 +27,13 @@ export function buildLayer1Prompt(input: EnrichmentInput): string {
     '"""',
     input.text,
     '"""',
+    ...(input.repairHint
+      ? [
+          '',
+          'Previous response failed validation:',
+          input.repairHint,
+          'Return corrected JSON that satisfies every field rule exactly.',
+        ]
+      : []),
   ].join('\n');
 }
