@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { router } from 'expo-router';
 import { getMessages } from '@mindloom/shared';
 import { getSupabaseClient } from '../lib/supabase';
+import { isExpoGoClient } from '../lib/runtime';
 import { registerPushToken } from './push-token-registration';
 import {
   planReminderNotifications,
@@ -17,9 +17,7 @@ const SYNC_THROTTLE_MS = 60_000;
 const messages = getMessages('tr');
 // Expo Go's Android notification proxy cannot create custom channels; the
 // default channel is used there and in development builds.
-const isExpoGo =
-  Boolean(Constants.expoGoConfig?.debuggerHost) ||
-  Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+const isExpoGo = isExpoGoClient();
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -62,10 +60,13 @@ async function syncReminderNotifications(): Promise<void> {
   }
 
   if (Platform.OS === 'android' && !isExpoGo) {
+    // Android channels fall back to the system notification sound when no
+    // custom sound is provided; passing the literal 'default' makes
+    // expo-notifications look for a raw resource named "default" and log an
+    // error because it does not exist.
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: messages.mobileReminderChannelName,
       importance: Notifications.AndroidImportance.MAX,
-      sound: 'default',
     });
   }
 
