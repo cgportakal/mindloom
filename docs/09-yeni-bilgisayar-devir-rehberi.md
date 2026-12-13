@@ -338,11 +338,15 @@ Yerel bildirimler cihazda çalışır; uygulama kapalıyken sunucudan bildirim i
 - Gönderici: `pnpm reminder:push` / `pnpm reminder:push:once` (`EXPO_ACCESS_TOKEN` opsiyonel).
 
 #### Kalan dış adım (BLOCKED_EXTERNAL_CREDENTIALS)
-1. Firebase’de Android uygulaması `com.mindloom.app` oluştur, `google-services.json` indir.
-2. `pnpm --filter @mindloom/mobile exec eas credentials -p android` → Push Notifications → FCM V1 → JSON’u yükle.
-3. `pnpm --filter @mindloom/mobile exec eas build -p android --profile development` → APK’yı cihaza kur.
-4. Uygulamayı aç (bildirim izni ver) → token `push_tokens` tablosuna düşer.
-5. Zamanlayıcı: 1 dk’da bir `pnpm reminder:push:once` (Task Scheduler/cron).
+
+- ✅ Firebase projesi `mindloomzihinos`, Android paketi `com.mindloomzihinos.app`; `apps/mobile/google-services.json` repoda.
+- ⛔ FCM V1 **servis hesabı anahtarı** oluşturulamıyor: Google Cloud org policy `iam.disableServiceAccountKeyCreation` engelliyor.
+  - Çözüm 1 (en hızlı): Firebase projesini org dışında (kişisel Google hesabı) oluştur.
+  - Çözüm 2: Org admin → IAM & Admin → Organization policies → “Disable service account key creation” → proje için override (Off).
+  - Çözüm 3: Admin `gcloud resource-manager org-policies disable-enforce iam.disableServiceAccountKeyCreation --project=mindloomzihinos` çalıştırır.
+- Anahtar alınınca: `pnpm --filter @mindloom/mobile exec eas credentials -p android` → Push Notifications → FCM V1 → JSON yükle.
+- `eas build -p android --profile development` → APK’yı cihaza kur → token `push_tokens`’a düşer.
+- Zamanlayıcı: 1 dk’da bir `pnpm reminder:push:once` (Task Scheduler/cron).
 
 ---
 
