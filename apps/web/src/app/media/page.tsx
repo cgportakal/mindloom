@@ -5,6 +5,7 @@ import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { LanguageToggle } from '../../components/language-toggle';
 import { MediaAnchorPlayer, type AnchorTarget, type MediaAnchorItem } from '../../components/media-anchor-player';
+import { MediaLinkForm } from '../../components/media-link-form';
 import { SignOutButton } from '../../components/sign-out-button';
 import {
   formatDurationSeconds,
@@ -41,6 +42,15 @@ interface AnchorRow {
   timestamp_seconds: number;
   note_md: string;
   linked_idea_node_id: string | null;
+  mind_nodes: { title: string } | { title: string }[] | null;
+}
+
+interface MediaLinkRow {
+  node_id: string;
+  media_subtype: string;
+  source_url: string | null;
+  playable_stream_url: string | null;
+  created_at: string;
   mind_nodes: { title: string } | { title: string }[] | null;
 }
 
@@ -142,6 +152,17 @@ export default async function MediaRoomPage({
     .order('created_at', { ascending: false })
     .limit(20);
 
+  const { data: linkData } = await supabase
+    .from('media_items')
+    .select(
+      'node_id, media_subtype, source_url, playable_stream_url, created_at, mind_nodes!media_items_node_id_fkey(title)',
+    )
+    .in('media_subtype', ['video', 'music', 'podcast'])
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  const mediaLinks = (linkData ?? []) as MediaLinkRow[];
+
   const anchorRows = (anchorData ?? []) as AnchorRow[];
   const targets: AnchorTarget[] = ((targetData ?? []) as MindNodeSummary[]).map((node) => ({
     id: node.id,
@@ -187,13 +208,68 @@ export default async function MediaRoomPage({
         <div className="panel-heading">
           <h1 className="panel-title">{messages.mediaTitle}</h1>
           <span className="status">
-            {entries.length} {messages.mediaCountLabel}
+            {entries.length + mediaLinks.length} {messages.mediaCountLabel}
           </span>
         </div>
 
-        {entries.length === 0 ? (
+        {entries.length === 0 && mediaLinks.length === 0 ? (
           <p className="status">{messages.mediaEmpty}</p>
         ) : null}
+
+        <div className="media-section">
+          <h2 className="panel-title">{messages.mediaLinksTitle}</h2>
+          <MediaLinkForm messages={messages} />
+
+          {mediaLinks.length === 0 ? (
+            <p className="status">{messages.mediaLinksEmpty}</p>
+          ) : (
+            <ul className="media-embed-list">
+              {mediaLinks.map((link) => {
+                const title = relationTitle(link.mind_nodes) || messages.untitledIdea;
+                const subtypeLabel =
+                  link.media_subtype === 'video'
+                    ? messages.mediaSubtypeVideo
+                    : link.media_subtype === 'music'
+                      ? messages.mediaSubtypeMusic
+                      : messages.mediaSubtypePodcast;
+
+                return (
+                  <li className="media-embed-card" key={link.node_id}>
+                    <div className="media-meta">
+                      <Link className="media-title" href={`/ideas/${link.node_id}`}>
+                        {title}
+                      </Link>
+                      <span className="status">{subtypeLabel}</span>
+                    </div>
+
+                    {link.media_subtype === 'podcast' && link.playable_stream_url ? (
+                      <audio className="media-audio" controls preload="none" src={link.playable_stream_url} />
+                    ) : link.source_url ? (
+                      <div className="media-embed-frame">
+                        <iframe
+                          src={link.source_url}
+                          title={title}
+                          loading="lazy"
+                          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          allowFullScreen
+                          referrerPolicy="strict-origin-when-cross-origin"
+                        />
+                      </div>
+                    ) : (
+                      <span className="status status-error">{messages.mediaUnavailable}</span>
+                    )}
+
+                    {link.source_url ? (
+                      <a className="media-download" href={link.source_url} target="_blank" rel="noopener noreferrer">
+                        {messages.mediaLinkOpen}
+                      </a>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
 
         {audioEntries.length > 0 ? (
           <div className="media-section">

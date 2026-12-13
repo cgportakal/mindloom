@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-AI-01 dilim 2a tamam (periyodik CLI işçisi); dilim 2b anahtar bekliyor; sırada STT/OCR veya FR-MED-04**
-- Aktif branch: `main`
+- Aktif milestone: **FR-MED-04 gömülü oynatıcı tamam; dilim 2b anahtar bekliyor; sırada STT/OCR veya FR-VER-07**
+- Aktif branch: `feat/fr-med-04-embed-player`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-AI-01 dilim 2a — periyodik/tek sefer YZ işçisi (`pnpm ai:worker`)** — PR #86
-- Son doğrulanmış kod commit’i: `e65bae9`
+- Aktif PR: Açılacak
+- Son tamamlanan: **FR-MED-04 — YouTube/Spotify/podcast gömülü oynatıcı**
+- Son doğrulanmış kod commit’i: `8fbfb33`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -198,6 +198,16 @@
 - Uçtan uca: authenticated REST insert (mobil benzeri) → `pgmq` mesajı → `node scripts/ai-worker.mjs --once` → `claimed 1, completed 1`, kuyruk 0, `ai_analyses` stub `completed`; yanlış sır 401 ile exit 1.
 - Kalan (dilim 2b, blokeli): OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
 
+### P1 — FR-MED-04 gömülü medya oynatıcı
+
+- `/media` üstünde “Video/müzik bağlantısı” formu: YouTube, Spotify ve doğrudan ses dosyası (MP3/M4A/OGG/WAV/FLAC) eklenir.
+- `lib/media-embed.ts`: YouTube (watch/shorts/embed/youtu.be), Spotify (track/album/playlist/artist/episode/show) ve ses uzantısı tanıma; yalnızca izinli host + doğrulanmış kimlik, kimlik bilgili URL reddi.
+- Embed URL'leri sabit sağlayıcı hostlarından üretilir (`youtube-nocookie`, `open.spotify.com/embed`); ham kullanıcı URL'si iframe'e konmaz.
+- `media_items` (`media_subtype` video/music/podcast, `external_catalog_source`, `external_catalog_id`, `playable_stream_url`) + `media_item` düğümü; ek migration gerekmedi.
+- Oynatıcı kartları: 16:9 iframe, doğrudan ses için HTML5 `<audio>`, “Kaynağı aç” bağlantısı.
+- 6 birim testi; TR/EN metinleri; medya odası öğe sayacı bağlantıları da kapsıyor.
+- Tarayıcı e2e: YouTube, Spotify episode ve MP3 bağlantıları eklendi; iframe src/audio src doğru, DB satırları video/podcast/web; desteklenmeyen link hatası gösterildi.
+
 ### P1 — Mobil ses, kamera ve medya kuyruğu
 
 - `capture_queue` v2: `capture_kind`, medya URI/MIME/boyut/süre ve boyut sütunları; mevcut kurulumlar için otomatik migration.
@@ -331,7 +341,7 @@
 | PR #83 CI (FR-AI-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #86 CI (FR-AI-01 2a) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 254 Vitest + 5 node:test (mobil 51, shared 16, ai 31, web 153, ui-tokens 3 + worker CLI 5) |
+| `pnpm test` | `PASSED` | Toplam 259 Vitest + 5 node:test (mobil 51, shared 16, ai 31, web 159, ui-tokens 3 + worker CLI 5) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -369,6 +379,8 @@
 | FR-AI-01 PostgREST e2e | `PASSED` | Authenticated doğrudan `mind_nodes` insert → pgmq mesajı → `/api/ai/worker` → `completed` |
 | FR-AI-01 dilim 2a birimleri | `PASSED` | 5 node:test: argüman, backoff, 401/429 sınıflandırma |
 | FR-AI-01 dilim 2a e2e | `PASSED` | Mobil benzeri insert → `pnpm ai:worker:once` → claimed/completed 1; yanlış sır 401 |
+| FR-MED-04 birim testleri | `PASSED` | YouTube/Spotify/ses tanıma, kimlik/host doğrulama (6 test) |
+| FR-MED-04 tarayıcı e2e | `PASSED` | 3 bağlantı: nocookie iframe, Spotify embed, MP3 audio; DB satırları; desteklenmeyen link hatası |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -391,7 +403,7 @@
 1. FR-AI-01 dilim 2b (`BLOCKED_PROVIDER_KEY`): OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
 2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
 3. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
-4. FR-MED-04 gömülü medya oynatıcı: YouTube/Spotify/podcast bağlantısını uygulama içinde açma (blokaj anında sıçrama dilimi).
+4. FR-REM-01/02 hatırlatıcılar + cron (blokaj anında sıçrama dilimi).
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
