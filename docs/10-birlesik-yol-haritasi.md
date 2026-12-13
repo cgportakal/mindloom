@@ -1,7 +1,7 @@
 # MindLoom — Birleşik Yol Haritası
 
 > Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
-> Son hizalama: 13.12.2026 · `main` = `f820809` (işçi zamanlayıcısı) · `main` CI PASSED.
+> Son hizalama: 13.12.2026 · `main` = `55324aa` (BYOK) · `main` CI PASSED.
 > Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
 
 ---
