@@ -693,6 +693,22 @@ textarea {
   padding: 10px 12px;
 }
 
+.channel-code {
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.channel-code-value {
+  font-size: 1.4rem;
+  letter-spacing: 0.18em;
+  font-weight: 800;
+  color: #cfc4ff;
+}
+
 .version-panel {
   margin-top: 16px;
 }
