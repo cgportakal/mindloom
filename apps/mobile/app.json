@@ -14,10 +14,11 @@
       }
     },
     "android": {
-      "package": "com.mindloom.app"
+      "package": "com.mindloomzihinos.app",
+      "googleServicesFile": "./google-services.json"
     },
     "ios": {
-      "bundleIdentifier": "com.mindloom.app"
+      "bundleIdentifier": "com.mindloomzihinos.app"
     },
     "plugins": [
       "expo-router",
