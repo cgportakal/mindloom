@@ -300,6 +300,15 @@
 - `scripts/install-worker-task.ps1`: Windows Task Scheduler’a “MindLoom Workers” görevi kaydeder (varsayılan her 1 dakika, `--once`); `-Remove` ile kaldırır.
 - Görev kaydedildi ve elle tetiklendi: `LastTaskResult = 0`; `pnpm workers:once` 4/4 başarılı (ai/media/embed/reminders).
 
+### FR-AI-01 dilim 2b — BYOK (kendi anahtarın)
+
+- `user_ai_credentials` tablosuna `model` sütunu eklendi; anahtar **Supabase Vault** içinde şifreli, tabloda yalnızca `****abcd` maskeli ipucu ve Vault referansı tutulur.
+- `private.write_user_ai_credential` / `delete_user_ai_credential` definer fonksiyonları sahiplik ve çalışma alanı üyeliğini doğrular; `public.save_ai_credential` / `delete_ai_credential` ince köprüler yalnızca `authenticated` rolüne açıktır.
+- Worker okuması `public.read_user_ai_credential` ile yalnızca `service_role`’e açıktır; kullanıcı oturumu varsa yalnızca kendi anahtarını okuyabilir.
+- `/settings/ai` sayfası: sağlayıcı (gemini/openai/openrouter), anahtar, model ve etiket; liste maskeli ipucu + model + güncelleme zamanı gösterir, “Kaldır” anahtarı Vault’tan siler.
+- Sağlayıcı çözümleme: BYOK anahtarı varsa `billing_source = user_byok` ile kullanılır; yoksa platform anahtarına düşer. Embedding çözümlemede sohbet modeli yerine yalnızca `*embedding*` modelleri dikkate alınır.
+- Canlı doğrulama: anahtar kaydedildi → tabloda `****nJEQ`; yeni fikir zenginleştirme ve embedding kayıtları `user_byok`; anahtar tarayıcıya dönmedi.
+
 ### FR-REM-02 — Haftalık zihin özeti (Serendipity)
 
 - Yeni `serendipity_offers` tablosu: kullanıcı/düğüm/hafta bazında teklif, `pending|promoted|snoozed|archived`, `snooze_until`; RLS yalnızca sahibine açık, FK indeksleri eklendi.
@@ -453,7 +462,7 @@
 | PR #106 CI (medya → YZ) | `PASSED` | 6/6 |
 | PR #108 CI (işçi zamanlayıcısı) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 336 Vitest + 16 node:test (mobil 59, shared 16, ai 58, web 200, ui-tokens 3 + worker/push/scheduler CLI 16) |
+| `pnpm test` | `PASSED` | Toplam 341 Vitest + 16 node:test (mobil 59, shared 16, ai 58, web 205, ui-tokens 3 + worker/push/scheduler CLI 16) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -518,6 +527,10 @@
 | Medya → YZ zinciri | `PASSED` | Galeri görseli → OCR metni → AI başlık/etiket + embedding (yeniden kuyruk) |
 | Worker orkestratörü | `PASSED` | `pnpm workers:once`: ai/media/embed/reminders 4/4 başarılı |
 | Task Scheduler | `PASSED` | “MindLoom Workers” her 1 dk; elle tetikleme `LastTaskResult = 0` |
+| BYOK kayıt/maskeleme | `PASSED` | Vault’a yazıldı; tabloda yalnızca `****nJEQ`, düz anahtar yok |
+| BYOK RLS | `PASSED` | pgTAP: sahibi görür, diğer kullanıcı göremez; service_role çözebilir |
+| BYOK ile worker | `PASSED` | Zenginleştirme + embedding kayıtları `billing_source = user_byok` |
+| BYOK silme | `PASSED` | Satır ve Vault kaydı birlikte silinir (pgTAP) |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -526,7 +539,7 @@
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 21 tablo, 73 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 157 assertion (9 dosya) + 1/1 schema smoke |
+| Supabase yerel pgTAP | `PASSED` | 165 assertion (10 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -602,7 +615,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `f820809` (işçi zamanlayıcısı); son kod commit’i `f820809`.
 - Devir etiketleri: `handoff/media-text-enrichment-v1` (`41e8e2d`), `handoff/media-text-enrichment-closeout` (`8ba6b02`), `handoff/worker-scheduler-v1` (`ee5b036`).
-- `main` CI: `PASSED`; toplam 336 Vitest + 16 node:test, pgTAP 157 assertion (yerel + CI).
+- `main` CI: `PASSED`; toplam 341 Vitest + 16 node:test, pgTAP 165 assertion (yerel + CI).
 - Bu oturumda medya → YZ zinciri tamamlandı ve birleşik işçi zamanlayıcısı Windows Task Scheduler’a kaydedildi (her 1 dk, `LastTaskResult = 0`).
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim BYOK, yakalama kanalları veya dışa aktarım.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.

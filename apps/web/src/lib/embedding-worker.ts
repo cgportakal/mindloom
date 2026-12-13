@@ -14,7 +14,7 @@ import {
   type EmbeddingJob,
   type EmbeddingMatchRow,
 } from './embedding-jobs';
-import { resolveEmbeddingProvider } from './embedding-provider';
+import { resolveEmbeddingProviderForUser } from './ai-provider-resolve';
 import { combineNodeText, loadNodeMediaText } from './node-media-text';
 import { createSupabaseAdminClient } from './supabase/admin';
 
@@ -161,7 +161,7 @@ async function recordLedger(
 async function processMessage(
   admin: SupabaseClient,
   row: QueueRow,
-  provider: EmbeddingProvider | null,
+  providerCache: Map<string, EmbeddingProvider | null>,
 ): Promise<EmbeddingMessageOutcome> {
   const job = parseEmbeddingJob(row.message);
 
@@ -197,6 +197,12 @@ async function processMessage(
   if (!decision.process) {
     await archiveMessage(admin, row.msg_id);
     return 'skipped';
+  }
+
+  let provider = providerCache.get(node.created_by);
+  if (provider === undefined) {
+    provider = await resolveEmbeddingProviderForUser(admin, node.created_by);
+    providerCache.set(node.created_by, provider);
   }
 
   if (!provider) {
@@ -330,16 +336,11 @@ export async function processEmbeddingBatch(
     return result;
   }
 
-  let provider: EmbeddingProvider | null;
-  try {
-    provider = resolveEmbeddingProvider();
-  } catch {
-    provider = null;
-  }
+  const providerCache = new Map<string, EmbeddingProvider | null>();
 
   for (const row of rows) {
     try {
-      const outcome = await processMessage(admin, row, provider);
+      const outcome = await processMessage(admin, row, providerCache);
       result[outcome] += 1;
     } catch {
       result.retried += 1;
