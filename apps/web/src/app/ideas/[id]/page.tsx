@@ -8,6 +8,7 @@ import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { NoteComposer } from '../../../components/note-composer';
+import { ReminderPanel, type ReminderItem } from '../../../components/reminder-panel';
 import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
 import { VersionPanel, type VersionItem } from '../../../components/version-panel';
@@ -122,7 +123,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }] =
+  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -162,6 +163,13 @@ export default async function IdeaDetailPage({
         .eq('linked_idea_node_id', idea.id)
         .eq('highlight_kind', 'text_quote')
         .order('created_at', { ascending: true }),
+      supabase
+        .from('reminders')
+        .select('id, remind_at, status, natural_language_input, snooze_count')
+        .eq('node_id', idea.id)
+        .eq('user_id', user.id)
+        .order('remind_at', { ascending: true })
+        .limit(20),
     ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
@@ -170,6 +178,19 @@ export default async function IdeaDetailPage({
   const branches = (branchesData ?? []) as BranchItem[];
   const ideaAnchors = (anchorData ?? []) as IdeaAnchorRow[];
   const ideaQuotes = (quoteData ?? []) as IdeaQuoteRow[];
+  const reminders: ReminderItem[] = ((reminderData ?? []) as Array<{
+    id: string;
+    remind_at: string;
+    status: string;
+    natural_language_input: string | null;
+    snooze_count: number;
+  }>).map((row) => ({
+    id: row.id,
+    remindAt: row.remind_at,
+    status: row.status,
+    naturalText: row.natural_language_input,
+    snoozeCount: row.snooze_count,
+  }));
 
   let headVersionId: string | null = null;
 
@@ -335,6 +356,13 @@ export default async function IdeaDetailPage({
             <h2 className="panel-title">{messages.timelineTitle}</h2>
             <span className="status">{entries.length}</span>
           </div>
+
+          <ReminderPanel
+            ideaId={idea.id}
+            reminders={reminders}
+            messages={messages}
+            dateLocale={dateLocale}
+          />
 
           <NoteComposer ideaId={idea.id} messages={messages} />
 

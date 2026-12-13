@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { CapturePanel } from '../components/capture-panel';
+import { DueReminders, type DueReminderItem } from '../components/due-reminders';
 import { IdeaFilters } from '../components/idea-filters';
 import { IdeaList } from '../components/idea-list';
 import { LanguageToggle } from '../components/language-toggle';
@@ -31,6 +32,7 @@ export default async function HomePage({
   const rawLocale = cookieStore.get('mindloom_locale')?.value;
   const locale = isLocale(rawLocale) ? rawLocale : 'tr';
   const messages = getMessages(locale);
+  const dateLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
@@ -68,6 +70,37 @@ export default async function HomePage({
   const { data } = await request;
   const ideas = (data ?? []) as MindNodeSummary[];
 
+  const nowIso = new Date().toISOString();
+  await supabase
+    .from('reminders')
+    .update({ status: 'sent', last_sent_at: nowIso })
+    .eq('user_id', user.id)
+    .eq('status', 'pending')
+    .lte('remind_at', nowIso);
+
+  const { data: dueData } = await supabase
+    .from('reminders')
+    .select('id, node_id, remind_at, mind_nodes!reminders_node_id_fkey(title)')
+    .eq('user_id', user.id)
+    .eq('status', 'sent')
+    .order('remind_at', { ascending: true })
+    .limit(5);
+
+  const dueReminders: DueReminderItem[] = ((dueData ?? []) as Array<{
+    id: string;
+    node_id: string;
+    remind_at: string;
+    mind_nodes: { title: string } | { title: string }[] | null;
+  }>).map((row) => {
+    const node = Array.isArray(row.mind_nodes) ? row.mind_nodes[0] : row.mind_nodes;
+    return {
+      id: row.id,
+      nodeId: row.node_id,
+      title: node?.title?.trim() || messages.untitledIdea,
+      remindAt: row.remind_at,
+    };
+  });
+
   return (
     <main className="app-shell wide">
       <header className="topbar">
@@ -88,6 +121,12 @@ export default async function HomePage({
       </header>
 
       <CapturePanel locale={locale} messages={messages} />
+
+      <DueReminders
+        reminders={dueReminders}
+        messages={messages}
+        dateLocale={dateLocale}
+      />
 
       <section className="workshop">
         <aside className="panel workshop-sidebar">
