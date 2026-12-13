@@ -13,7 +13,7 @@
 - Aktif PR: Yok
 - Son tamamlanan: **D1/D2 belge alımı + public repo + PII geçmiş temizliği + güvenlik/CI kapanışı**
 - Son doğrulanmış kod commit’i: `c4dddba` (`main`, history rewrite sonrası #121)
-- `main` son commit: `7d87b90` (public handoff PR #124)
+- `main` son commit: bu state PR’ının merge commit’i; kod commit’i `c4dddba` (history rewrite sonrası #121)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -21,7 +21,7 @@
   - `handoff/mobile-documents-acceptance-v1` → `c802b29`
   - `handoff/dev-build-document-acceptance-v1` → `798a5e0`
   - `handoff/final-2026-12-14` → `7d87b90` (public handoff merge)
-  - `handoff/public-ci-closeout` → bu kapanış PR’ının merge commit’i
+  - `handoff/public-ci-closeout` → `286f068` (public CI/security closeout)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash’ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
@@ -439,8 +439,8 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `7d87b90`; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
-- PR #124 public repo/history rewrite/güvenlik/CI kapanışıyla merge edildi; `handoff/final-2026-12-14` etiketi `7d87b90` üzerinde.
+- `main` son doğrulanmış commit: bu state PR’ının merge commit’i; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
+- PR #124 ve #125 merge edildi; `handoff/final-2026-12-14` → `7d87b90`, `handoff/public-ci-closeout` → `286f068`.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -659,7 +659,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - `main` son doğrulanmış kod commit: `c4dddba` (history rewrite sonrası mobil belge düzeltmesi); `main` son commit `7d87b90` (PR #124).
 - `handoff/final-2026-12-14` → `7d87b90`; bu state PR’ı merge edilince `handoff/public-ci-closeout` etiketi eklenecek.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
-- Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski PR/log/cache kopyaları GitHub tarafında kalabilir.
+- Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
 - Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
 - Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
