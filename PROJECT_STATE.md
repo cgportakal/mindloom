@@ -292,6 +292,13 @@
 - STT dili: transkript artık çeviri yapmadan özgün dilde alınır.
 - Canlı e2e (yerel): cihazdan yakalama → gerçek başlık/etiket/tür/sorular; ses kaydı → transkript; görsel → OCR; 2 benzer fikir → 0.946 benzerlikle bağ.
 
+### Arka plan işçileri — zamanlayıcı
+
+- `pnpm workers` / `pnpm workers:once`: AI, medya, embedding uçlarını sırayla çağırır ve hatırlatıcı göndericisini çalıştırır; tek JSON satırı loglar.
+- `WORKERS=ai,media,embed,reminders` ile alt küme seçilir; `WORKER_URL_BASE` ve `WORKER_ENV_FILE` yapılandırılabilir; hatalarda backoff uygulanır.
+- `scripts/install-worker-task.ps1`: Windows Task Scheduler’a “MindLoom Workers” görevi kaydeder (varsayılan her 1 dakika, `--once`); `-Remove` ile kaldırır.
+- Görev kaydedildi ve elle tetiklendi: `LastTaskResult = 0`; `pnpm workers:once` 4/4 başarılı (ai/media/embed/reminders).
+
 ### FR-REM-02 — Haftalık zihin özeti (Serendipity)
 
 - Yeni `serendipity_offers` tablosu: kullanıcı/düğüm/hafta bazında teklif, `pending|promoted|snoozed|archived`, `snooze_until`; RLS yalnızca sahibine açık, FK indeksleri eklendi.
@@ -444,7 +451,7 @@
 | PR #104 CI (Gemini sağlayıcıları) | `PASSED` | 6/6 |
 | PR #106 CI (medya → YZ) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 336 Vitest + 9 node:test (mobil 59, shared 16, ai 58, web 200, ui-tokens 3 + worker/push CLI 9) |
+| `pnpm test` | `PASSED` | Toplam 336 Vitest + 16 node:test (mobil 59, shared 16, ai 58, web 200, ui-tokens 3 + worker/push/scheduler CLI 16) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -507,6 +514,8 @@
 | Gemini canlı embedding | `PASSED` | `gemini-embedding-001` 1536 boyut; benzerlik 0.946 ile bağ |
 | Cihazdan yakalama → YZ | `PASSED` | SM-A276B: cihazda yazılan fikir → AI başlık/tür/etiket + embedding |
 | Medya → YZ zinciri | `PASSED` | Galeri görseli → OCR metni → AI başlık/etiket + embedding (yeniden kuyruk) |
+| Worker orkestratörü | `PASSED` | `pnpm workers:once`: ai/media/embed/reminders 4/4 başarılı |
+| Task Scheduler | `PASSED` | “MindLoom Workers” her 1 dk; elle tetikleme `LastTaskResult = 0` |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -591,7 +600,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `9d12dd3` (medya → YZ zinciri); son kod commit’i `9d12dd3`.
 - Devir etiketleri: `handoff/gemini-providers-v1` (`2d0143c`), `handoff/gemini-providers-closeout` (`42b7a5d`), `handoff/media-text-enrichment-v1` (`41e8e2d`).
-- `main` CI: `PASSED`; toplam 336 Vitest + 9 node:test, pgTAP 157 assertion (yerel + CI).
+- `main` CI: `PASSED`; toplam 336 Vitest + 16 node:test, pgTAP 157 assertion (yerel + CI).
 - Bu oturumda gerçek Gemini sağlayıcıları (zenginleştirme/STT/OCR/embedding) ve medya metninin YZ zincirine bağlanması tamamlandı; cihaz kabul testleri (yakalama, galeri OCR, FCM push) geçti.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim BYOK/zamanlayıcılar, yakalama kanalları veya dışa aktarım.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
