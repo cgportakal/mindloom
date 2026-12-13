@@ -14,7 +14,7 @@ import {
   type MediaJobKind,
   type MediaProcessingJob,
 } from './media-processing';
-import { resolveMediaProvider } from './media-provider';
+import { resolveMediaProviderForUser } from './ai-provider-resolve';
 import { createSupabaseAdminClient } from './supabase/admin';
 import { normalizeAiLocale } from './ai-enrichment';
 
@@ -150,7 +150,7 @@ async function loadWorkspaceLocale(admin: SupabaseClient, workspaceId: string): 
 async function processMessage(
   admin: SupabaseClient,
   row: QueueRow,
-  provider: MediaProvider | null,
+  providerCache: Map<string, MediaProvider | null>,
 ): Promise<MediaMessageOutcome> {
   const job = parseMediaProcessingJob(row.message);
 
@@ -191,6 +191,12 @@ async function processMessage(
   if (!decision.process) {
     await archiveMessage(admin, row.msg_id);
     return 'skipped';
+  }
+
+  let provider = providerCache.get(node.created_by);
+  if (provider === undefined) {
+    provider = await resolveMediaProviderForUser(admin, node.created_by);
+    providerCache.set(node.created_by, provider);
   }
 
   if (!provider) {
@@ -317,16 +323,11 @@ export async function processMediaProcessingBatch(
     return result;
   }
 
-  let provider: MediaProvider | null;
-  try {
-    provider = resolveMediaProvider();
-  } catch {
-    provider = null;
-  }
+  const providerCache = new Map<string, MediaProvider | null>();
 
   for (const row of rows) {
     try {
-      const outcome = await processMessage(admin, row, provider);
+      const outcome = await processMessage(admin, row, providerCache);
       result[outcome] += 1;
     } catch {
       result.retried += 1;
