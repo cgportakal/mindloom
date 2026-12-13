@@ -201,7 +201,7 @@ export default function CaptureScreen() {
     try {
       const result = await DocumentPicker.getDocumentAsync({
         type: [...DOCUMENT_PICKER_MIME_TYPES],
-        copyToCacheDirectory: true,
+        copyToCacheDirectory: false,
         multiple: false,
       });
 
@@ -230,7 +230,8 @@ export default function CaptureScreen() {
         width: null,
         height: null,
       });
-    } catch {
+    } catch (error) {
+      console.warn('[document] pick failed', error);
       setMediaError(messages.mobileMediaError);
     } finally {
       setMediaBusy(false);
