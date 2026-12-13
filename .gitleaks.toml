@@ -1,0 +1,5 @@
+[allowlist]
+description = "Firebase client configuration (public app identifiers, not server secrets)"
+paths = [
+  '''apps/mobile/google-services\.json''',
+]
