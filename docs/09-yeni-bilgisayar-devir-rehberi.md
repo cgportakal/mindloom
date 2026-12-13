@@ -376,7 +376,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 254 birim testi + 5 node:test (mobil 51, shared 16, ai 31, web 153, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 259 birim testi + 5 node:test (mobil 51, shared 16, ai 31, web 159, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -384,7 +384,7 @@ Kalan iş:
 
 1. Fiziksel cihaz kabul testi **tamamlandı** (2026-12-10, SM-G991B / Android 15).
 2. Web auth + DB e2e **tamamlandı**; sihirli bağlantı ve canlı liste doğrulandı.
-3. Reader View (FR-MED-01), metin alıntıları (FR-MED-02), sesli okuma (FR-MED-03) ve FR-AI-01 dilim 1+2a (otomatik kuyruk + periyodik CLI işçisi) tamamlandı. Sıradaki: FR-AI-01 dilim 2b (anahtar bekliyor) veya STT/OCR — sıra `docs/10-birlesik-yol-haritasi.md`.
+3. Reader View (FR-MED-01), metin alıntıları (FR-MED-02), sesli okuma (FR-MED-03), FR-AI-01 dilim 1+2a ve gömülü oynatıcı (FR-MED-04) tamamlandı. Sıradaki: FR-AI-01 dilim 2b (anahtar bekliyor) veya STT/OCR — sıra `docs/10-birlesik-yol-haritasi.md`.
 
 ### P1 web fikir atölyesi
 
@@ -444,13 +444,14 @@ Kalan iş:
 - 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
-- 🧪 Toplam 254 Vitest + 5 node:test var (mobil 51, shared 16, ai 31, web 153, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧪 Toplam 259 Vitest + 5 node:test var (mobil 51, shared 16, ai 31, web 159, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
 - 🎙️ Mobil ses kaydı, kamera/galeri, medya yükleme ve Share Sheet (dev build) çalışıyor.
 - 🖼️ Web medya odası `/media`: imzalı URL ile ses oynatma, görsel önizleme ve indirme; tarayıcı e2e geçti.
 - ⏱️ FR-MED-05: oynatıcıda “Bu saniyeye fikir bağla” ile zaman damgalı çapa; fikir detayında “Medya çapaları” ve doğru saniyeye atlayan oynatıcı bağlantısı.
 - 📖 FR-MED-01 Reader View: `/reader` üzerinden makale linki eklenir, reklamsız metin çıkarılır; okuma yüzdesi kaydedilir ve kaldığı yerden devam eder.
 - ✍️ FR-MED-02 metin alıntıları: seçilen metin + yorum yeni/mevcut fikre bağlanır; fikir detayında “Metin alıntıları” ve “Metne git” bağlantısı bulunur.
 - 🔊 FR-MED-03 sesli okuma: yerel tarayıcı sesiyle cümle cümle dinleme, hız/ses seçimi, uygulama içi mini çalar ve kaldığı cümleden devam.
+- 📺 FR-MED-04 gömülü oynatıcı: YouTube/Spotify bağlantıları nocookie/embed olarak, doğrudan ses dosyaları HTML5 oynatıcıyla medya odasında açılır.
 - 📲 SM-A276B cihazında 68 sn ses kaydı Storage'a yüklendi ve aynı kayıt web medya odasında oynatıldı.
 - 🧠 P2 ağ geçidi ve web önizlemesi var; gerçek OpenRouter çağrısı anahtar bekliyor, yerel stub varsayılan.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.
@@ -533,6 +534,6 @@ pnpm verify:sql
 1. FR-AI-01 dilim 2: OpenRouter canlı çağrı + BYOK + mobil yakalamalar için periyodik worker tetikleyicisi.
 2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
 3. FR-VER-07 semantik bağlantılar (embedding sağlayıcısı kararı + `node_links`).
-4. FR-MED-04 gömülü oynatıcı: YouTube/Spotify/podcast (blokaj anında sıçrama dilimi).
+4. FR-REM-01/02 hatırlatıcılar + cron (blokaj anında sıçrama dilimi).
 5. M05 Gemini (SM-A276B Android 17 hazır; Gemini/Connected Apps erişimi bekleniyor).
 6. M06 Siri (Apple Developer/iPhone bekliyor).
