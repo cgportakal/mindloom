@@ -429,7 +429,7 @@
 | Uzak push pgTAP | `PASSED` | `push_tokens` sahiplik/RLS (4 assertion; toplam 115) |
 | Push token birimleri | `PASSED` | ProjectId, token formatı, satır üretimi (4 test) |
 | Gönderici e2e (mock) | `PASSED` | 1 due → 1 mesaj → 1 ok; `reminders` `sent` + `last_sent_at` |
-| Cihaz uzak push | `BLOCKED_EXTERNAL_CREDENTIALS` | Firebase/FCM google-services.json yok; dev build kurulamadı |
+| Cihaz uzak push | `BLOCKED_EXTERNAL_CREDENTIALS` | Firebase/paket/google-services hazır; FCM V1 anahtarı org policy engelinde |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -465,7 +465,7 @@
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
-- Uzak push altyapısı hazır; yalnızca Firebase/FCM `google-services.json` + dev build kimliği eksik (`BLOCKED_EXTERNAL_CREDENTIALS`). Expo Go SDK 53+ remote push desteklemiyor.
+- Uzak push: Firebase `mindloomzihinos` + `com.mindloomzihinos.app` paketi ve `google-services.json` hazır; FCM V1 servis hesabı anahtarı Google org policy (`iam.disableServiceAccountKeyCreation`) nedeniyle oluşturulamıyor (`BLOCKED_EXTERNAL_CREDENTIALS`).
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.
