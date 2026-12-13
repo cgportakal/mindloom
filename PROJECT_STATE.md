@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Uzak push uçtan uca çalışıyor (EAS/FCM dev build + cihaz teslimi)**
+- Aktif milestone: **STT/OCR, anlamsal bağlar ve haftalık zihin özeti tamamlandı**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **Uzak push teslimi — dev build, token kaydı, cihaz bildirimi** — PR #98
-- Son doğrulanmış kod commit’i: `180e57b`
+- Son tamamlanan: **FR-CAP-02/03 medya işleme, FR-VER-07 semantik bağlar, FR-REM-02 haftalık özet** — PR #100/#101/#102
+- Son doğrulanmış kod commit’i: `ab82465`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -50,6 +50,9 @@
   - `handoff/zihinos-package-v1` → `a92d0c4` (Zihinos paket + Firebase)
 - `handoff/zihinos-package-closeout` → `30fc967`
 - `handoff/remote-push-delivery-v1` → `45929a6` (uzak push teslimi)
+- `handoff/fr-cap-stt-ocr-v1` → `27982e9` (STT + OCR hattı)
+- `handoff/fr-ver-07-v1` → `885531e` (embedding + semantik bağlar)
+- `handoff/fr-rem-02-v1` → `ab82465` (haftalık zihin özeti)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -257,6 +260,33 @@
 - Android kanalında `sound: 'default'` kaldırıldı: expo-notifications “Custom sound 'default' not found” hatası veriyordu; kanal artık sistem varsayılan sesini kullanıyor.
 - Fikir detay ekranına eksik `backgroundColor` eklendi (derin bağlantıda beyaz zemin görünüyordu).
 
+### FR-CAP-02/03 — STT ve OCR hattı
+
+- Yeni `media_processing` pgmq kuyruğu; `attachments` insert tetikleyicisi ses/görsel eki için iş üretir.
+- Gizlilik: Vault ve `allow_ai_processing = false` düğümler enqueue ve worker aşamasında atlanır.
+- `packages/ai`: `MediaProvider` sözleşmesi, MIME/boyut doğrulayan `processMedia` ağ geçidi ve anahtar gerektirmeyen `StubMediaProvider`.
+- Web worker: dosyayı storage’dan indirir, `timeline_entries.transcript_text` / `ocr_text` alanlarını doldurur, `ai_analyses` defterine `media_transcription` / `media_ocr` kaydı yazar.
+- `POST /api/media/worker`, `pnpm media:worker` / `pnpm media:worker:once`.
+- Fikir detayında transkript ve OCR metni zaman akışında gösterilir (tr/en).
+- Yerel e2e: ses eki → `completed 1` → transkript; görsel eki → `completed 1` → OCR metni.
+
+### FR-VER-07 — Embedding ve anlamsal bağlar
+
+- Yeni `node_embeddings` pgmq kuyruğu; düğüm oluşturma ve başlık/içerik güncellemesinde iş üretir (ilgisiz güncellemeler iş üretmez).
+- `packages/ai`: `EmbeddingProvider`, 1536 boyutlu deterministik yerel embedding (hashing trick), OpenAI `text-embedding-3-small` istemcisi ve `toPgVector`.
+- Worker içerik hash’i değişmediyse atlar; `node_embeddings` upsert eder, eşik (0.65) üstü eşleşmeleri `node_links` (`semantic_auto`) olarak yazar; `ai_analyses` defterine `semantic_embedding` kaydı ekler.
+- `POST /api/embed/worker`, `pnpm embed:worker` / `pnpm embed:worker:once`.
+- Fikir detayında “İlgili fikirler” paneli (gelen + giden bağlar, benzerlik yüzdesi; tr/en).
+- Yerel e2e: 2 benzer fikir → 2 embedding + 1 `semantic_auto` bağ (benzerlik 1.0).
+
+### FR-REM-02 — Haftalık zihin özeti (Serendipity)
+
+- Yeni `serendipity_offers` tablosu: kullanıcı/düğüm/hafta bazında teklif, `pending|promoted|snoozed|archived`, `snooze_until`; RLS yalnızca sahibine açık, FK indeksleri eklendi.
+- Seçim: `seed` aşamasında, 14+ gündür dokunulmamış, içeriği olan fikirler; bu hafta sunulanlar ve süresi dolmamış ertelenenler hariç; en eski önce, haftada en fazla 3.
+- Hızlı kararlar: “Şimdi geliştir” → `sprout` + zaman akışına aşama değişimi; “Sonraya ertele” → 7 gün; “Arşivle” → `archived`.
+- Ana sayfada “Haftanın tohumları” paneli; karar verilen hafta yeniden üretilmez.
+- Tarayıcı e2e: magic-link girişi → panel göründü → “Şimdi geliştir” → panel kayboldu, fikir `Filiz` aşamasına geçti.
+
 ### P1 — Mobil ses, kamera ve medya kuyruğu
 
 - `capture_queue` v2: `capture_kind`, medya URI/MIME/boyut/süre ve boyut sütunları; mevcut kurulumlar için otomatik migration.
@@ -395,8 +425,11 @@
 | PR #94 CI (uzak push) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #96 CI (zihinos paket) | `PASSED` | Secret scan allowlist dahil 6/6 |
 | PR #98 CI (uzak push teslimi) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
+| PR #100 CI (STT/OCR) | `PASSED` | 6/6 |
+| PR #101 CI (semantik bağlar) | `PASSED` | 6/6 |
+| PR #102 CI (haftalık özet) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 276 Vitest + 9 node:test (mobil 59, shared 16, ai 31, web 168, ui-tokens 3 + worker/push CLI 9) |
+| `pnpm test` | `PASSED` | Toplam 321 Vitest + 9 node:test (mobil 59, shared 16, ai 50, web 193, ui-tokens 3 + worker/push CLI 9) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -446,6 +479,13 @@
 | Push token birimleri | `PASSED` | ProjectId, token formatı, satır üretimi (4 test) |
 | Gönderici e2e (mock) | `PASSED` | 1 due → 1 mesaj → 1 ok; `reminders` `sent` + `last_sent_at` |
 | Cihaz uzak push | `PASSED` | SM-A276B: `due 1 / messages 1 / ok 1`; bildirim `channel=reminders` |
+| Medya kuyruğu pgTAP | `PASSED` | `media_processing` kuyruk/RLS/gizlilik (16 assertion) |
+| STT e2e | `PASSED` | Ses eki → worker `completed 1` → `transcript_text` + `media_transcription` defteri |
+| OCR e2e | `PASSED` | Görsel eki → worker `completed 1` → `ocr_text` |
+| Embedding kuyruğu pgTAP | `PASSED` | `node_embeddings` kuyruk/RLS/analiz türü (14 assertion) |
+| Embedding e2e | `PASSED` | 2 benzer fikir → 2 embedding + 1 `semantic_auto` bağ (1.0) |
+| Serendipity pgTAP | `PASSED` | Sahiplik/izolasyon/unique/check (8 assertion) |
+| Serendipity tarayıcı e2e | `PASSED` | Panel → “Şimdi geliştir” → fikir `Filiz` + `stage_change` |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -454,7 +494,7 @@
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 21 tablo, 73 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 111 assertion (4 dosya) + 1/1 schema smoke |
+| Supabase yerel pgTAP | `PASSED` | 153 assertion (8 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -466,9 +506,9 @@
 > Sıra ve sapma kontrolü: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md).
 
 1. FR-AI-01 dilim 2b (`BLOCKED_PROVIDER_KEY`): OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
-2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
-3. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
-4. FR-SEC-04 tam veri dışa aktarımı (MD+JSON ZIP) veya FR-MED-06 TMDB/kitap kartları (blokaj anında sıçrama dilimi).
+2. Medya gerçek sağlayıcıları (`BLOCKED_PROVIDER_KEY`): Whisper/OCR ve OpenAI embedding anahtarları; `MEDIA_PROVIDER` / `EMBEDDING_PROVIDER` ile devreye alınacak.
+3. Yakalama kanalları: Telegram/WhatsApp botu veya FR-SEC-04 ZIP dışa aktarımı.
+4. Zamanlayıcılar: `ai:worker`, `media:worker`, `embed:worker`, `reminder:push` periyodik çalışacak şekilde Task Scheduler/cron’a bağlanacak.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -479,7 +519,9 @@
 - S21 **Android 15**; yeni **SM-A276B Android 17** M05 cihaz testi için uygun, ancak Gemini/Connected Apps erişimi hâlâ yok.
 - Share Sheet yalnızca development build’de çalışır; Expo Go’da köprü yüklenmez.
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
-- FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
+- FR-VER-07 tamamlandı; gerçek anlamsal kalite için `EMBEDDING_PROVIDER=openai` + `OPENAI_API_KEY` gerekir, varsayılan yerel hash sağlayıcısı anahtarsız çalışır.
+- STT/OCR gerçek sağlayıcısı henüz bağlanmadı (`BLOCKED_PROVIDER_KEY`); kuyruk, gizlilik kapısı ve arayüz stub ile doğrulandı.
+- İşçi zamanlaması: `ai:worker`, `media:worker`, `embed:worker`, `reminder:push` elle/CLI çalışıyor; periyodik zamanlayıcı production’a bağlanacak.
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
 - Uzak push: Firebase `mindloomzihin` + `com.mindloomzihinos.app` paketi, `google-services.json`, EAS FCM V1 servis hesabı anahtarı ve development build tamam; cihazda teslim doğrulandı. Kalan: periyodik gönderici zamanlaması (Task Scheduler/cron) production’a bağlanacak.
 - FCM servis hesabı anahtarı Google Workspace org policy (`iam.disableServiceAccountKeyCreation`) nedeniyle kişisel Google hesabındaki ayrı Firebase projesinde üretildi; anahtar yalnızca EAS credentials’ta, repoda değil.
@@ -518,7 +560,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. PR #69 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: FR-AI-01 dilim 2 (gerçek sağlayıcı + mobil tetikleyici) veya FR-MED-04 / FR-VER-07.
+7. Sonraki ürün dilimi: gerçek sağlayıcı anahtarları (AI/STT/OCR/embedding) veya yakalama kanalları; sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -526,11 +568,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `180e57b` (uzak push teslimi); son kod commit’i `180e57b`.
-- Devir etiketleri: `handoff/fr-rem-notifications-v1` (`b4dbcd8`), `handoff/remote-push-v1` (`39b63ca`), `handoff/zihinos-package-v1` (`a92d0c4`), `handoff/remote-push-delivery-v1` (`45929a6`).
-- `main` CI: `PASSED`; toplam 283 Vitest + 9 node:test, pgTAP 115 assertion (yerel + CI).
-- Bu oturumda FR-AI-01 dilim 2a, FR-MED-04, FR-REM-01 MVP, cihaz bildirimleri, uzak push altyapısı ve **uzak push teslimi** (EAS/FCM dev build + cihaz e2e) tamamlandı; dilim 2b sunucu anahtarı bekliyor.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim STT/OCR, FR-VER-07 veya FR-REM-02.
+- `main` son doğrulanmış commit: `ab82465` (STT/OCR + semantik bağlar + haftalık özet); son kod commit’i `ab82465`.
+- Devir etiketleri: `handoff/remote-push-delivery-v1` (`45929a6`), `handoff/fr-cap-stt-ocr-v1` (`27982e9`), `handoff/fr-ver-07-v1` (`885531e`), `handoff/fr-rem-02-v1` (`ab82465`).
+- `main` CI: `PASSED`; toplam 321 Vitest + 9 node:test, pgTAP 153 assertion (yerel + CI).
+- Bu oturumda FR-AI-01 dilim 2a, FR-MED-04, FR-REM-01 MVP, cihaz bildirimleri, uzak push teslimi, **FR-CAP-02/03 STT+OCR**, **FR-VER-07 embedding/semantik bağlar** ve **FR-REM-02 haftalık zihin özeti** tamamlandı; dilim 2b ve gerçek medya/embedding sağlayıcıları anahtar bekliyor.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim gerçek sağlayıcı anahtarları, yakalama kanalları veya zamanlayıcı otomasyonu.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; kamera, mikrofon ve bildirim izinleri verildi, sihirli bağlantı, medya yükleme ve uzak push doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
