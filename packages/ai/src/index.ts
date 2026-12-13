@@ -11,5 +11,6 @@ export * from './providers/stub';
 export * from './providers/stub-media';
 export * from './providers/local-embedding';
 export * from './providers/openai-embedding';
+export * from './providers/google';
 export * from './providers/openrouter';
 export * from './providers/provider-error';
