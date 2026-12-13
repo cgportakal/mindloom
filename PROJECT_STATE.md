@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-REM bildirimleri: cihaz içi yerel bildirimler tamam; uzak push (EAS/FCM) blokeli**
-- Aktif branch: `main`
+- Aktif milestone: **Uzak push altyapısı hazır (EAS projesi, push_tokens, kayıt, gönderici); FCM kimliği bekliyor**
+- Aktif branch: `feat/remote-push-plumbing`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-REM-01 bildirimleri — cihazda yerel hatırlatıcı bildirimi** — PR #92
-- Son doğrulanmış kod commit’i: `8ec51d6`
+- Aktif PR: Açılacak
+- Son tamamlanan: **Uzak push altyapısı — token tablosu, cihaz kaydı, Expo gönderici CLI**
+- Son doğrulanmış kod commit’i: `_güncellenecek_`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -232,6 +232,16 @@
 - Cihaz e2e (SM-A276B / Android 17, Expo Go 58): bildirim izni verildi, +70 sn’lik hatırlatıcı planlandı (`scheduled 1`), bildirim panelinde “Bildirim testi — Fikrini geliştirme zamanı.” görüldü.
 - **Sınır:** Uzak push (uygulama kapalıyken sunucudan bildirim) yok: Expo Go SDK 53+ remote push desteklemiyor, EAS/FCM kimlik bilgileri yok (`NOT_RUN`).
 
+### FR-REM-01 — Uzak push altyapısı
+
+- EAS projesi bağlandı: `@cgportakal/mindloom`, `extra.eas.projectId` (`a60ab3a3-…`); `eas.json` development (APK) profili eklendi.
+- `push_tokens` tablosu: kullanıcıya ait Expo token’ı, platform, cihaz adı, `last_seen_at`; RLS yalnızca sahibine açık; 4 pgTAP assertion.
+- Mobil `registerPushToken`: development build’de izin + `getExpoPushTokenAsync({ projectId })` + `push_tokens` upsert; Expo Go’da `expo-go`, proje yoksa `no-project` döner (yerel bildirimler çalışmaya devam eder).
+- Gönderici: `pnpm reminder:push` / `pnpm reminder:push:once` (`node --env-file=apps/web/.env.local`); zamanı gelen `pending` hatırlatıcıları token’lara Expo Push API ile yollar, başarılıysa `sent` işaretler.
+- Gönderici birimleri: mesaj üretimi, token’sız kullanıcı, 100’lük parti, ticket sayımı (4 node:test).
+- Mock Expo uç noktasıyla e2e: 1 due → 1 mesaj → 1 ok ticket; `reminders.status='sent'`, `last_sent_at` dolu.
+- **Kalan dış adım (BLOCKED_EXTERNAL_CREDENTIALS):** Firebase Android (`com.mindloom.app`) + `google-services.json` → `eas credentials` FCM V1 → `eas build -p android --profile development` → APK kur → token kaydı. Kurulum adımları `docs/09` §6.2.
+
 ### P1 — Mobil ses, kamera ve medya kuyruğu
 
 - `capture_queue` v2: `capture_kind`, medya URI/MIME/boyut/süre ve boyut sütunları; mevcut kurulumlar için otomatik migration.
@@ -368,7 +378,7 @@
 | PR #90 CI (FR-REM-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #92 CI (bildirimler) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 272 Vitest + 5 node:test (mobil 55, shared 16, ai 31, web 168, ui-tokens 3 + worker CLI 5) |
+| `pnpm test` | `PASSED` | Toplam 276 Vitest + 9 node:test (mobil 59, shared 16, ai 31, web 168, ui-tokens 3 + worker/push CLI 9) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -414,6 +424,10 @@
 | FR-REM-01 birim testleri (bildirim) | `PASSED` | Planlama/filtre/eski temizlik (4 test) |
 | FR-REM-01 cihaz bildirimi | `PASSED` | SM-A276B: +70 sn hatırlatıcı planlandı; panelde “Bildirim testi” görüldü |
 | FR-REM-01 uzak push | `NOT_RUN` | Expo Go SDK 53+ remote push yok; EAS/FCM kimliği yok |
+| Uzak push pgTAP | `PASSED` | `push_tokens` sahiplik/RLS (4 assertion; toplam 115) |
+| Push token birimleri | `PASSED` | ProjectId, token formatı, satır üretimi (4 test) |
+| Gönderici e2e (mock) | `PASSED` | 1 due → 1 mesaj → 1 ok; `reminders` `sent` + `last_sent_at` |
+| Cihaz uzak push | `BLOCKED_EXTERNAL_CREDENTIALS` | Firebase/FCM google-services.json yok; dev build kurulamadı |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -449,7 +463,7 @@
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
-- FR-REM-01 yerel bildirimler cihazda çalışıyor; uzak push için development build + EAS/FCM kimlik bilgileri gerekli (`NOT_RUN`).
+- Uzak push altyapısı hazır; yalnızca Firebase/FCM `google-services.json` + dev build kimliği eksik (`BLOCKED_EXTERNAL_CREDENTIALS`). Expo Go SDK 53+ remote push desteklemiyor.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.

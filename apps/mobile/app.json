@@ -7,6 +7,12 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "sdkVersion": "58.0.0",
+    "owner": "cgportakal",
+    "extra": {
+      "eas": {
+        "projectId": "a60ab3a3-8af2-4d17-a674-26289ac1755b"
+      }
+    },
     "android": {
       "package": "com.mindloom.app"
     },

@@ -5,6 +5,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { router } from 'expo-router';
 import { getMessages } from '@mindloom/shared';
 import { getSupabaseClient } from '../lib/supabase';
+import { registerPushToken } from './push-token-registration';
 import {
   planReminderNotifications,
   staleReminderIdentifiers,
@@ -160,6 +161,9 @@ export function ReminderNotificationsBridge() {
       void syncReminderNotifications().catch((error) => {
         console.warn('[reminders] sync failed', error);
       });
+      void registerPushToken()
+        .then((status) => console.log('[push] registration', status))
+        .catch((error) => console.warn('[push] registration failed', error));
     };
 
     run();
