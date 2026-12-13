@@ -1,6 +1,7 @@
 name: CI mobile
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'apps/mobile/**'
