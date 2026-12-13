@@ -60,6 +60,11 @@
 - `handoff/telegram-channel-v1` → `cfb8366` (Telegram kanalı)
 - `handoff/data-export-v1` → `aea5243` (ZIP dışa aktarım)
 - `handoff/ai-output-repair-v1` → `ee6ca52` (AI şema onarımı)
+- `handoff/documents-intake-v1` → `6759111` (D1 + D2 kapanışı)
+- `handoff/documents-acceptance-v1` → `085eec8` (web + Gemini OCR kabulü)
+- `handoff/mobile-documents-acceptance-v1` → `b6625d5` (Expo Go belge kabulü)
+- `handoff/dev-build-document-acceptance-v1` → `88c45ba` (development build kabulü)
+- `handoff/final-2026-12-14` → bu kapanış PR’ının merge commit’i
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-14`
@@ -622,7 +627,6 @@
 1. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
 2. FR-SEC-02 Vault biyometrik kilidi: cihaz native kimlik doğrulaması + Vault unlock akışı.
 3. M05 hazırlığı: Android 16+ cihaz ve Gemini/Connected Apps erişim durumu.
-4. Kalan D1/D2 kabul kayıtlarını ve sürüm notlarını güncel tut.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -657,13 +661,15 @@
   - `apps/web/.env.local` → `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
   - `apps/mobile/.env.local` → `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - Yerel Supabase redirect listesinde `http://localhost:3000/**`, `mindloom://**` ve `exp://**` bulunmalı.
+- Canlı YZ/medya/Telegram testleri için `apps/web/.env.local` içine ayrıca `GOOGLE_AI_API_KEY`, `AI_PROVIDER`, `MEDIA_PROVIDER`, `EMBEDDING_PROVIDER`, `AI_WORKER_SECRET`, `CHANNEL_LINK_SECRET` ve gerekiyorsa `TELEGRAM_BOT_TOKEN` eklenir; hiçbiri repoya commit edilmez.
 - Telefon testi için: `adb reverse tcp:54321 tcp:54321`, `tcp:54324`, `tcp:8081`; Expo Go 58.x kurulu olmalı.
 - **Share Sheet / native dev build** için ek araçlar (yalnızca native derleme yapacak makinede gerekir):
   - JDK 17 (`JAVA_HOME`), Android cmdline-tools.
   - `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.1.12297006`, `cmake;3.22.1`.
   - CMake 3.22’nin ninja 1.10’u yerine **ninja 1.12+** (uzun yol desteği).
   - Depoyu kısa ASCII kökte klonla ve `pnpm install --frozen-lockfile --node-linker hoisted` kullan; adımlar `docs/09` §6’da.
-- S21’de `com.mindloom.app` dev build kurulu; APK depoya commit edilmez, diğer makinede yeniden derlenir.
+- **EAS development build** alternatifi: yerel Android araç zinciri yoksa `npx eas-cli build -p android --profile development`; APK’yı `adb install -r` ile kur. `expo-document-picker` gibi native bağımlılık eklendiğinde dev build yeniden üretilmelidir.
+- Cihazda `com.mindloomzihinos.app` EAS development build kurulu; APK depoya commit edilmez, diğer makinede EAS/yerel derleme ile yeniden üretilir.
 - Secret değerleri Git’e veya bu dosyaya yazılmaz.
 - Ayrıntılı adımlar: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 
@@ -674,7 +680,7 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. D1 (#117) ve D2 (#118) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
+6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
 7. Sonraki ürün dilimi: LibreOffice doğrulaması; ardından FR-SEC-02 Vault biyometrik kilidi. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
@@ -683,19 +689,19 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `7830cda` (mobil belge düzeltmesi); son kod commit’i `7830cda`.
-- D1 PR #117 (`e283681`), D2 PR #118 (`5c88f8d`) ve mobil belge düzeltmesi PR #121 (`7830cda`) squash merge edildi; CI 6/6 yeşil.
+- `main` son doğrulanmış kod commit: `7830cda` (mobil belge düzeltmesi); kapanış PR’ı bu commit’in üzerine dokümantasyon ekler.
+- D1 PR #117 (`e283681`), D2 PR #118 (`5c88f8d`), mobil belge düzeltmesi PR #121 (`7830cda`), kabul kayıtları PR #120/#122/#123 merge edildi; CI 6/6 yeşil.
 - `main` CI: `PASSED`; toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
 - Development build kabulü: EAS development rebuild (`expo-document-picker` dahil) kuruldu; PDF → `Belge · Eşitlendi` → `extracted_text="Dev build belge testi"` PASSED.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
-- Kapatma: yerel Supabase açık; Metro ve web dev bu oturum sonunda kapatıldı.
-- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı.
-- Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
+- Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
+- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
+- Açık PR ve açık Issue yok; diğer bilgisayar `main` + `handoff/final-2026-12-14` etiketinden devam edebilir.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
-- `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
+- `.env.local` dosyaları Git’te yok; diğer bilgisayarda `handoff-open.ps1` yeniden oluşturur. Telegram/Gemini/EAS/FCM anahtarları yalnızca bu makinenin yerel env/EAS kimliklerinde; repoya eklenmedi.
 
 ### Diğer bilgisayarda ilk komutlar
 

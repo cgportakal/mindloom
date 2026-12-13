@@ -1,7 +1,7 @@
 # MindLoom — Birleşik Yol Haritası
 
 > Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
-> Son hizalama: 14.12.2026 · `main` = `7830cda` (D1 + D2 + mobil belge düzeltmesi)
+> Son hizalama: 14.12.2026 · `main` kod tabanı = `7830cda` · tüm D1/D2 kabul testleri tamamlandı; sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
 > Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
 
 ---

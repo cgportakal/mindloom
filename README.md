@@ -28,7 +28,7 @@ Bu depo şu anda **mimari planlama + Supabase şema taslağı** aşamasındadır
 
 ## 🎯 Temel Değer Önerisi
 
-1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram/WhatsApp botu üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
+1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), PDF/DOCX/XLSX belge, iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram/WhatsApp botu üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
 2. **Evrimsel Yaşam Döngüsü ve Zaman Makinesi (Git-DAG Versiyonlama):** Notlar statik metinler değildir. `Tohum (Seed)` → `Filiz (Sprout)` → `Aktif Proje (Project)` → `Arşiv` evrelerinden geçer. Eklenen her ses, görsel ve metin kronolojik **Gelişim Akışı (Timeline)** içinde tutulur; yapay zeka bunları en üstteki **Canlı Ana Dokümana** sentezleyerek `v1, v2, v3...` versiyonları üretir. Ayrıca fikirler **A Planı / B Planı** şeklinde dallanabilir (*Branching / Pivot*).
 3. **İki Katmanlı Yapay Zeka Fikir Laboratuvarı:**
    - **Katman 1 (Otomatik & Hızlı):** Not kaydedildiği anda sesi yazıya döker, görseli okur, akıllı kart şablonunu seçer, `pgvector` ile 6 ay önceki ilgili düşüncelerle otomatik bağ kurar ve ilk Sokratik soruları üretir.
