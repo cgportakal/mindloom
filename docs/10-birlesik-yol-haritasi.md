@@ -1,7 +1,7 @@
 # MindLoom — Birleşik Yol Haritası
 
 > Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
-> Son hizalama: 14.12.2026 · `main` = `705f1ac` · D1 belge alımı `feature/documents-intake-d1` üzerinde.
+> Son hizalama: 14.12.2026 · `main` = `e283681` (D1 belge alımı) · D2 `feature/documents-intake-d2` üzerinde.
 > Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
 
 ---
@@ -17,9 +17,11 @@
 7. **Güvenlik & dışa aktarım** 🔒 — ✅ **FR-SEC-04 (PR #114):** `/api/export` Markdown + JSON ZIP (fikirler, versiyonlar, zaman akışı, bağlar, medya). 🔶 FR-SEC-02 Vault biyometrik kilidi mobilde sırada.
 8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.
 9. **D1 — Belge alımı (PDF/DOCX/XLSX)** 📄 — ✅ **Tamamlandı (PR hazırlanıyor):** `documents` bucket (25 MB, private), `pdf-parse`/`mammoth`/`xlsx`, `.doc`/`.xls` için LibreOffice otomatik dönüştürme, `extracted_text`, worker belge dalı, Telegram `document` mesajı, mobil `expo-document-picker` + kuyruk v3.
-10. **D2 — Web belge yükleme + taranmış PDF OCR** 🖼️ — 🔜 Sırada: web dosya seçici/`/api` yükleme, sayfa görüntüsü → OCR → `extracted_text`, cihaz kabulü.
+10. **D2 — Web belge yükleme + taranmış PDF OCR** 🖼️ — ✅ **Tamamlandı (PR hazırlanıyor):** `/api/documents` multipart yükleme + fikir detayında “Belge yükle”, oturum/RLS doğrulaması, 25 MB/MIME kontrolü; taranmış PDF’de ilk 10 sayfa 2× PNG → OCR → `document_ocr` maliyet kaydı.
+11. **D1/D2 cihaz kabulü + gerçek OCR** 📱 — 🔜 Sırada: Android belge seçici, gerçek Gemini taranmış PDF OCR, web yükleme tarayıcı e2e, LibreOffice `.doc`/`.xls` doğrulaması.
 
-**D1 sınırları:** Mobil belge seçici cihazda denenmedi (`BLOCKED_DEVICE_REQUIRED`); LibreOffice bu makinede yok (`.doc`/`.xls` → `CONVERTER_MISSING`); web yükleme ve taranmış PDF OCR D2 kapsamında.
+**D1 sınırları:** Mobil belge seçici cihazda denenmedi (`BLOCKED_DEVICE_REQUIRED`); LibreOffice bu makinede yok (`.doc`/`.xls` → `CONVERTER_MISSING`).
+**D2 sınırları:** Web yükleme tarayıcı e2e ve gerçek Gemini OCR `NOT_RUN`; OCR yolu stub sağlayıcıyla yerel worker e2e'de doğrulandı.
 
 **Kural:** Ana hat “beyin” zinciri (1→3) tamamlandı; sıradaki odak D2 belge yükleme/OCR ve gerçek sağlayıcı anahtarları. Her dilim feature branch + PR + CI + pgTAP + cihazsız e2e ile kapatılır.
 
