@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Tam veri dışa aktarımı (Markdown + JSON ZIP) hazır**
+- Aktif milestone: **Canlı Telegram kanalı doğrulandı; AI şema onarımı eklendi**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **FR-SEC-04 ZIP dışa aktarımı** — PR #114
-- Son doğrulanmış kod commit’i: `9897cd0`
+- Son tamamlanan: **Canlı Telegram testi + geçersiz şemada tek onarım denemesi** — PR #116
+- Son doğrulanmış kod commit’i: `705f1ac`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -59,6 +59,7 @@
 - `handoff/byok-v1` → `66662eb` (BYOK)
 - `handoff/telegram-channel-v1` → `cfb8366` (Telegram kanalı)
 - `handoff/data-export-v1` → `aea5243` (ZIP dışa aktarım)
+- `handoff/ai-output-repair-v1` → `ee6ca52` (AI şema onarımı)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -486,6 +487,7 @@
 | PR #110 CI (BYOK) | `PASSED` | 6/6 |
 | PR #112 CI (Telegram) | `PASSED` | 6/6 |
 | PR #114 CI (ZIP export) | `PASSED` | 6/6 |
+| PR #116 CI (AI onarım) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 356 Vitest + 25 node:test (mobil 59, shared 16, ai 59, web 219, ui-tokens 3 + worker/push/scheduler/telegram CLI 25) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
