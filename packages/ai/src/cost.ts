@@ -10,6 +10,9 @@ interface ModelPrice {
 
 const MODEL_PRICES: Record<string, ModelPrice> = {
   'google/gemini-2.5-flash': { inputPerMillion: 0.3, outputPerMillion: 2.5 },
+  'gemini-3.5-flash-lite': { inputPerMillion: 0.1, outputPerMillion: 0.4 },
+  'google/gemini-3.5-flash-lite': { inputPerMillion: 0.1, outputPerMillion: 0.4 },
+  'gemini-embedding-001': { inputPerMillion: 0.15, outputPerMillion: 0 },
   'openai/gpt-4o-mini': { inputPerMillion: 0.15, outputPerMillion: 0.6 },
   'anthropic/claude-3.5-haiku': { inputPerMillion: 0.8, outputPerMillion: 4 },
 };

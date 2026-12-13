@@ -142,13 +142,20 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 YZ için **sunucu tarafı** değişkenler (asla `NEXT_PUBLIC_*` / `EXPO_PUBLIC_*` yapılmaz):
 
 ```dotenv
-AI_PROVIDER=stub
-AI_MODEL=google/gemini-2.5-flash
+AI_PROVIDER=stub                 # stub | google | openrouter
+AI_MODEL=gemini-3.5-flash-lite
+MEDIA_PROVIDER=stub              # stub | google  (STT + OCR)
+MEDIA_MODEL=gemini-3.5-flash-lite
+EMBEDDING_PROVIDER=local         # local | google | openai
+EMBEDDING_MODEL=gemini-embedding-001
+GOOGLE_AI_API_KEY=               # Google AI Studio; asla commit edilmez
 OPENROUTER_API_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 ```
 
-`AI_PROVIDER=stub` anahtarsız çalışır; `openrouter` için sunucuda `OPENROUTER_API_KEY` gerekir.
+`AI_PROVIDER=stub`, `MEDIA_PROVIDER=stub` ve `EMBEDDING_PROVIDER=local` anahtarsız çalışır.
+`google` için `GOOGLE_AI_API_KEY` gerekir; model varsayılanı `gemini-3.5-flash-lite` (2.5-flash yeni anahtarlara kapalı), embedding `gemini-embedding-001` (1536 boyut).
+`openrouter` için `OPENROUTER_API_KEY`; OpenAI embedding için `EMBEDDING_PROVIDER=openai` + `OPENAI_API_KEY` gerekir.
 `SUPABASE_SERVICE_ROLE_KEY` yalnızca web sunucusunda `ai_analyses` defterine yazmak için kullanılır; asla istemciye açılmaz. `handoff-open.ps1` yerel Supabase anahtarını `apps/web/.env.local` içine otomatik yazar.
 
 Yerel Supabase sihirli bağlantı (magic link) akışı için `supabase/config.toml` içindeki `additional_redirect_urls` listesinde şu adresler bulunmalı:
