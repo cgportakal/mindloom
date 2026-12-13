@@ -376,7 +376,7 @@ Tamamlananlar:
 7. Android bundle export’u CI’a kalite kapısı olarak eklendi.
 8. Zamanı gelen yeniden denemeler uygulama açıkken 30 saniyelik yerel kuyruk kontrolüyle otomatik tetikleniyor.
 9. `expo-secure-store` tabanlı parçalı oturum saklama; belirteçler cihaz kilidiyle korunuyor ve çıkışta temizleniyor.
-10. Vitest ile 268 birim testi + 5 node:test (mobil 51, shared 16, ai 31, web 168, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
+10. Vitest ile 272 birim testi + 5 node:test (mobil 55, shared 16, ai 31, web 168, ui-tokens 3); CI artık `pnpm test` çalıştırıyor.
 11. Kuyrukta başarısız kayıt için “Yeniden dene”, eşitlenen kayıtlar için temizleme aksiyonu eklendi.
 12. Backoff üst sınırı düzeltildi: gecikme artık gerçekten 5 dakikaya kadar çıkıyor.
 
@@ -444,7 +444,7 @@ Kalan iş:
 - 🧪 Web auth + DB capture e2e testi **geçti** (S21 kullanıcısı, sihirli bağlantı).
 - 📱 Mobil offline queue ve sync cihazda **geçti**; yeniden başlatma ve otomatik sync doğrulandı.
 - 🔐 Oturum belirteçleri `expo-secure-store` ile parçalı saklanıyor; Expo Go’da WebCrypto olmadığı için PKCE `plain` yöntemine düşüyor (yerel geliştirme).
-- 🧪 Toplam 268 Vitest + 5 node:test var (mobil 51, shared 16, ai 31, web 168, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
+- 🧪 Toplam 272 Vitest + 5 node:test var (mobil 55, shared 16, ai 31, web 168, ui-tokens 3); yalnızca `db` paketinde yer tutucu betik kaldı.
 - 🎙️ Mobil ses kaydı, kamera/galeri, medya yükleme ve Share Sheet (dev build) çalışıyor.
 - 🖼️ Web medya odası `/media`: imzalı URL ile ses oynatma, görsel önizleme ve indirme; tarayıcı e2e geçti.
 - ⏱️ FR-MED-05: oynatıcıda “Bu saniyeye fikir bağla” ile zaman damgalı çapa; fikir detayında “Medya çapaları” ve doğru saniyeye atlayan oynatıcı bağlantısı.
@@ -453,6 +453,8 @@ Kalan iş:
 - 🔊 FR-MED-03 sesli okuma: yerel tarayıcı sesiyle cümle cümle dinleme, hız/ses seçimi, uygulama içi mini çalar ve kaldığı cümleden devam.
 - 📺 FR-MED-04 gömülü oynatıcı: YouTube/Spotify bağlantıları nocookie/embed olarak, doğrudan ses dosyaları HTML5 oynatıcıyla medya odasında açılır.
 - ⏰ FR-REM-01 MVP: doğal dil/tarih hatırlatıcı, ana sayfada “şimdi” bandı, snooze/kapat; push bildirimi yok (uygulama içi).
+- 📲 FR-REM-01 cihaz bildirimi: yaklaşan hatırlatıcılar yerel bildirim olarak planlanır; dokununca ilgili fikir açılır (Expo Go’da yerel, uzak push değil).
+- 🚫 Uzak push: Expo Go SDK 53+ remote push desteklemiyor; development build + EAS/FCM kimliği gerekli (`NOT_RUN`).
 - 📲 SM-A276B cihazında 68 sn ses kaydı Storage'a yüklendi ve aynı kayıt web medya odasında oynatıldı.
 - 🧠 P2 ağ geçidi ve web önizlemesi var; gerçek OpenRouter çağrısı anahtar bekliyor, yerel stub varsayılan.
 - 🖥️ Web atölyesinde arama, aşama filtresi, fikir detayı, aşama geçişi, fikre not ekleme ve doküman düzenleme var; sürüm geçmişi ve YZ zenginleştirme henüz yok.

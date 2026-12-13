@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-REM-01 MVP tamam (uygulama içi hatırlatıcı + snooze); push bildirimi yok; sırada STT/OCR veya FR-VER-07**
-- Aktif branch: `main`
+- Aktif milestone: **FR-REM bildirimleri: cihaz içi yerel bildirimler tamam; uzak push (EAS/FCM) blokeli**
+- Aktif branch: `feat/fr-rem-push-notifications`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FR-REM-01 MVP — doğal dil/tarih hatırlatıcı, uygulama içi “şimdi” yüzeyi, snooze** — PR #90
-- Son doğrulanmış kod commit’i: `7ca4598`
+- Aktif PR: Açılacak
+- Son tamamlanan: **FR-REM-01 bildirimleri — cihazda yerel hatırlatıcı bildirimi**
+- Son doğrulanmış kod commit’i: `_güncellenecek_`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -221,6 +221,16 @@
 - Tarayıcı e2e: “2 saat sonra” hatırlatıcı oluşturuldu; DB’de ileri tarihli `pending`; zamanı geçmişe çekilince ana sayfa bandında göründü, `sent` oldu; snooze → `pending` + `snooze_count=1`; kapat → `dismissed`.
 - **Sınır:** Push/e-posta bildirimi yok (`NOT_RUN`); hatırlatıcı yalnızca uygulama açıldığında yüzeye çıkar. FR-REM-02/03 yok.
 
+### FR-REM-01 — Cihaz bildirimleri (yerel)
+
+- `expo-notifications` eklendi; kök layout’ta `ReminderNotificationsBridge` uygulama açılışında ve öne gelişte (`AppState active`) yaklaşan hatırlatıcıları senkronlar.
+- RLS kapsamlı `reminders` (pending, gelecek, en fazla 50) + fikir başlığı çekilir; `reminder:{id}` kimliğiyle yerel bildirim planlanır.
+- Planlayıcı saf yardımcıları: geçmiş/geçersiz/limit dışı filtre, sıralama, eski bildirim temizliği (4 test).
+- Android’de özel kanal yalnızca development build’de oluşturulur; Expo Go’nun kanal proxy’si hata verdiği için varsayılan kanal kullanılır.
+- Bildirime dokununca `nodeId` ile ilgili fikir ekranına yönlendirme dinleyicisi eklendi.
+- Cihaz e2e (SM-A276B / Android 17, Expo Go 58): bildirim izni verildi, +70 sn’lik hatırlatıcı planlandı (`scheduled 1`), bildirim panelinde “Bildirim testi — Fikrini geliştirme zamanı.” görüldü.
+- **Sınır:** Uzak push (uygulama kapalıyken sunucudan bildirim) yok: Expo Go SDK 53+ remote push desteklemiyor, EAS/FCM kimlik bilgileri yok (`NOT_RUN`).
+
 ### P1 — Mobil ses, kamera ve medya kuyruğu
 
 - `capture_queue` v2: `capture_kind`, medya URI/MIME/boyut/süre ve boyut sütunları; mevcut kurulumlar için otomatik migration.
@@ -356,7 +366,7 @@
 | PR #88 CI (FR-MED-04) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #90 CI (FR-REM-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 268 Vitest + 5 node:test (mobil 51, shared 16, ai 31, web 168, ui-tokens 3 + worker CLI 5) |
+| `pnpm test` | `PASSED` | Toplam 272 Vitest + 5 node:test (mobil 55, shared 16, ai 31, web 168, ui-tokens 3 + worker CLI 5) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -399,6 +409,9 @@
 | FR-REM-01 birim testleri | `PASSED` | NLP (TR/EN, göreli gün/hafta, hafta günü) + snooze sınırları (8 test) |
 | FR-REM-01 tarayıcı e2e | `PASSED` | Oluştur → due bandı → snooze → kapat; DB durumları doğrulandı |
 | FR-REM-01 push bildirimi | `NOT_RUN` | Push/e-posta kanalı yok; yalnızca uygulama içi yüzey |
+| FR-REM-01 birim testleri (bildirim) | `PASSED` | Planlama/filtre/eski temizlik (4 test) |
+| FR-REM-01 cihaz bildirimi | `PASSED` | SM-A276B: +70 sn hatırlatıcı planlandı; panelde “Bildirim testi” görüldü |
+| FR-REM-01 uzak push | `NOT_RUN` | Expo Go SDK 53+ remote push yok; EAS/FCM kimliği yok |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -434,7 +447,7 @@
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - FR-VER-07 geciktirildi: embedding sağlayıcısı seçilmedi; `node_links` bu dilimde boş kalıyor.
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
-- FR-REM-01 push/e-posta bildirimi yok; hatırlatıcılar yalnızca uygulama açıldığında yüzeye çıkar.
+- FR-REM-01 yerel bildirimler cihazda çalışıyor; uzak push için development build + EAS/FCM kimlik bilgileri gerekli (`NOT_RUN`).
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
 - Expo Go özel şemayı açamaz; yerel Supabase redirect listesinde `exp://**` bulunmalı.

@@ -42,6 +42,8 @@
   "mobileCamera": "Kamera",
   "mobileLibrary": "Galeri",
   "mobileRemoveMedia": "Medyayı kaldır",
+  "mobileReminderChannelName": "MindLoom Hatırlatıcılar",
+  "mobileReminderNotificationBody": "Fikrini geliştirme zamanı.",
   "mobileKindVoice": "Ses",
   "mobileKindImage": "Görsel",
   "mobileKindText": "Metin",
