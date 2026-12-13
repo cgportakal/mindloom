@@ -17,6 +17,8 @@
     "ai:worker:once": "node scripts/ai-worker.mjs --once",
     "media:worker": "node scripts/media-worker.mjs --interval=60",
     "media:worker:once": "node scripts/media-worker.mjs --once",
+    "embed:worker": "node scripts/embed-worker.mjs --interval=60",
+    "embed:worker:once": "node scripts/embed-worker.mjs --once",
     "reminder:push": "node --env-file=apps/web/.env.local scripts/reminder-push.mjs --interval=60",
     "reminder:push:once": "node --env-file=apps/web/.env.local scripts/reminder-push.mjs --once",
     "supabase:start": "pnpm exec supabase start",

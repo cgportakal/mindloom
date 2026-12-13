@@ -552,6 +552,38 @@ textarea {
   margin-bottom: 4px;
 }
 
+.related-idea-section {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.related-idea-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.related-idea-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.related-idea-link {
+  color: var(--text);
+  font-size: 0.9rem;
+  text-decoration: none;
+  border-bottom: 1px dashed var(--border);
+}
+
+.related-idea-link:hover {
+  color: #cfc4ff;
+}
+
 .version-panel {
   margin-top: 16px;
 }
