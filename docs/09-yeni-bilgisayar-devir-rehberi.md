@@ -334,6 +334,27 @@ pnpm ai:worker          # 60 sn döngü, hata halinde üstel geri çekilme
 - İşçi yalnızca sayaç/JSON özeti loglar; not içeriği loglanmaz.
 - Sağlayıcı anahtarı yokken stub çalışır; gerçek OpenRouter + BYOK dilim 2b olarak blokeli.
 
+### 6.1.1 Birleşik işçi zamanlayıcısı (önerilen)
+
+AI, medya (STT/OCR), embedding ve hatırlatıcı göndericisini tek süreçte sırayla çalıştırır.
+
+```powershell
+pnpm workers:once        # tek tur (Task Scheduler/cron)
+pnpm workers             # 60 sn döngü + backoff
+```
+
+- `WORKERS=ai,media,embed,reminders` ile alt küme; `WORKER_URL_BASE` (varsayılan `http://127.0.0.1:3000`) ve `WORKER_ENV_FILE` (`apps/web/.env.local`) ayarlanabilir.
+- Windows kaydı (her 1 dk, gizli):
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-worker-task.ps1
+# kaldırma
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-worker-task.ps1 -Remove
+```
+
+- Görev, oturum açıkken çalışır; Next.js sunucusu ve yerel Supabase açık olmalıdır.
+- Linux/macOS: `*/1 * * * * cd /path/mindloom && pnpm workers:once`.
+
 ### 6.2 Uzak push bildirimleri (FR-REM-01)
 
 Yerel bildirimler cihazda çalışır; uygulama kapalıyken sunucudan bildirim için **development build + FCM** gerekir. Expo Go SDK 53+ uzak push desteklemez.
@@ -569,7 +590,7 @@ pnpm verify:sql
 1. FR-AI-01 dilim 2b: OpenRouter canlı çağrı + BYOK + mobil yakalamalar için periyodik worker tetikleyicisi.
 2. Gerçek medya sağlayıcıları: STT (Whisper/Groq) ve OCR; anahtar gelince `MEDIA_PROVIDER` ile devreye alınacak. Kuyruk ve UI hazır (`pnpm media:worker`).
 3. Gerçek embedding sağlayıcısı: `EMBEDDING_PROVIDER=openai` + `OPENAI_API_KEY`; yerel hash sağlayıcısı varsayılan.
-4. İşçi zamanlayıcıları: `ai:worker`, `media:worker`, `embed:worker`, `reminder:push` için Task Scheduler/cron.
+4. İşçi zamanlayıcıları: ✅ `pnpm workers` + `scripts/install-worker-task.ps1` (Windows Task Scheduler). Production’da cron/servis olarak çalıştırılacak.
 5. FR-SEC-04 tam veri dışa aktarımı (MD+JSON ZIP) veya FR-MED-06 TMDB/kitap kartları.
 6. M05 Gemini (SM-A276B Android 17 hazır; Gemini/Connected Apps erişimi bekleniyor).
 7. M06 Siri (Apple Developer/iPhone bekliyor).
