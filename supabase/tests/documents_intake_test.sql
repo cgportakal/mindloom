@@ -13,7 +13,7 @@
 
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(9);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data)
 VALUES (
@@ -125,7 +125,10 @@ SELECT is(
 );
 
 SELECT is(
-  (SELECT message->>'original_file_name' FROM pgmq.q_media_processing LIMIT 1),
+  (SELECT message->>'original_file_name'
+   FROM pgmq.q_media_processing
+   WHERE message->>'attachment_id' = 'dddddddd-dddd-4ddd-8ddd-ddddddddddda'
+   LIMIT 1),
   '2026 Sozlesme.pdf',
   'queue payload keeps the original file name'
 );
@@ -138,6 +141,16 @@ SELECT ok(
       AND pg_get_constraintdef(oid) LIKE '%document_extraction%'
   ),
   'ai_analyses accepts document_extraction'
+);
+
+SELECT ok(
+  EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'ai_analyses_analysis_type_check'
+      AND pg_get_constraintdef(oid) LIKE '%document_ocr%'
+  ),
+  'ai_analyses accepts document_ocr'
 );
 
 SELECT ok(

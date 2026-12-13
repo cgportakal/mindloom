@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `IN_PROGRESS`
-- Aktif milestone: **D1 belge alımı (PDF/DOCX/XLSX)**
-- Aktif branch: `feature/documents-intake-d1`
+- Aktif milestone: **D2 web belge yükleme + taranmış PDF OCR**
+- Aktif branch: `feature/documents-intake-d2`
 - Aktif issue: Yok
 - Aktif PR: Hazırlanıyor
-- Son tamamlanan: **D1 belge alımı** — `documents` bucket, PDF/DOCX/XLSX çıkarımı, worker + Telegram + mobil kuyruk
-- Son doğrulanmış kod commit’i: `705f1ac` (`main`); D1 commit’i PR ile
+- Son tamamlanan: **D1 belge alımı** — PR #117; D2 aynı oturumda geliştiriliyor
+- Son doğrulanmış kod commit’i: `e283681` (`main`, D1)
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -462,12 +462,24 @@
 - Testler: 8 çıkarım testi, worker belge e2e (yerel Supabase), `documents_intake_test.sql` (8 assertion).
 - Sınırlar: mobil belge seçici cihazda denenmedi (`BLOCKED_DEVICE_REQUIRED`); LibreOffice bu makinede kurulu değil (`.doc`/`.xls` → `CONVERTER_MISSING`); web belge yükleme ve taranmış PDF OCR **D2**'ye bırakıldı.
 
+### D2 — Web belge yükleme + taranmış PDF OCR
+
+- `POST /api/documents` multipart yükleme: oturum + düğüm erişimi doğrulanır, dosya `documents` bucket'ına `{workspace}/{node}/{mutation}.{ext}` yoluna yazılır.
+- `timeline_entries` (`document_capture`) ve `attachments` (`original_file_name`, `file_size_bytes`) kayıtları kullanıcı oturumuyla oluşturulur; trigger `media_processing` işini kuyruğa alır.
+- Fikir detayında “Belge yükle” düğmesi; 25 MB / MIME doğrulaması, hata mesajları `tr`/`en` i18n'den gelir.
+- Taranmış PDF: normalizasyon sonrası anlamlı metin 10 karakterin altındaysa `needsOcr` işaretlenir; ilk **10 sayfa** 2× PNG'ye render edilip mevcut OCR sağlayıcısına gönderilir.
+- OCR çıktısı 200.000 karakterde birleştirilir; maliyet defterine `document_ocr`, sayfa sayısı ve `ocr_pages` yazılır; düğüm işleri yeniden kuyruğa alınır.
+- PDF worker'a verilen `ArrayBuffer` detach olduğu için OCR öncesi sağlam kopya tutulur.
+- Testler: web yükleme doğrulama/path (4), PDF OCR bayrağı + PNG render (2), yerel worker OCR e2e (stub sağlayıcı: 1 sayfa → `document_ocr`), pgTAP 178 assertion.
+- Sınırlar: web yükleme tarayıcı e2e `NOT_RUN`; gerçek Gemini ile taranmış PDF OCR `NOT_RUN`; cihaz belge seçici hâlâ `BLOCKED_DEVICE_REQUIRED`.
+
 ## 3. Mevcut çalışma durumu
 
 - `main` son doğrulanmış commit `705f1ac` (AI şema onarımı); D1 çalışması `feature/documents-intake-d1` üzerinde.
 - YZ zenginleştirme/embedding/medya/BYOK/Telegram/ZIP dışa aktarım zincirleri canlı Gemini anahtarıyla çalışıyor.
 - D1 belge alımı: `documents` bucket, PDF/DOCX/XLSX çıkarımı, worker belge dalı, Telegram belge mesajı ve mobil belge kuyruğu eklendi.
-- Medya işçisi belge metnini `extracted_text` alanına yazar, düğüm işlerini yeniden kuyruğa alır ve `document_extraction` maliyet kaydı üretir.
+- D2 web belge yükleme: `/api/documents` + fikir detayında dosya seçici; D2 taranmış PDF OCR: ilk 10 sayfa render + `document_ocr` maliyet kaydı.
+- Medya işçisi belge metnini `extracted_text` alanına yazar, düğüm işlerini yeniden kuyruğa alır ve `document_extraction` / `document_ocr` maliyet kaydı üretir.
 - Belge metni UI'da ilk 4.000 karakterle sınırlı gösteriliyor; tam metin veritabanında ve YZ girdisinde (ilk 50.000) kullanılıyor.
 - Cihaz medya e2e, Share Sheet, P3 versiyonlama ve medya odası önceki oturumlarda doğrulandı; belge seçici cihaz testi beklemede.
 
@@ -578,6 +590,10 @@
 | D1 `documents` pgTAP | `PASSED` | Private bucket, 25 MB, MIME listesi, `document_capture`, kuyruk `original_file_name` (8 assertion) |
 | D1 mobil belge seçici | `NOT_RUN` | `BLOCKED_DEVICE_REQUIRED`; Expo Go/development build cihaz testi bekliyor |
 | D1 `.doc`/`.xls` dönüştürme | `NOT_RUN` | Bu makinede LibreOffice yok; `CONVERTER_MISSING` yolu doğrulandı |
+| D2 web belge API/UI | `PASSED` | `/api/documents`, 25 MB/MIME doğrulaması, “Belge yükle” düğmesi; lint/typecheck/build/test |
+| D2 web yükleme tarayıcı e2e | `NOT_RUN` | Oturumlu tarayıcıdan dosya seçme + kuyruk akışı denenmedi |
+| D2 taranmış PDF OCR (stub) | `PASSED` | Yerel worker e2e: 1 sayfa PNG → `document_ocr`, `ocr_pages=1`, `extracted_text` |
+| D2 taranmış PDF OCR (Gemini) | `NOT_RUN` | Gerçek Gemini OCR çağrısı bu oturumda çalıştırılmadı |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -586,7 +602,7 @@
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
 | `pnpm verify:sql` | `PASSED` | 21 tablo, 73 policy, 33 constraint |
-| Supabase yerel pgTAP | `PASSED` | 177 assertion (12 dosya) + 1/1 schema smoke |
+| Supabase yerel pgTAP | `PASSED` | 178 assertion (12 dosya) + 1/1 schema smoke |
 | **Web auth + DB e2e** | `PASSED` | S21 kullanıcısıyla sihirli bağlantı; iki fikir listede |
 | **Mobil cihaz offline→online sync e2e** | `PASSED` | SM-G991B Android 15; uçak modu → yeniden başlatma → ~12 sn’de sync |
 | Markdown/secret/whitespace | `PASSED` | CI kapıları |
@@ -597,10 +613,10 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md).
 
-1. D2 — Web belge yükleme: `/api` yükleme akışı, `/ideas/[id]` içinde dosya seçici, bucket/RLS ve i18n metinleri.
-2. D2 — Taranmış PDF OCR: sayfa görüntüsü → mevcut OCR hattı → `extracted_text`; Gemini/Google Vision kararı.
-3. D1 cihaz kabulü: Android’de `expo-document-picker` ile PDF/DOCX/XLSX seç → offline kuyruk → sync → worker çıkarımı.
-4. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
+1. D1/D2 cihaz kabulü: Android’de belge seç → offline kuyruk → sync → worker çıkarımı; taranmış PDF’yi gerçek Gemini OCR ile doğrula.
+2. Web yükleme tarayıcı e2e: oturumlu kullanıcı olarak PDF/DOCX/XLSX seç, kuyruk ve zaman tüneline düşüşünü doğrula.
+3. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
+4. Yol haritasındaki sıradaki dilim: cihaz blokajları çözülene kadar FR-SEC-02 Vault biyometrik kilidi veya M05 hazırlık dokümantasyonu.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -652,7 +668,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. PR #69 merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: **D2 web belge yükleme + taranmış PDF OCR**; ardından cihazda D1 belge seçici kabulü ve LibreOffice doğrulaması. Sıra `docs/10`.
+7. Sonraki ürün dilimi: D1/D2 cihaz kabulü + gerçek Gemini taranmış PDF OCR; ardından FR-SEC-02 Vault kilidi. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -662,7 +678,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - `main` son doğrulanmış commit: `9897cd0` (ZIP dışa aktarım); son kod commit’i `9897cd0`.
 - Devir etiketleri: `handoff/telegram-channel-v1` (`cfb8366`), `handoff/telegram-channel-closeout` (`441cef4`), `handoff/data-export-v1` (`aea5243`).
-- `main` CI: `PASSED`; D1 sonrası toplam **368 Vitest + 27 node:test**, pgTAP **177 assertion** (12 dosya) + schema smoke.
+- `main` CI: `PASSED`; D2 sonrası toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
 - Bu oturumda Telegram kanalı ve FR-SEC-04 ZIP dışa aktarımı tamamlandı; export 43 girişli arşivle doğrulandı.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim canlı Telegram token testi veya FR-SEC-02 Vault kilidi.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
