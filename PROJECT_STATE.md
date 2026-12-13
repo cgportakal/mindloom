@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Arka plan işçileri zamanlandı (workers + Windows Task Scheduler)**
+- Aktif milestone: **BYOK hazır: kullanıcı anahtarı Vault’ta şifreli, worker’lar user_byok ile çalışıyor**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **Birleşik işçi zamanlayıcısı ve Task Scheduler kurulumu** — PR #108
-- Son doğrulanmış kod commit’i: `f820809`
+- Son tamamlanan: **Şifreli BYOK anahtarları + `/settings/ai`** — PR #110
+- Son doğrulanmış kod commit’i: `55324aa`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -56,6 +56,7 @@
 - `handoff/gemini-providers-v1` → `2d0143c` (Gemini sağlayıcıları)
 - `handoff/media-text-enrichment-v1` → `41e8e2d` (medya → YZ zinciri)
 - `handoff/worker-scheduler-v1` → `ee5b036` (işçi zamanlayıcısı)
+- `handoff/byok-v1` → `66662eb` (BYOK)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -461,6 +462,7 @@
 | PR #104 CI (Gemini sağlayıcıları) | `PASSED` | 6/6 |
 | PR #106 CI (medya → YZ) | `PASSED` | 6/6 |
 | PR #108 CI (işçi zamanlayıcısı) | `PASSED` | 6/6 |
+| PR #110 CI (BYOK) | `PASSED` | 6/6 |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 341 Vitest + 16 node:test (mobil 59, shared 16, ai 58, web 205, ui-tokens 3 + worker/push/scheduler CLI 16) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -613,11 +615,11 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `f820809` (işçi zamanlayıcısı); son kod commit’i `f820809`.
-- Devir etiketleri: `handoff/media-text-enrichment-v1` (`41e8e2d`), `handoff/media-text-enrichment-closeout` (`8ba6b02`), `handoff/worker-scheduler-v1` (`ee5b036`).
+- `main` son doğrulanmış commit: `55324aa` (BYOK); son kod commit’i `55324aa`.
+- Devir etiketleri: `handoff/worker-scheduler-v1` (`ee5b036`), `handoff/worker-scheduler-closeout` (`7f8a28b`), `handoff/byok-v1` (`66662eb`).
 - `main` CI: `PASSED`; toplam 341 Vitest + 16 node:test, pgTAP 165 assertion (yerel + CI).
-- Bu oturumda medya → YZ zinciri tamamlandı ve birleşik işçi zamanlayıcısı Windows Task Scheduler’a kaydedildi (her 1 dk, `LastTaskResult = 0`).
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim BYOK, yakalama kanalları veya dışa aktarım.
+- Bu oturumda işçi zamanlayıcısı ve BYOK tamamlandı; cihazda yeni fikir → `user_byok` zenginleştirme + embedding doğrulandı.
+- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim yakalama kanalları veya dışa aktarım.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; kamera, mikrofon ve bildirim izinleri verildi, sihirli bağlantı, medya yükleme ve uzak push doğrulandı.
 - Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
