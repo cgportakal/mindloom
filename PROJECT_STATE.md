@@ -7,11 +7,11 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **D1/D2 belge alımı tamamlandı (PDF/DOCX/XLSX + web yükleme + taranmış PDF OCR)**
+- Aktif milestone: **D1/D2 belge alımı + web/gerçek OCR kabulü tamamlandı**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **D1 belge alımı (#117) + D2 web yükleme/OCR (#118)**
+- Son tamamlanan: **D1 (#117) + D2 (#118) + web yükleme ve gerçek Gemini taranmış PDF OCR kabulü**
 - Son doğrulanmış kod commit’i: `5c88f8d`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
@@ -481,6 +481,8 @@
 - D1 belge alımı: `documents` bucket, PDF/DOCX/XLSX çıkarımı, worker belge dalı, Telegram belge mesajı ve mobil belge kuyruğu eklendi.
 - D2 web belge yükleme: `/api/documents` + fikir detayında dosya seçici; D2 taranmış PDF OCR: ilk 10 sayfa render + `document_ocr` maliyet kaydı.
 - D1 PR #117 ve D2 PR #118 squash merge edildi; `main` CI 6/6 yeşil.
+- D2 web yükleme tarayıcı e2e geçti: oturumlu kullanıcı PDF seçti → `/api/documents` 200 → zaman tünelinde `Belge` → worker `extracted_text` (“MindLoom web yukleme testi”).
+- Gerçek Gemini taranmış PDF OCR geçti: yalnızca görsel içeren PDF → `gemini-3.5-flash-lite` → “Kafe butcesi 120 TL” → `document_ocr`, `ocr_pages=1`.
 - Medya işçisi belge metnini `extracted_text` alanına yazar, düğüm işlerini yeniden kuyruğa alır ve `document_extraction` / `document_ocr` maliyet kaydı üretir.
 - Belge metni UI'da ilk 4.000 karakterle sınırlı gösteriliyor; tam metin veritabanında ve YZ girdisinde (ilk 50.000) kullanılıyor.
 - Cihaz medya e2e, Share Sheet, P3 versiyonlama ve medya odası önceki oturumlarda doğrulandı; belge seçici cihaz testi beklemede.
@@ -593,9 +595,9 @@
 | D1 mobil belge seçici | `NOT_RUN` | `BLOCKED_DEVICE_REQUIRED`; Expo Go/development build cihaz testi bekliyor |
 | D1 `.doc`/`.xls` dönüştürme | `NOT_RUN` | Bu makinede LibreOffice yok; `CONVERTER_MISSING` yolu doğrulandı |
 | D2 web belge API/UI | `PASSED` | `/api/documents`, 25 MB/MIME doğrulaması, “Belge yükle” düğmesi; lint/typecheck/build/test |
-| D2 web yükleme tarayıcı e2e | `NOT_RUN` | Oturumlu tarayıcıdan dosya seçme + kuyruk akışı denenmedi |
+| D2 web yükleme tarayıcı e2e | `PASSED` | Oturumlu kullanıcı PDF seçti; `/api/documents` 200, zaman tünelinde `Belge`, worker metni çıkardı |
 | D2 taranmış PDF OCR (stub) | `PASSED` | Yerel worker e2e: 1 sayfa PNG → `document_ocr`, `ocr_pages=1`, `extracted_text` |
-| D2 taranmış PDF OCR (Gemini) | `NOT_RUN` | Gerçek Gemini OCR çağrısı bu oturumda çalıştırılmadı |
+| D2 taranmış PDF OCR (Gemini) | `PASSED` | Görsel-only PDF → `gemini-3.5-flash-lite` → “Kafe butcesi 120 TL”; `document_ocr`, `ocr_pages=1` |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -615,10 +617,10 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md).
 
-1. D1/D2 cihaz kabulü: Android’de belge seç → offline kuyruk → sync → worker çıkarımı; taranmış PDF’yi gerçek Gemini OCR ile doğrula.
-2. Web yükleme tarayıcı e2e: oturumlu kullanıcı olarak PDF/DOCX/XLSX seç, kuyruk ve zaman tüneline düşüşünü doğrula.
-3. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
-4. Yol haritasındaki sıradaki dilim: cihaz blokajları çözülene kadar FR-SEC-02 Vault biyometrik kilidi veya M05 hazırlık dokümantasyonu.
+1. D1 cihaz kabulü: Android’de `expo-document-picker` ile PDF/DOCX/XLSX seç → offline kuyruk → sync → worker çıkarımı.
+2. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
+3. FR-SEC-02 Vault biyometrik kilidi: cihaz native kimlik doğrulaması + Vault unlock akışı.
+4. M05 hazırlığı: Android 16+ cihaz ve Gemini/Connected Apps erişim durumu.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -670,7 +672,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117) ve D2 (#118) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: D1/D2 cihaz kabulü + gerçek Gemini taranmış PDF OCR; ardından FR-SEC-02 Vault kilidi. Sıra `docs/10`.
+7. Sonraki ürün dilimi: D1 cihaz kabulü ve LibreOffice doğrulaması; ardından FR-SEC-02 Vault biyometrik kilidi. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -682,6 +684,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - D1 PR #117 (`e283681`), D2 PR #118 (`5c88f8d`) squash merge edildi; CI 6/6 yeşil.
 - `main` CI: `PASSED`; toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.
+- D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş cihaz/tarayıcı kabulü, gerçek Gemini OCR ve LibreOffice doğrulaması.
 - Kapatma: yerel Supabase, Metro ve web dev bu oturumda açık bırakıldı; kapanışta `handoff-close.ps1` ile durdurulmalı.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **dev build** (`com.mindloomzihinos.app`) kurulu; belge seçici kabulü henüz yapılmadı.
