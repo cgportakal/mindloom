@@ -5,6 +5,7 @@ import { buildMindNodeRow, buildTimelineEntryRow } from './capture-rows';
 import {
   bucketForKind,
   buildStoragePath,
+  documentMimeFor,
   extensionForMime,
   normalizeExtension,
 } from './media';
@@ -20,6 +21,9 @@ interface CreatedTimelineEntry {
 function defaultMimeType(capture: QueuedCapture): string {
   if (capture.captureKind === 'voice') return 'audio/mp4';
   if (capture.captureKind === 'image') return 'image/jpeg';
+  if (capture.captureKind === 'document') {
+    return documentMimeFor(capture.mediaFileName);
+  }
   return 'application/octet-stream';
 }
 
@@ -79,6 +83,7 @@ async function uploadCaptureMedia(
       bucket_id: bucket,
       storage_path: storagePath,
       mime_type: mimeType,
+      original_file_name: capture.mediaFileName ?? null,
       file_size_bytes: fileSize,
       duration_seconds:
         capture.mediaDurationMs === null ? null : capture.mediaDurationMs / 1000,

@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import * as Crypto from 'expo-crypto';
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import {
   RecordingPresets,
@@ -29,14 +30,20 @@ import { useCaptureQueue } from '../src/hooks/use-capture-queue';
 import { useSession } from '../src/hooks/use-session';
 import { getSupabaseClient } from '../src/lib/supabase';
 import { persistMediaFile } from '../src/media/media-files';
+import {
+  DOCUMENT_PICKER_MIME_TYPES,
+  MAX_DOCUMENT_BYTES,
+  documentMimeFor,
+} from '../src/sync/media';
 
 const messages = getMessages('tr');
 
 interface PendingMedia {
-  kind: 'voice' | 'image';
+  kind: 'voice' | 'image' | 'document';
   uri: string;
   mimeType: string;
   sizeBytes: number;
+  fileName: string | null;
   durationMs: number | null;
   width: number | null;
   height: number | null;
@@ -111,6 +118,7 @@ export default function CaptureScreen() {
           uri: media.uri,
           mimeType: 'audio/mp4',
           sizeBytes: media.sizeBytes,
+          fileName: null,
           durationMs,
           width: null,
           height: null,
@@ -170,9 +178,57 @@ export default function CaptureScreen() {
         uri: media.uri,
         mimeType: asset.mimeType ?? 'image/jpeg',
         sizeBytes: asset.fileSize ?? media.sizeBytes,
+        fileName: null,
         durationMs: null,
         width: asset.width || null,
         height: asset.height || null,
+      });
+    } catch {
+      setMediaError(messages.mobileMediaError);
+    } finally {
+      setMediaBusy(false);
+    }
+  }
+
+  async function pickDocument() {
+    if (mediaBusy) {
+      return;
+    }
+
+    setMediaError(null);
+    setMediaBusy(true);
+
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: [...DOCUMENT_PICKER_MIME_TYPES],
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+
+      if (result.canceled) {
+        return;
+      }
+
+      const asset = result.assets[0];
+      if (!asset) {
+        return;
+      }
+
+      if (typeof asset.size === 'number' && asset.size > MAX_DOCUMENT_BYTES) {
+        setMediaError(messages.mobileDocumentTooLarge);
+        return;
+      }
+
+      const media = await persistMediaFile(asset.uri, Crypto.randomUUID());
+      setPendingMedia({
+        kind: 'document',
+        uri: media.uri,
+        mimeType: asset.mimeType ?? documentMimeFor(asset.name),
+        sizeBytes: asset.size ?? media.sizeBytes,
+        fileName: asset.name ?? null,
+        durationMs: null,
+        width: null,
+        height: null,
       });
     } catch {
       setMediaError(messages.mobileMediaError);
@@ -206,6 +262,7 @@ export default function CaptureScreen() {
         mediaUri: pendingMedia?.uri,
         mediaMimeType: pendingMedia?.mimeType,
         mediaSizeBytes: pendingMedia?.sizeBytes,
+        mediaFileName: pendingMedia?.fileName ?? undefined,
         mediaDurationMs: pendingMedia?.durationMs ?? undefined,
         mediaWidth: pendingMedia?.width ?? undefined,
         mediaHeight: pendingMedia?.height ?? undefined,
@@ -285,9 +342,13 @@ export default function CaptureScreen() {
           <View style={styles.mediaPreviewCard}>
             {pendingMedia.kind === 'image' ? (
               <Image source={{ uri: pendingMedia.uri }} style={styles.mediaImage} />
+            ) : pendingMedia.kind === 'document' ? (
+              <Text style={styles.mediaLabel}>
+                {messages.mobileKindDocument}{pendingMedia.fileName ? ' - ' + pendingMedia.fileName : ''}
+              </Text>
             ) : (
               <Text style={styles.mediaLabel}>
-                {messages.mobileKindVoice} · {formatDuration(pendingMedia.durationMs ?? 0)}
+                {messages.mobileKindVoice}{' - '}{formatDuration(pendingMedia.durationMs ?? 0)}
               </Text>
             )}
             <Pressable
@@ -328,6 +389,14 @@ export default function CaptureScreen() {
             disabled={mediaBusy || saving}
           >
             <Text style={styles.mediaButtonText}>{messages.mobileLibrary}</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.mediaButton}
+            onPress={() => void pickDocument()}
+            disabled={mediaBusy || saving}
+          >
+            <Text style={styles.mediaButtonText}>{messages.mobileDocument}</Text>
           </Pressable>
         </View>
 
@@ -380,7 +449,9 @@ export default function CaptureScreen() {
                   ? messages.mobileKindVoice
                   : capture.captureKind === 'image'
                     ? messages.mobileKindImage
-                    : messages.mobileKindText;
+                    : capture.captureKind === 'document'
+                      ? messages.mobileKindDocument
+                      : messages.mobileKindText;
 
               return (
                 <View key={capture.clientMutationId} style={styles.queueItem}>
