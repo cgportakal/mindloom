@@ -11,14 +11,14 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 | Alan | Durum |
 | :--- | :--- |
-| Depo (repository) | `https://github.com/cgportakal/mindloom` — private (özel) |
+| Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
 | Son doğrulanan ana commit | `b1b3ec9` (P2 kalıcılık merge) |
 | Aktif milestone (kilometre taşı) | **P2 — Katman-1 YZ zenginleştirme** (kalıcılık + web önizlemesi tamam) |
 | Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
 | Açık PR (pull request) | Yok |
-| Son tamamlanan | **P2 YZ ağ geçidi iskeleti + HANDOFF otomasyonu + S21 cihaz kabulü** |
-| Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, cihaz çıkarıldı |
+| Son tamamlanan | **D1/D2 belge alımı: PDF/DOCX/XLSX, web yükleme, taranmış PDF OCR, Expo Go + development build kabulü** |
+| Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durdurulacak, cihaz çıkarılabilir |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
 ### ✅ Tamamlanan ana aşamalar
@@ -37,10 +37,13 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **P1 (mobil medya):** ses kaydı (`expo-audio`), kamera/galeri (`expo-image-picker`), medya kuyruğu ve Storage/timeline/attachments yüklemesi; S21’de ses + galeri + kamera e2e doğrulandı, oturum yenilense de kuyruk veri kaybetmedi.
 - **P1 (Share Sheet):** `expo-share-intent` + development build altyapısı; paylaşılan metin/görseller yerel kuyruğa düşer (en fazla 4 görsel).
 - **P3 (Git-DAG versiyonlama):** atomik sürüm RPC'leri, sürüm paneli + rollback, satır bazlı diff, senaryo dalları (fork/switch), üç yönlü merge/çakışma çözümü, YZ sentezi sürümü ve mobil rollback.
+- **D1 (belge alımı):** private `documents` bucket (25 MB), PDF/DOCX/XLSX çıkarımı, `.doc`/`.xls` LibreOffice dönüştürme, `extracted_text`, media worker belge dalı, Telegram `document`, mobil `expo-document-picker` + kuyruk v3.
+- **D2 (web + OCR):** `/api/documents` multipart yükleme, fikir detayında “Belge yükle”, taranmış PDF’de ilk 10 sayfa PNG → OCR → `document_ocr`.
+- **Kabul:** web yükleme tarayıcı e2e, gerçek Gemini OCR, Expo Go 58 ve EAS development build belge akışı geçti.
 
 ### ⏳ Sıradaki iş
 
-**FR-AI-01 dilim 2b (OpenRouter canlı + BYOK - sunucu anahtarı bekliyor)**; işçi hattı hazır: `pnpm ai:worker`, `pnpm media:worker` (STT/OCR), `pnpm embed:worker`, `pnpm reminder:push`. Tüm sıra: `docs/10-birlesik-yol-haritasi.md`.
+**Sıradaki iş:** LibreOffice kurulumu ile `.doc`/`.xls` canlı dönüştürme doğrulaması; ardından FR-SEC-02 Vault biyometrik kilidi. Tüm sıra: `docs/10-birlesik-yol-haritasi.md`.
 
 ---
 
@@ -191,7 +194,7 @@ pnpm exec supabase test db supabase/checks/rls_and_schema_smoke_test.sql
 pnpm supabase:stop
 ```
 
-Bu makinede doğrulanan sonuç: **53/53 pgTAP + 1/1 schema smoke PASS**.
+Bu makinede doğrulanan sonuç: **178 pgTAP assertion / 12 dosya + 1/1 schema smoke PASS**.
 İlk `supabase:start` imaj indirmeleri nedeniyle uzun sürebilir; Docker Desktop açık olmalıdır.
 
 ### Docker yoksa
@@ -278,6 +281,8 @@ pnpm --filter @mindloom/mobile dev
 8. Share Sheet testi: Galeri’de bir görsel aç → **Paylaş** → **Daha fazla** → **MindLoom**. Ayrıca metin paylaşımı da aynı kuyruğa düşer.
 
 > `apps/mobile/android` ve `apps/mobile/ios` `.gitignore` içindedir; her makinede `expo prebuild` ile yeniden üretilir. Expo Go ile normal geliştirme akışı bozulmaz: Share Sheet köprüsü yalnızca dev build’de yüklenir. `patches/expo-share-intent@9.0.0.patch`, paylaşılan dosya bilgisi okunamadığında oluşan native çökmeyi engeller.
+>
+> **Native bağımlılık değişimi:** `expo-document-picker` gibi yeni native modüller eklendiğinde development build yeniden derlenmelidir; aksi halde `Cannot find native module` alınır. Yerel Android araç zinciri yoksa `eas build -p android --profile development` ile APK üretip `adb install -r <apk>` kullan. Expo Go 58 belge seçiciyi destekler; dev build yalnızca native parity ve push/Share Sheet için gerekir.
 
 **USB + Expo Go (önerilen, magic link için en güvenilir yol):**
 

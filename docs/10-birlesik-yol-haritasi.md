@@ -1,7 +1,7 @@
 # MindLoom — Birleşik Yol Haritası
 
 > Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
-> Son hizalama: 14.12.2026 · `main` = `7830cda` (D1 + D2 + mobil belge düzeltmesi)
+> Son hizalama: 14.12.2026 · `main` kod tabanı = `c4dddba` · tüm D1/D2 kabul testleri tamamlandı; repo public, sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
 > Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
 
 ---
@@ -16,7 +16,7 @@
 6. **Yakalama kanalları — Telegram/WhatsApp botu** 🤖 — ✅ **Telegram MVP (PR #112)** + ✅ **canlı test (13.12.2026):** `@MindLoomZihinOS_bot`, metin/ses/fotoğraf → OCR/transkript → `user_byok` AI + embedding. WhatsApp yok.
 7. **Güvenlik & dışa aktarım** 🔒 — ✅ **FR-SEC-04 (PR #114):** `/api/export` Markdown + JSON ZIP (fikirler, versiyonlar, zaman akışı, bağlar, medya). 🔶 FR-SEC-02 Vault biyometrik kilidi mobilde sırada.
 8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.
-9. **D1 — Belge alımı (PDF/DOCX/XLSX)** 📄 — ✅ **Tamamlandı (PR hazırlanıyor):** `documents` bucket (25 MB, private), `pdf-parse`/`mammoth`/`xlsx`, `.doc`/`.xls` için LibreOffice otomatik dönüştürme, `extracted_text`, worker belge dalı, Telegram `document` mesajı, mobil `expo-document-picker` + kuyruk v3.
+9. **D1 — Belge alımı (PDF/DOCX/XLSX)** 📄 — ✅ **Tamamlandı (PR #117):** `documents` bucket (25 MB, private), `pdf-parse`/`mammoth`/`xlsx`, `.doc`/`.xls` için LibreOffice otomatik dönüştürme, `extracted_text`, worker belge dalı, Telegram `document` mesajı, mobil `expo-document-picker` + kuyruk v3.
 10. **D2 — Web belge yükleme + taranmış PDF OCR** 🖼️ — ✅ **Tamamlandı (PR #118):** `/api/documents` multipart yükleme + fikir detayında “Belge yükle”, oturum/RLS doğrulaması, 25 MB/MIME kontrolü; taranmış PDF’de ilk 10 sayfa 2× PNG → OCR → `document_ocr` maliyet kaydı.
 11. **D1/D2 kabul testleri** 📱 — ✅ **Web yükleme, gerçek Gemini OCR, Expo Go ve development build belge akışı geçti.** 🔜 Kalan: LibreOffice `.doc`/`.xls` doğrulaması.
 
