@@ -6,14 +6,14 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **D1/D2 belge alımı + web/cihaz/gerçek OCR kabulü tamamlandı**
-- Aktif branch: `main`
+- Durum: `READY_LOCAL_CI_BLOCKED`
+- Aktif milestone: **D1/D2 belge alımı + tüm kabul testleri tamamlandı; final handoff PR bekliyor**
+- Aktif branch: `handoff/final-2026-12-14`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **D1 (#117) + D2 (#118) + web ve Android cihaz belge kabulü + gerçek Gemini OCR**
+- Aktif PR: #124 (CI GitHub faturalama nedeniyle başlatılamadı)
+- Son tamamlanan: **D1 (#117) + D2 (#118) + web/cihaz/gerçek OCR kabulü + final handoff dokümanları**
 - Son doğrulanmış kod commit’i: `7830cda`
-- `main` CI: `PASSED`
+- `main` CI: `PASSED` (son kod PR’ları); final docs PR #124 CI `BLOCKED_BILLING`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
   - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
@@ -64,7 +64,7 @@
 - `handoff/documents-acceptance-v1` → `085eec8` (web + Gemini OCR kabulü)
 - `handoff/mobile-documents-acceptance-v1` → `b6625d5` (Expo Go belge kabulü)
 - `handoff/dev-build-document-acceptance-v1` → `88c45ba` (development build kabulü)
-- `handoff/final-2026-12-14` → bu kapanış PR’ının merge commit’i
+- `handoff/final-2026-12-14` → PR #124 merge edildikten sonra oluşturulacak
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-14`
@@ -605,6 +605,8 @@
 | D2 web yükleme tarayıcı e2e | `PASSED` | Oturumlu kullanıcı PDF seçti; `/api/documents` 200, zaman tünelinde `Belge`, worker metni çıkardı |
 | D2 taranmış PDF OCR (stub) | `PASSED` | Yerel worker e2e: 1 sayfa PNG → `document_ocr`, `ocr_pages=1`, `extracted_text` |
 | D2 taranmış PDF OCR (Gemini) | `PASSED` | Görsel-only PDF → `gemini-3.5-flash-lite` → “Kafe butcesi 120 TL”; `document_ocr`, `ocr_pages=1` |
+| Final handoff lokal kapıları | `PASSED` | `handoff-close.ps1`: lint/typecheck/test/build, mobile export, verify:sql, markdownlint, verify-handoff |
+| Final handoff PR #124 CI | `BLOCKED_BILLING` | GitHub Actions: “recent account payments have failed or spending limit needs to be increased”; kod kaynaklı değil |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -699,7 +701,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
-- Açık PR ve açık Issue yok; diğer bilgisayar `main` + `handoff/final-2026-12-14` etiketinden devam edebilir.
+- Açık PR #124: final handoff dokümanları; lokal tüm kapılar PASSED, GitHub Actions faturalama/spending limit nedeniyle CI başlatılamadı. Faturalama düzeltilince CI çalıştırılıp merge edilmeli ve `handoff/final-2026-12-14` etiketi oluşturulmalı.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda `handoff-open.ps1` yeniden oluşturur. Telegram/Gemini/EAS/FCM anahtarları yalnızca bu makinenin yerel env/EAS kimliklerinde; repoya eklenmedi.
 
