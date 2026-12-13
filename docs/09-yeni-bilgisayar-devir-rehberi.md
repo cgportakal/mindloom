@@ -355,6 +355,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-worker-task.
 - Görev, oturum açıkken çalışır; Next.js sunucusu ve yerel Supabase açık olmalıdır.
 - Linux/macOS: `*/1 * * * * cd /path/mindloom && pnpm workers:once`.
 
+### 6.1.2 BYOK — kullanıcı kendi anahtarını ekler
+
+Web arayüzü: `http://localhost:3000/settings/ai`
+
+- Sağlayıcı seç (gemini/openai/openrouter), anahtarı yapıştır, isteğe bağlı model/etiket gir.
+- Anahtar **Supabase Vault** içinde şifreli saklanır; tabloda yalnızca `****abcd` maskesi görünür, tarayıcıya geri dönmez.
+- Worker’lar önce kullanıcının anahtarını dener (`billing_source = user_byok`), yoksa platform anahtarına düşer.
+- “Kaldır” hem tablo satırını hem Vault kaydını siler.
+- Sunucu tarafı okuma yalnızca `service_role` RPC’si ile yapılır; istemciye açık değildir.
+
 ### 6.2 Uzak push bildirimleri (FR-REM-01)
 
 Yerel bildirimler cihazda çalışır; uygulama kapalıyken sunucudan bildirim için **development build + FCM** gerekir. Expo Go SDK 53+ uzak push desteklemez.

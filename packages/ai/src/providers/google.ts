@@ -1,4 +1,4 @@
-import {
+﻿import {
   EMBEDDING_DIMENSION,
   EmbeddingError,
   type EmbeddingProvider,
@@ -19,6 +19,7 @@ const DEFAULT_TIMEOUT_MS = 60_000;
 
 interface GoogleOptions {
   apiKey: string;
+  billingSource?: 'platform_credit' | 'user_byok';
   model?: string;
   baseUrl?: string;
   fetchImpl?: typeof fetch;
@@ -31,7 +32,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
-/** Buffer/btoa olmadan çalışan base64; Node ve tarayıcıda aynı sonucu verir. */
+/** Buffer/btoa olmadan Ã§alÄ±ÅŸan base64; Node ve tarayÄ±cÄ±da aynÄ± sonucu verir. */
 export function bytesToBase64(bytes: ArrayBuffer): string {
   const view = new Uint8Array(bytes);
   let result = '';
@@ -142,14 +143,14 @@ async function generateContent(
   return { payload, text: readGeneratedText(payload) };
 }
 
-/** Katman-1 zenginleştirme: JSON şemalı yanıt, sıcaklık 0.2. */
+/** Katman-1 zenginleÅŸtirme: JSON ÅŸemalÄ± yanÄ±t, sÄ±caklÄ±k 0.2. */
 export function createGoogleEnrichmentProvider(options: GoogleOptions): EnrichmentProvider {
   const model = options.model?.trim() || DEFAULT_TEXT_MODEL;
 
   return {
     id: 'google',
     model,
-    billingSource: 'platform_credit',
+    billingSource: options.billingSource ?? 'platform_credit',
     async complete(input: EnrichmentInput): Promise<ProviderCompletion> {
       const { payload, text } = await generateContent(options, model, {
         systemInstruction: { parts: [{ text: LAYER1_SYSTEM_PROMPT }] },
@@ -181,7 +182,7 @@ function inlinePart(input: MediaProviderInput): Record<string, unknown> {
   };
 }
 
-/** STT + OCR: ses/görsel baytlarını satır içi (inline) parça olarak gönderir. */
+/** STT + OCR: ses/gÃ¶rsel baytlarÄ±nÄ± satÄ±r iÃ§i (inline) parÃ§a olarak gÃ¶nderir. */
 export function createGoogleMediaProvider(options: GoogleOptions): MediaProvider {
   const model = options.model?.trim() || DEFAULT_TEXT_MODEL;
 
@@ -202,7 +203,7 @@ export function createGoogleMediaProvider(options: GoogleOptions): MediaProvider
   return {
     id: 'google',
     model,
-    billingSource: 'platform_credit',
+    billingSource: options.billingSource ?? 'platform_credit',
     async transcribe(input) {
       return run(
         input,
@@ -224,7 +225,7 @@ interface GoogleEmbeddingResponse {
   embedding?: { values?: unknown };
 }
 
-/** 1536 boyutlu embedding; `gemini-embedding-001` Matryoshka çıktısını kullanır. */
+/** 1536 boyutlu embedding; `gemini-embedding-001` Matryoshka Ã§Ä±ktÄ±sÄ±nÄ± kullanÄ±r. */
 export function createGoogleEmbeddingProvider(options: GoogleOptions): EmbeddingProvider {
   const model = options.model?.trim() || DEFAULT_EMBEDDING_MODEL;
   const apiKey = options.apiKey.trim();
@@ -283,7 +284,7 @@ export function createGoogleEmbeddingProvider(options: GoogleOptions): Embedding
     id: 'google',
     model,
     dimension: EMBEDDING_DIMENSION,
-    billingSource: 'platform_credit',
+    billingSource: options.billingSource ?? 'platform_credit',
     async embed(texts) {
       if (texts.length === 0) {
         throw new EmbeddingError('EMBEDDING_EMPTY_INPUT');
