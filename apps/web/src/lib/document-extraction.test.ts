@@ -6,6 +6,7 @@ import {
   documentKindForMime,
   extractDocumentText,
   normalizeExtractedText,
+  renderPdfPageImages,
   truncateExtractedText,
 } from './document-extraction';
 
@@ -113,6 +114,18 @@ describe('extractDocumentText', () => {
 
     expect(result.kind).toBe('pdf');
     expect(result.text).toContain('Hello MindLoom');
+    expect(result.needsOcr).toBe(false);
+  });
+
+  it('marks textless PDFs for OCR', async () => {
+    const result = await extractDocumentText(buildPdf(''), {
+      mimeType: 'application/pdf',
+      fileName: 'taranmis.pdf',
+    });
+
+    expect(result.kind).toBe('pdf');
+    expect(result.text).toBe('');
+    expect(result.needsOcr).toBe(true);
   });
 
   it('extracts DOCX text', async () => {
@@ -172,5 +185,15 @@ describe('extractDocumentText', () => {
         process.env.LIBREOFFICE_PATH = previous;
       }
     }
+  });
+});
+
+describe('renderPdfPageImages', () => {
+  it('renders PDF pages to PNG buffers for OCR', async () => {
+    const pages = await renderPdfPageImages(buildPdf('Taranmis sayfa'), 1);
+
+    expect(pages).toHaveLength(1);
+    expect(pages[0].byteLength).toBeGreaterThan(0);
+    expect(Array.from(pages[0].slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
   });
 });

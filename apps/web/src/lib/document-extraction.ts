@@ -8,6 +8,10 @@ import * as XLSX from 'xlsx';
 
 export const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
 export const MAX_EXTRACTED_CHARS = 200_000;
+/** PDF'te bu eşiğin altında anlamlı metin varsa taranmış sayfa OCR'ı devreye girer. */
+export const MIN_PDF_TEXT_CHARS = 10;
+/** Maliyet disiplini: tek belgede en fazla bu kadar sayfa OCR'lanır. */
+export const MAX_OCR_PAGES = 10;
 
 export type DocumentKind = 'pdf' | 'docx' | 'xlsx' | 'legacy_doc' | 'legacy_xls';
 
@@ -70,6 +74,7 @@ function looksPasswordProtected(error: unknown): boolean {
 
 export function normalizeExtractedText(raw: string): string {
   return raw
+    .replace(/^-- \d+ of \d+ --$/gm, '')
     .replace(/\r\n?/g, '\n')
     .replace(/\u00a0/g, ' ')
     .split('\n')
@@ -172,20 +177,52 @@ async function convertLegacy(
 }
 
 async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount: number | null }> {
+  const parser = new PDFParse({ data: bytes });
+
   try {
-    const parser = new PDFParse({ data: bytes });
     const result = await parser.getText();
     const pageCount =
       typeof (result as { total?: unknown }).total === 'number'
         ? (result as { total: number }).total
         : null;
-    await parser.destroy();
     return { text: result.text ?? '', pageCount };
   } catch (error) {
     if (looksPasswordProtected(error)) {
       throw new DocumentExtractionError('PASSWORD_PROTECTED');
     }
     throw new DocumentExtractionError('PARSE_FAILED');
+  } finally {
+    await parser.destroy().catch(() => undefined);
+  }
+}
+
+/**
+ * Taranmış PDF sayfalarını OCR için PNG görüntülerine çevirir.
+ * Maliyet disiplini için yalnızca ilk `maxPages` sayfa işlenir.
+ */
+export async function renderPdfPageImages(
+  bytes: Uint8Array,
+  maxPages: number = MAX_OCR_PAGES,
+): Promise<Uint8Array[]> {
+  ensureSize(bytes);
+  const parser = new PDFParse({ data: bytes });
+
+  try {
+    const result = await parser.getScreenshot({
+      first: Math.max(1, maxPages),
+      scale: 2,
+      imageBuffer: true,
+      imageDataUrl: false,
+    });
+
+    return result.pages.map((page) => page.data).filter((page) => page.byteLength > 0);
+  } catch (error) {
+    if (looksPasswordProtected(error)) {
+      throw new DocumentExtractionError('PASSWORD_PROTECTED');
+    }
+    throw new DocumentExtractionError('PARSE_FAILED');
+  } finally {
+    await parser.destroy().catch(() => undefined);
   }
 }
 
@@ -225,6 +262,7 @@ export async function extractDocumentText(
   text: string;
   kind: DocumentKind;
   pageCount: number | null;
+  needsOcr: boolean;
 }> {
   ensureSize(bytes);
 
@@ -250,9 +288,11 @@ export async function extractDocumentText(
         : extractXlsx(data);
 
   const text = truncateExtractedText(normalizeExtractedText(extracted.text));
-  if (!text) {
+  const needsOcr = kind === 'pdf' && text.length < MIN_PDF_TEXT_CHARS;
+
+  if (!text && !needsOcr) {
     throw new DocumentExtractionError('EMPTY_DOCUMENT');
   }
 
-  return { text, kind, pageCount: extracted.pageCount };
+  return { text, kind, pageCount: extracted.pageCount, needsOcr };
 }

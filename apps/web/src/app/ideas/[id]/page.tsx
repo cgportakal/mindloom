@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
+import { DocumentUpload } from '../../../components/document-upload';
 import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
@@ -440,6 +441,7 @@ export default async function IdeaDetailPage({
           />
 
           <NoteComposer ideaId={idea.id} messages={messages} />
+          <DocumentUpload ideaId={idea.id} messages={messages} />
 
           {entries.length === 0 ? (
             <p className="status">{messages.timelineEmpty}</p>
