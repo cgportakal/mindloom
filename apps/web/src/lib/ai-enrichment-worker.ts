@@ -13,7 +13,7 @@ import {
   shouldArchiveAfterRead,
   type AiEnrichmentJob,
 } from './ai-enrichment';
-import { resolveEnrichmentProvider } from './ai-provider';
+import { resolveEnrichmentProviderForUser } from './ai-provider-resolve';
 import { combineNodeText, loadNodeMediaText } from './node-media-text';
 import { createSupabaseAdminClient } from './supabase/admin';
 
@@ -152,7 +152,7 @@ async function loadWorkspaceLocale(
 async function processMessage(
   admin: SupabaseClient,
   row: QueueRow,
-  provider: EnrichmentProvider | null,
+  providerCache: Map<string, EnrichmentProvider | null>,
 ): Promise<MessageOutcome> {
   const job = parseAiEnrichmentJob(row.message);
 
@@ -188,6 +188,12 @@ async function processMessage(
   if (!decision.process) {
     await archiveMessage(admin, row.msg_id);
     return 'skipped';
+  }
+
+  let provider = providerCache.get(node.created_by);
+  if (provider === undefined) {
+    provider = await resolveEnrichmentProviderForUser(admin, node.created_by);
+    providerCache.set(node.created_by, provider);
   }
 
   if (!provider) {
@@ -289,16 +295,11 @@ export async function processAiEnrichmentBatch(
     return result;
   }
 
-  let provider: EnrichmentProvider | null;
-  try {
-    provider = resolveEnrichmentProvider();
-  } catch {
-    provider = null;
-  }
+  const providerCache = new Map<string, EnrichmentProvider | null>();
 
   for (const row of rows) {
     try {
-      const outcome = await processMessage(admin, row, provider);
+      const outcome = await processMessage(admin, row, providerCache);
       result[outcome] += 1;
     } catch {
       // A queue read/archive failure must not stop the remaining messages.

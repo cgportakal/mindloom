@@ -119,6 +119,9 @@ export default async function HomePage({
           <Link className="status" href="/reader">
             {messages.readerTitle}
           </Link>
+          <Link className="status" href="/settings/ai">
+            {messages.aiSettingsLink}
+          </Link>
           <LanguageToggle locale={locale} messages={messages} />
           <SignOutButton messages={messages} />
         </div>
