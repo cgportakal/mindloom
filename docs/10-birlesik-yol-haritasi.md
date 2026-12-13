@@ -8,7 +8,7 @@
 
 ## Sıra (değer + bağımlılığa göre)
 
-1. **P2-A — Otomatik zenginleştirme kuyruğu** 🧠 — ✅ **Dilim 1 tamam (PR #83):** pgmq kuyruğu, stub worker, `ai_analyses` ledger, capture sonrası otomatik akış. **Dilim 2 (sıradaki):** OpenRouter canlı çağrı + BYOK şifreli anahtar saklama + mobil yakalamalar için periyodik worker tetikleyicisi (Cron/Edge).
+1. **P2-A — Otomatik zenginleştirme kuyruğu** 🧠 — ✅ **Dilim 1 (PR #83):** pgmq kuyruğu, stub worker, `ai_analyses` ledger. ✅ **Dilim 2a (PR #86):** periyodik/tek sefer CLI işçisi (`pnpm ai:worker`, `pnpm ai:worker:once`), 401/backoff davranışı, mobil birikimi için harici zamanlayıcı. **Dilim 2b (blokeli):** OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
 2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — Aynı işçiyle medya/attachment işleme; `transcript_text` / `ocr_text` doldurma.
 3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — Embedding sağlayıcı kararı; `node_links` doldurma; kuyruk işçisiyle asenkron üretim.
 4. **FR-MED-04 — Gömülü oynatıcı (YouTube/Spotify/podcast)** 📺 — Küçük, cihazsız; 1–3 blokeli iken sıçranan dilim.
@@ -43,7 +43,7 @@ Her dilim **başında ve sonunda** aşağıdaki kaynaklar okunur; çelişki vars
 
 ### Bilinen blokajlar
 
-- OpenRouter sunucu anahtarı yok (dilim 2’de gerekli), Gemini/Connected Apps ve Apple erişimi yok (M05/M06).
+- OpenRouter sunucu anahtarı yok (dilim 2b için gerekli), Gemini/Connected Apps ve Apple erişimi yok (M05/M06).
 - Production DB kullanılmaz; doğrulama yerel Supabase + CI pgTAP.
 - TTS işitsel çıktısı programatik doğrulanamıyor (`NOT_RUN`).
-- FR-AI-01 dilim 1 sınırı: mobil yakalamalar yalnızca manuel `/api/ai/worker` ile boşalır; periyodik tetikleyici dilim 2’de.
+- FR-AI-01 dilim 2a sınırı: mobil yakalamalar için CLI işçisi (`pnpm ai:worker`) harici zamanlayıcıyla çalıştırılmalı; yerleşik Supabase Cron/Edge tetikleyicisi yok. Dilim 2b’de sağlayıcıyla birlikte değerlendirilecek.

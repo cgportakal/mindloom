@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FR-AI-01 dilim 1 tamam (pgmq kuyruğu + stub worker); sırada gerçek sağlayıcı/BYOK, STT/OCR, FR-MED-04**
-- Aktif branch: `main`
+- Aktif milestone: **FR-AI-01 dilim 2a tamam (periyodik CLI işçisi); dilim 2b anahtar bekliyor; sırada STT/OCR veya FR-MED-04**
+- Aktif branch: `feat/fr-ai-01-worker-scheduler`
 - Aktif issue: Yok
-- Aktif PR: Yok (PR #83 merge edildi)
-- Son tamamlanan: **FR-AI-01 dilim 1 — yakalama sonrası otomatik zenginleştirme kuyruğu (pgmq + worker)** — PR #83
-- Son doğrulanmış kod commit’i: `cb846df`
+- Aktif PR: Açılacak
+- Son tamamlanan: **FR-AI-01 dilim 2a — periyodik/tek sefer YZ işçisi (`pnpm ai:worker`)**
+- Son doğrulanmış kod commit’i: `_güncellenecek_`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -186,6 +186,16 @@
 - Uçtan uca doğrulandı: authenticated `/api/capture` → kuyruk → `after()` worker → `ai_analyses` `completed` (stub), kuyruk 0 / arşiv 2.
 - Sınır: kuyruk şu an web yakalaması veya manuel worker çağrısıyla boşalır; yalnızca mobil yakalamalarda periyodik tetikleyici (cron/Edge) henüz yok (dilim 2).
 
+### P2 — FR-AI-01 periyodik YZ işçisi (dilim 2a)
+
+- `scripts/ai-worker.mjs` + `scripts/ai-worker-lib.mjs`: `--once` (cron/Task Scheduler) ve `--interval=<sn>` döngü modu.
+- `/api/ai/worker` çağrısı `x-mindloom-worker-secret` (web ile aynı `AI_WORKER_SECRET`) kullanır; 401/403’te durur, 429/5xx’te üstel geri çekilme (maks. 5 dk) uygular.
+- Loglar yalnızca sayaç/JSON özeti içerir; not içeriği yazılmaz.
+- Kök komutlar: `pnpm ai:worker`, `pnpm ai:worker:once`; kurulum/zamanlayıcı notları `docs/09` §6.1.
+- 5 node:test birimi (argüman ayrıştırma, backoff, durum sınıflandırma); `pnpm test` artık bunları da çalıştırır.
+- Uçtan uca: authenticated REST insert (mobil benzeri) → `pgmq` mesajı → `node scripts/ai-worker.mjs --once` → `claimed 1, completed 1`, kuyruk 0, `ai_analyses` stub `completed`; yanlış sır 401 ile exit 1.
+- Kalan (dilim 2b, blokeli): OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
+
 ### P1 — Mobil ses, kamera ve medya kuyruğu
 
 - `capture_queue` v2: `capture_kind`, medya URI/MIME/boyut/süre ve boyut sütunları; mevcut kurulumlar için otomatik migration.
@@ -299,6 +309,7 @@
 
 - `main` son doğrulanmış commit `00a788e` (FR-MED-03 merge).
 - FR-AI-01 dilim 1: yakalama sonrası pgmq kuyruğu + stub worker + `ai_analyses` ledger otomatik akışı çalışıyor.
+- FR-AI-01 dilim 2a: mobil birikimi için `pnpm ai:worker` / `pnpm ai:worker:once` periyodik CLI işçisi eklendi (401/backoff).
 - Ses kaydı, kamera/galeri, medya yükleme, Share Sheet, web medya odası, zaman damgalı çapalar ve Reader View yayında.
 - `pnpm test` toplam **254** test çalıştırıyor (mobil 51, shared 16, ai 31, web 153, ui-tokens 3); yalnızca `@mindloom/db` paketinde yer tutucu betik kaldı.
 - Cihaz medya e2e doğrulandı: S21’de 33 sn ses kaydı, galeri görseli ve **kamera çekimi** Storage + timeline + attachments ile senkronize oldu.
@@ -317,7 +328,7 @@
 | PR #80 CI (FR-MED-03) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #83 CI (FR-AI-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
-| `pnpm test` | `PASSED` | Toplam 254 Vitest testi (mobil 51, shared 16, ai 31, web 153, ui-tokens 3) |
+| `pnpm test` | `PASSED` | Toplam 254 Vitest + 5 node:test (mobil 51, shared 16, ai 31, web 153, ui-tokens 3 + worker CLI 5) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
 | P1 cihaz medya e2e | `PASSED` | S21: 33 sn ses → `voice_memo` + `audio-notes` (538 KB); galeri PNG (1080×2400); **kamera JPEG 3024×4032** |
 | P1 kuyruk dayanıklılığı | `PASSED` | Oturum geçersizken biriken 2 görsel, yeniden giriş sonrası otomatik eşitlendi; mükerrer kayıt yok |
@@ -353,6 +364,8 @@
 | FR-AI-01 pgTAP | `PASSED` | 15 assertion: kuyruk varlığı, payload, opt-out/Vault filtresi, service_role yetkisi, arşiv |
 | FR-AI-01 API e2e | `PASSED` | Authenticated `/api/capture` → `after()` worker → `ai_analyses` `completed` (stub); kuyruk 0, arşiv 2 |
 | FR-AI-01 PostgREST e2e | `PASSED` | Authenticated doğrudan `mind_nodes` insert → pgmq mesajı → `/api/ai/worker` → `completed` |
+| FR-AI-01 dilim 2a birimleri | `PASSED` | 5 node:test: argüman, backoff, 401/429 sınıflandırma |
+| FR-AI-01 dilim 2a e2e | `PASSED` | Mobil benzeri insert → `pnpm ai:worker:once` → claimed/completed 1; yanlış sır 401 |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -372,7 +385,7 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md).
 
-1. FR-AI-01 dilim 2: OpenRouter canlı çağrı + BYOK anahtar saklama; mobil yakalamalar için periyodik worker tetikleyicisi (Supabase Cron/Edge veya benzeri).
+1. FR-AI-01 dilim 2b (`BLOCKED_PROVIDER_KEY`): OpenRouter canlı çağrı + BYOK şifreli anahtar saklama; sunucu anahtarı gelince.
 2. FR-CAP-02 STT ve FR-CAP-03 OCR: mevcut pgmq işçi hattına ses/görsel işleri ekle.
 3. FR-VER-07 semantik bağlantılar: embedding sağlayıcı kararı + `node_links` doldurma dilimi.
 4. FR-MED-04 gömülü medya oynatıcı: YouTube/Spotify/podcast bağlantısını uygulama içinde açma (blokaj anında sıçrama dilimi).
