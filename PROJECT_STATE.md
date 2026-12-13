@@ -7,59 +7,20 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **D1/D2 belge alımı + web/cihaz/gerçek OCR kabulü tamamlandı**
-- Aktif branch: `main`
+- Aktif milestone: **Public repo + geçmiş temizliği + güvenlik sertleştirme + final handoff**
+- Aktif branch: `handoff/final-2026-12-14`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **D1 (#117) + D2 (#118) + web ve Android cihaz belge kabulü + gerçek Gemini OCR**
-- Son doğrulanmış kod commit’i: `7830cda`
-- `main` CI: `PASSED`
-- Handoff etiketleri:
-  - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
-  - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
-  - `handoff/m04-complete` → `4f2f6a1` (M04 devir kapanışı)
-  - `handoff/m04-hardened` → `a8a24cf` (M04 sertleştirme kapanışı)
-  - `handoff/s21-acceptance` → `ab28a21` (cihaz kabulü kapanışı)
-  - `handoff/other-computer` → `bd23f84` (kapatma devri)
-  - `handoff/automation-v1` → `4f321f1` (otomasyon sürümü)
-  - `handoff/automation-closeout` → `d4c247b`
-  - `handoff/p2-gateway-v1` → `1b902f8` (P2 ağ geçidi)
-  - `handoff/p2-gateway-closeout` → `95960d5`
-  - `handoff/p2-persistence-v1` → `b1b3ec9` (P2 kalıcılık)
-  - `handoff/p2-persistence-closeout` → `be5ac5a`
-  - `handoff/p1-mobile-media-v1` → `91c27ab` (P1 mobil medya merge)
-  - `handoff/p1-share-sheet-v1` → `234c441` (Share Sheet merge)
-  - `handoff/p1-share-multi-v1` → `3be097a` (çoklu görsel merge)
-  - `handoff/p3-versioning-v1` → `1fbc19f` (Git-DAG versiyonlama)
-  - `handoff/p3-versioning-closeout` → `8dc1e94` (P3 kapanışı)
-  - `handoff/p1-media-room-v1` → `5587099` (medya odası)
-  - `handoff/device-setup-v1` → `1a4db43` (Expo Go giriş düzeltmesi)
-  - `handoff/media-room-closeout` → `592e55a` (medya odası kapanışı)
-  - `handoff/device-media-v1` → `efadd9a` (cihaz medya doğrulaması)
-  - `handoff/fr-med-05-v1` → `036ed54` (zaman damgalı fikir çapaları)
-  - `handoff/fr-med-01-v1` → `08c469e` (Reader View)
-  - `handoff/reader-security-v1` → `eca8377` (güvenlik sertleştirmesi)
-  - `handoff/fr-med-02-v1` → `cfd7666` (metin alıntıları)
-  - `handoff/fr-med-03-v1` → `d0b8ac1` (sesli okuma)
-  - `handoff/unified-roadmap-2026-12-13` → `baa02bb` (birleşik yol haritası)
-  - `handoff/fr-ai-01-2a-v1` → `d368541` (periyodik YZ işçisi)
-  - `handoff/fr-med-04-v1` → `482800b` (gömülü oynatıcı)
-  - `handoff/fr-rem-01-v1` → `1e6418a` (hatırlatıcı MVP)
-  - `handoff/fr-rem-notifications-v1` → `b4dbcd8` (cihaz bildirimleri)
-  - `handoff/remote-push-v1` → `39b63ca` (uzak push altyapısı)
-  - `handoff/zihinos-package-v1` → `a92d0c4` (Zihinos paket + Firebase)
-- `handoff/zihinos-package-closeout` → `30fc967`
-- `handoff/remote-push-delivery-v1` → `45929a6` (uzak push teslimi)
-- `handoff/fr-cap-stt-ocr-v1` → `27982e9` (STT + OCR hattı)
-- `handoff/fr-ver-07-v1` → `885531e` (embedding + semantik bağlar)
-- `handoff/fr-rem-02-v1` → `ab82465` (haftalık zihin özeti)
-- `handoff/gemini-providers-v1` → `2d0143c` (Gemini sağlayıcıları)
-- `handoff/media-text-enrichment-v1` → `41e8e2d` (medya → YZ zinciri)
-- `handoff/worker-scheduler-v1` → `ee5b036` (işçi zamanlayıcısı)
-- `handoff/byok-v1` → `66662eb` (BYOK)
-- `handoff/telegram-channel-v1` → `cfb8366` (Telegram kanalı)
-- `handoff/data-export-v1` → `aea5243` (ZIP dışa aktarım)
-- `handoff/ai-output-repair-v1` → `ee6ca52` (AI şema onarımı)
+- Aktif PR: #124 (quality CI PASSED; merge hazır)
+- Son tamamlanan: **D1/D2 belge alımı + web/cihaz/gerçek OCR kabulü + public repo + geçmiş PII temizliği + CI hafifletme**
+- Son doğrulanmış kod commit’i: `c4dddba` (`main`, history rewrite sonrası #121)
+- `main` CI: `ci-quality` `PASSED`; ağır `ci-web`/`ci-mobile`/`ci-db` iş akışları path eşleşince çalışacak
+- Handoff etiketleri (history rewrite sonrası güncel hash’ler):
+  - `handoff/documents-intake-v1` → `4f6e8d1`
+  - `handoff/documents-acceptance-v1` → `1d005b4`
+  - `handoff/mobile-documents-acceptance-v1` → `c802b29`
+  - `handoff/dev-build-document-acceptance-v1` → `798a5e0`
+  - `handoff/final-2026-12-14` → PR #124 merge edildikten sonra oluşturulacak
+  - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash’ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-14`
@@ -476,7 +437,10 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `7830cda` (mobil belge düzeltmesi). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
+- `main` son doğrulanmış commit `ce69203`; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
+- Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
+- Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
+- CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
 - YZ zenginleştirme/embedding/medya/BYOK/Telegram/ZIP dışa aktarım zincirleri canlı Gemini anahtarıyla çalışıyor.
 - D1 belge alımı: `documents` bucket, PDF/DOCX/XLSX çıkarımı, worker belge dalı, Telegram belge mesajı ve mobil belge kuyruğu eklendi.
 - D2 web belge yükleme: `/api/documents` + fikir detayında dosya seçici; D2 taranmış PDF OCR: ilk 10 sayfa render + `document_ocr` maliyet kaydı.
@@ -600,6 +564,8 @@
 | D2 web yükleme tarayıcı e2e | `PASSED` | Oturumlu kullanıcı PDF seçti; `/api/documents` 200, zaman tünelinde `Belge`, worker metni çıkardı |
 | D2 taranmış PDF OCR (stub) | `PASSED` | Yerel worker e2e: 1 sayfa PNG → `document_ocr`, `ocr_pages=1`, `extracted_text` |
 | D2 taranmış PDF OCR (Gemini) | `PASSED` | Görsel-only PDF → `gemini-3.5-flash-lite` → “Kafe butcesi 120 TL”; `document_ocr`, `ocr_pages=1` |
+| Final handoff lokal kapıları | `PASSED` | `handoff-close.ps1`: lint/typecheck/test/build, mobile export, verify:sql, markdownlint, verify-handoff |
+| Final handoff PR #124 CI | `PASSED` | `ci-quality` 21 sn; docs/workflow değişiminde ağır job çalışmadı |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -622,12 +588,13 @@
 1. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
 2. FR-SEC-02 Vault biyometrik kilidi: cihaz native kimlik doğrulaması + Vault unlock akışı.
 3. M05 hazırlığı: Android 16+ cihaz ve Gemini/Connected Apps erişim durumu.
-4. Kalan D1/D2 kabul kayıtlarını ve sürüm notlarını güncel tut.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker kurulu.
-- GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
+- GitHub Actions public repolarda ücretsizdir; `ci-quality` public repo ile başarıyla çalıştı. Ağır `ci-web`/`ci-mobile`/`ci-db` iş akışları ilk path eşleşmesinde doğrulanacak.
+- Public repo olduğu için branch protection/ruleset artık kullanılabilir; mevcut akış CI + PR disipliniyle devam ediyor.
+- GitHub Free private depo sınırı geçersiz; depo public ve lisanssız (tüm haklar saklı).
 - **Development build:** `expo-document-picker` native modülü EAS development rebuild ile eklendi; API 37 cihazda belge akışı doğrulandı. Gelecekte native bağımlılık eklenirse yeniden derleme gerekir.
 - **FR-AI-01 dilim 1 sınırı:** kuyruk web yakalaması veya manuel `/api/ai/worker` çağrısıyla boşalır; yalnızca mobil yakalamalar biriktiğinde periyodik tetikleyici yok. Dilim 2'de cron/Edge scheduler eklenecek.
 - OpenRouter canlı çağrı `NOT_RUN`; Gemini (`AI_PROVIDER=google`) canlı doğrulandı, `AI_PROVIDER=stub` varsayılan. BYOK şifreli anahtar saklama dilim 2b’de.
@@ -657,13 +624,15 @@
   - `apps/web/.env.local` → `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
   - `apps/mobile/.env.local` → `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - Yerel Supabase redirect listesinde `http://localhost:3000/**`, `mindloom://**` ve `exp://**` bulunmalı.
+- Canlı YZ/medya/Telegram testleri için `apps/web/.env.local` içine ayrıca `GOOGLE_AI_API_KEY`, `AI_PROVIDER`, `MEDIA_PROVIDER`, `EMBEDDING_PROVIDER`, `AI_WORKER_SECRET`, `CHANNEL_LINK_SECRET` ve gerekiyorsa `TELEGRAM_BOT_TOKEN` eklenir; hiçbiri repoya commit edilmez.
 - Telefon testi için: `adb reverse tcp:54321 tcp:54321`, `tcp:54324`, `tcp:8081`; Expo Go 58.x kurulu olmalı.
 - **Share Sheet / native dev build** için ek araçlar (yalnızca native derleme yapacak makinede gerekir):
   - JDK 17 (`JAVA_HOME`), Android cmdline-tools.
   - `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.1.12297006`, `cmake;3.22.1`.
   - CMake 3.22’nin ninja 1.10’u yerine **ninja 1.12+** (uzun yol desteği).
   - Depoyu kısa ASCII kökte klonla ve `pnpm install --frozen-lockfile --node-linker hoisted` kullan; adımlar `docs/09` §6’da.
-- S21’de `com.mindloom.app` dev build kurulu; APK depoya commit edilmez, diğer makinede yeniden derlenir.
+- **EAS development build** alternatifi: yerel Android araç zinciri yoksa `npx eas-cli build -p android --profile development`; APK’yı `adb install -r` ile kur. `expo-document-picker` gibi native bağımlılık eklendiğinde dev build yeniden üretilmelidir.
+- Cihazda `com.mindloomzihinos.app` EAS development build kurulu; APK depoya commit edilmez, diğer makinede EAS/yerel derleme ile yeniden üretilir.
 - Secret değerleri Git’e veya bu dosyaya yazılmaz.
 - Ayrıntılı adımlar: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 
@@ -674,7 +643,7 @@
 3. `git pull --ff-only`
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
-6. D1 (#117) ve D2 (#118) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
+6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
 7. Sonraki ürün dilimi: LibreOffice doğrulaması; ardından FR-SEC-02 Vault biyometrik kilidi. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
@@ -683,19 +652,22 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `7830cda` (mobil belge düzeltmesi); son kod commit’i `7830cda`.
-- D1 PR #117 (`e283681`), D2 PR #118 (`5c88f8d`) ve mobil belge düzeltmesi PR #121 (`7830cda`) squash merge edildi; CI 6/6 yeşil.
-- `main` CI: `PASSED`; toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
+- `main` son doğrulanmış kod commit: `c4dddba` (history rewrite sonrası mobil belge düzeltmesi); kapanış PR’ı bunun üzerine dokümantasyon ekler.
+- D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
+- Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski PR/log/cache kopyaları GitHub tarafında kalabilir.
+- `main` CI: `ci-quality` `PASSED`; ağır `ci-web`/`ci-mobile`/`ci-db` iş akışları yalnızca ilgili path değişiminde çalışır. Toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
+- Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
+- Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
 - Development build kabulü: EAS development rebuild (`expo-document-picker` dahil) kuruldu; PDF → `Belge · Eşitlendi` → `extracted_text="Dev build belge testi"` PASSED.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
-- Kapatma: yerel Supabase açık; Metro ve web dev bu oturum sonunda kapatıldı.
-- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı.
-- Açık PR ve açık Issue yok; diğer bilgisayar `main` + etiketlerden devam edebilir.
+- Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
+- Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
+- Açık PR #124: public repo/history rewrite/güvenlik/CI kapanışı; `ci-quality` PASSED. Merge sonrası `handoff/final-2026-12-14` etiketi oluşturulacak.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
-- `.env.local` dosyaları Git’te yok; diğer bilgisayarda yeniden oluşturulmalı.
+- `.env.local` dosyaları Git’te yok; diğer bilgisayarda `handoff-open.ps1` yeniden oluşturur. Telegram/Gemini/EAS/FCM anahtarları yalnızca bu makinenin yerel env/EAS kimliklerinde; repoya eklenmedi.
 
 ### Diğer bilgisayarda ilk komutlar
 

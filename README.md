@@ -8,27 +8,28 @@
 
 ## 🚦 Güncel Proje Durumu
 
-Bu depo şu anda **mimari planlama + Supabase şema taslağı** aşamasındadır; Web/Mobil uygulama kodu henüz yazılmamıştır.
+Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık kaynak lisansı verilmemiştir. Tüm haklar saklıdır; ayrıntı [`LICENSE`](./LICENSE) dosyasındadır.
 
-- GitHub deposu: [`cgportakal/mindloom`](https://github.com/cgportakal/mindloom) — **private**
+- GitHub deposu: [`cgportakal/mindloom`](https://github.com/cgportakal/mindloom) — **public**
 - Özgün Antigravity başlangıcı: `baseline/antigravity`
 - Güncel ajan devir kaydı: [`PROJECT_STATE.md`](./PROJECT_STATE.md)
 - Aktif geliştirme modeli: iki Windows makinesi, kısa ömürlü branch + PR + CI
 - Ajan kuralları: [`AGENTS.md`](./AGENTS.md)
 - OpenCode oturum komutları: `/session-start` ve `/handoff`
-- Mevcut CI: Markdown lint, SQL/RLS statik denetimi, whitespace ve gitleaks secret taraması
+- Mevcut CI: path filtreli **quality**, **web**, **mobile** ve **database** iş akışları; secret taraması gitleaks ile
 - Sesli asistan hedefi: Siri (iOS App Intents) ve Gemini (Android 16+ AppFunctions)
+- Güvenlik açığı bildirimi: [`SECURITY.md`](./SECURITY.md)
 - Bilinen sınırlar:
-  - GitHub Free private depoda branch protection/ruleset kullanılamıyor; M01’de CI + PR disiplini tercih edildi.
+  - Public repo olduğu için standart GitHub-hosted runner dakikaları ücretsizdir; self-hosted runner gerekmez.
   - Fiziksel iPhone ve Apple Developer Program hesabı henüz yok; Siri cihaz kabul testi blokeli izlenir.
   - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektirir.
-  - Mevcut SQL/RLS şemasında production öncesi düzeltilmesi gereken güvenlik bulguları vardır.
+  - LibreOffice bu makinede kurulu değil; `.doc`/`.xls` dönüştürme `CONVERTER_MISSING` ile raporlanır.
 
 ---
 
 ## 🎯 Temel Değer Önerisi
 
-1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram/WhatsApp botu üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
+1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), PDF/DOCX/XLSX belge, iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram/WhatsApp botu üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
 2. **Evrimsel Yaşam Döngüsü ve Zaman Makinesi (Git-DAG Versiyonlama):** Notlar statik metinler değildir. `Tohum (Seed)` → `Filiz (Sprout)` → `Aktif Proje (Project)` → `Arşiv` evrelerinden geçer. Eklenen her ses, görsel ve metin kronolojik **Gelişim Akışı (Timeline)** içinde tutulur; yapay zeka bunları en üstteki **Canlı Ana Dokümana** sentezleyerek `v1, v2, v3...` versiyonları üretir. Ayrıca fikirler **A Planı / B Planı** şeklinde dallanabilir (*Branching / Pivot*).
 3. **İki Katmanlı Yapay Zeka Fikir Laboratuvarı:**
    - **Katman 1 (Otomatik & Hızlı):** Not kaydedildiği anda sesi yazıya döker, görseli okur, akıllı kart şablonunu seçer, `pgvector` ile 6 ay önceki ilgili düşüncelerle otomatik bağ kurar ve ilk Sokratik soruları üretir.
