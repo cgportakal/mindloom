@@ -3,8 +3,12 @@ import type { MediaProvider } from '@mindloom/ai';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   DocumentExtractionError,
+  MAX_OCR_PAGES,
   documentKindForMime,
   extractDocumentText,
+  normalizeExtractedText,
+  renderPdfPageImages,
+  truncateExtractedText,
 } from './document-extraction';
 import {
   MEDIA_PROCESSING_BATCH_SIZE,
@@ -223,15 +227,86 @@ async function processMessage(
   const arrayBuffer = await file.arrayBuffer();
 
   if (!mediaKind) {
+    let providerModel = 'local-document-parser';
+    let billingSource: 'platform_credit' | 'user_byok' = 'platform_credit';
+    // PDF parserı girdiyi worker'a devrederken ArrayBuffer'ı detach edebilir;
+    // OCR için okunacak sağlam bir kopya tutulur.
+    const documentBytes = new Uint8Array(arrayBuffer).slice();
+
     try {
-      const extracted = await extractDocumentText(new Uint8Array(arrayBuffer), {
+      const extracted = await extractDocumentText(documentBytes.slice(), {
         mimeType: job.mimeType,
         fileName: job.originalFileName ?? job.storagePath.split('/').pop(),
       });
 
+      let text = extracted.text;
+      let analysisType: 'document_extraction' | 'document_ocr' = 'document_extraction';
+      let ocrPages = 0;
+
+      if (extracted.needsOcr) {
+        let provider = providerCache.get(node.created_by);
+        if (provider === undefined) {
+          provider = await resolveMediaProviderForUser(admin, node.created_by);
+          providerCache.set(node.created_by, provider);
+        }
+
+        if (!provider) {
+          await recordFailure(admin, job, undefined, 'MEDIA_PROVIDER_NOT_CONFIGURED');
+          await archiveMessage(admin, row.msg_id);
+          return 'failed';
+        }
+
+        const pageImages = await renderPdfPageImages(
+          documentBytes.slice(),
+          MAX_OCR_PAGES,
+        );
+
+        if (pageImages.length === 0) {
+          await recordFailure(admin, job, provider.model, 'EMPTY_DOCUMENT');
+          await archiveMessage(admin, row.msg_id);
+          return 'failed';
+        }
+
+        const locale = normalizeAiLocale(await loadWorkspaceLocale(admin, job.workspaceId));
+        const ocrTexts: string[] = [];
+
+        for (const pageImage of pageImages) {
+          const result = await processMedia(
+            {
+              kind: 'ocr',
+              data: pageImage.slice().buffer as ArrayBuffer,
+              mimeType: 'image/png',
+              locale,
+              privacy: {
+                allowAiProcessing: node.allow_ai_processing,
+                isVault: node.is_vault,
+              },
+              fileName: `page-${ocrPages + 1}.png`,
+            },
+            provider,
+          );
+
+          if (result.text.trim()) {
+            ocrTexts.push(result.text.trim());
+          }
+          ocrPages += 1;
+          providerModel = result.model;
+          billingSource = result.billingSource;
+        }
+
+        text = truncateExtractedText(normalizeExtractedText(ocrTexts.join('\n\n')));
+        analysisType = 'document_ocr';
+      }
+
+      if (!text) {
+        await recordFailure(admin, job, providerModel, 'EMPTY_DOCUMENT');
+        await archiveMessage(admin, row.msg_id);
+        return 'failed';
+      }
+
       const { error: updateError } = await admin
         .from('timeline_entries')
-        .update({ extracted_text: extracted.text })
+        .update({ extracted_text: text })
         .eq('id', job.timelineEntryId)
         .eq('node_id', job.nodeId);
 
@@ -258,20 +333,21 @@ async function processMessage(
         workspace_id: job.workspaceId,
         node_id: job.nodeId,
         requested_by: job.requestedBy ?? node.created_by,
-        analysis_type: 'document_extraction',
+        analysis_type: analysisType,
         status: 'completed',
-        provider_model: 'local-document-parser',
-        billing_source: 'platform_credit',
+        provider_model: providerModel,
+        billing_source: billingSource,
         prompt_tokens: 0,
         completion_tokens: 0,
         estimated_cost_usd: 0,
-        result_markdown: extracted.text.slice(0, 4000),
+        result_markdown: text.slice(0, 4000),
         result_structured: {
           attachment_id: job.attachmentId,
           timeline_entry_id: job.timelineEntryId,
           kind: extracted.kind,
           page_count: extracted.pageCount,
-          char_count: extracted.text.length,
+          ocr_pages: ocrPages,
+          char_count: text.length,
         },
         completed_at: new Date().toISOString(),
       });
@@ -287,7 +363,13 @@ async function processMessage(
         if (error.code === 'CONVERSION_FAILED') {
           return 'retried';
         }
-        await recordFailure(admin, job, 'local-document-parser', error.code);
+        await recordFailure(admin, job, providerModel, error.code);
+        await archiveMessage(admin, row.msg_id);
+        return 'failed';
+      }
+
+      if (error instanceof AiGatewayError && isTerminalMediaErrorCode(error.code)) {
+        await recordFailure(admin, job, providerModel, error.code);
         await archiveMessage(admin, row.msg_id);
         return 'failed';
       }

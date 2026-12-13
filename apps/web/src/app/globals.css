@@ -504,6 +504,14 @@ textarea {
   gap: 8px;
 }
 
+.document-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
 .timeline-entry {
   border-left: 2px solid var(--border);
   padding-left: 12px;
