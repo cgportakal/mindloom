@@ -46,6 +46,8 @@ interface TimelineEntry {
   id: string;
   entry_type: string;
   body_md: string;
+  transcript_text: string | null;
+  ocr_text: string | null;
   structured_payload: TimelinePayload | null;
   created_at: string;
 }
@@ -127,7 +129,7 @@ export default async function IdeaDetailPage({
     await Promise.all([
       supabase
         .from('timeline_entries')
-        .select('id, entry_type, body_md, structured_payload, created_at')
+        .select('id, entry_type, body_md, transcript_text, ocr_text, structured_payload, created_at')
         .eq('node_id', idea.id)
         .order('created_at', { ascending: true })
         .limit(200),
@@ -402,6 +404,22 @@ export default async function IdeaDetailPage({
                     </div>
                     {entryText ? (
                       <div className="timeline-entry-body">{entryText}</div>
+                    ) : null}
+                    {entry.transcript_text ? (
+                      <div className="timeline-entry-media-text">
+                        <span className="timeline-entry-media-label">
+                          {messages.timelineTranscriptLabel}
+                        </span>
+                        {entry.transcript_text}
+                      </div>
+                    ) : null}
+                    {entry.ocr_text ? (
+                      <div className="timeline-entry-media-text">
+                        <span className="timeline-entry-media-label">
+                          {messages.timelineOcrLabel}
+                        </span>
+                        {entry.ocr_text}
+                      </div>
                     ) : null}
                   </div>
                 );

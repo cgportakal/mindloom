@@ -79,6 +79,8 @@
   "documentTitle": "Ana doküman",
   "timelineTitle": "Kronolojik akış",
   "timelineEmpty": "Henüz ek kayıt yok.",
+  "timelineTranscriptLabel": "Ses transkripti",
+  "timelineOcrLabel": "Görselden okunan metin",
   "untitledIdea": "Başlıksız fikir",
   "notFoundTitle": "Fikir bulunamadı",
   "notFoundBody": "Bu fikir silinmiş veya bu çalışma alanına erişimin yok.",
