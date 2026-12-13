@@ -6,65 +6,21 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_LOCAL_CI_BLOCKED`
-- Aktif milestone: **D1/D2 belge alımı + tüm kabul testleri tamamlandı; final handoff PR bekliyor**
+- Durum: `READY_PUBLIC_CI_BILLING_BLOCKED`
+- Aktif milestone: **Public repo + geçmiş temizliği + güvenlik sertleştirme; final handoff PR bekliyor**
 - Aktif branch: `handoff/final-2026-12-14`
 - Aktif issue: Yok
-- Aktif PR: #124 (CI GitHub faturalama nedeniyle başlatılamadı)
-- Son tamamlanan: **D1 (#117) + D2 (#118) + web/cihaz/gerçek OCR kabulü + final handoff dokümanları**
-- Son doğrulanmış kod commit’i: `7830cda`
-- `main` CI: `PASSED` (son kod PR’ları); final docs PR #124 CI `BLOCKED_BILLING`
-- Handoff etiketleri:
-  - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
-  - `handoff/m04-ready-final` → `3599d61` (M04 başlangıç noktası)
-  - `handoff/m04-complete` → `4f2f6a1` (M04 devir kapanışı)
-  - `handoff/m04-hardened` → `a8a24cf` (M04 sertleştirme kapanışı)
-  - `handoff/s21-acceptance` → `ab28a21` (cihaz kabulü kapanışı)
-  - `handoff/other-computer` → `bd23f84` (kapatma devri)
-  - `handoff/automation-v1` → `4f321f1` (otomasyon sürümü)
-  - `handoff/automation-closeout` → `d4c247b`
-  - `handoff/p2-gateway-v1` → `1b902f8` (P2 ağ geçidi)
-  - `handoff/p2-gateway-closeout` → `95960d5`
-  - `handoff/p2-persistence-v1` → `b1b3ec9` (P2 kalıcılık)
-  - `handoff/p2-persistence-closeout` → `be5ac5a`
-  - `handoff/p1-mobile-media-v1` → `91c27ab` (P1 mobil medya merge)
-  - `handoff/p1-share-sheet-v1` → `234c441` (Share Sheet merge)
-  - `handoff/p1-share-multi-v1` → `3be097a` (çoklu görsel merge)
-  - `handoff/p3-versioning-v1` → `1fbc19f` (Git-DAG versiyonlama)
-  - `handoff/p3-versioning-closeout` → `8dc1e94` (P3 kapanışı)
-  - `handoff/p1-media-room-v1` → `5587099` (medya odası)
-  - `handoff/device-setup-v1` → `1a4db43` (Expo Go giriş düzeltmesi)
-  - `handoff/media-room-closeout` → `592e55a` (medya odası kapanışı)
-  - `handoff/device-media-v1` → `efadd9a` (cihaz medya doğrulaması)
-  - `handoff/fr-med-05-v1` → `036ed54` (zaman damgalı fikir çapaları)
-  - `handoff/fr-med-01-v1` → `08c469e` (Reader View)
-  - `handoff/reader-security-v1` → `eca8377` (güvenlik sertleştirmesi)
-  - `handoff/fr-med-02-v1` → `cfd7666` (metin alıntıları)
-  - `handoff/fr-med-03-v1` → `d0b8ac1` (sesli okuma)
-  - `handoff/unified-roadmap-2026-12-13` → `baa02bb` (birleşik yol haritası)
-  - `handoff/fr-ai-01-2a-v1` → `d368541` (periyodik YZ işçisi)
-  - `handoff/fr-med-04-v1` → `482800b` (gömülü oynatıcı)
-  - `handoff/fr-rem-01-v1` → `1e6418a` (hatırlatıcı MVP)
-  - `handoff/fr-rem-notifications-v1` → `b4dbcd8` (cihaz bildirimleri)
-  - `handoff/remote-push-v1` → `39b63ca` (uzak push altyapısı)
-  - `handoff/zihinos-package-v1` → `a92d0c4` (Zihinos paket + Firebase)
-- `handoff/zihinos-package-closeout` → `30fc967`
-- `handoff/remote-push-delivery-v1` → `45929a6` (uzak push teslimi)
-- `handoff/fr-cap-stt-ocr-v1` → `27982e9` (STT + OCR hattı)
-- `handoff/fr-ver-07-v1` → `885531e` (embedding + semantik bağlar)
-- `handoff/fr-rem-02-v1` → `ab82465` (haftalık zihin özeti)
-- `handoff/gemini-providers-v1` → `2d0143c` (Gemini sağlayıcıları)
-- `handoff/media-text-enrichment-v1` → `41e8e2d` (medya → YZ zinciri)
-- `handoff/worker-scheduler-v1` → `ee5b036` (işçi zamanlayıcısı)
-- `handoff/byok-v1` → `66662eb` (BYOK)
-- `handoff/telegram-channel-v1` → `cfb8366` (Telegram kanalı)
-- `handoff/data-export-v1` → `aea5243` (ZIP dışa aktarım)
-- `handoff/ai-output-repair-v1` → `ee6ca52` (AI şema onarımı)
-- `handoff/documents-intake-v1` → `6759111` (D1 + D2 kapanışı)
-- `handoff/documents-acceptance-v1` → `085eec8` (web + Gemini OCR kabulü)
-- `handoff/mobile-documents-acceptance-v1` → `b6625d5` (Expo Go belge kabulü)
-- `handoff/dev-build-document-acceptance-v1` → `88c45ba` (development build kabulü)
-- `handoff/final-2026-12-14` → PR #124 merge edildikten sonra oluşturulacak
+- Aktif PR: #124 (public repo ve history rewrite sonrası CI hâlâ GitHub faturalama nedeniyle başlatılamıyor)
+- Son tamamlanan: **D1/D2 belge alımı + web/cihaz/gerçek OCR kabulü + public repo + geçmiş PII temizliği**
+- Son doğrulanmış kod commit’i: `c4dddba` (`main`, history rewrite sonrası #121)
+- `main` CI: son kod PR’ları `PASSED`; yeni public CI iş akışları henüz çalıştırılamadı (`BLOCKED_BILLING`)
+- Handoff etiketleri (history rewrite sonrası güncel hash’ler):
+  - `handoff/documents-intake-v1` → `4f6e8d1`
+  - `handoff/documents-acceptance-v1` → `1d005b4`
+  - `handoff/mobile-documents-acceptance-v1` → `c802b29`
+  - `handoff/dev-build-document-acceptance-v1` → `798a5e0`
+  - `handoff/final-2026-12-14` → PR #124 merge edildikten sonra oluşturulacak
+  - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash’ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-14`
@@ -481,7 +437,10 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit `7830cda` (mobil belge düzeltmesi). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
+- `main` son doğrulanmış commit `ce69203`; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
+- Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
+- Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
+- CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
 - YZ zenginleştirme/embedding/medya/BYOK/Telegram/ZIP dışa aktarım zincirleri canlı Gemini anahtarıyla çalışıyor.
 - D1 belge alımı: `documents` bucket, PDF/DOCX/XLSX çıkarımı, worker belge dalı, Telegram belge mesajı ve mobil belge kuyruğu eklendi.
 - D2 web belge yükleme: `/api/documents` + fikir detayında dosya seçici; D2 taranmış PDF OCR: ilk 10 sayfa render + `document_ocr` maliyet kaydı.
@@ -633,7 +592,9 @@
 ## 6. Blokajlar ve dış bağımlılıklar
 
 - GitHub Actions Docker runner’ı pgTAP doğrulamasını sağlıyor; yerel Docker kurulu.
-- GitHub Free private depoda branch protection yok; CI + PR disiplini geçerli.
+- GitHub Actions public repolarda ücretsizdir; yine de GitHub hesabındaki faturalama/spending limit hatası CI’yı bloke ediyor (kod kaynaklı değil).
+- Public repo olduğu için branch protection/ruleset artık kullanılabilir; mevcut akış CI + PR disipliniyle devam ediyor.
+- GitHub Free private depo sınırı geçersiz; depo public ve lisanssız (tüm haklar saklı).
 - **Development build:** `expo-document-picker` native modülü EAS development rebuild ile eklendi; API 37 cihazda belge akışı doğrulandı. Gelecekte native bağımlılık eklenirse yeniden derleme gerekir.
 - **FR-AI-01 dilim 1 sınırı:** kuyruk web yakalaması veya manuel `/api/ai/worker` çağrısıyla boşalır; yalnızca mobil yakalamalar biriktiğinde periyodik tetikleyici yok. Dilim 2'de cron/Edge scheduler eklenecek.
 - OpenRouter canlı çağrı `NOT_RUN`; Gemini (`AI_PROVIDER=google`) canlı doğrulandı, `AI_PROVIDER=stub` varsayılan. BYOK şifreli anahtar saklama dilim 2b’de.
@@ -691,9 +652,12 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış kod commit: `7830cda` (mobil belge düzeltmesi); kapanış PR’ı bu commit’in üzerine dokümantasyon ekler.
-- D1 PR #117 (`e283681`), D2 PR #118 (`5c88f8d`), mobil belge düzeltmesi PR #121 (`7830cda`), kabul kayıtları PR #120/#122/#123 merge edildi; CI 6/6 yeşil.
-- `main` CI: `PASSED`; toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
+- `main` son doğrulanmış kod commit: `c4dddba` (history rewrite sonrası mobil belge düzeltmesi); kapanış PR’ı bunun üzerine dokümantasyon ekler.
+- D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
+- Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski PR/log/cache kopyaları GitHub tarafında kalabilir.
+- `main` CI: geçmiş kod PR’ları `PASSED`; toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
+- Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
+- Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
@@ -701,7 +665,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
-- Açık PR #124: final handoff dokümanları; lokal tüm kapılar PASSED, GitHub Actions faturalama/spending limit nedeniyle CI başlatılamadı. Faturalama düzeltilince CI çalıştırılıp merge edilmeli ve `handoff/final-2026-12-14` etiketi oluşturulmalı.
+- Açık PR #124: public repo/history rewrite/güvenlik/CI kapanışı; lokal kapılar PASSED, GitHub Actions hesap faturalama/spending limit hatası nedeniyle CI hâlâ başlatılamıyor. Faturalama düzeltilince CI çalıştırılıp merge edilmeli ve `handoff/final-2026-12-14` etiketi oluşturulmalı.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda `handoff-open.ps1` yeniden oluşturur. Telegram/Gemini/EAS/FCM anahtarları yalnızca bu makinenin yerel env/EAS kimliklerinde; repoya eklenmedi.
 
