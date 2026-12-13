@@ -1,7 +1,7 @@
 # MindLoom — Birleşik Yol Haritası
 
 > Kaynak: 13.12.2026 tarihli durum analizi + `PROJECT_STATE.md` sıradaki dilimleri.
-> Son hizalama: 13.12.2026 · `main` = `a5c887c` (Zihinos paket + Firebase) · `main` CI PASSED.
+> Son hizalama: 13.12.2026 · `main` = `c62411a` (Zihinos paket + Firebase kapanışı) · `main` CI PASSED.
 > Amaç: Yakalama/versiyonlama omurgası sağlam; odak **“beyin” katmanı** (iş kuyruğu + otomatik YZ + embedding). Görsel-işitsel dilimler blokaj anında araya girer.
 
 ---
@@ -12,7 +12,7 @@
 2. **P2-C — STT (FR-CAP-02) + OCR (FR-CAP-03)** 🎙️🖼️ — Aynı işçiyle medya/attachment işleme; `transcript_text` / `ocr_text` doldurma.
 3. **FR-VER-07 — Embedding + semantik bağlar** 🕸️ — Embedding sağlayıcı kararı; `node_links` doldurma; kuyruk işçisiyle asenkron üretim.
 4. **FR-MED-04 — Gömülü oynatıcı (YouTube/Spotify/podcast)** 📺 — ✅ **Tamamlandı (PR #88):** bağlantı tanıma, nocookie/Spotify embed, doğrudan ses oynatıcı; blokaj anında sıçrama dilimi artık hazır.
-5. **FR-REM-01/02 — Hatırlatıcılar** ⏰ — ✅ **FR-REM-01 MVP (PR #90)**, ✅ **cihaz yerel bildirimleri (PR #92)**, ✅ **uzak push altyapısı (PR #94)**, ✅ **Zihinos paket + Firebase (PR #96)**. 🔶 **Teslim:** FCM V1 servis hesabı anahtarı (org policy) + dev build bekliyor. FR-REM-02/03 yok.
+5. **FR-REM-01/02 — Hatırlatıcılar** ⏰ — ✅ **FR-REM-01 MVP (PR #90)**, ✅ **cihaz yerel bildirimleri (PR #92)**, ✅ **uzak push altyapısı (PR #94)**, ✅ **Zihinos paket + Firebase (PR #96)**, ✅ **uzak push teslimi (PR #98): dev build + FCM + cihaz doğrulaması**. FR-REM-02/03 yok.
 6. **Yakalama kanalları — Telegram/WhatsApp botu** 🤖 — `supabase/functions` + aynı capture sözleşmesi.
 7. **Güvenlik & dışa aktarım** 🔒 — FR-SEC-04 ZIP dışa aktarım, FR-SEC-02 Vault istemci biyometrik kilidi. M05/M06 dış erişim çözülünce sıraya girer.
 8. **Ev süpürgesi** 🧹 — README durum bölümü, `@mindloom/db` test yer tutucusu.

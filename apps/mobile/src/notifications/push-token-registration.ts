@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
+import { isExpoGoClient } from '../lib/runtime';
 import { getSupabaseClient } from '../lib/supabase';
 import {
   buildPushTokenRow,
@@ -15,13 +16,6 @@ export type PushRegistrationStatus =
   | 'denied'
   | 'unauthenticated'
   | 'failed';
-
-function isExpoGoClient(): boolean {
-  return (
-    Boolean(Constants.expoGoConfig?.debuggerHost) ||
-    Constants.executionEnvironment === ExecutionEnvironment.StoreClient
-  );
-}
 
 /**
  * Registers the device's Expo push token for server-side notifications.

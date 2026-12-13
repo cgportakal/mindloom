@@ -11,11 +11,12 @@ import * as Linking from 'expo-linking';
 import Constants from 'expo-constants';
 import type { Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
+import { isExpoGoClient } from '../lib/runtime';
 import { getSupabaseClient } from '../lib/supabase';
 
 function getAuthRedirectUrl(): string {
-  // Expo Go exposes its dev host; Expo Go can only open exp:// links.
-  const expoGoHost = Constants.expoGoConfig?.debuggerHost;
+  // Expo Go can only open exp:// links; dev/standalone builds use the app scheme.
+  const expoGoHost = isExpoGoClient() ? Constants.expoGoConfig?.debuggerHost : undefined;
 
   if (expoGoHost) {
     return `exp://${expoGoHost}/--/auth/callback`;
