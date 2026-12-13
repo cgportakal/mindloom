@@ -8,11 +8,11 @@
 
 - Durum: `READY_FOR_NEXT_SESSION`
 - Aktif milestone: **FR-MED-04 gömülü oynatıcı tamam; dilim 2b anahtar bekliyor; sırada STT/OCR veya FR-VER-07**
-- Aktif branch: `feat/fr-med-04-embed-player`
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: Açılacak
-- Son tamamlanan: **FR-MED-04 — YouTube/Spotify/podcast gömülü oynatıcı**
-- Son doğrulanmış kod commit’i: `8fbfb33`
+- Aktif PR: Yok
+- Son tamamlanan: **FR-MED-04 — YouTube/Spotify/podcast gömülü oynatıcı** — PR #88
+- Son doğrulanmış kod commit’i: `67bf06d`
 - `main` CI: `PASSED`
 - Handoff etiketleri:
   - `handoff/m04-ready` → `36ab135` (M03 kapanışı)
@@ -43,6 +43,7 @@
   - `handoff/fr-med-03-v1` → `d0b8ac1` (sesli okuma)
   - `handoff/unified-roadmap-2026-12-13` → `baa02bb` (birleşik yol haritası)
   - `handoff/fr-ai-01-2a-v1` → `d368541` (periyodik YZ işçisi)
+  - `handoff/fr-med-04-v1` → `482800b` (gömülü oynatıcı)
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
 - Son güncelleme: `2026-12-13`
@@ -340,6 +341,7 @@
 | PR #80 CI (FR-MED-03) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #83 CI (FR-AI-01) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | PR #86 CI (FR-AI-01 2a) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
+| PR #88 CI (FR-MED-04) | `PASSED` | Frontend + test, pgTAP, Markdown, SQL/RLS, secret, whitespace |
 | `pnpm lint/typecheck` | `PASSED` | P2 branch’inde yerel doğrulama |
 | `pnpm test` | `PASSED` | Toplam 259 Vitest + 5 node:test (mobil 51, shared 16, ai 31, web 159, ui-tokens 3 + worker CLI 5) |
 | P1 medya birim testleri | `PASSED` | Bucket/yol/uzantı, ses/görsel timeline satırları, kalıcı medya hataları |
@@ -459,10 +461,10 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış commit: `e65bae9` (FR-AI-01 dilim 2a); son kod commit’i `e65bae9`.
-- Devir etiketleri: `handoff/fr-med-03-v1` (`d0b8ac1`), `handoff/unified-roadmap-2026-12-13` (`baa02bb`), `handoff/fr-ai-01-2a-v1` (`d368541`).
-- `main` CI: `PASSED`; toplam 254 Vitest + 5 node:test, pgTAP 111 assertion (yerel + CI).
-- Bu oturumda FR-AI-01 dilim 2a (periyodik/tek sefer YZ işçisi) tamamlandı ve PR #86 ile `main`'e merge edildi; dilim 2b OpenRouter/BYOK için sunucu anahtarı bekliyor.
+- `main` son doğrulanmış commit: `67bf06d` (FR-MED-04); son kod commit’i `67bf06d`.
+- Devir etiketleri: `handoff/unified-roadmap-2026-12-13` (`baa02bb`), `handoff/fr-ai-01-2a-v1` (`d368541`), `handoff/fr-med-04-v1` (`482800b`).
+- `main` CI: `PASSED`; toplam 259 Vitest + 5 node:test, pgTAP 111 assertion (yerel + CI).
+- Bu oturumda FR-AI-01 dilim 2a (periyodik YZ işçisi, PR #86) ve FR-MED-04 (gömülü oynatıcı, PR #88) tamamlandı; dilim 2b sunucu anahtarı bekliyor.
 - Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki dilim FR-AI-01 dilim 2b (blokeli) veya STT/OCR.
 - Kapatma: yerel Supabase (`supabase stop --no-backup`), Metro ve web dev kapatıldı; `adb reverse` temizlendi, çalışma ağacı temiz.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 kurulu; kamera ve mikrofon izinleri verildi, sihirli bağlantı ve medya yükleme doğrulandı.
