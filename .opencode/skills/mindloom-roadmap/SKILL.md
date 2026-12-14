@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 ## 3. Dilim seçimi kuralı
 
 1. Master haritada **aktif FAZ'ın ilk işaretsiz maddesi** seçilir.
-2. 2026-12-14 itibarıyla aktif dilim: **FAZ 1 — Mobil fikir detayı + ana doküman düzenleme + "Kuyruktan kaldır"/"Fikri sil" UX**.
+2. 2026-12-14 itibarıyla aktif dilim: **FAZ 3b — AI ile ana dokümana sentez (FR-VER-04): yeni `node_versions` + `change_summary` + diff önizleme + onay**. FAZ 1, FAZ 2 ve FAZ 3a tamamlandı.
 3. Sıradaki FAZ maddesiyle eşleşmeyen bir iş istenirse: master haritanın **"Kapsam Kayması Mekanizması"** bölümüne (a) gerekçe, (b) ertelenen maddenin yeni FAZ'i yazılır — **yazılmadan PR merge edilmez**.
 4. Kapsam büyüyorsa kır → mini dilim. Her dilim kısa ömürlü feature branch'te.
 
@@ -57,11 +57,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 - Uydurma ilerleme yüzdesi veya doğrulanmamış `PASSED`.
 - Production DB'yi herhangi bir geliştirme/test adımında kullanmak.
 
-## 6. FAZ 1 kabul kriterleri
+## 6. Aktif dilim kabul kriterleri (FAZ 3b hazırlığı)
 
-- Mobilde fikir içeriği + timeline görünür (transkript/OCR/belge read-only).
-- Başlık/ana doküman düzenlemesi web'e yansır.
-- "Kaldır" fikri silmez (yalnızca kuyruk); "Fikri sil" ayrı ve onaylı.
+- FAZ 3a Sokratik koç: `ai_sessions` oturumu, `socratic_qa` timeline kaydı, onaylı doküman sürümü, `ai_analyses` `socratic_coach` maliyet satırı (tamamlandı, PR #133).
+- FAZ 3b AI sentez: yeni `node_versions` + `change_summary` + diff önizleme + kullanıcı onayı; `assertAiAllowed` + `ai_analyses` maliyet defteri zorunlu.
 - Cihaz e2e kaydı `PROJECT_STATE.md`'e işlenir (cihaz yoksa `NOT_RUN`).
 
 ## 7. Dilim kapanışında bu skill'in güncellenmesi
