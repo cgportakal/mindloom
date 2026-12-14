@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -31,6 +31,43 @@ export function MobileLogin({ messages }: { messages: Messages }) {
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const devEmail = process.env.EXPO_PUBLIC_DEV_AUTH_EMAIL?.trim() ?? '';
+  const devPassword = process.env.EXPO_PUBLIC_DEV_AUTH_PASSWORD ?? '';
+  const autoLoginEnabled = __DEV__ && devEmail.length > 0 && devPassword.length > 0;
+  const [autoPending, setAutoPending] = useState(autoLoginEnabled);
+
+  useEffect(() => {
+    if (!autoLoginEnabled) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const { error: authError } = await getSupabaseClient().auth.signInWithPassword({
+          email: devEmail,
+          password: devPassword,
+        });
+        if (!cancelled) {
+          if (authError) {
+            setError(authError.message);
+          }
+          setAutoPending(false);
+        }
+      } catch {
+        if (!cancelled) {
+          setError(messages.mobileAutoLoginFailed);
+          setAutoPending(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [autoLoginEnabled, devEmail, devPassword, messages.mobileAutoLoginFailed]);
+
   async function submit() {
     if (!email.trim() || pending) {
       return;
@@ -56,6 +93,15 @@ export function MobileLogin({ messages }: { messages: Messages }) {
     } finally {
       setPending(false);
     }
+  }
+
+  if (autoPending) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator color={colors.primary} />
+        <Text style={styles.autoLoginText}>{messages.mobileAutoLogin}</Text>
+      </View>
+    );
   }
 
   return (
@@ -106,6 +152,11 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.sm,
     marginBottom: spacing.xl,
+  },
+  autoLoginText: {
+    color: colors.mutedText,
+    textAlign: 'center',
+    marginTop: spacing.md,
   },
   input: {
     borderWidth: 1,
