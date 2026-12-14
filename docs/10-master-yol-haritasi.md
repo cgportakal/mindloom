@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durum işaretleri yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz e2e, `PROJECT_STATE.md`). Uydurma yok; çalıştırılmayan kontrol `NOT_RUN` olarak yazılır.
 >
-> **Kanıt anı:** 2026-12-14 · `main` = `0a4f99f` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#135 · repo **public** · CI 4 workflow · **426 Vitest + 27 node:test · 204 pgTAP assertion / 15 dosya**.
+> **Kanıt anı:** 2026-12-15 · `main` = `b8f3bd4` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#137 · repo **public** · CI 4 workflow · **438 Vitest + 27 node:test · 204 pgTAP assertion / 15 dosya**.
 >
 > **Bu dosya şunların yerini alır (superseder):** `mindloom-mvp-ve-gelecek-plani.md`, `mindloom-yol-haritasi.md`, `mindloom-birlesik-rota.md`, `mindloom-ozet-rapor.md` (hepsi bu klasörde arşiv olarak kalır).
 >
@@ -26,10 +26,10 @@
 | Alan | Durum | Kanıt/Not |
 |---|---|---|
 | Repo | `cgportakal/mindloom` — **public** | Lisans yok → all rights reserved (`LICENSE`) |
-| `main` | `0a4f99f`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`) |
+| `main` | `b8f3bd4`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`) |
 | Branch protection | ✅ | `main` required check: **"Quality, policy and secret scan"**; force push/deletion kapalı; admin bypass kapalı |
 | CI | ✅ 4 path-filtreli workflow | `ci-quality` (Markdown, SQL policy, whitespace, gitleaks) · `ci-web` · `ci-mobile` · `ci-db` (pgTAP) |
-| Testler | ✅ | **426 Vitest + 27 node:test · 204 pgTAP assertion / 15 dosya** + schema smoke |
+| Testler | ✅ | **438 Vitest + 27 node:test · 204 pgTAP assertion / 15 dosya** + schema smoke |
 | Repo güvenliği | ✅ | Secret scanning + **push protection** açık; vulnerability alerts açık; dış fork PR onayı `all_external_contributors`; Dependabot otomatik PR kapalı |
 | Google API kısıtı | ✅ | Android app restriction doğrulandı: package `com.mindloomzihinos.app` + doğru EAS SHA-1 → Firebase Installation 200; sahte SHA-1 → 403. Yeni imza (yerel debug/Play) eklenirse SHA-1 listeye girilmeli |
 | Servisler (aktif test) | ✅ | Supabase (`54321`/`54322`) + Metro (`8081`) açık, `adb reverse` ayarlı; web dev yalnızca test sırasında açılıp kapatıldı; kapanışta `handoff-close.ps1` tümünü durdurur |
@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = 0a4f99f (2026-12-14)"])
+    PUB --> HERE(["📍 BURADAYIZ — main = b8f3bd4 (2026-12-15)"])
 ```
 
 ### Kanıt defteri
@@ -390,6 +390,8 @@ flowchart TD
 > **FAZ 3a uygulama durumu (2026-12-14):** Sokratik 5N1K koçu (FR-AI-02) PR #133 ile `0fd73a9` olarak merge edildi; `packages/ai` şeması + gateway + sağlayıcılar, `socratic_coach` analiz türü + `ai_sessions` indeksi + 9 pgTAP assertion, web etkileşimli koç paneli + server action’ları, mobil timeline soru/yanıt görünümü. Yerel web e2e (stub) ve canlı Google Gemini structured çıktı smoke PASSED; cihaz e2e `NOT_RUN` (koç başlatma web’de).
 >
 > **FAZ 3b uygulama durumu (2026-12-14):** Canlı ana doküman sentezi (FR-VER-04) PR #135 ile `0a4f99f` olarak merge edildi; `DocumentSynthesisSchema` + `synthesizeLivingDocument` gateway + prompt, `document_synthesis` analiz türü + 8 pgTAP assertion, web sentez paneli + server action’ları (defter doğrulamalı onay). Yerel web e2e (stub) PASSED; canlı Google Gemini sentez smoke `NOT_RUN` (HTTP 503); cihaz e2e `NOT_RUN` (panel web’de).
+>
+> **Tamamlama dilimi (2026-12-15):** Fikir detayında medya ekleri görüntüleme PR #137 ile `b8f3bd4` olarak merge edildi; web’de görsel/ses/video/belge önizleme + PDF `iframe`, mobilde görsel + `expo-audio` ses oynatıcı + belge/video açma; web ve SM-A276B cihaz e2e PASSED.
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
@@ -467,6 +469,7 @@ flowchart LR
 
 **Aktif sapma kayıtları:**
 - (2026-12-14) FAZ sırası, 2026-12-13 "beyin zinciri" planından **mobil kullanılabilirlik önceliğine** kaydırıldı — gerekçe: beyin katmanı canlıya çıktı (Gemini+STT+OCR+embed ✅); artık darboğaz kullanıcı deneyimi (kullanıcı gözlemi: "telefondan notu açamıyorum").
+- (2026-12-15) FAZ 3c öncesi kısa tamamlama dilimi: **fikir detayında medya ekleri görüntüleme** (PR #137, `b8f3bd4`) — gerekçe: kullanıcı geri bildirimi "Fikirlerin detayında resim, ses, video veya belgenin kendisi görünmüyor"; mevcut FR-CAP-02/03, FR-VER-03 ve FR-MED-02 akışlarının okuma/oynatma ayağı eksikti. Yeni ürün kapsamı eklenmedi; FAZ 3c pazar araştırmacısı sırası korunuyor.
 - README "Güncel Proje Durumu" bölümü hâlâ eski metin taşıyabilir → F5h ev süpürgesi maddesi.
 
 ---
