@@ -95,4 +95,37 @@ describe('createOpenRouterProvider', () => {
     const provider = createOpenRouterProvider({ apiKey: 'test-key', billingSource: 'user_byok' });
     expect(provider.billingSource).toBe('user_byok');
   });
+
+  it('sends custom structured prompts as system and user messages', async () => {
+    const socratic = {
+      completenessScore: 10,
+      missingDimensions: ['problem'],
+      focusDimension: 'problem',
+      nextQuestion: 'Sorun nedir?',
+      suggestions: ['A', 'B', 'C'],
+      isComplete: false,
+    };
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        choices: [{ message: { content: JSON.stringify(socratic) } }],
+        usage: { prompt_tokens: 50, completion_tokens: 20 },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const provider = createOpenRouterProvider({ apiKey: 'test-key' });
+    const result = await provider.completeStructured?.({
+      system: 'CUSTOM SYSTEM',
+      user: 'CUSTOM USER',
+      locale: 'tr',
+    });
+
+    expect(result?.raw).toEqual(socratic);
+    const call = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(String(call[1].body)) as {
+      messages: Array<{ role: string; content: string }>;
+    };
+    expect(body.messages[0]).toEqual({ role: 'system', content: 'CUSTOM SYSTEM' });
+    expect(body.messages[1]).toEqual({ role: 'user', content: 'CUSTOM USER' });
+  });
 });

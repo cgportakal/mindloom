@@ -8,6 +8,7 @@ import type {
   EnrichmentInput,
   EnrichmentProvider,
   ProviderCompletion,
+  StructuredPromptInput,
 } from '../provider-types';
 import { LAYER1_SYSTEM_PROMPT, buildLayer1Prompt } from '../prompts';
 import { AiProviderError } from './provider-error';
@@ -157,6 +158,25 @@ export function createGoogleEnrichmentProvider(options: GoogleOptions): Enrichme
         contents: [{ role: 'user', parts: [{ text: buildLayer1Prompt(input) }] }],
         generationConfig: {
           temperature: 0.2,
+          responseMimeType: 'application/json',
+        },
+      });
+
+      let raw: unknown;
+      try {
+        raw = JSON.parse(text);
+      } catch {
+        throw new AiProviderError('GOOGLE_INVALID_JSON');
+      }
+
+      return { raw, usage: readUsage(payload) };
+    },
+    async completeStructured(input: StructuredPromptInput): Promise<ProviderCompletion> {
+      const { payload, text } = await generateContent(options, model, {
+        systemInstruction: { parts: [{ text: input.system }] },
+        contents: [{ role: 'user', parts: [{ text: input.user }] }],
+        generationConfig: {
+          temperature: 0.3,
           responseMimeType: 'application/json',
         },
       });

@@ -1,5 +1,6 @@
 export * from './privacy';
 export * from './enrichment-schema';
+export * from './socratic-schema';
 export * from './cost';
 export * from './provider-types';
 export * from './media-types';
