@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durum işaretleri yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz e2e, `PROJECT_STATE.md`). Uydurma yok; çalıştırılmayan kontrol `NOT_RUN` olarak yazılır.
 >
-> **Kanıt anı:** 2026-12-14 · `main` = `bf2c64e` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#128 · repo **public** · CI 4 workflow · **376 Vitest + 27 node:test · 178 pgTAP assertion / 12 dosya**.
+> **Kanıt anı:** 2026-12-14 · `main` = `87c614a` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#131 · repo **public** · CI 4 workflow · **378 Vitest + 27 node:test · 187 pgTAP assertion / 13 dosya**.
 >
 > **Bu dosya şunların yerini alır (superseder):** `mindloom-mvp-ve-gelecek-plani.md`, `mindloom-yol-haritasi.md`, `mindloom-birlesik-rota.md`, `mindloom-ozet-rapor.md` (hepsi bu klasörde arşiv olarak kalır).
 >
@@ -26,7 +26,7 @@
 | Alan | Durum | Kanıt/Not |
 |---|---|---|
 | Repo | `cgportakal/mindloom` — **public** | Lisans yok → all rights reserved (`LICENSE`) |
-| `main` | `bf2c64e`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`) |
+| `main` | `87c614a`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`) |
 | Branch protection | ✅ | `main` required check: **"Quality, policy and secret scan"**; force push/deletion kapalı; admin bypass kapalı |
 | CI | ✅ 4 path-filtreli workflow | `ci-quality` (Markdown, SQL policy, whitespace, gitleaks) · `ci-web` · `ci-mobile` · `ci-db` (pgTAP) |
 | Testler | ✅ | **374 Vitest + 27 node:test · 178 pgTAP assertion / 12 dosya** + schema smoke |
@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = bf2c64e (2026-12-14)"])
+    PUB --> HERE(["📍 BURADAYIZ — main = 87c614a (2026-12-14)"])
 ```
 
 ### Kanıt defteri
@@ -383,9 +383,9 @@ flowchart TD
 | F1c UX düzeltme | `apps/mobile/app/index.tsx`, `packages/shared/src/i18n/messages/tr.json` + `en.json` | "Kaldır" → "Kuyruktan kaldır" (fikri silmez); ayrı + onaylı "Fikri sil" aksiyonu; i18n çift dil |
 | Kapılar | - | `pnpm lint/typecheck/test` + `pnpm --filter @mindloom/mobile export:android` + cihaz e2e; `verify-handoff.ps1` |
 
-> **FAZ 1 uygulama durumu (2026-12-14):** F1a/F1b/F1c kodu tamamlanıp PR #128 ile `bf2c64e` olarak merge edildi; `lint`, `typecheck`, `test` (376 Vitest), Android export ve CI web/mobile/quality PASSED. Cihaz e2e `NOT_RUN` (Docker/Supabase kapalı).
+> **FAZ 1 uygulama durumu (2026-12-14):** F1a/F1b/F1c kodu tamamlanıp PR #128 ile `bf2c64e` olarak merge edildi; `lint`, `typecheck`, `test`, Android export ve CI web/mobile/quality PASSED. Cihaz e2e: açma/düzenleme PASSED, silme `NOT_RUN`.
 >
-> **FAZ 2 uygulama durumu (2026-12-14):** `timeline_entry_revisions` migration + RLS + pgTAP (187 assertion) ve mobil/web düzeltme UI + worker revizyon önceliği `feat/timeline-entry-revisions` branch’inde kodlandı; CI/cihaz kabulü bekliyor.
+> **FAZ 2 uygulama durumu (2026-12-14):** `timeline_entry_revisions` migration + RLS + pgTAP (187 assertion) ve mobil/web düzeltme UI + worker revizyon önceliği PR #131 ile `87c614a` olarak merge edildi; CI web/mobile/quality/db PASSED; cihaz e2e `NOT_RUN`.
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
