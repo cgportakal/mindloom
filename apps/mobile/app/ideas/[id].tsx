@@ -13,11 +13,13 @@ import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../../src/components/mobile-login';
 import {
+  addTimelineRevision,
   deleteIdea,
   getHeadVersionId,
   getIdea,
   ideaDisplayTitle,
   listTimeline,
+  listTimelineRevisions,
   listVersions,
   MAX_MOBILE_IDEA_CONTENT_LENGTH,
   MAX_MOBILE_IDEA_TITLE_LENGTH,
@@ -25,6 +27,7 @@ import {
   updateIdeaDocument,
   type MobileIdeaDetail,
   type MobileTimelineEntry,
+  type MobileTimelineRevision,
   type MobileVersionRow,
 } from '../../src/db/ideas';
 import { useSession } from '../../src/hooks/use-session';
@@ -83,11 +86,15 @@ export default function IdeaDetailScreen() {
   const [idea, setIdea] = useState<MobileIdeaDetail | null>(null);
   const [versions, setVersions] = useState<MobileVersionRow[]>([]);
   const [timeline, setTimeline] = useState<MobileTimelineEntry[]>([]);
+  const [revisions, setRevisions] = useState<MobileTimelineRevision[]>([]);
   const [headVersionId, setHeadVersionId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
+  const [revisionText, setRevisionText] = useState('');
+  const [savingRevision, setSavingRevision] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -111,14 +118,16 @@ export default function IdeaDetailScreen() {
         setIdea(null);
         setVersions([]);
         setTimeline([]);
+        setRevisions([]);
         setError(messages.mobileIdeasLoadFailed);
         return;
       }
 
-      const [nextVersions, nextHead, nextTimeline] = await Promise.all([
+      const [nextVersions, nextHead, nextTimeline, nextRevisions] = await Promise.all([
         listVersions(supabase, nextIdea.id),
         getHeadVersionId(supabase, nextIdea.active_branch_id),
         listTimeline(supabase, nextIdea.id),
+        listTimelineRevisions(supabase, nextIdea.id),
       ]);
 
       setIdea(nextIdea);
@@ -127,6 +136,7 @@ export default function IdeaDetailScreen() {
       setVersions(nextVersions);
       setHeadVersionId(nextHead);
       setTimeline(nextTimeline);
+      setRevisions(nextRevisions);
     } catch {
       setError(messages.mobileIdeasLoadFailed);
     } finally {
@@ -156,6 +166,39 @@ export default function IdeaDetailScreen() {
       setError(errorMessage(saveError));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function saveRevision(entry: MobileTimelineEntry) {
+    if (!idea || !session || savingRevision) {
+      return;
+    }
+
+    if (!revisionText.trim()) {
+      setError(messages.mobileRevisionEmpty);
+      return;
+    }
+
+    setSavingRevision(true);
+    setError(null);
+    setFeedback(null);
+
+    try {
+      await addTimelineRevision(getSupabaseClient(), {
+        workspaceId: idea.workspace_id,
+        nodeId: idea.id,
+        timelineEntryId: entry.id,
+        userId: session.user.id,
+        correctedText: revisionText,
+      });
+      setEditingEntryId(null);
+      setRevisionText('');
+      setFeedback(messages.mobileRevisionSaved);
+      await load();
+    } catch {
+      setError(messages.mobileRevisionFailed);
+    } finally {
+      setSavingRevision(false);
     }
   }
 
@@ -206,6 +249,13 @@ export default function IdeaDetailScreen() {
 
   if (!session) {
     return <MobileLogin messages={messages} />;
+  }
+
+  const latestRevisionByEntry = new Map<string, string>();
+  for (const revision of revisions) {
+    if (!latestRevisionByEntry.has(revision.timeline_entry_id)) {
+      latestRevisionByEntry.set(revision.timeline_entry_id, revision.corrected_text);
+    }
   }
 
   return (
@@ -296,37 +346,86 @@ export default function IdeaDetailScreen() {
           {!busy && timeline.length === 0 ? (
             <Text style={styles.muted}>{messages.mobileTimelineEmpty}</Text>
           ) : null}
-          {timeline.map((entry) => (
-            <View style={styles.timelineCard} key={entry.id}>
-              <View style={styles.versionMeta}>
-                <Text style={styles.timelineType}>{entryTypeLabel(entry.entry_type)}</Text>
-                <Text style={styles.muted}>
-                  {new Date(entry.created_at).toLocaleString('tr-TR')}
-                </Text>
+          {timeline.map((entry) => {
+            const revision = latestRevisionByEntry.get(entry.id);
+            const sourceText =
+              revision ??
+              entry.transcript_text ??
+              entry.ocr_text ??
+              entry.extracted_text ??
+              '';
+            const sourceLabel = revision
+              ? messages.mobileRevisionLabel
+              : entry.transcript_text
+                ? messages.mobileTranscriptLabel
+                : entry.ocr_text
+                  ? messages.mobileOcrLabel
+                  : messages.mobileExtractedLabel;
+            const editingThis = editingEntryId === entry.id;
+
+            return (
+              <View style={styles.timelineCard} key={entry.id}>
+                <View style={styles.versionMeta}>
+                  <Text style={styles.timelineType}>{entryTypeLabel(entry.entry_type)}</Text>
+                  <Text style={styles.muted}>
+                    {new Date(entry.created_at).toLocaleString('tr-TR')}
+                  </Text>
+                </View>
+                {entry.body_md.trim() ? (
+                  <Text style={styles.timelineBody}>{entry.body_md}</Text>
+                ) : null}
+                {sourceText ? (
+                  <View style={styles.timelineTextBlock}>
+                    <Text style={styles.fieldLabel}>{sourceLabel}</Text>
+                    {editingThis ? (
+                      <>
+                        <TextInput
+                          style={styles.revisionInput}
+                          value={revisionText}
+                          multiline
+                          onChangeText={setRevisionText}
+                        />
+                        <View style={styles.editActions}>
+                          <Pressable
+                            onPress={() => {
+                              setEditingEntryId(null);
+                              setRevisionText('');
+                            }}
+                            disabled={savingRevision}
+                          >
+                            <Text style={styles.link}>{messages.mobileCancel}</Text>
+                          </Pressable>
+                          <Pressable
+                            style={[styles.primaryButton, savingRevision && styles.buttonDisabled]}
+                            onPress={() => void saveRevision(entry)}
+                            disabled={savingRevision}
+                          >
+                            <Text style={styles.primaryButtonText}>
+                              {savingRevision ? messages.mobileSaving : messages.mobileRevisionSave}
+                            </Text>
+                          </Pressable>
+                        </View>
+                      </>
+                    ) : (
+                      <>
+                        <Text style={styles.timelineBody}>{sourceText}</Text>
+                        <Pressable
+                          onPress={() => {
+                            setEditingEntryId(entry.id);
+                            setRevisionText(sourceText);
+                            setError(null);
+                            setFeedback(null);
+                          }}
+                        >
+                          <Text style={styles.link}>{messages.mobileEdit}</Text>
+                        </Pressable>
+                      </>
+                    )}
+                  </View>
+                ) : null}
               </View>
-              {entry.body_md.trim() ? (
-                <Text style={styles.timelineBody}>{entry.body_md}</Text>
-              ) : null}
-              {entry.transcript_text ? (
-                <View style={styles.timelineTextBlock}>
-                  <Text style={styles.fieldLabel}>{messages.mobileTranscriptLabel}</Text>
-                  <Text style={styles.timelineBody}>{entry.transcript_text}</Text>
-                </View>
-              ) : null}
-              {entry.ocr_text ? (
-                <View style={styles.timelineTextBlock}>
-                  <Text style={styles.fieldLabel}>{messages.mobileOcrLabel}</Text>
-                  <Text style={styles.timelineBody}>{entry.ocr_text}</Text>
-                </View>
-              ) : null}
-              {entry.extracted_text ? (
-                <View style={styles.timelineTextBlock}>
-                  <Text style={styles.fieldLabel}>{messages.mobileExtractedLabel}</Text>
-                  <Text style={styles.timelineBody}>{entry.extracted_text}</Text>
-                </View>
-              ) : null}
-            </View>
-          ))}
+            );
+          })}
         </View>
       ) : null}
 
@@ -537,6 +636,16 @@ const styles = StyleSheet.create({
   },
   timelineTextBlock: {
     gap: 2,
+  },
+  revisionInput: {
+    minHeight: 110,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: spacing.sm,
+    color: colors.text,
+    backgroundColor: colors.background,
+    textAlignVertical: 'top',
   },
   versionMeta: {
     flexDirection: 'row',

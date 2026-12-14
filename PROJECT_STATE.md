@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FAZ 1 mobil fikir detayı + geliştirme otomatik girişi tamamlandı**
-- Aktif branch: `main`
+- Durum: `IN_PROGRESS`
+- Aktif milestone: **FAZ 2 — timeline_entry_revisions + transkript/OCR düzeltme**
+- Aktif branch: `feat/timeline-entry-revisions`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **FAZ 1 (#128) + `mindloom-roadmap` skill + geliştirme otomatik girişi (#130)**
-- Son doğrulanmış kod commit’i: `8aeda97` (#130); FAZ 1 `bf2c64e` (#128)
+- Aktif PR: Hazırlanıyor
+- Son tamamlanan: **FAZ 2 kod teslimi (migration + RLS + pgTAP + mobil/web düzeltme UI + worker revision önceliği)**
+- Son doğrulanmış kod commit’i: `89a1f3a` (`main`, #130); FAZ 2 branch’te
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -446,6 +446,7 @@
 - PR #124, #125, #126, #128 ve #130 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
+- FAZ 2 kodlandı (`feat/timeline-entry-revisions`): `timeline_entry_revisions` tablosu + RLS + append-only trigger + pgTAP; mobil ve web transkript/OCR/belge metni düzeltme UI; AI/embedding worker en son revizyonu kullanır.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -577,6 +578,8 @@
 | FAZ 1 cihaz e2e | `NOT_RUN` | Cihazda açma/düzenleme/silme kabulü henüz yapılmadı (`Docker/Supabase` kapalı) |
 | `mindloom-roadmap` skill | `PASSED` | Repo `.opencode/skills/mindloom-roadmap/SKILL.md` + kullanıcı-genel kopya; OpenCode skill olarak keşfedildi |
 | Dev otomatik girişi | `PASSED` | Cihazda dev@mindloom.local ile otomatik giriş doğrulandı; env yoksa/production’da kapalı |
+| FAZ 2 revizyon pgTAP | `PASSED` | `timeline_entry_revisions_test.sql`: 9 assertion; append-only, RLS, AI/embedding kuyruğu |
+| FAZ 2 mobil/web UI | `PASSED` | Typecheck/lint/test/build + web 238, mobil 62 test; cihaz e2e `NOT_RUN` |
 | Master yol haritası | `PASSED` | `docs/10-master-yol-haritasi.md` + README harita satırı; markdownlint PASSED |
 | Final handoff PR #124 CI | `PASSED` | `ci-quality` 21 sn; docs/workflow değişiminde ağır job çalışmadı |
 | Public CI ağır iş akışları | `PASSED` | `ci-web`, `ci-mobile`, `ci-db` workflow_dispatch ile 3/3 success |
@@ -670,7 +673,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **376 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **378 Vitest + 27 node:test**, pgTAP **187 assertion** (13 dosya) + schema smoke.
 - Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
 - Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.

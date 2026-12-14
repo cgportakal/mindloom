@@ -512,6 +512,20 @@ textarea {
   margin: 8px 0 16px;
 }
 
+.timeline-revision-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.timeline-revision-textarea {
+  min-height: 110px;
+}
+
+.timeline-revision-button {
+  margin-top: 8px;
+}
+
 .timeline-entry {
   border-left: 2px solid var(--border);
   padding-left: 12px;
