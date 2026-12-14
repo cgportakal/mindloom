@@ -43,6 +43,37 @@ describe('bytesToBase64', () => {
   });
 });
 
+describe('createGoogleEnrichmentProvider structured prompts', () => {
+  it('sends custom system and user prompts and parses JSON', async () => {
+    const socratic = {
+      completenessScore: 10,
+      missingDimensions: ['problem'],
+      focusDimension: 'problem',
+      nextQuestion: 'Sorun nedir?',
+      suggestions: ['A', 'B', 'C'],
+      isComplete: false,
+    };
+    const fetchImpl = mockFetch(jsonResponse(candidate(JSON.stringify(socratic), { prompt: 80, candidates: 30 })));
+    const provider = createGoogleEnrichmentProvider({ apiKey: 'test-key', fetchImpl });
+
+    const result = await provider.completeStructured?.({
+      system: 'CUSTOM SYSTEM',
+      user: 'CUSTOM USER',
+      locale: 'tr',
+    });
+
+    expect(result?.raw).toEqual(socratic);
+    expect(result?.usage).toEqual({ promptTokens: 80, completionTokens: 30 });
+    const call = (fetchImpl as unknown as { mock: { calls: unknown[][] } }).mock.calls[0];
+    const body = JSON.parse(String((call[1] as RequestInit).body)) as {
+      systemInstruction: { parts: Array<{ text: string }> };
+      contents: Array<{ parts: Array<{ text: string }> }>;
+    };
+    expect(body.systemInstruction.parts[0].text).toBe('CUSTOM SYSTEM');
+    expect(body.contents[0].parts[0].text).toBe('CUSTOM USER');
+  });
+});
+
 describe('createGoogleEnrichmentProvider', () => {
   const enrichment = {
     title: 'Kadıköy kafe fikri',

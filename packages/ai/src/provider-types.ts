@@ -1,4 +1,5 @@
 import type { Layer1Enrichment } from './enrichment-schema';
+import type { SocraticHistoryItem } from './socratic-schema';
 import type { AiPrivacyContext } from './privacy';
 import type { TokenUsage } from './cost';
 
@@ -19,11 +20,27 @@ export interface ProviderCompletion {
   usage: TokenUsage;
 }
 
+export interface StructuredPromptInput {
+  system: string;
+  user: string;
+  locale: AiLocale;
+  /**
+   * Yerel stub sağlayıcısının sohbet geçmişini ayrıştırmadan kapsama
+   * hesaplayabilmesi için isteğe bağlı bağlam. Harici sağlayıcılar bu alanı
+   * model isteğine göndermez.
+   */
+  socratic?: {
+    content: string;
+    history: SocraticHistoryItem[];
+  };
+}
+
 export interface EnrichmentProvider {
   id: string;
   model: string;
   billingSource: AiBillingSource;
   complete(input: EnrichmentInput): Promise<ProviderCompletion>;
+  completeStructured?(input: StructuredPromptInput): Promise<ProviderCompletion>;
 }
 
 export interface EnrichmentResult {

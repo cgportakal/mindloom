@@ -1,4 +1,9 @@
-import type { EnrichmentInput, EnrichmentProvider } from '../provider-types';
+import type {
+  EnrichmentInput,
+  EnrichmentProvider,
+  ProviderCompletion,
+  StructuredPromptInput,
+} from '../provider-types';
 import { LAYER1_SYSTEM_PROMPT, buildLayer1Prompt } from '../prompts';
 import { AiProviderError } from './provider-error';
 
@@ -65,6 +70,52 @@ export function createOpenRouterProvider(options: OpenRouterOptions): Enrichment
           messages: [
             { role: 'system', content: LAYER1_SYSTEM_PROMPT },
             { role: 'user', content: buildLayer1Prompt(input) },
+          ],
+        }),
+      });
+
+      if (!response.ok) {
+        throw new AiProviderError('OPENROUTER_HTTP_ERROR', response.status);
+      }
+
+      const data: unknown = await response.json();
+      if (!isRecord(data) || !Array.isArray(data.choices) || data.choices.length === 0) {
+        throw new AiProviderError('OPENROUTER_EMPTY_RESPONSE');
+      }
+
+      const choice = data.choices[0];
+      if (!isRecord(choice) || !isRecord(choice.message)) {
+        throw new AiProviderError('OPENROUTER_EMPTY_RESPONSE');
+      }
+
+      const content = choice.message.content;
+      if (typeof content !== 'string') {
+        throw new AiProviderError('OPENROUTER_EMPTY_RESPONSE');
+      }
+
+      let raw: unknown;
+      try {
+        raw = JSON.parse(content);
+      } catch {
+        throw new AiProviderError('OPENROUTER_INVALID_JSON');
+      }
+
+      return {
+        raw,
+        usage: readUsage(data.usage),
+      };
+    },
+    async completeStructured(input: StructuredPromptInput): Promise<ProviderCompletion> {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model,
+          temperature: 0.3,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: input.system },
+            { role: 'user', content: input.user },
           ],
         }),
       });

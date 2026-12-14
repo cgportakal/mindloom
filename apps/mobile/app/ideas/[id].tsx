@@ -371,6 +371,14 @@ export default function IdeaDetailScreen() {
                     {new Date(entry.created_at).toLocaleString('tr-TR')}
                   </Text>
                 </View>
+                {entry.entry_type === 'socratic_qa' && entry.structured_payload?.question ? (
+                  <View style={styles.timelineTextBlock}>
+                    <Text style={styles.fieldLabel}>{messages.socraticQuestionMeta}</Text>
+                    <Text style={styles.timelineBody}>
+                      {entry.structured_payload.question}
+                    </Text>
+                  </View>
+                ) : null}
                 {entry.body_md.trim() ? (
                   <Text style={styles.timelineBody}>{entry.body_md}</Text>
                 ) : null}

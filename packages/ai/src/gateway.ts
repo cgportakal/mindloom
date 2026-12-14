@@ -1,7 +1,15 @@
 import { estimateCostUsd } from './cost';
 import { Layer1EnrichmentSchema } from './enrichment-schema';
 import { assertAiAllowed } from './privacy';
-import type { EnrichmentInput, EnrichmentProvider, EnrichmentResult } from './provider-types';
+import { SOCRATIC_SYSTEM_PROMPT, buildSocraticPrompt } from './prompts';
+import { SocraticCoachSchema, type SocraticCoach, type SocraticHistoryItem } from './socratic-schema';
+import type {
+  AiLocale,
+  EnrichmentInput,
+  EnrichmentProvider,
+  EnrichmentResult,
+  ProviderCompletion,
+} from './provider-types';
 
 export const MAX_AI_INPUT_LENGTH = 50_000;
 
@@ -58,6 +66,111 @@ export async function enrichCapture(
 
   return {
     enrichment: parsed.data,
+    provider: provider.id,
+    model: provider.model,
+    usage,
+    estimatedCostUsd: estimateCostUsd(provider.model, usage),
+    billingSource: provider.billingSource,
+  };
+}
+
+export interface SocraticCoachInput {
+  title?: string;
+  contentMd: string;
+  timelineText: string;
+  history: SocraticHistoryItem[];
+  locale: AiLocale;
+  currencyCode?: string;
+  privacy: {
+    allowAiProcessing: boolean;
+    isVault: boolean;
+  };
+}
+
+export interface SocraticCoachResult {
+  coach: SocraticCoach;
+  provider: string;
+  model: string;
+  usage: { promptTokens: number; completionTokens: number };
+  estimatedCostUsd: number | null;
+  billingSource: 'platform_credit' | 'user_byok';
+}
+
+function repairHintFromIssues(issues: Array<{ path: PropertyKey[]; message: string }>): string {
+  return issues
+    .slice(0, 12)
+    .map((issue) => `${issue.path.map(String).join('.') || 'root'}: ${issue.message}`)
+    .join('; ')
+    .slice(0, 500);
+}
+
+export async function coachSocraticSession(
+  input: SocraticCoachInput,
+  provider: EnrichmentProvider,
+): Promise<SocraticCoachResult> {
+  assertAiAllowed(input.privacy);
+
+  if (!provider.completeStructured) {
+    throw new AiGatewayError('AI_PROVIDER_UNSUPPORTED');
+  }
+
+  const combined = [input.title?.trim() ?? '', input.contentMd.trim(), input.timelineText.trim()]
+    .filter((part) => part.length > 0)
+    .join('\n\n');
+
+  if (!combined) {
+    throw new AiGatewayError('AI_INPUT_EMPTY');
+  }
+  if (combined.length > MAX_AI_INPUT_LENGTH) {
+    throw new AiGatewayError('AI_INPUT_TOO_LONG');
+  }
+
+  const promptInput = {
+    locale: input.locale,
+    currencyCode: input.currencyCode,
+    title: input.title,
+    contentMd: input.contentMd,
+    timelineText: input.timelineText,
+    history: input.history,
+  };
+  const socraticContext = {
+    content: [input.title?.trim() ?? '', input.contentMd, input.timelineText]
+      .filter((part) => part.trim().length > 0)
+      .join('\n'),
+    history: input.history,
+  };
+
+  const completion: ProviderCompletion = await provider.completeStructured({
+    system: SOCRATIC_SYSTEM_PROMPT,
+    user: buildSocraticPrompt(promptInput),
+    locale: input.locale,
+    socratic: socraticContext,
+  });
+
+  let parsed = SocraticCoachSchema.safeParse(completion.raw);
+  let usage = completion.usage;
+
+  if (!parsed.success) {
+    const repairHint = repairHintFromIssues(parsed.error.issues);
+    const repaired = await provider.completeStructured({
+      system: SOCRATIC_SYSTEM_PROMPT,
+      user: buildSocraticPrompt({ ...promptInput, repairHint }),
+      locale: input.locale,
+      socratic: socraticContext,
+    });
+    usage = {
+      promptTokens: completion.usage.promptTokens + repaired.usage.promptTokens,
+      completionTokens: completion.usage.completionTokens + repaired.usage.completionTokens,
+    };
+    parsed = SocraticCoachSchema.safeParse(repaired.raw);
+
+    if (!parsed.success) {
+      throw new AiGatewayError('AI_OUTPUT_INVALID', parsed.error.issues);
+    }
+  }
+
+  return {
+    coach: parsed.data,
     provider: provider.id,
     model: provider.model,
     usage,

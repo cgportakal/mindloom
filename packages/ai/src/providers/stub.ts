@@ -1,5 +1,15 @@
 import type { NodeType } from '../enrichment-schema';
-import type { EnrichmentInput, EnrichmentProvider, ProviderCompletion } from '../provider-types';
+import type {
+  EnrichmentInput,
+  EnrichmentProvider,
+  ProviderCompletion,
+  StructuredPromptInput,
+} from '../provider-types';
+import {
+  detectSocraticCoverage,
+  type SocraticCoach,
+  type SocraticDimension,
+} from '../socratic-schema';
 
 const TR_STOPWORDS = new Set([
   'bir',
@@ -114,6 +124,175 @@ function estimateTokens(value: string): number {
   return Math.max(1, Math.ceil(value.length / 4));
 }
 
+interface SocraticTemplate {
+  question: string;
+  suggestions: [string, string, string];
+}
+
+const SOCRATIC_TEMPLATES: Record<'tr' | 'en', Record<SocraticDimension, SocraticTemplate>> = {
+  tr: {
+    problem: {
+      question: 'Bu fikrin çözdüğü en acil problem nedir?',
+      suggestions: [
+        'Müşteriler şu anda bu ihtiyacı zahmetli ve pahalı yolla karşılıyor.',
+        'Sorun sık yaşanıyor ama elde hazır bir çözüm yok.',
+        'İnsanlar bu konuda zaman kaybediyor ve güvenilir bir alternatif arıyor.',
+      ],
+    },
+    audience: {
+      question: 'Birincil hedef müşterin kim ve neden seni seçmeli?',
+      suggestions: [
+        'Şehirde yaşayan, hızlı ve güvenilir çözüm arayan genç profesyoneller.',
+        'Belirli bir mahalledeki yerel sakinler ve küçük işletmeler.',
+        'Online kanaldan erişilebilen, fiyat duyarlı yeni kullanıcılar.',
+      ],
+    },
+    location: {
+      question: 'Fikrin ilk kez nerede veya hangi kanalda hayata geçecek?',
+      suggestions: [
+        'Tek bir mahallede küçük bir fiziksel noktada başlayacak.',
+        'Önce çevrimiçi kanalda test edilip sonra fiziksel konuma geçilecek.',
+        'Şehir merkezinde ortak çalışma alanı veya pop-up noktada denenecek.',
+      ],
+    },
+    solution: {
+      question: 'Ürün veya hizmet tam olarak nasıl çalışacak?',
+      suggestions: [
+        'Basit bir akışla kullanıcıyı üç adımda sonuca ulaştıracak.',
+        'Hizmeti abonelik veya randevu usulüyle sade bir operasyonla sunacak.',
+        'Var olan bir aracı daha hızlı ve ucuz hale getiren bir yöntem kullanacak.',
+      ],
+    },
+    team: {
+      question: 'Bu işi kiminle ve hangi rollerle yürüteceksin?',
+      suggestions: [
+        'Tek başıma başlayıp ilk gelirle kritik uzmanı dışarıdan destek alacağım.',
+        'Bir ortakla birlikte operasyon ve satışı paylaşacağız.',
+        'Küçük bir ekip kurup her rol için net bir sorumluluk tanımlayacağız.',
+      ],
+    },
+    capital: {
+      question: 'Başlangıç sermayesi ve aylık gider tavanın ne olacak?',
+      suggestions: [
+        'Küçük bir başlangıç bütçesiyle minimum giderle deneme yapacağım.',
+        'İlk üç ay için orta ölçekli bir sermaye ve net bir gider tavanı ayırdım.',
+        'Kademeli yatırım yapıp istirdikçe bütçeyi büyüteceğim.',
+      ],
+    },
+    revenue: {
+      question: 'Gelir modelin ne olacak; müşteri neyin için ödeme yapacak?',
+      suggestions: [
+        'Adet başına satış veya hizmet bedeliyle gelir elde edeceğim.',
+        'Aylık abonelikle düzenli ödeme alacağım.',
+        'Temel hizmeti ücretsiz sunup ek özellikleri ücretlendireceğim.',
+      ],
+    },
+    timing: {
+      question: 'Neden şimdi ve benzerlerinden farkın ne olacak?',
+      suggestions: [
+        'Bölgede artan talep var ama mevcut seçenekler bu ihtiyacı karşılamıyor.',
+        'Teknoloji ve maliyetler artık bu fikri uygulanabilir hale getirdi.',
+        'Müşteri deneyiminde belirgin bir farkla ilk 100 kişiyi hızla kazanacağım.',
+      ],
+    },
+  },
+  en: {
+    problem: {
+      question: 'What is the most urgent problem this idea solves?',
+      suggestions: [
+        'Customers solve this need today in a slow and expensive way.',
+        'The problem happens often but there is no reliable ready solution.',
+        'People lose time on this and are looking for a trusted alternative.',
+      ],
+    },
+    audience: {
+      question: 'Who is your primary customer and why should they choose you?',
+      suggestions: [
+        'Young urban professionals who want a fast and reliable solution.',
+        'Local residents and small businesses in one specific neighborhood.',
+        'Price-sensitive online users who can be reached through digital channels.',
+      ],
+    },
+    location: {
+      question: 'Where or through which channel will the first version launch?',
+      suggestions: [
+        'Start with a small physical spot in one neighborhood.',
+        'Test online first and move to a physical location after validation.',
+        'Try a pop-up or shared space in the city center.',
+      ],
+    },
+    solution: {
+      question: 'How exactly will the product or service work?',
+      suggestions: [
+        'A simple flow that gets the user to the result in three steps.',
+        'Offer the service through a subscription or booking model with lean operations.',
+        'Use a method that makes an existing process faster and cheaper.',
+      ],
+    },
+    team: {
+      question: 'Who will run this with you and what roles will they own?',
+      suggestions: [
+        'Start solo and hire the key expert after the first revenue.',
+        'Run operations and sales together with one co-founder.',
+        'Build a small team with clear ownership for each role.',
+      ],
+    },
+    capital: {
+      question: 'What are your starting capital and monthly cost ceiling?',
+      suggestions: [
+        'Run a lean pilot with a small starting budget.',
+        'Reserve a medium budget for the first three months with a clear cost cap.',
+        'Invest in stages and grow the budget as revenue comes in.',
+      ],
+    },
+    revenue: {
+      question: 'What is your revenue model and what will customers pay for?',
+      suggestions: [
+        'Charge per sale or per service.',
+        'Offer a monthly subscription for recurring revenue.',
+        'Keep the core free and charge for premium features.',
+      ],
+    },
+    timing: {
+      question: 'Why now, and what makes this meaningfully different?',
+      suggestions: [
+        'Local demand is rising while current options do not meet the need.',
+        'Technology and costs now make this idea feasible.',
+        'A clear customer-experience edge can win the first 100 users.',
+      ],
+    },
+  },
+};
+
+function buildStubCoach(input: StructuredPromptInput): SocraticCoach {
+  const content = input.socratic?.content ?? input.user;
+  const answers = input.socratic?.history.map((item) => item.answer) ?? [];
+  const coverage = detectSocraticCoverage(content, answers);
+
+  if (coverage.missing.length === 0) {
+    return {
+      completenessScore: 100,
+      missingDimensions: [],
+      focusDimension: null,
+      nextQuestion: null,
+      suggestions: [],
+      isComplete: true,
+    };
+  }
+
+  const focusDimension = coverage.missing[0];
+  const template = SOCRATIC_TEMPLATES[input.locale][focusDimension];
+
+  return {
+    completenessScore: coverage.completenessScore,
+    missingDimensions: coverage.missing,
+    focusDimension,
+    nextQuestion: template.question,
+    suggestions: [...template.suggestions],
+    isComplete: false,
+  };
+}
+
 export function createStubProvider(): EnrichmentProvider {
   return {
     id: 'stub',
@@ -131,6 +310,22 @@ export function createStubProvider(): EnrichmentProvider {
       const promptTokens = estimateTokens(`${input.text}\n${input.existingTitle ?? ''}`);
       const completionTokens = estimateTokens(
         [title, summary, tags.join(' '), questions.join(' ')].join('\n'),
+      );
+
+      return {
+        raw,
+        usage: { promptTokens, completionTokens },
+      };
+    },
+    async completeStructured(input: StructuredPromptInput): Promise<ProviderCompletion> {
+      const raw = buildStubCoach(input);
+      const promptTokens = estimateTokens(`${input.system}\n${input.user}`);
+      const completionTokens = estimateTokens(
+        [
+          raw.nextQuestion ?? '',
+          raw.missingDimensions.join(' '),
+          raw.suggestions.join(' '),
+        ].join('\n'),
       );
 
       return {

@@ -9,6 +9,7 @@ import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { NoteComposer } from '../../../components/note-composer';
+import { SocraticCoachPanel } from '../../../components/socratic-coach-panel';
 import { TimelineRevisionEditor } from '../../../components/timeline-revision-editor';
 import { ReminderPanel, type ReminderItem } from '../../../components/reminder-panel';
 import { SignOutButton } from '../../../components/sign-out-button';
@@ -22,6 +23,7 @@ import {
   stageLabel,
 } from '../../../lib/ideas';
 import { formatDurationSeconds } from '../../../lib/media';
+import { parseStoredSocraticSession, toSocraticSessionView } from '../../../lib/socratic';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -43,6 +45,8 @@ interface TimelinePayload {
   to_stage?: string;
   change_summary?: string;
   branch_name?: string;
+  question?: string;
+  dimension?: string;
 }
 
 interface TimelineEntry {
@@ -145,7 +149,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: revisionData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
+  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -159,6 +163,15 @@ export default async function IdeaDetailPage({
         .eq('node_id', idea.id)
         .order('created_at', { ascending: false })
         .limit(200),
+      supabase
+        .from('ai_sessions')
+        .select('id, messages, unanswered_questions, completeness_score, updated_at')
+        .eq('node_id', idea.id)
+        .eq('created_by', user.id)
+        .eq('session_mode', 'socratic_5w1h')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
       supabase
         .from('mind_nodes')
         .select('id, title, current_content_md, stage, created_at')
@@ -219,6 +232,10 @@ export default async function IdeaDetailPage({
     ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
+  const storedSocraticSession = parseStoredSocraticSession(sessionData);
+  const socraticSession = storedSocraticSession
+    ? toSocraticSessionView(storedSocraticSession)
+    : null;
   const latestRevisionByEntry = new Map<string, string>();
   for (const revision of (revisionData ?? []) as Array<{
     timeline_entry_id: string;
@@ -334,6 +351,15 @@ export default async function IdeaDetailPage({
             locale={locale}
             allowAiProcessing={idea.allow_ai_processing}
             isVault={idea.is_vault}
+            messages={messages}
+          />
+
+          <SocraticCoachPanel
+            ideaId={idea.id}
+            locale={locale}
+            allowAiProcessing={idea.allow_ai_processing}
+            isVault={idea.is_vault}
+            initialSession={socraticSession}
             messages={messages}
           />
 
@@ -482,6 +508,8 @@ export default async function IdeaDetailPage({
                       ? (payload?.branch_name ?? '')
                       : '';
                 const entryText = body || stageChangeText || versionText;
+                const socraticQuestion =
+                  entry.entry_type === 'socratic_qa' ? (payload?.question ?? '') : '';
                 const revisionText = latestRevisionByEntry.get(entry.id) ?? null;
                 const editableText =
                   revisionText ??
@@ -503,6 +531,14 @@ export default async function IdeaDetailPage({
                         {new Date(entry.created_at).toLocaleString(dateLocale)}
                       </time>
                     </div>
+                    {socraticQuestion ? (
+                      <div className="timeline-entry-media-text">
+                        <span className="timeline-entry-media-label">
+                          {messages.socraticQuestionMeta}
+                        </span>
+                        {socraticQuestion}
+                      </div>
+                    ) : null}
                     {entryText ? (
                       <div className="timeline-entry-body">{entryText}</div>
                     ) : null}

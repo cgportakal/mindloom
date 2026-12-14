@@ -27,6 +27,7 @@ export interface MobileTimelineEntry {
   transcript_text: string | null;
   ocr_text: string | null;
   extracted_text: string | null;
+  structured_payload: { question?: string; dimension?: string } | null;
   created_at: string;
 }
 
@@ -102,7 +103,7 @@ export async function listTimeline(
   const { data, error } = await supabase
     .from('timeline_entries')
     .select(
-      'id, entry_type, body_md, transcript_text, ocr_text, extracted_text, created_at',
+      'id, entry_type, body_md, transcript_text, ocr_text, extracted_text, structured_payload, created_at',
     )
     .eq('node_id', nodeId)
     .order('created_at', { ascending: true })
