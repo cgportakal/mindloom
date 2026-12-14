@@ -1740,6 +1740,11 @@ textarea {
   font-size: 0.82rem;
 }
 
+.synthesis-diff {
+  max-height: 360px;
+  overflow: auto;
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {

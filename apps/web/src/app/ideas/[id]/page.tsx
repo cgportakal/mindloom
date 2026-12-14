@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
+import { DocumentSynthesisPanel } from '../../../components/document-synthesis-panel';
 import { DocumentUpload } from '../../../components/document-upload';
 import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
@@ -360,6 +361,14 @@ export default async function IdeaDetailPage({
             allowAiProcessing={idea.allow_ai_processing}
             isVault={idea.is_vault}
             initialSession={socraticSession}
+            messages={messages}
+          />
+
+          <DocumentSynthesisPanel
+            ideaId={idea.id}
+            locale={locale}
+            allowAiProcessing={idea.allow_ai_processing}
+            isVault={idea.is_vault}
             messages={messages}
           />
 

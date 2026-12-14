@@ -427,5 +427,20 @@
   "socraticDimTiming": "Why now / Edge",
   "socraticDocumentSummary": "Socratic 5W1H answer added",
   "socraticDocQuestionLabel": "Question",
-  "socraticDocAnswerLabel": "Answer"
+  "socraticDocAnswerLabel": "Answer",
+  "synthesisPanelTitle": "Living document synthesis",
+  "synthesisStart": "Synthesize with AI",
+  "synthesisStarting": "Synthesizing...",
+  "synthesisPreviewTitle": "Synthesis preview",
+  "synthesisSummaryLabel": "Change summary",
+  "synthesisSourceCount": "New timeline entries",
+  "synthesisDiffLabel": "Document diff",
+  "synthesisApply": "Create new version",
+  "synthesisApplying": "Applying...",
+  "synthesisApplied": "Synthesis saved as a new version.",
+  "synthesisNoNewEntries": "There are no new timeline entries to synthesize.",
+  "synthesisNoChanges": "The suggestion matches the current document; no new version was needed.",
+  "synthesisFailed": "Document synthesis failed.",
+  "synthesisPersistenceFailed": "Could not save the synthesis ledger row; the preview cannot be applied.",
+  "synthesisVersionConflict": "The document changed after this preview. Please synthesize again."
 }
