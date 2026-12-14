@@ -6,15 +6,14 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Public repo + geçmiş temizliği + güvenlik sertleştirme + CI hafifletme tamamlandı**
-- Aktif branch: `main`
+- Durum: `IN_PROGRESS`
+- Aktif milestone: **FAZ 1 — Mobil fikir detayı + ana doküman düzenleme + UX düzeltmesi**
+- Aktif branch: `feat/mobile-idea-detail`
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **D1/D2 belge alımı + public repo + PII geçmiş temizliği + güvenlik/CI kapanışı**
-- Son doğrulanmış kod commit’i: `c4dddba` (`main`, history rewrite sonrası #121)
-- `main` son commit: bu state PR’ının merge commit’i; kod commit’i `c4dddba` (history rewrite sonrası #121)
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
+- Aktif PR: Hazırlanıyor
+- Son tamamlanan: **FAZ 1 kod teslimi (F1a/F1b/F1c); cihaz e2e bekliyor**
+- Son doğrulanmış kod commit’i: `cc74c6f` (branch); `main` kod tabanı `c4dddba`
+- `main` CI: `PASSED`; FAZ 1 branch CI hazırlanıyor
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
   - `handoff/documents-acceptance-v1` → `1d005b4`
@@ -436,12 +435,13 @@
 - PDF worker'a verilen `ArrayBuffer` detach olduğu için OCR öncesi sağlam kopya tutulur.
 - Testler: web yükleme doğrulama/path (4), PDF OCR bayrağı + PNG render (2), yerel worker OCR e2e (stub sağlayıcı: 1 sayfa → `document_ocr`), pgTAP 178 assertion.
 - PR #118 ile `main`e alındı.
-- Sınırlar: web yükleme tarayıcı e2e `NOT_RUN`; gerçek Gemini ile taranmış PDF OCR `NOT_RUN`; cihaz belge seçici hâlâ `BLOCKED_DEVICE_REQUIRED`.
+- Sınırlar: web yükleme ve cihaz belge seçici PASSED; gerçek Gemini OCR PASSED; LibreOffice kurulu değil.
 
 ## 3. Mevcut çalışma durumu
 
 - `main` son doğrulanmış commit: bu state PR’ının merge commit’i; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
 - PR #124, #125 ve #126 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`.
+- FAZ 1 kodlandı (`feat/mobile-idea-detail`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -569,6 +569,8 @@
 | D2 taranmış PDF OCR (stub) | `PASSED` | Yerel worker e2e: 1 sayfa PNG → `document_ocr`, `ocr_pages=1`, `extracted_text` |
 | D2 taranmış PDF OCR (Gemini) | `PASSED` | Görsel-only PDF → `gemini-3.5-flash-lite` → “Kafe butcesi 120 TL”; `document_ocr`, `ocr_pages=1` |
 | Final handoff lokal kapıları | `PASSED` | `handoff-close.ps1`: lint/typecheck/test/build, mobile export, verify:sql, markdownlint, verify-handoff |
+| FAZ 1 mobil detay/düzenleme | `PASSED` | `apps/mobile/app/ideas/[id].tsx`: başlık, ana doküman düzenleme, timeline/transkript/OCR/belge read-only, onaylı silme; lint/typecheck/test/export |
+| FAZ 1 cihaz e2e | `NOT_RUN` | Cihazda açma/düzenleme/silme kabulü henüz yapılmadı (`Docker/Supabase` kapalı) |
 | Final handoff PR #124 CI | `PASSED` | `ci-quality` 21 sn; docs/workflow değişiminde ağır job çalışmadı |
 | Public CI ağır iş akışları | `PASSED` | `ci-web`, `ci-mobile`, `ci-db` workflow_dispatch ile 3/3 success |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
@@ -590,9 +592,9 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md).
 
-1. LibreOffice kurulumu (`LIBREOFFICE_PATH`) ile `.doc`/`.xls` otomatik dönüştürmeyi canlı doğrula; kurulmazsa `CONVERTER_MISSING` kullanıcıya bildirilir.
-2. FR-SEC-02 Vault biyometrik kilidi: cihaz native kimlik doğrulaması + Vault unlock akışı.
-3. M05 hazırlığı: Android 16+ cihaz ve Gemini/Connected Apps erişim durumu.
+1. FAZ 1 cihaz kabulü: mobil fikir detayı, doküman düzenleme, “Kuyruktan kaldır”/“Fikri sil”; ardından PR + CI + merge.
+2. FAZ 2: `timeline_entry_revisions` migration + RLS + pgTAP; transkript/OCR/belge düzeltme UI ve AI/embedding yeniden kuyruk.
+3. LibreOffice `.doc`/`.xls` doğrulaması ve FR-SEC-02 Vault biyometrik kilidi.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -661,7 +663,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **374 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **376 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
 - Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
 - Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.

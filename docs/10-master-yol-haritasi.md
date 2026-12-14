@@ -330,9 +330,9 @@ Sıralama ilkesi: **önce kullanılabilirlik açığı** (mobil), **sonra doğru
 ```mermaid
 flowchart TD
     subgraph FAZ1["FAZ 1 — MOBİL KULLANILABİLİRLİK (en kritik açık)"]
-      F1a["F1a Mobil fikir detayı: başlık + ana doküman + timeline + transkript/OCR (read-only)"]
-      F1b["F1b Mobil başlık/doküman düzenleme (web updateIdeaDocument mantığı)"]
-      F1c["F1c UX: 'Kaldır'→'Kuyruktan kaldır' + ayrı onaylı 'Fikri sil'"]
+      F1a["F1a 🔶 Mobil fikir detayı: başlık + ana doküman + timeline + transkript/OCR (read-only) — kod hazır, cihaz e2e NOT_RUN"]
+      F1b["F1b 🔶 Mobil başlık/doküman düzenleme (web updateIdeaDocument mantığı) — kod hazır"]
+      F1c["F1c 🔶 UX: 'Kaldır'→'Kuyruktan kaldır' + ayrı onaylı 'Fikri sil' — kod hazır"]
     end
     subgraph FAZ2["FAZ 2 — DOĞRULUK: timeline düzeltme modeli"]
       F2a["F2a timeline_entry_revisions migration + RLS + pgTAP"]
@@ -381,7 +381,9 @@ flowchart TD
 | F1a Mobil fikir detayı | `apps/mobile/app/ideas/[id].tsx`, `apps/mobile/src/db/ideas.ts`, yeni bileşenler | Mobilde başlık + ana doküman + timeline (transkript/OCR/belge metni read-only) + sürüm geçmişi/rollback görünür; RLS kapsamlı |
 | F1b Mobil düzenleme | `apps/mobile/app/ideas/[id].tsx` (veya alt ekran), `packages/shared` capture/doküman sözleşmeleri | Başlık/doküman düzenlemesi web'e yansıyor (aynı `commit_node_version`/update yolu); offline düzenleme MVP dışı |
 | F1c UX düzeltme | `apps/mobile/app/index.tsx`, `packages/shared/src/i18n/messages/tr.json` + `en.json` | "Kaldır" → "Kuyruktan kaldır" (fikri silmez); ayrı + onaylı "Fikri sil" aksiyonu; i18n çift dil |
-| Kapılar | — | `pnpm lint/typecheck/test` + `pnpm --filter @mindloom/mobile export:android` + cihaz e2e; `verify-handoff.ps1` |
+| Kapılar | - | `pnpm lint/typecheck/test` + `pnpm --filter @mindloom/mobile export:android` + cihaz e2e; `verify-handoff.ps1` |
+
+> **FAZ 1 uygulama durumu (2026-12-14):** F1a/F1b/F1c kodu `feat/mobile-idea-detail` branch’inde tamamlandı; `lint`, `typecheck`, `test` (376 Vitest) ve Android export PASSED. Cihaz e2e `NOT_RUN` (Docker/Supabase kapalı).
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
