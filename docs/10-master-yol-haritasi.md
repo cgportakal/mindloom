@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durum işaretleri yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz e2e, `PROJECT_STATE.md`). Uydurma yok; çalıştırılmayan kontrol `NOT_RUN` olarak yazılır.
 >
-> **Kanıt anı:** 2026-12-14 · `main` = `0fd73a9` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#133 · repo **public** · CI 4 workflow · **407 Vitest + 27 node:test · 196 pgTAP assertion / 14 dosya**.
+> **Kanıt anı:** 2026-12-14 · `main` = `0a4f99f` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#135 · repo **public** · CI 4 workflow · **426 Vitest + 27 node:test · 204 pgTAP assertion / 15 dosya**.
 >
 > **Bu dosya şunların yerini alır (superseder):** `mindloom-mvp-ve-gelecek-plani.md`, `mindloom-yol-haritasi.md`, `mindloom-birlesik-rota.md`, `mindloom-ozet-rapor.md` (hepsi bu klasörde arşiv olarak kalır).
 >
@@ -26,10 +26,10 @@
 | Alan | Durum | Kanıt/Not |
 |---|---|---|
 | Repo | `cgportakal/mindloom` — **public** | Lisans yok → all rights reserved (`LICENSE`) |
-| `main` | `0fd73a9`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`) |
+| `main` | `0a4f99f`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`) |
 | Branch protection | ✅ | `main` required check: **"Quality, policy and secret scan"**; force push/deletion kapalı; admin bypass kapalı |
 | CI | ✅ 4 path-filtreli workflow | `ci-quality` (Markdown, SQL policy, whitespace, gitleaks) · `ci-web` · `ci-mobile` · `ci-db` (pgTAP) |
-| Testler | ✅ | **407 Vitest + 27 node:test · 196 pgTAP assertion / 14 dosya** + schema smoke |
+| Testler | ✅ | **426 Vitest + 27 node:test · 204 pgTAP assertion / 15 dosya** + schema smoke |
 | Repo güvenliği | ✅ | Secret scanning + **push protection** açık; vulnerability alerts açık; dış fork PR onayı `all_external_contributors`; Dependabot otomatik PR kapalı |
 | Google API kısıtı | ✅ | Android app restriction doğrulandı: package `com.mindloomzihinos.app` + doğru EAS SHA-1 → Firebase Installation 200; sahte SHA-1 → 403. Yeni imza (yerel debug/Play) eklenirse SHA-1 listeye girilmeli |
 | Servisler (aktif test) | ✅ | Supabase (`54321`/`54322`) + Metro (`8081`) açık, `adb reverse` ayarlı; web dev yalnızca test sırasında açılıp kapatıldı; kapanışta `handoff-close.ps1` tümünü durdurur |
@@ -57,7 +57,7 @@ flowchart LR
       V6["6. Vault + tam veri özgürlüğü"]
     end
     V1 -->|"5/7 kanal canlı; widget/WhatsApp/video ⬜, asistan ⛔"| S1[" GENÇ→OLGUN "]
-    V2 -->|"FR-VER-01..03/05..07 ✅; FR-VER-04 sentez 🔶"| S2[" OLGUN "]
+    V2 -->|"FR-VER-01..07 ✅; FR-VER-04 sentez ✅ (stub e2e; canlı Gemini smoke NOT_RUN 503)"| S2[" OLGUN "]
     V3 -->|"K1+STT+OCR+embed+BYOK+Gemini canlı ✅; L2 ajanlar ⬜"| S3[" BEYİN: büyük ölçüde canlı "]
     V4 -->|"FR-MED-01..05 ✅; FR-MED-06 ⬜"| S4[" OLGUN "]
     V5 -->|"FR-REM-01/02 ✅ (FCM teslim 🔶); FR-REM-03 ⬜"| S5[" İLK ADIMLAR ATILDI "]
@@ -67,7 +67,7 @@ flowchart LR
 | MVP Vaadi | Durum | Kanıt özeti |
 |---|---|---|
 | 1. Sıfır sürtünmeli yakalama | 🔶 | FR-CAP-01/02/04/05/07 ✅; belge alımı ✅; FR-CAP-03 görsel OCR ✅ (FR matrisine bak); widget ⬜, WhatsApp ❌ hesap yok, video ⬜, Siri/Gemini asistanı ⛔ |
-| 2. Evrim + zaman makinesi | ✅/🔶 | FR-VER-01/02/03/05/06/07 ✅; **FR-VER-04 "YZ ile sentezle" 🔶** |
+| 2. Evrim + zaman makinesi | ✅ | FR-VER-01/02/03/05/06/07 ✅; **FR-VER-04 "YZ ile sentezle" ✅** (web önizleme + diff + onay + `ai_synthesis` sürümü; stub e2e PASSED, canlı Gemini smoke `NOT_RUN` — Google 503) |
 | 3. YZ fikir laboratuvarı | 🔶 | Katman-1 tam ✅ (canlı Gemini + BYOK + STT + OCR + embedding); FR-AI-02 Sokratik koç ✅ (web etkileşimli oturum); FR-AI-03/04/05 ⬜ |
 | 4. Medya merkezi | ✅ | FR-MED-01/02/03/04/05 ✅ (oynatıcı PR #88); FR-MED-06 ⬜ |
 | 5. Hatırlatma/Serendipity | 🔶 | FR-REM-01 ✅ (yerel bildirim + uzak push altyapısı; **FCM teslimi ✅**: `google-services.json` + EAS development build doğrulandı); FR-REM-02 ✅; FR-REM-03 ⬜ |
@@ -172,7 +172,7 @@ flowchart TB
 | L2 İstemci | Olgun | Web işbaşında; mobil fikir detayı, doküman düzenleme, revizyon ve silme eklendi (FAZ 1/2); cihaz kabulünün bir kısmı `NOT_RUN`. |
 | L3 Kuyruk/API | Olgun | pgmq + periyodik CLI işçisi + Telegram webhook çalışıyor; Realtime ⬜. |
 | L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; append-only timeline düzeltme modeli `timeline_entry_revisions` ✅ (FAZ 2). |
-| L5 YZ | Canlı, eksik kalanı derinlik | Katman-1 nöronları ateşlendi (Gemini+BYOK+STT+OCR+embed); Sokratik 5N1K koçu ✅ (web); **pazar araştırma + danışma kurulu/SWOT + MVP çıkarıcı ⬜**. |
+| L5 YZ | Canlı, eksik kalanı derinlik | Katman-1 nöronları ateşlendi (Gemini+BYOK+STT+OCR+embed); Sokratik 5N1K koçu ✅ + canlı doküman sentezi ✅ (web); **pazar araştırma + danışma kurulu/SWOT + MVP çıkarıcı ⬜**. |
 | L6 Medya/Hatırlatma | Olgun | 5/6 medya FR ✅; hatırlatma+Serendipity ✅; TMDB/Books ve mod asistanı ⬜; FCM teslimi ✅. |
 | L7 Güvenlik/SaaS | Kod-olgun, ops-yarım | DB/repo güvenliği güçlü; **canlıya çıkış (deploy/backup/monitoring) yok** — FAZ 4. |
 
@@ -188,7 +188,7 @@ Mobil hızlı     ✅    client_mutation_id ✅    timeline append-only  ✅    
 Ses + STT       ✅    pgmq iş kuyruğu    ✅    node_versions (DAG)   ✅    STT transkripti         ✅   Branch fork/switch ✅        Haftalık Serendipity  ✅
 Fotoğraf + OCR  ✅    periyodik worker   ✅    node_branches         ✅    OCR metni               ✅   Üç yönlü merge        ✅    Uzak push altyapısı   ✅
 Share Sheet     ✅    Telegram webhook   ✅    attachments+Storage   ✅    Embedding + node_links  ✅   Mobil detay/düzenleme ✅  ←← FAZ 1   FCM teslimi        🔶
-Belge (PDF/…)   ✅    offline SQLite     ✅    media_items/…        ✅    Gemini canlı + BYOK    ✅   AI sentez (VER-04)   ⬜  ←← FAZ 3b  Mod asistanı       ⬜  ←← FAZ 5
+Belge (PDF/…)   ✅    offline SQLite     ✅    media_items/…        ✅    Gemini canlı + BYOK    ✅   AI sentez (VER-04)   ✅  ←← FAZ 3b  Mod asistanı       ⬜  ←← FAZ 5
 Telegram        ✅                                                                    Sokratik koç         ✅  ←← FAZ 3a
 Widget          ⬜ ←← FAZ 5                                                                 L2 ajanlar           ⬜  ←← FAZ 3 sonrası
 WhatsApp/video  ⬜ ←← FAZ 5
@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = 0fd73a9 (2026-12-14)"])
+    PUB --> HERE(["📍 BURADAYIZ — main = 0a4f99f (2026-12-14)"])
 ```
 
 ### Kanıt defteri
@@ -264,7 +264,7 @@ flowchart LR
 | FR-VER-01 | Aşama evrimi + tarihçe | ✅ |
 | FR-VER-02 | Otomatik polimorfik kart türü | ✅ |
 | FR-VER-03 | Append-only kronolojik timeline | ✅ |
-| FR-VER-04 | Canlı ana doküman + **YZ sentez akışı** | 🔶 manuel düzenleme+versiyon ✅; "YZ ile ana dokümana sentezle" ⬜ FAZ 3 |
+| FR-VER-04 | Canlı ana doküman + **YZ sentez akışı** | ✅ manuel düzenleme+versiyon ✅; web sentez paneli (kaynak toplama + önizleme + satır bazlı diff + onay → `ai_synthesis` sürümü + `document_synthesis` maliyet defteri); stub e2e PASSED, canlı Gemini smoke `NOT_RUN` (503) |
 | FR-VER-05 | Diff + rollback-as-new-version | ✅ |
 | FR-VER-06 | Senaryo dallanması (fork/switch/merge) | ✅ |
 | FR-VER-07 | Embedding + otomatik `node_links` | ✅ |
@@ -341,7 +341,7 @@ flowchart TD
     end
     subgraph FAZ3["FAZ 3 — BEYİN DERİNLİĞİ: etkileşimli ajanlar"]
       F3a["F3a ✅ Sokratik 5N1K koçu (FR-AI-02): eksik boyut tespiti + ai_sessions oturumu + cevapları timeline/dokümana işleme (PR #133)"]
-      F3b["F3b AI ile ana dokümana sentez (FR-VER-04): yeni node_versions + change_summary + diff önizleme + onay"]
+      F3b["F3b ✅ AI ile ana dokümana sentez (FR-VER-04): yeni node_versions + change_summary + diff önizleme + onay (PR #135)"]
       F3c["F3c FR-AI-03 pazar araştırmacısı"]
       F3d["F3d FR-AI-04 danışma kurulu/SWOT/Lean Canvas"]
       F3e["F3e FR-AI-05 MVP çıkarıcı → project_tasks"]
@@ -388,6 +388,8 @@ flowchart TD
 > **FAZ 2 uygulama durumu (2026-12-14):** `timeline_entry_revisions` migration + RLS + pgTAP (187 assertion) ve mobil/web düzeltme UI + worker revizyon önceliği PR #131 ile `87c614a` olarak merge edildi; CI web/mobile/quality/db PASSED; cihaz e2e `NOT_RUN`.
 >
 > **FAZ 3a uygulama durumu (2026-12-14):** Sokratik 5N1K koçu (FR-AI-02) PR #133 ile `0fd73a9` olarak merge edildi; `packages/ai` şeması + gateway + sağlayıcılar, `socratic_coach` analiz türü + `ai_sessions` indeksi + 9 pgTAP assertion, web etkileşimli koç paneli + server action’ları, mobil timeline soru/yanıt görünümü. Yerel web e2e (stub) ve canlı Google Gemini structured çıktı smoke PASSED; cihaz e2e `NOT_RUN` (koç başlatma web’de).
+>
+> **FAZ 3b uygulama durumu (2026-12-14):** Canlı ana doküman sentezi (FR-VER-04) PR #135 ile `0a4f99f` olarak merge edildi; `DocumentSynthesisSchema` + `synthesizeLivingDocument` gateway + prompt, `document_synthesis` analiz türü + 8 pgTAP assertion, web sentez paneli + server action’ları (defter doğrulamalı onay). Yerel web e2e (stub) PASSED; canlı Google Gemini sentez smoke `NOT_RUN` (HTTP 503); cihaz e2e `NOT_RUN` (panel web’de).
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
