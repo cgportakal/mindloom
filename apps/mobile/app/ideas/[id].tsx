@@ -1,16 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../../src/components/mobile-login';
 import {
+  deleteIdea,
   getHeadVersionId,
   getIdea,
   ideaDisplayTitle,
+  listTimeline,
   listVersions,
+  MAX_MOBILE_IDEA_CONTENT_LENGTH,
+  MAX_MOBILE_IDEA_TITLE_LENGTH,
   rollbackVersion,
+  updateIdeaDocument,
   type MobileIdeaDetail,
+  type MobileTimelineEntry,
   type MobileVersionRow,
 } from '../../src/db/ideas';
 import { useSession } from '../../src/hooks/use-session';
@@ -19,7 +33,48 @@ import { authorKindLabel, versionLabel } from '../../src/versioning/labels';
 
 const messages = getMessages('tr');
 
-export default function IdeaVersionsScreen() {
+function entryTypeLabel(entryType: string): string {
+  switch (entryType) {
+    case 'voice_memo':
+      return messages.entryVoiceMemo;
+    case 'image_capture':
+      return messages.entryImageCapture;
+    case 'document_capture':
+      return messages.entryDocument;
+    case 'web_clip':
+      return messages.entryWebClip;
+    case 'ai_insight':
+      return messages.entryAiInsight;
+    case 'socratic_qa':
+      return messages.entrySocraticQa;
+    case 'stage_change':
+      return messages.entryStageChange;
+    case 'version_snapshot':
+      return messages.entryVersionSnapshot;
+    case 'branch_fork':
+      return messages.entryBranchFork;
+    case 'branch_merge':
+      return messages.entryBranchMerge;
+    default:
+      return messages.entryTextNote;
+  }
+}
+
+function errorMessage(error: unknown): string {
+  const code = error instanceof Error ? error.message : '';
+  if (code === 'EMPTY_CONTENT') {
+    return messages.mobileDocumentEmpty;
+  }
+  if (code === 'CONTENT_TOO_LONG') {
+    return messages.mobileDocumentTooLong;
+  }
+  if (code === 'TITLE_TOO_LONG') {
+    return messages.mobileTitleTooLong;
+  }
+  return messages.mobileDocumentSaveFailed;
+}
+
+export default function IdeaDetailScreen() {
   const { session, loading } = useSession();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -27,8 +82,15 @@ export default function IdeaVersionsScreen() {
 
   const [idea, setIdea] = useState<MobileIdeaDetail | null>(null);
   const [versions, setVersions] = useState<MobileVersionRow[]>([]);
+  const [timeline, setTimeline] = useState<MobileTimelineEntry[]>([]);
   const [headVersionId, setHeadVersionId] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -48,18 +110,23 @@ export default function IdeaVersionsScreen() {
       if (!nextIdea) {
         setIdea(null);
         setVersions([]);
+        setTimeline([]);
         setError(messages.mobileIdeasLoadFailed);
         return;
       }
 
-      const [nextVersions, nextHead] = await Promise.all([
+      const [nextVersions, nextHead, nextTimeline] = await Promise.all([
         listVersions(supabase, nextIdea.id),
         getHeadVersionId(supabase, nextIdea.active_branch_id),
+        listTimeline(supabase, nextIdea.id),
       ]);
 
       setIdea(nextIdea);
+      setTitle(nextIdea.title);
+      setContent(nextIdea.current_content_md);
       setVersions(nextVersions);
       setHeadVersionId(nextHead);
+      setTimeline(nextTimeline);
     } catch {
       setError(messages.mobileIdeasLoadFailed);
     } finally {
@@ -70,6 +137,27 @@ export default function IdeaVersionsScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function saveDocument() {
+    if (!idea || saving) {
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+    setFeedback(null);
+
+    try {
+      await updateIdeaDocument(getSupabaseClient(), idea.id, title, content);
+      setEditing(false);
+      setFeedback(messages.mobileDocumentSaved);
+      await load();
+    } catch (saveError) {
+      setError(errorMessage(saveError));
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function restore(versionId: string) {
     if (restoringId) {
@@ -88,6 +176,23 @@ export default function IdeaVersionsScreen() {
       setError(messages.mobileVersionRestoreFailed);
     } finally {
       setRestoringId(null);
+    }
+  }
+
+  async function removeIdea() {
+    if (!idea || deleting) {
+      return;
+    }
+
+    setDeleting(true);
+    setError(null);
+
+    try {
+      await deleteIdea(getSupabaseClient(), idea.id);
+      router.replace('/ideas');
+    } catch {
+      setError(messages.mobileDeleteFailed);
+      setDeleting(false);
     }
   }
 
@@ -122,45 +227,181 @@ export default function IdeaVersionsScreen() {
       {feedback ? <Text style={styles.success}>{feedback}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
-      {!busy && versions.length === 0 && !error ? (
-        <Text style={styles.muted}>{messages.mobileNoVersions}</Text>
+      {idea ? (
+        <View style={styles.documentCard}>
+          <View style={styles.sectionHeading}>
+            <Text style={styles.sectionTitle}>{messages.mobileIdeaDocumentTitle}</Text>
+            {!editing ? (
+              <Pressable onPress={() => setEditing(true)}>
+                <Text style={styles.link}>{messages.mobileEdit}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          {editing ? (
+            <View style={styles.editor}>
+              <Text style={styles.fieldLabel}>{messages.mobileIdeaTitleLabel}</Text>
+              <TextInput
+                style={styles.input}
+                value={title}
+                maxLength={MAX_MOBILE_IDEA_TITLE_LENGTH}
+                placeholder={messages.mobileIdeaTitlePlaceholder}
+                placeholderTextColor={colors.mutedText}
+                onChangeText={setTitle}
+              />
+              <Text style={styles.fieldLabel}>{messages.mobileIdeaContentLabel}</Text>
+              <TextInput
+                style={styles.contentInput}
+                value={content}
+                multiline
+                maxLength={MAX_MOBILE_IDEA_CONTENT_LENGTH}
+                placeholder={messages.mobileIdeaContentPlaceholder}
+                placeholderTextColor={colors.mutedText}
+                onChangeText={setContent}
+              />
+              <View style={styles.editActions}>
+                <Pressable
+                  onPress={() => {
+                    setEditing(false);
+                    setTitle(idea.title);
+                    setContent(idea.current_content_md);
+                    setError(null);
+                  }}
+                  disabled={saving}
+                >
+                  <Text style={styles.link}>{messages.mobileCancel}</Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.primaryButton, saving && styles.buttonDisabled]}
+                  onPress={() => void saveDocument()}
+                  disabled={saving}
+                >
+                  <Text style={styles.primaryButtonText}>
+                    {saving ? messages.mobileSaving : messages.mobileDocumentSave}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            <Text style={styles.documentBody}>
+              {content.trim() || messages.mobileDocumentEmptyHint}
+            </Text>
+          )}
+        </View>
       ) : null}
 
-      {versions.map((version) => {
-        const isHead = version.id === headVersionId;
-        const restoring = restoringId === version.id;
-
-        return (
-          <View style={styles.card} key={version.id}>
-            <View style={styles.versionMeta}>
-              <Text style={styles.versionLabel}>{versionLabel(version.version_number)}</Text>
-              <Text style={styles.muted}>{authorKindLabel(version.author_kind, messages)}</Text>
-              {isHead ? (
-                <Text style={styles.currentBadge}>{messages.mobileVersionCurrent}</Text>
+      {idea ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{messages.mobileTimelineTitle}</Text>
+          {!busy && timeline.length === 0 ? (
+            <Text style={styles.muted}>{messages.mobileTimelineEmpty}</Text>
+          ) : null}
+          {timeline.map((entry) => (
+            <View style={styles.timelineCard} key={entry.id}>
+              <View style={styles.versionMeta}>
+                <Text style={styles.timelineType}>{entryTypeLabel(entry.entry_type)}</Text>
+                <Text style={styles.muted}>
+                  {new Date(entry.created_at).toLocaleString('tr-TR')}
+                </Text>
+              </View>
+              {entry.body_md.trim() ? (
+                <Text style={styles.timelineBody}>{entry.body_md}</Text>
+              ) : null}
+              {entry.transcript_text ? (
+                <View style={styles.timelineTextBlock}>
+                  <Text style={styles.fieldLabel}>{messages.mobileTranscriptLabel}</Text>
+                  <Text style={styles.timelineBody}>{entry.transcript_text}</Text>
+                </View>
+              ) : null}
+              {entry.ocr_text ? (
+                <View style={styles.timelineTextBlock}>
+                  <Text style={styles.fieldLabel}>{messages.mobileOcrLabel}</Text>
+                  <Text style={styles.timelineBody}>{entry.ocr_text}</Text>
+                </View>
+              ) : null}
+              {entry.extracted_text ? (
+                <View style={styles.timelineTextBlock}>
+                  <Text style={styles.fieldLabel}>{messages.mobileExtractedLabel}</Text>
+                  <Text style={styles.timelineBody}>{entry.extracted_text}</Text>
+                </View>
               ) : null}
             </View>
+          ))}
+        </View>
+      ) : null}
 
-            <Text style={styles.versionSummary}>
-              {version.change_summary?.trim() || messages.versionSummaryFallback}
-            </Text>
-            <Text style={styles.muted}>
-              {new Date(version.created_at).toLocaleString('tr-TR')}
-            </Text>
+      {idea ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{messages.mobileVersionsTitle}</Text>
+          {!busy && versions.length === 0 && !error ? (
+            <Text style={styles.muted}>{messages.mobileNoVersions}</Text>
+          ) : null}
 
-            {isHead ? null : (
-              <Pressable
-                style={[styles.restoreButton, restoring && styles.buttonDisabled]}
-                onPress={() => void restore(version.id)}
-                disabled={restoringId !== null}
-              >
-                <Text style={styles.restoreText}>
-                  {restoring ? messages.versionRestoring : messages.mobileVersionRestore}
+          {versions.map((version) => {
+            const isHead = version.id === headVersionId;
+            const restoring = restoringId === version.id;
+
+            return (
+              <View style={styles.card} key={version.id}>
+                <View style={styles.versionMeta}>
+                  <Text style={styles.versionLabel}>{versionLabel(version.version_number)}</Text>
+                  <Text style={styles.muted}>{authorKindLabel(version.author_kind, messages)}</Text>
+                  {isHead ? (
+                    <Text style={styles.currentBadge}>{messages.mobileVersionCurrent}</Text>
+                  ) : null}
+                </View>
+
+                <Text style={styles.versionSummary}>
+                  {version.change_summary?.trim() || messages.versionSummaryFallback}
                 </Text>
-              </Pressable>
-            )}
-          </View>
-        );
-      })}
+                <Text style={styles.muted}>
+                  {new Date(version.created_at).toLocaleString('tr-TR')}
+                </Text>
+
+                {isHead ? null : (
+                  <Pressable
+                    style={[styles.restoreButton, restoring && styles.buttonDisabled]}
+                    onPress={() => void restore(version.id)}
+                    disabled={restoringId !== null}
+                  >
+                    <Text style={styles.restoreText}>
+                      {restoring ? messages.versionRestoring : messages.mobileVersionRestore}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {idea ? (
+        <View style={styles.dangerZone}>
+          {confirmDelete ? (
+            <View style={styles.editor}>
+              <Text style={styles.error}>{messages.mobileDeleteConfirm}</Text>
+              <View style={styles.editActions}>
+                <Pressable onPress={() => setConfirmDelete(false)} disabled={deleting}>
+                  <Text style={styles.link}>{messages.mobileCancel}</Text>
+                </Pressable>
+                <Pressable
+                  style={[styles.deleteButton, deleting && styles.buttonDisabled]}
+                  onPress={() => void removeIdea()}
+                  disabled={deleting}
+                >
+                  <Text style={styles.deleteText}>
+                    {deleting ? messages.mobileDeleting : messages.mobileDeleteConfirmYes}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            <Pressable onPress={() => setConfirmDelete(true)}>
+              <Text style={styles.deleteText}>{messages.mobileDeleteIdea}</Text>
+            </Pressable>
+          )}
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
@@ -189,6 +430,20 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: '800',
   },
+  section: {
+    gap: spacing.sm,
+  },
+  sectionHeading: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  sectionTitle: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: '700',
+  },
   muted: {
     color: colors.mutedText,
     fontSize: 12,
@@ -205,13 +460,83 @@ const styles = StyleSheet.create({
     color: colors.success,
     fontSize: 13,
   },
-  card: {
+  documentCard: {
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 14,
     padding: spacing.md,
     backgroundColor: colors.surface,
+    gap: spacing.sm,
+  },
+  documentBody: {
+    color: colors.text,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  editor: {
+    gap: spacing.sm,
+  },
+  fieldLabel: {
+    color: colors.mutedText,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: spacing.sm,
+    color: colors.text,
+    backgroundColor: colors.background,
+  },
+  contentInput: {
+    minHeight: 160,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    padding: spacing.sm,
+    color: colors.text,
+    backgroundColor: colors.background,
+    textAlignVertical: 'top',
+  },
+  editActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: 10,
+    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+  },
+  primaryButtonText: {
+    color: colors.primaryText,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  timelineCard: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
     gap: 6,
+  },
+  timelineType: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  timelineBody: {
+    color: colors.text,
+    fontSize: 13,
+    lineHeight: 20,
+  },
+  timelineTextBlock: {
+    gap: 2,
   },
   versionMeta: {
     flexDirection: 'row',
@@ -247,5 +572,31 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     opacity: 0.5,
+  },
+  dangerZone: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.md,
+    marginTop: spacing.md,
+  },
+  deleteButton: {
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: 10,
+    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+  },
+  deleteText: {
+    color: colors.danger,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  card: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    gap: 6,
   },
 });
