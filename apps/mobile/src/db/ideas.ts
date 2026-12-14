@@ -1,4 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import {
+  buildMobileAttachment,
+  type MobileAttachment,
+  type MobileAttachmentRow,
+} from '../media/attachments';
 
 export interface MobileIdeaRow {
   id: string;
@@ -114,6 +119,48 @@ export async function listTimeline(
   }
 
   return (data ?? []) as MobileTimelineEntry[];
+}
+
+const ATTACHMENT_BUCKETS = [
+  'audio-notes',
+  'visual-captures',
+  'article-snapshots',
+  'documents',
+];
+const ATTACHMENT_URL_TTL_SECONDS = 60 * 60;
+
+export async function listIdeaAttachments(
+  supabase: SupabaseClient,
+  nodeId: string,
+  fallbackName: string,
+): Promise<MobileAttachment[]> {
+  const { data, error } = await supabase
+    .from('attachments')
+    .select(
+      'id, timeline_entry_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, width_px, height_px, original_file_name, page_count, created_at',
+    )
+    .eq('node_id', nodeId)
+    .in('bucket_id', ATTACHMENT_BUCKETS)
+    .order('created_at', { ascending: true })
+    .limit(100);
+
+  if (error) {
+    throw error;
+  }
+
+  const rows = (data ?? []) as MobileAttachmentRow[];
+  return Promise.all(
+    rows.map(async (row) => {
+      let signedUrl: string | null = null;
+      if (row.bucket_id && row.storage_path) {
+        const { data: signed } = await supabase.storage
+          .from(row.bucket_id)
+          .createSignedUrl(row.storage_path, ATTACHMENT_URL_TTL_SECONDS);
+        signedUrl = signed?.signedUrl ?? null;
+      }
+      return buildMobileAttachment(row, signedUrl, fallbackName);
+    }),
+  );
 }
 
 export async function listTimelineRevisions(

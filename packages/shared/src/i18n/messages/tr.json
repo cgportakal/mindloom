@@ -442,5 +442,14 @@
   "synthesisNoChanges": "Öneri mevcut dokümanla aynı; yeni sürüm gerekmedi.",
   "synthesisFailed": "Doküman sentezi başarısız.",
   "synthesisPersistenceFailed": "Sentez maliyet kaydı yazılamadı; önizleme uygulanamaz.",
-  "synthesisVersionConflict": "Doküman bu önizlemeden sonra değişti. Lütfen yeniden sentezle."
+  "synthesisVersionConflict": "Doküman bu önizlemeden sonra değişti. Lütfen yeniden sentezle.",
+  "attachmentsTitle": "Medya ekleri",
+  "attachmentFallbackName": "Ek",
+  "attachmentOpen": "Aç",
+  "attachmentPageCount": "sayfa",
+  "attachmentFileGeneric": "Dosya",
+  "attachmentPlay": "Oynat",
+  "attachmentPause": "Duraklat",
+  "attachmentOpenExternalHint": "Açmak için dokun",
+  "mobileKindVideo": "Video"
 }

@@ -6,6 +6,7 @@ import { getMessages, isLocale } from '@mindloom/shared';
 import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
 import { DocumentSynthesisPanel } from '../../../components/document-synthesis-panel';
 import { DocumentUpload } from '../../../components/document-upload';
+import { IdeaAttachmentViewCard } from '../../../components/idea-attachment';
 import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
@@ -17,6 +18,13 @@ import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
 import { VersionPanel, type VersionItem } from '../../../components/version-panel';
 import { BranchPanel, type BranchItem } from '../../../components/branch-panel';
+import {
+  ATTACHMENT_SIGNED_URL_TTL_SECONDS,
+  buildIdeaAttachmentView,
+  groupAttachmentsByTimelineEntry,
+  TIMELINE_ATTACHMENT_BUCKETS,
+  type IdeaAttachmentRow,
+} from '../../../lib/attachments';
 import {
   entryTypeLabel,
   isUuid,
@@ -150,7 +158,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
+  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: attachmentData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -173,6 +181,15 @@ export default async function IdeaDetailPage({
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle(),
+      supabase
+        .from('attachments')
+        .select(
+          'id, timeline_entry_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, width_px, height_px, original_file_name, page_count, created_at',
+        )
+        .eq('node_id', idea.id)
+        .in('bucket_id', [...TIMELINE_ATTACHMENT_BUCKETS])
+        .order('created_at', { ascending: true })
+        .limit(100),
       supabase
         .from('mind_nodes')
         .select('id, title, current_content_md, stage, created_at')
@@ -237,6 +254,21 @@ export default async function IdeaDetailPage({
   const socraticSession = storedSocraticSession
     ? toSocraticSessionView(storedSocraticSession)
     : null;
+  const attachmentRows = (attachmentData ?? []) as IdeaAttachmentRow[];
+  const signedAttachments = await Promise.all(
+    attachmentRows.map(async (row) => {
+      const { data: signed } = await supabase.storage
+        .from(row.bucket_id)
+        .createSignedUrl(row.storage_path, ATTACHMENT_SIGNED_URL_TTL_SECONDS);
+      return buildIdeaAttachmentView(
+        row,
+        signed?.signedUrl ?? null,
+        messages.attachmentFallbackName,
+      );
+    }),
+  );
+  const { byEntry: attachmentsByEntry, unlinked: unlinkedAttachments } =
+    groupAttachmentsByTimelineEntry(signedAttachments);
   const latestRevisionByEntry = new Map<string, string>();
   for (const revision of (revisionData ?? []) as Array<{
     timeline_entry_id: string;
@@ -371,6 +403,24 @@ export default async function IdeaDetailPage({
             isVault={idea.is_vault}
             messages={messages}
           />
+
+          {unlinkedAttachments.length > 0 ? (
+            <section className="attachment-gallery">
+              <div className="panel-heading">
+                <h2 className="panel-title">{messages.attachmentsTitle}</h2>
+                <span className="status">{unlinkedAttachments.length}</span>
+              </div>
+              <div className="timeline-entry-attachments">
+                {unlinkedAttachments.map((attachment) => (
+                  <IdeaAttachmentViewCard
+                    key={attachment.id}
+                    attachment={attachment}
+                    messages={messages}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {relatedIdeas.length > 0 ? (
             <section className="related-idea-section">
@@ -529,6 +579,7 @@ export default async function IdeaDetailPage({
                 const documentPreview = entry.extracted_text
                   ? previewDocumentText(entry.extracted_text)
                   : null;
+                const entryAttachments = attachmentsByEntry.get(entry.id) ?? [];
 
                 return (
                   <div className="timeline-entry" key={entry.id}>
@@ -540,6 +591,17 @@ export default async function IdeaDetailPage({
                         {new Date(entry.created_at).toLocaleString(dateLocale)}
                       </time>
                     </div>
+                    {entryAttachments.length > 0 ? (
+                      <div className="timeline-entry-attachments">
+                        {entryAttachments.map((attachment) => (
+                          <IdeaAttachmentViewCard
+                            key={attachment.id}
+                            attachment={attachment}
+                            messages={messages}
+                          />
+                        ))}
+                      </div>
+                    ) : null}
                     {socraticQuestion ? (
                       <div className="timeline-entry-media-text">
                         <span className="timeline-entry-media-label">
