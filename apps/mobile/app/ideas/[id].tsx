@@ -11,6 +11,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
+import { MobileAttachmentView } from '../../src/components/mobile-attachment';
 import { MobileLogin } from '../../src/components/mobile-login';
 import {
   addTimelineRevision,
@@ -18,6 +19,7 @@ import {
   getHeadVersionId,
   getIdea,
   ideaDisplayTitle,
+  listIdeaAttachments,
   listTimeline,
   listTimelineRevisions,
   listVersions,
@@ -30,6 +32,10 @@ import {
   type MobileTimelineRevision,
   type MobileVersionRow,
 } from '../../src/db/ideas';
+import {
+  groupMobileAttachments,
+  type MobileAttachment,
+} from '../../src/media/attachments';
 import { useSession } from '../../src/hooks/use-session';
 import { getSupabaseClient } from '../../src/lib/supabase';
 import { authorKindLabel, versionLabel } from '../../src/versioning/labels';
@@ -87,6 +93,7 @@ export default function IdeaDetailScreen() {
   const [versions, setVersions] = useState<MobileVersionRow[]>([]);
   const [timeline, setTimeline] = useState<MobileTimelineEntry[]>([]);
   const [revisions, setRevisions] = useState<MobileTimelineRevision[]>([]);
+  const [attachments, setAttachments] = useState<MobileAttachment[]>([]);
   const [headVersionId, setHeadVersionId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -119,16 +126,19 @@ export default function IdeaDetailScreen() {
         setVersions([]);
         setTimeline([]);
         setRevisions([]);
+        setAttachments([]);
         setError(messages.mobileIdeasLoadFailed);
         return;
       }
 
-      const [nextVersions, nextHead, nextTimeline, nextRevisions] = await Promise.all([
-        listVersions(supabase, nextIdea.id),
-        getHeadVersionId(supabase, nextIdea.active_branch_id),
-        listTimeline(supabase, nextIdea.id),
-        listTimelineRevisions(supabase, nextIdea.id),
-      ]);
+      const [nextVersions, nextHead, nextTimeline, nextRevisions, nextAttachments] =
+        await Promise.all([
+          listVersions(supabase, nextIdea.id),
+          getHeadVersionId(supabase, nextIdea.active_branch_id),
+          listTimeline(supabase, nextIdea.id),
+          listTimelineRevisions(supabase, nextIdea.id),
+          listIdeaAttachments(supabase, nextIdea.id, messages.attachmentFallbackName),
+        ]);
 
       setIdea(nextIdea);
       setTitle(nextIdea.title);
@@ -137,6 +147,7 @@ export default function IdeaDetailScreen() {
       setHeadVersionId(nextHead);
       setTimeline(nextTimeline);
       setRevisions(nextRevisions);
+      setAttachments(nextAttachments);
     } catch {
       setError(messages.mobileIdeasLoadFailed);
     } finally {
@@ -257,6 +268,7 @@ export default function IdeaDetailScreen() {
       latestRevisionByEntry.set(revision.timeline_entry_id, revision.corrected_text);
     }
   }
+  const attachmentGroups = groupMobileAttachments(attachments);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -371,6 +383,17 @@ export default function IdeaDetailScreen() {
                     {new Date(entry.created_at).toLocaleString('tr-TR')}
                   </Text>
                 </View>
+                {(attachmentGroups.byEntry.get(entry.id) ?? []).length > 0 ? (
+                  <View style={styles.attachmentList}>
+                    {(attachmentGroups.byEntry.get(entry.id) ?? []).map((attachment) => (
+                      <MobileAttachmentView
+                        key={attachment.id}
+                        attachment={attachment}
+                        messages={messages}
+                      />
+                    ))}
+                  </View>
+                ) : null}
                 {entry.entry_type === 'socratic_qa' && entry.structured_payload?.question ? (
                   <View style={styles.timelineTextBlock}>
                     <Text style={styles.fieldLabel}>{messages.socraticQuestionMeta}</Text>
@@ -434,6 +457,21 @@ export default function IdeaDetailScreen() {
               </View>
             );
           })}
+        </View>
+      ) : null}
+
+      {idea && attachmentGroups.unlinked.length > 0 ? (
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{messages.attachmentsTitle}</Text>
+          <View style={styles.attachmentList}>
+            {attachmentGroups.unlinked.map((attachment) => (
+              <MobileAttachmentView
+                key={attachment.id}
+                attachment={attachment}
+                messages={messages}
+              />
+            ))}
+          </View>
         </View>
       ) : null}
 
@@ -644,6 +682,9 @@ const styles = StyleSheet.create({
   },
   timelineTextBlock: {
     gap: 2,
+  },
+  attachmentList: {
+    gap: spacing.sm,
   },
   revisionInput: {
     minHeight: 110,

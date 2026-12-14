@@ -442,5 +442,14 @@
   "synthesisNoChanges": "The suggestion matches the current document; no new version was needed.",
   "synthesisFailed": "Document synthesis failed.",
   "synthesisPersistenceFailed": "Could not save the synthesis ledger row; the preview cannot be applied.",
-  "synthesisVersionConflict": "The document changed after this preview. Please synthesize again."
+  "synthesisVersionConflict": "The document changed after this preview. Please synthesize again.",
+  "attachmentsTitle": "Media attachments",
+  "attachmentFallbackName": "Attachment",
+  "attachmentOpen": "Open",
+  "attachmentPageCount": "pages",
+  "attachmentFileGeneric": "File",
+  "attachmentPlay": "Play",
+  "attachmentPause": "Pause",
+  "attachmentOpenExternalHint": "Tap to open",
+  "mobileKindVideo": "Video"
 }
