@@ -10,6 +10,10 @@ import {
   type SocraticCoach,
   type SocraticDimension,
 } from '../socratic-schema';
+import {
+  DOCUMENT_SYNTHESIS_MAX_CONTENT_LENGTH,
+  type DocumentSynthesis,
+} from '../synthesis-schema';
 
 const TR_STOPWORDS = new Set([
   'bir',
@@ -293,6 +297,41 @@ function buildStubCoach(input: StructuredPromptInput): SocraticCoach {
   };
 }
 
+function buildStubSynthesis(input: StructuredPromptInput): DocumentSynthesis {
+  const current = (input.synthesis?.currentContent ?? '').trimEnd();
+  const timeline = (input.synthesis?.timelineText ?? '').trim();
+  const heading = input.locale === 'tr' ? '## Yeni Eklemeler' : '## New Additions';
+
+  let synthesizedContent: string;
+  if (!timeline) {
+    synthesizedContent =
+      current || (input.locale === 'tr' ? 'Güncellenmiş doküman.' : 'Updated document.');
+  } else if (!current) {
+    synthesizedContent = timeline;
+  } else if (current.includes(timeline)) {
+    synthesizedContent = current;
+  } else {
+    synthesizedContent = `${current}\n\n${heading}\n\n${timeline}`;
+  }
+
+  if (synthesizedContent.length > DOCUMENT_SYNTHESIS_MAX_CONTENT_LENGTH) {
+    synthesizedContent = synthesizedContent
+      .slice(0, DOCUMENT_SYNTHESIS_MAX_CONTENT_LENGTH)
+      .trimEnd();
+  }
+  if (!synthesizedContent) {
+    synthesizedContent =
+      input.locale === 'tr' ? 'Güncellenmiş doküman.' : 'Updated document.';
+  }
+
+  const changeSummary =
+    input.locale === 'tr'
+      ? 'Yeni timeline kayıtları ana dokümana sentezlendi.'
+      : 'New timeline entries were synthesized into the main document.';
+
+  return { synthesizedContent, changeSummary };
+}
+
 export function createStubProvider(): EnrichmentProvider {
   return {
     id: 'stub',
@@ -318,15 +357,20 @@ export function createStubProvider(): EnrichmentProvider {
       };
     },
     async completeStructured(input: StructuredPromptInput): Promise<ProviderCompletion> {
-      const raw = buildStubCoach(input);
+      const raw =
+        input.kind === 'document_synthesis'
+          ? buildStubSynthesis(input)
+          : buildStubCoach(input);
       const promptTokens = estimateTokens(`${input.system}\n${input.user}`);
-      const completionTokens = estimateTokens(
-        [
-          raw.nextQuestion ?? '',
-          raw.missingDimensions.join(' '),
-          raw.suggestions.join(' '),
-        ].join('\n'),
-      );
+      const completionText =
+        input.kind === 'document_synthesis'
+          ? `${(raw as DocumentSynthesis).changeSummary}\n${(raw as DocumentSynthesis).synthesizedContent}`
+          : [
+              (raw as SocraticCoach).nextQuestion ?? '',
+              (raw as SocraticCoach).missingDimensions.join(' '),
+              (raw as SocraticCoach).suggestions.join(' '),
+            ].join('\n');
+      const completionTokens = estimateTokens(completionText);
 
       return {
         raw,

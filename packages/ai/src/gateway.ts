@@ -1,10 +1,17 @@
 import { estimateCostUsd } from './cost';
 import { Layer1EnrichmentSchema } from './enrichment-schema';
 import { assertAiAllowed } from './privacy';
-import { SOCRATIC_SYSTEM_PROMPT, buildSocraticPrompt } from './prompts';
+import {
+  DOCUMENT_SYNTHESIS_SYSTEM_PROMPT,
+  SOCRATIC_SYSTEM_PROMPT,
+  buildDocumentSynthesisPrompt,
+  buildSocraticPrompt,
+} from './prompts';
 import { SocraticCoachSchema, type SocraticCoach, type SocraticHistoryItem } from './socratic-schema';
+import { DocumentSynthesisSchema, type DocumentSynthesis } from './synthesis-schema';
 import type {
   AiLocale,
+  DocumentSynthesisResult,
   EnrichmentInput,
   EnrichmentProvider,
   EnrichmentResult,
@@ -144,6 +151,7 @@ export async function coachSocraticSession(
     system: SOCRATIC_SYSTEM_PROMPT,
     user: buildSocraticPrompt(promptInput),
     locale: input.locale,
+    kind: 'socratic',
     socratic: socraticContext,
   });
 
@@ -156,6 +164,7 @@ export async function coachSocraticSession(
       system: SOCRATIC_SYSTEM_PROMPT,
       user: buildSocraticPrompt({ ...promptInput, repairHint }),
       locale: input.locale,
+      kind: 'socratic',
       socratic: socraticContext,
     });
     usage = {
@@ -171,6 +180,96 @@ export async function coachSocraticSession(
 
   return {
     coach: parsed.data,
+    provider: provider.id,
+    model: provider.model,
+    usage,
+    estimatedCostUsd: estimateCostUsd(provider.model, usage),
+    billingSource: provider.billingSource,
+  };
+}
+
+export interface DocumentSynthesisInput {
+  title?: string;
+  currentContentMd: string;
+  newTimelineText: string;
+  locale: AiLocale;
+  currencyCode?: string;
+  privacy: {
+    allowAiProcessing: boolean;
+    isVault: boolean;
+  };
+}
+
+export interface DocumentSynthesisGatewayResult extends DocumentSynthesisResult {
+  synthesis: DocumentSynthesis;
+}
+
+export async function synthesizeLivingDocument(
+  input: DocumentSynthesisInput,
+  provider: EnrichmentProvider,
+): Promise<DocumentSynthesisGatewayResult> {
+  assertAiAllowed(input.privacy);
+
+  if (!provider.completeStructured) {
+    throw new AiGatewayError('AI_PROVIDER_UNSUPPORTED');
+  }
+
+  const combined = [input.title?.trim() ?? '', input.currentContentMd.trim(), input.newTimelineText.trim()]
+    .filter((part) => part.length > 0)
+    .join('\n\n');
+
+  if (!combined) {
+    throw new AiGatewayError('AI_INPUT_EMPTY');
+  }
+  if (combined.length > MAX_AI_INPUT_LENGTH) {
+    throw new AiGatewayError('AI_INPUT_TOO_LONG');
+  }
+
+  const promptInput = {
+    locale: input.locale,
+    currencyCode: input.currencyCode,
+    title: input.title,
+    currentContentMd: input.currentContentMd,
+    newTimelineText: input.newTimelineText,
+  };
+  const synthesisContext = {
+    currentContent: input.currentContentMd,
+    timelineText: input.newTimelineText,
+  };
+
+  const completion = await provider.completeStructured({
+    system: DOCUMENT_SYNTHESIS_SYSTEM_PROMPT,
+    user: buildDocumentSynthesisPrompt(promptInput),
+    locale: input.locale,
+    kind: 'document_synthesis',
+    synthesis: synthesisContext,
+  });
+
+  let parsed = DocumentSynthesisSchema.safeParse(completion.raw);
+  let usage = completion.usage;
+
+  if (!parsed.success) {
+    const repairHint = repairHintFromIssues(parsed.error.issues);
+    const repaired = await provider.completeStructured({
+      system: DOCUMENT_SYNTHESIS_SYSTEM_PROMPT,
+      user: buildDocumentSynthesisPrompt({ ...promptInput, repairHint }),
+      locale: input.locale,
+      kind: 'document_synthesis',
+      synthesis: synthesisContext,
+    });
+    usage = {
+      promptTokens: completion.usage.promptTokens + repaired.usage.promptTokens,
+      completionTokens: completion.usage.completionTokens + repaired.usage.completionTokens,
+    };
+    parsed = DocumentSynthesisSchema.safeParse(repaired.raw);
+
+    if (!parsed.success) {
+      throw new AiGatewayError('AI_OUTPUT_INVALID', parsed.error.issues);
+    }
+  }
+
+  return {
+    synthesis: parsed.data,
     provider: provider.id,
     model: provider.model,
     usage,

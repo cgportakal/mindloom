@@ -427,5 +427,20 @@
   "socraticDimTiming": "Neden şimdi / Fark",
   "socraticDocumentSummary": "Sokratik 5N1K yanıtı işlendi",
   "socraticDocQuestionLabel": "Soru",
-  "socraticDocAnswerLabel": "Yanıt"
+  "socraticDocAnswerLabel": "Yanıt",
+  "synthesisPanelTitle": "Canlı doküman sentezi",
+  "synthesisStart": "YZ ile sentezle",
+  "synthesisStarting": "Sentezleniyor...",
+  "synthesisPreviewTitle": "Sentez önizlemesi",
+  "synthesisSummaryLabel": "Değişiklik özeti",
+  "synthesisSourceCount": "Yeni timeline kaydı",
+  "synthesisDiffLabel": "Doküman farkı",
+  "synthesisApply": "Yeni sürümü oluştur",
+  "synthesisApplying": "Uygulanıyor...",
+  "synthesisApplied": "Sentez yeni sürüm olarak kaydedildi.",
+  "synthesisNoNewEntries": "Sentezlenecek yeni timeline kaydı yok.",
+  "synthesisNoChanges": "Öneri mevcut dokümanla aynı; yeni sürüm gerekmedi.",
+  "synthesisFailed": "Doküman sentezi başarısız.",
+  "synthesisPersistenceFailed": "Sentez maliyet kaydı yazılamadı; önizleme uygulanamaz.",
+  "synthesisVersionConflict": "Doküman bu önizlemeden sonra değişti. Lütfen yeniden sentezle."
 }

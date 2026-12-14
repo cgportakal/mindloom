@@ -1,5 +1,6 @@
 import type { Layer1Enrichment } from './enrichment-schema';
 import type { SocraticHistoryItem } from './socratic-schema';
+import type { DocumentSynthesis } from './synthesis-schema';
 import type { AiPrivacyContext } from './privacy';
 import type { TokenUsage } from './cost';
 
@@ -24,6 +25,7 @@ export interface StructuredPromptInput {
   system: string;
   user: string;
   locale: AiLocale;
+  kind?: 'socratic' | 'document_synthesis';
   /**
    * Yerel stub sağlayıcısının sohbet geçmişini ayrıştırmadan kapsama
    * hesaplayabilmesi için isteğe bağlı bağlam. Harici sağlayıcılar bu alanı
@@ -32,6 +34,14 @@ export interface StructuredPromptInput {
   socratic?: {
     content: string;
     history: SocraticHistoryItem[];
+  };
+  /**
+   * Yerel stub sağlayıcısının canlı doküman sentezini deterministik
+   * üretebilmesi için isteğe bağlı bağlam. Harici sağlayıcılar kullanmaz.
+   */
+  synthesis?: {
+    currentContent: string;
+    timelineText: string;
   };
 }
 
@@ -45,6 +55,15 @@ export interface EnrichmentProvider {
 
 export interface EnrichmentResult {
   enrichment: Layer1Enrichment;
+  provider: string;
+  model: string;
+  usage: TokenUsage;
+  estimatedCostUsd: number | null;
+  billingSource: AiBillingSource;
+}
+
+export interface DocumentSynthesisResult {
+  synthesis: DocumentSynthesis;
   provider: string;
   model: string;
   usage: TokenUsage;
