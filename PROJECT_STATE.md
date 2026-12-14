@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FAZ 1 — Mobil fikir detayı + ana doküman düzenleme + UX düzeltmesi (kod tamam, cihaz e2e bekliyor)**
+- Aktif milestone: **FAZ 1 mobil fikir detayı + geliştirme otomatik girişi tamamlandı**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **FAZ 1 kod teslimi (F1a/F1b/F1c) + `mindloom-roadmap` skill + master yol haritası — PR #128**
-- Son doğrulanmış kod commit’i: `bf2c64e` (`main`, PR #128)
+- Son tamamlanan: **FAZ 1 (#128) + `mindloom-roadmap` skill + geliştirme otomatik girişi (#130)**
+- Son doğrulanmış kod commit’i: `8aeda97` (#130); FAZ 1 `bf2c64e` (#128)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -24,6 +24,7 @@
   - `handoff/public-ci-final-state` → `71a878c` (final state)
   - `handoff/public-ci-final` → `21294fd` (branch protection + final main)
   - `handoff/faz1-mobile-idea-detail` → `bf2c64e` (FAZ 1 kod teslimi)
+  - `handoff/dev-auto-login` → `8aeda97` (yerel geliştirme otomatik girişi)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash’ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
@@ -441,9 +442,10 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış kod commit: `bf2c64e` (FAZ 1, PR #128); bu state PR’ı bunun üzerine dokümantasyon ekler.
-- PR #124, #125, #126 ve #128 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`.
+- `main` son doğrulanmış kod commit: `8aeda97` (PR #130, dev auto-login); FAZ 1 kodu `bf2c64e` (PR #128).
+- PR #124, #125, #126, #128 ve #130 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
+- Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -574,6 +576,7 @@
 | FAZ 1 mobil detay/düzenleme | `PASSED` | `apps/mobile/app/ideas/[id].tsx`: başlık, ana doküman düzenleme, timeline/transkript/OCR/belge read-only, onaylı silme; lint/typecheck/test/export + CI web/mobile/quality |
 | FAZ 1 cihaz e2e | `NOT_RUN` | Cihazda açma/düzenleme/silme kabulü henüz yapılmadı (`Docker/Supabase` kapalı) |
 | `mindloom-roadmap` skill | `PASSED` | Repo `.opencode/skills/mindloom-roadmap/SKILL.md` + kullanıcı-genel kopya; OpenCode skill olarak keşfedildi |
+| Dev otomatik girişi | `PASSED` | Cihazda dev@mindloom.local ile otomatik giriş doğrulandı; env yoksa/production’da kapalı |
 | Master yol haritası | `PASSED` | `docs/10-master-yol-haritasi.md` + README harita satırı; markdownlint PASSED |
 | Final handoff PR #124 CI | `PASSED` | `ci-quality` 21 sn; docs/workflow değişiminde ağır job çalışmadı |
 | Public CI ağır iş akışları | `PASSED` | `ci-web`, `ci-mobile`, `ci-db` workflow_dispatch ile 3/3 success |
@@ -663,8 +666,8 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış kod commit: `bf2c64e` (FAZ 1, PR #128); `main` son commit bu state PR’ının merge commit’i.
-- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`.
+- `main` son doğrulanmış kod commit: `8aeda97` (PR #130); FAZ 1 `bf2c64e`; `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **376 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.

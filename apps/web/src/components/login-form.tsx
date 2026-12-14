@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Messages } from '@mindloom/shared';
 import { createSupabaseBrowserClient } from '../lib/supabase/client';
 
@@ -9,6 +9,47 @@ export function LoginForm({ messages }: { messages: Messages }) {
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const devEmail = process.env.NEXT_PUBLIC_DEV_AUTH_EMAIL?.trim() ?? '';
+  const devPassword = process.env.NEXT_PUBLIC_DEV_AUTH_PASSWORD ?? '';
+  const autoLoginEnabled =
+    process.env.NODE_ENV !== 'production' && devEmail.length > 0 && devPassword.length > 0;
+  const [autoPending, setAutoPending] = useState(autoLoginEnabled);
+
+  useEffect(() => {
+    if (!autoLoginEnabled) {
+      return;
+    }
+
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const supabase = createSupabaseBrowserClient();
+        const { error: authError } = await supabase.auth.signInWithPassword({
+          email: devEmail,
+          password: devPassword,
+        });
+        if (cancelled) {
+          return;
+        }
+        if (authError) {
+          setError(authError.message);
+          setAutoPending(false);
+          return;
+        }
+        window.location.assign('/');
+      } catch {
+        if (!cancelled) {
+          setAutoPending(false);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [autoLoginEnabled, devEmail, devPassword]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,6 +74,14 @@ export function LoginForm({ messages }: { messages: Messages }) {
     } finally {
       setPending(false);
     }
+  }
+
+  if (autoPending) {
+    return (
+      <div className="card">
+        <p className="status">{messages.loginAutoPending}</p>
+      </div>
+    );
   }
 
   return (
