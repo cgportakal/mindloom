@@ -32,7 +32,7 @@
 | Testler | ✅ | **438 Vitest + 27 node:test · 204 pgTAP assertion / 15 dosya** + schema smoke |
 | Repo güvenliği | ✅ | Secret scanning + **push protection** açık; vulnerability alerts açık; dış fork PR onayı `all_external_contributors`; Dependabot otomatik PR kapalı |
 | Google API kısıtı | ✅ | Android app restriction doğrulandı: package `com.mindloomzihinos.app` + doğru EAS SHA-1 → Firebase Installation 200; sahte SHA-1 → 403. Yeni imza (yerel debug/Play) eklenirse SHA-1 listeye girilmeli |
-| Servisler (aktif test) | ✅ | Supabase (`54321`/`54322`) + Metro (`8081`) açık, `adb reverse` ayarlı; web dev yalnızca test sırasında açılıp kapatıldı; kapanışta `handoff-close.ps1` tümünü durdurur |
+| Servisler (kapanış) | ✅ | Supabase (`handoff-close.ps1 --no-backup`), Metro ve web dev kapalı; `adb` ters port yönlendirmeleri temizlendi; "MindLoom Workers" görevi Disabled; cihaz bağlantısı güvenle kesilebilir |
 
 **Önceki oturumun olgunluk tahmini** (kaynak: 2026-12-14 devir notu; kanıt sayımı Bölüm 2–6'da):
 
