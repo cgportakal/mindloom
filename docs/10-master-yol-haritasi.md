@@ -335,9 +335,9 @@ flowchart TD
       F1c["F1c 🔶 UX: 'Kaldır'→'Kuyruktan kaldır' + ayrı onaylı 'Fikri sil' — kod hazır"]
     end
     subgraph FAZ2["FAZ 2 — DOĞRULUK: timeline düzeltme modeli"]
-      F2a["F2a timeline_entry_revisions migration + RLS + pgTAP"]
-      F2b["F2b Web+mobil düzeltme UI (orijinal korunur, revizyon geçmişi görünür)"]
-      F2c["F2c Düzeltme sonrası AI/embedding yeniden kuyruk (enqueue_node_processing)"]
+      F2a["F2a 🔶 timeline_entry_revisions migration + RLS + pgTAP — kod hazır"]
+      F2b["F2b 🔶 Web+mobil düzeltme UI (orijinal korunur, revizyon geçmişi görünür) — kod hazır"]
+      F2c["F2c 🔶 Düzeltme sonrası AI/embedding yeniden kuyruk — trigger hazır"]
     end
     subgraph FAZ3["FAZ 3 — BEYİN DERİNLİĞİ: etkileşimli ajanlar"]
       F3a["F3a Sokratik 5N1K koçu (FR-AI-02): eksik boyut tespiti + ai_sessions oturumu + cevapları timeline/dokümana işleme"]
@@ -384,6 +384,8 @@ flowchart TD
 | Kapılar | - | `pnpm lint/typecheck/test` + `pnpm --filter @mindloom/mobile export:android` + cihaz e2e; `verify-handoff.ps1` |
 
 > **FAZ 1 uygulama durumu (2026-12-14):** F1a/F1b/F1c kodu tamamlanıp PR #128 ile `bf2c64e` olarak merge edildi; `lint`, `typecheck`, `test` (376 Vitest), Android export ve CI web/mobile/quality PASSED. Cihaz e2e `NOT_RUN` (Docker/Supabase kapalı).
+>
+> **FAZ 2 uygulama durumu (2026-12-14):** `timeline_entry_revisions` migration + RLS + pgTAP (187 assertion) ve mobil/web düzeltme UI + worker revizyon önceliği `feat/timeline-entry-revisions` branch’inde kodlandı; CI/cihaz kabulü bekliyor.
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
