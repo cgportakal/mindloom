@@ -1,0 +1,544 @@
+﻿# MindLoom (ZihinOS) — Master Yol Haritası: Katman Katman Neredeyiz, Ne Geçtik, Sırada Ne Var
+
+> **Bu dokümanın rolü:** MVP vaadinden 7 katmanlı sistem mimarisine kadar tüm projenin **tek doğruluk kaynağı**. Bundan sonraki her geliştirme dilimi bu haritaya sadık kalır; her dilim sonunda bu dosyanın durum işaretleri güncellenir.
+>
+> **Kanıt disiplini:** Durum işaretleri yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz e2e, `PROJECT_STATE.md`). Uydurma yok; çalıştırılmayan kontrol `NOT_RUN` olarak yazılır.
+>
+> **Kanıt anı:** 2026-12-14 · `main` = `21294fd` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#127 · repo **public** · CI 4 workflow · **374 Vitest + 27 node:test · 178 pgTAP assertion / 12 dosya**.
+>
+> **Bu dosya şunların yerini alır (superseder):** `mindloom-mvp-ve-gelecek-plani.md`, `mindloom-yol-haritasi.md`, `mindloom-birlesik-rota.md`, `mindloom-ozet-rapor.md` (hepsi bu klasörde arşiv olarak kalır).
+>
+> **Durum işaretleri:** ✅ uçtan uca doğrulandı · 🔶 kısmen tamamlandı / teslim bekliyor · ⬜ başlanmadı · ❌ bilinçli olarak MVP dışı/ertelendi · ⛔ dış bağımlılığa blokeli · 🟡 `NOT_RUN` (kod yolu var, canlı kabul yok)
+
+---
+
+## 0. Kullanım Sözleşmesi (her oturum için)
+
+1. **Dilim başında:** Bölüm 7'deki sıradaki FAZ'a bak; kapsam kaydırma yapacaksan önce Bölüm 10'daki mekanizmayı işlet.
+2. **Dilim sonunda:** Bölüm 6 FR matrisi + Bölüm 3 katman haritası + Bölüm 5 zaman çizelgesi ilgili satırını güncelle; doğrulama sonucunu `PROJECT_STATE.md` tablosuna **gerçek** sonucuyla yaz.
+3. **Depoya taşınma (önerilen):** Bu dosya ilk dokümantasyon diliminde `docs/10-master-yol-haritasi.md` olarak repoya alınır; iki makine de tek kaynaktan okur. Geçerli kopya artık repodadır: `docs/10-master-yol-haritasi.md`.
+4. **Skill:** Bu haritayı her oturumda hatırlatan talimat `mindloom-roadmap` skill'idir (kurulum Bölüm 13'te).
+
+---
+
+## 1. Repo ve Altyapı Durumu (2026-12-14)
+
+| Alan | Durum | Kanıt/Not |
+|---|---|---|
+| Repo | `cgportakal/mindloom` — **public** | Lisans yok → all rights reserved (`LICENSE`) |
+| `main` | `21294fd`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`) |
+| Branch protection | ✅ | `main` required check: **"Quality, policy and secret scan"**; force push/deletion kapalı; admin bypass kapalı |
+| CI | ✅ 4 path-filtreli workflow | `ci-quality` (Markdown, SQL policy, whitespace, gitleaks) · `ci-web` · `ci-mobile` · `ci-db` (pgTAP) |
+| Testler | ✅ | **374 Vitest + 27 node:test · 178 pgTAP assertion / 12 dosya** + schema smoke |
+| Repo güvenliği | ✅ | Secret scanning + **push protection** açık; vulnerability alerts açık; dış fork PR onayı `all_external_contributors`; Dependabot otomatik PR kapalı |
+| Google API kısıtı | ✅ | Android app restriction doğrulandı: package `com.mindloomzihinos.app` + doğru EAS SHA-1 → Firebase Installation 200; sahte SHA-1 → 403. Yeni imza (yerel debug/Play) eklenirse SHA-1 listeye girilmeli |
+| Servisler (kapanışta) | ✅ | Supabase/Metro/web kapalı; "MindLoom Workers" Disabled; adb kapalı; portlar kapalı |
+
+**Önceki oturumun olgunluk tahmini** (kaynak: 2026-12-14 devir notu; kanıt sayımı Bölüm 2–6'da):
+
+```text
+Çekirdek işlevsel MVP (web + backend)   ~85%
+Mobil kullanıcı deneyimi                ~60%
+Ürünleşme / canlı kullanım              ~50%
+```
+
+---
+
+## 2. MVP Vaadi ↔ Bugünkü Konum
+
+```mermaid
+flowchart LR
+    subgraph VAAT["MVP VAADİ (docs/01)"]
+      V1["1. Sıfır sürtünmeli yakalama"]
+      V2["2. Evrimsel yaşam döngüsü + zaman makinesi"]
+      V3["3. İki katmanlı YZ fikir laboratuvarı"]
+      V4["4. Medya okuma/dinleme merkezi"]
+      V5["5. Akıllı hatırlatma + Serendipity"]
+      V6["6. Vault + tam veri özgürlüğü"]
+    end
+    V1 -->|"5/7 kanal canlı; widget/WhatsApp/video ⬜, asistan ⛔"| S1[" GENÇ→OLGUN "]
+    V2 -->|"FR-VER-01..03/05..07 ✅; FR-VER-04 sentez 🔶"| S2[" OLGUN "]
+    V3 -->|"K1+STT+OCR+embed+BYOK+Gemini canlı ✅; L2 ajanlar ⬜"| S3[" BEYİN: büyük ölçüde canlı "]
+    V4 -->|"FR-MED-01..05 ✅; FR-MED-06 ⬜"| S4[" OLGUN "]
+    V5 -->|"FR-REM-01/02 ✅ (FCM teslim 🔶); FR-REM-03 ⬜"| S5[" İLK ADIMLAR ATILDI "]
+    V6 -->|"RLS+opt-out+ZIP export ✅; biyometrik kilit ⬜"| S6[" YARIM→OLGUN "]
+```
+
+| MVP Vaadi | Durum | Kanıt özeti |
+|---|---|---|
+| 1. Sıfır sürtünmeli yakalama | 🔶 | FR-CAP-01/02/04/05/07 ✅; belge alımı ✅; FR-CAP-03 görsel OCR ✅ (FR matrisine bak); widget ⬜, WhatsApp ❌ hesap yok, video ⬜, Siri/Gemini asistanı ⛔ |
+| 2. Evrim + zaman makinesi | ✅/🔶 | FR-VER-01/02/03/05/06/07 ✅; **FR-VER-04 "YZ ile sentezle" 🔶** |
+| 3. YZ fikir laboratuvarı | 🔶 | Katman-1 tam ✅ (canlı Gemini + BYOK + STT + OCR + embedding); FR-AI-02 Sokratik koç 🔶; FR-AI-03/04/05 ⬜ |
+| 4. Medya merkezi | ✅ | FR-MED-01/02/03/04/05 ✅ (oynatıcı PR #88); FR-MED-06 ⬜ |
+| 5. Hatırlatma/Serendipity | 🔶 | FR-REM-01 ✅ (yerel bildirim + uzak push altyapısı; **FCM teslimi ✅**: `google-services.json` + EAS development build doğrulandı); FR-REM-02 ✅; FR-REM-03 ⬜ |
+| 6. Vault + taşınabilirlik | 🔶 | FR-SEC-01/03/04 ✅ (RLS, opt-out, ZIP export); FR-SEC-02 istemci biyometrik kilidi ⬜ |
+
+---
+
+## 3. Yedi Katmanlı Mimari — Katman Katman Durum Haritası
+
+`docs/02` mimarisini birebir izler; her kutu kanıtla işaretlidir (2026-12-14 durumu).
+
+```mermaid
+flowchart TB
+    subgraph L1["KATMAN 1 — Yakalama & Offline Sınır"]
+        C_Text["⌨️ Web Ctrl+K + mobil hızlı metin ✅"]
+        C_Voice["🎙 Ses kaydı + STT transkript ✅"]
+        C_Photo["📷 Fotoğraf/galeri + kamera ✅"]
+        C_Docs["📄 PDF/DOCX/XLSX + taranmış PDF OCR ✅ (D1/D2)"]
+        C_Share["🔗 Share Sheet (dev build, 4 görsel sınırı) ✅"]
+        C_Telegram["🤖 Telegram botu: metin/ses/fotoğraf/belge ✅"]
+        C_Offline["💾 SQLite kuyruk + idempotent sync ✅"]
+        C_Widget["📱 Ana ekran widget ⬜ FR-CAP-06"]
+        C_Whats["💬 WhatsApp Cloud API ❌ hesap yok"]
+        C_Video["🎬 Video transkripti ⬜ (ffmpeg+STT)"]
+        C_Siri["🗣 Siri (M06) ⛔ iPhone/Apple Dev yok"]
+        C_GeminiAs["🗣 Gemini asistan (M05) ⛔ Connected Apps yok"]
+    end
+
+    subgraph L2["KATMAN 2 — İstemci Deneyimi (Turborepo)"]
+        W_App["Web atölye ✅: liste/arama/aşama/not/doküman/diff/fork/merge + Reader + Medya odası + TTS + ZIP export"]
+        W_Graph["Görsel Zihin Ağı (React Flow) 🔶 (semantik bağlar ✅; tam graf UI kanıtı yok)"]
+        M_App["Mobil 🔶: yakala+medya+Share Sheet+hatırlatıcı+rollback ✅"]
+        M_Detail["Mobil fikir detayı ❌ /ideas/[id] yalnızca sürüm listesi"]
+        M_Edit["Mobil ana doküman + timeline + transkript görüntüleme ❌"]
+        P_Pkgs["packages/shared,db,ai,ui-tokens ✅ (db test yer tutucusu ⬜ ev süpürgesi)"]
+        I18n["i18n tr/en ✅ (yeni metinlerde çift dil zorunlu)"]
+    end
+
+    subgraph L3["KATMAN 3 — API, Senkron & Kuyruk"]
+        Rest["PostgREST/RPC + RLS ✅"]
+        Pgmq["pgmq 'ai_enrichment' + worker ✅ (PR #83/#84)"]
+        WorkerCLI["Periyodik CLI işçisi: pnpm ai:worker / :once ✅ (PR #86)"]
+        Telegram["Telegram webhook (supabase/functions) ✅ (telegram-channel tag)"]
+        Realtime["Supabase Realtime canlı kart ⬜"]
+    end
+
+    subgraph L4["KATMAN 4 — Veri, Versiyonlama & Zihin Ağı"]
+        PG["PostgreSQL: UUIDv7, RLS her tabloda, FK indeksleri ✅ (178 pgTAP)"]
+        DAG["Git-DAG versiyon/dal/merge RPC ✅ (drift kapalı)"]
+        Vec["pgvector embedding + node_links semantik bağlar ✅ (FR-VER-07, stt-ocr-ver-serendipity tag)"]
+        Stor["Storage: audio-notes + visual-captures + exports ✅ (ZIP export kullanıyor)"]
+        Revis["timeline_entry_revisions ⬜ (transkript/OCR düzeltme modeli — FAZ 2)"]
+    end
+
+    subgraph L5["KATMAN 5 — İki Katmanlı YZ"]
+        AIGw["AI Gateway + gizlilik kapısı (assertAiAllowed) + ai_analyses ledger ✅"]
+        T1["Katman-1 otomatik zenginleştirme ✅ (pgmq + canlı Gemini)"]
+        BYOK["BYOK + çoklu sağlayıcı ✅ FR-AI-06 (billing_source=user_byok)"]
+        STT["STT işçisi ✅ FR-CAP-02"]
+        OCR["OCR/Vision işçisi ✅ FR-CAP-03 (görsel + taranmış PDF)"]
+        Emb["Embedding işçisi ✅ FR-VER-07"]
+        Socrat["Sokratik 5N1K koçu 🔶 FR-AI-02 (ilk sorular ✅, etkileşimli oturum ⬜)"]
+        L2Ag["Pazar araştırma + Danışma kurulu/SWOT + MVP çıkarıcı ⬜ FR-AI-03/04/05"]
+    end
+
+    subgraph L6["KATMAN 6 — Medya & Hatırlatma"]
+        Reader["Reader View + SSRF sertleştirme ✅ FR-MED-01"]
+        HL["Metin alıntıları + fikre bağlama ✅ FR-MED-02"]
+        TTS["Sesli okuma + mini çalar ✅ FR-MED-03"]
+        Player["Gömülü oynatıcı YT/Spotify/ses ✅ FR-MED-04 (PR #88)"]
+        Anchor["Zaman damgalı fikir çapası ✅ FR-MED-05"]
+        Meta["TMDB / Google Books kartları ⬜ FR-MED-06"]
+        Rem["Hatırlatıcı + cron + yerel bildirim ✅ FR-REM-01 (FCM teslimi ✅)"]
+        Serend["Haftalık Serendipity ✅ FR-REM-02"]
+        Mode["Mod / boş zaman asistanı ⬜ FR-REM-03"]
+    end
+
+    subgraph L7["KATMAN 7 — Güvenlik, Vault & SaaS"]
+        RLSx["Çok kiracılı RLS izolasyonu ✅ FR-SEC-01"]
+        OptOut["allow_ai_processing=false veri çıkış kilidi ✅ FR-SEC-03 (gateway + pgTAP)"]
+        Exporter["Markdown+JSON ZIP export ✅ FR-SEC-04"]
+        RepoSec["Repo: branch protection + secret scan/push protection + vuln alerts ✅"]
+        BioLock["Vault biyometrik/PIN istemci kilidi ⬜ FR-SEC-02"]
+        Prod["Production deploy + backup + monitoring + maliyet alarmı ❌ FAZ 4"]
+        Pay["Plan/ödeme (Stripe/Iyzico) ⬜ production sonrası"]
+    end
+
+    L1 --> L2
+    L2 <--> L3
+    L3 <--> L4
+    L3 --> L5
+    L3 --> L6
+    L7 -.-> L4
+    L7 -.-> L5
+```
+
+### Katman olgunluk özeti
+
+| Katman | Olgunluk | Tek cümle |
+|---|---|---|
+| L1 Yakalama | Olgun | Fikrin cihazdan kaybolması pratikte imkansız; kalan: widget, WhatsApp, video, asistanlar (⛔). |
+| L2 İstemci | **Genç (kritik açık)** | Web işbaşında; **mobil "üzerinde çalışma" deneyimi eksik** (detay/doküman/timeline yok) — FAZ 1'in sebebi budur. |
+| L3 Kuyruk/API | Olgun | pgmq + periyodik CLI işçisi + Telegram webhook çalışıyor; Realtime ⬜. |
+| L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; tek kavramsal boşluk: append-only timeline'da **düzeltme modeli** ⬜ (FAZ 2). |
+| L5 YZ | Canlı, eksik kalanı derinlik | Katman-1 nöronları ateşlendi (Gemini+BYOK+STT+OCR+embed); **etkileşimli ajanlar (5N1K, pazar, danışma) ⬜**. |
+| L6 Medya/Hatırlatma | Olgun | 5/6 medya FR ✅; hatırlatma+Serendipity ✅; TMDB/Books ve mod asistanı ⬜; FCM teslimi ✅. |
+| L7 Güvenlik/SaaS | Kod-olgun, ops-yarım | DB/repo güvenliği güçlü; **canlıya çıkış (deploy/backup/monitoring) yok** — FAZ 4. |
+
+---
+
+## 4. A'dan Z'ye Uçtan Uca Akış (tek fikrin yolculuğu)
+
+```text
+[A] YAKALA            [B] KUYRUK/SYNC        [C] KALICI VERİ            [D] BEYİN (YZ)              [E] ÜZERİNDE ÇALIŞ          [F] HATIRLA/YÜZLE           [G] TAŞI
+─────────────        ──────────────         ────────────────           ────────────────            ───────────────────          ──────────────────          ────────────
+Web Ctrl+K      ✅    idempotent upsert ✅    mind_nodes (UUIDv7)   ✅    Katman-1 zenginleştirme ✅   Web detay/doküman/diff ✅    FR-REM-01 hatırlatıcı ✅    ZIP export ✅
+Mobil hızlı     ✅    client_mutation_id ✅    timeline append-only  ✅    Başlık/özet/etiket/soru  ✅   Aşama geçişi (seed→arch) ✅  Yerel bildirim         ✅    (FR-SEC-04)
+Ses + STT       ✅    pgmq iş kuyruğu    ✅    node_versions (DAG)   ✅    STT transkripti         ✅   Branch fork/switch ✅        Haftalık Serendipity  ✅
+Fotoğraf + OCR  ✅    periyodik worker   ✅    node_branches         ✅    OCR metni               ✅   Üç yönlü merge        ✅    Uzak push altyapısı   ✅
+Share Sheet     ✅    Telegram webhook   ✅    attachments+Storage   ✅    Embedding + node_links  ✅   Mobil detay/düzenleme ❌  ←← FAZ 1   FCM teslimi        🔶
+Belge (PDF/…)   ✅    offline SQLite     ✅    media_items/…        ✅    Gemini canlı + BYOK    ✅   AI sentez (VER-04)   🔶  ←← FAZ 3   Mod asistanı       ⬜  ←← FAZ 5
+Telegram        ✅                                                                    Sokratik koç         🔶  ←← FAZ 3
+Widget          ⬜ ←← FAZ 5                                                                 L2 ajanlar           ⬜  ←← FAZ 3 sonrası
+WhatsApp/video  ⬜ ←← FAZ 5
+Siri/Gemini as. ⛔ FAZ 6
+```
+
+**Akışın tek kırık halkası:** `[E]` kutusunda mobil. Kullanıcı fikri yakalayabiliyor, beyin işleyebiliyor; ama **telefondan fikrin içine girip üzerinde çalışamıyor**. FAZ 1 tam burayı onarır.
+
+---
+
+## 5. Geçilen Aşamalar — Kanıt Zaman Çizelgesi
+
+```mermaid
+flowchart LR
+    M00["M00 GitHub baseline ✅"] --> M01["M01 SDLC + ajan devri + CI ✅"]
+    M01 --> M02["M02 DB güvenlik temeli: RLS, Vault, ledger, pgTAP ✅"]
+    M02 --> M03["M03 Monorepo + web capture (auth, Ctrl+K, idempotent) ✅"]
+    M03 --> M04["M04 Mobil offline capture + sync (S21 kabul) ✅"]
+    M04 --> P1["P1 Web atölye + mobil ses/kamera + Share Sheet ✅"]
+    P1 --> P2["P2 AI gateway + ledger + web önizleme ✅"]
+    P2 --> P3["P3 Git-DAG versiyonlama (diff/rollback/fork/merge) ✅"]
+    P3 --> MED["FR-MED Reader/alıntı/TTS/çapa/medya odası ✅"]
+    MED --> AI1["FR-AI-01 s1 pgmq kuyruğu + worker (PR #83/#84) ✅"]
+    AI1 --> WS["Periyodik CLI işçisi pnpm ai:worker (PR #86, worker-scheduler tag) ✅"]
+    WS --> MED4["FR-MED-04 gömülü oynatıcı (PR #88) ✅"]
+    MED4 --> REM["FR-REM-01/02 hatırlatıcı + Serendipity + push altyapısı (PR #90/#92/#94) ✅"]
+    REM --> STO["STT + OCR + FR-VER-07 embedding (stt-ocr-ver-serendipity tag) ✅"]
+    STO --> TG["Telegram kanalı (telegram-channel tag) ✅"]
+    TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
+    PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
+    DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
+    PUB --> HERE(["📍 BURADAYIZ — main = 21294fd (2026-12-14)"])
+```
+
+### Kanıt defteri
+
+| Aşama | Kanıt | Doğrulama |
+|---|---|---|
+| M00–M04, P1–P3, FR-MED | PR #3–#80 arası geçmiş + `PROJECT_STATE.md` tablosu | CI + cihaz e2e (S21/SM-A276B) |
+| FR-AI-01 s1 | PR #83/#84 | API e2e: capture→pgmq→`ai_analyses` completed |
+| Periyodik işçi | PR #86 + `handoff/worker-scheduler-*` tag | `pnpm ai:worker` / `:once` |
+| Gömülü oynatıcı | PR #88 | YT nocookie + Spotify embed + doğrudan ses |
+| Hatırlatma + push | PR #90/#92/#94 | EAS, `push_tokens`, `pnpm reminder:push`; FCM teslimi ✅ `google-services.json` + EAS build |
+| STT/OCR/embedding/Serendipity | `handoff/stt-ocr-ver-serendipity-closeout` tag | FR-CAP-02/03, FR-VER-07, FR-REM-02 kanıtları `PROJECT_STATE.md`'de |
+| Telegram | `handoff/telegram-channel-*` tag | metin/ses/fotoğraf/belge |
+| Paket kimliği | `handoff/zihinos-package-*` tag | Google API kısıtı: doğru SHA-1 → 200, sahte → 403 |
+| Belge alımı (D1/D2) | PR #123/#124 + `handoff/final-2026-12-14` | taranmış PDF OCR e2e; `.doc/.xls` 🟡 `CONVERTER_MISSING` (LibreOffice yok) |
+| Public CI kapanışı | PR #125/#126/#127 | branch protection + path-filtreli 4 workflow |
+
+---
+
+## 6. FR Matrisi — A'dan Z'ye Durum
+
+### 6.1 FR-CAP — Yakalama
+
+| Kod | Gereksinim | Durum |
+|---|---|---|
+| FR-CAP-01 | Tek dokunuş metin/ses, zorunlu alan yok | ✅ |
+| FR-CAP-02 | Ses kaydı + otomatik transkript | ✅ |
+| FR-CAP-03 | Fotoğraf/ekran görüntüsü OCR | ✅ |
+| FR-CAP-04 | Offline-first kuyruk + kayıpsız sync | ✅ |
+| FR-CAP-05 | iOS/Android Share Sheet | ✅ (dev build; 4 görsel sınırı) |
+| FR-CAP-06 | Ana ekran widget | ⬜ FAZ 5 |
+| FR-CAP-07 | Telegram botu (WhatsApp sonraki faz) | ✅ Telegram · ❌ WhatsApp (hesap yok) |
+| FR-CAP-08/09/10 | Siri / Gemini asistan yakalama + idempotency | ⛔ FAZ 6 (erişim/hesap yok; sözleşme `docs/08`) |
+| — | Video yükleme + transkript | ⬜ FAZ 5 (ffmpeg + STT) |
+| — | Belge alımı PDF/DOCX/XLSX + taranmış PDF | ✅ (D1/D2) · `.doc/.xls` 🟡 LibreOffice kurulu değil |
+
+### 6.2 FR-VER — Bilgi Mimarisi & Versiyonlama
+
+| Kod | Gereksinim | Durum |
+|---|---|---|
+| FR-VER-01 | Aşama evrimi + tarihçe | ✅ |
+| FR-VER-02 | Otomatik polimorfik kart türü | ✅ |
+| FR-VER-03 | Append-only kronolojik timeline | ✅ |
+| FR-VER-04 | Canlı ana doküman + **YZ sentez akışı** | 🔶 manuel düzenleme+versiyon ✅; "YZ ile ana dokümana sentezle" ⬜ FAZ 3 |
+| FR-VER-05 | Diff + rollback-as-new-version | ✅ |
+| FR-VER-06 | Senaryo dallanması (fork/switch/merge) | ✅ |
+| FR-VER-07 | Embedding + otomatik `node_links` | ✅ |
+| — | timeline düzeltme modeli | ⬜ FAZ 2 (`timeline_entry_revisions`) |
+
+### 6.3 FR-AI — YZ Laboratuvarı
+
+| Kod | Gereksinim | Durum |
+|---|---|---|
+| FR-AI-01 | Katman-1 otomatik zenginleştirme | ✅ (pgmq + canlı Gemini) |
+| FR-AI-02 | Sokratik 5N1K koçu | 🔶 ilk sorular ✅; etkileşimli oturum ⬜ FAZ 3 |
+| FR-AI-03 | Web & bölge/pazar araştırmacısı | ⬜ FAZ 3+ |
+| FR-AI-04 | Sanal danışma kurulu / SWOT / Lean Canvas | ⬜ FAZ 3+ |
+| FR-AI-05 | Projeye dönüştürücü (MVP çıkarıcı) | ⬜ FAZ 3+ |
+| FR-AI-06 | Çoklu model + BYOK | ✅ |
+
+### 6.4 FR-MED — Medya Merkezi
+
+| Kod | Gereksinim | Durum |
+|---|---|---|
+| FR-MED-01 | Reader View + ilerleme | ✅ |
+| FR-MED-02 | Alıntı + yorum + fikre bağlama | ✅ |
+| FR-MED-03 | TTS sesli okuma | ✅ (tarayıcı `speechSynthesis`; işitsel çıktı `NOT_RUN`) |
+| FR-MED-04 | Gömülü oynatıcı YT/Spotify/Podcast | ✅ |
+| FR-MED-05 | Zaman damgalı fikir çapası | ✅ |
+| FR-MED-06 | TMDB / Google Books kartları | ⬜ FAZ 5 |
+
+### 6.5 FR-REM — Hatırlatma
+
+| Kod | Gereksinim | Durum |
+|---|---|---|
+| FR-REM-01 | Tarih/saat + doğal dil hatırlatıcı + snooze | ✅ kod + cihaz bildirimi + FCM teslimi (`google-services.json` + EAS build) |
+| FR-REM-02 | Haftalık Serendipity | ✅ |
+| FR-REM-03 | Mod / boş zaman asistanı | ⬜ FAZ 5 |
+
+### 6.6 FR-SEC — Güvenlik & SaaS
+
+| Kod | Gereksinim | Durum |
+|---|---|---|
+| FR-SEC-01 | Çok kiracılı RLS izolasyonu | ✅ |
+| FR-SEC-02 | Vault biyometrik/PIN istemci kilidi | ⬜ FAZ 5 |
+| FR-SEC-03 | `allow_ai_processing=false` veri çıkış kilidi | ✅ |
+| FR-SEC-04 | Markdown+JSON ZIP export | ✅ |
+| FR-SEC-05 | Asistan güvenlik sözleşmesi | ⛔ FAZ 6 ile birlikte (sözleşme `docs/08`'de hazır) |
+| — | Production deploy/backup/monitoring | ❌ FAZ 4 |
+| — | Plan/ödeme | ⬜ FAZ 4 sonrası |
+
+### 6.7 UX borcu (kullanıcı gözlemi, 2026-12-14)
+
+| Sorun | Gerçek durum | Düzeltme |
+|---|---|---|
+| Mobilde "Kaldır" notu siliyor hissi | Yalnızca **yerel capture kuyruğundan** siler; sunucudaki fikre dokunmaz | Yeniden adlandır: **"Kuyruktan kaldır"** (FAZ 1) |
+| Fikir silme yok | Sunucudan silme akışı yok | Ayrı + onaylı **"Fikri sil"** aksiyonu (FAZ 1) |
+| Mobil fikir detayı boş | `/ideas/[id]` yalnızca sürüm listesi/rollback gösteriyor | Detay ekranı: başlık + ana doküman + timeline + transkript/OCR (read-only) (FAZ 1) |
+| Mobil doküman düzenleme yok | Web'de var (`updateIdeaDocument` örnek alınabilir) | FAZ 1 |
+
+---
+
+## 7. KALAN YOL — Faz Planı (katman katman, build edilebilir)
+
+Sıralama ilkesi: **önce kullanılabilirlik açığı** (mobil), **sonra doğruluk** (düzeltme), **sonra derinlik** (ajanlar), **sonra canlıya çıkış**, **en son kanal/opsiyon**. Blokajlı işler park halinde.
+
+```mermaid
+flowchart TD
+    subgraph FAZ1["FAZ 1 — MOBİL KULLANILABİLİRLİK (en kritik açık)"]
+      F1a["F1a 🔶 Mobil fikir detayı: başlık + ana doküman + timeline + transkript/OCR (read-only) — kod hazır, cihaz e2e NOT_RUN"]
+      F1b["F1b 🔶 Mobil başlık/doküman düzenleme (web updateIdeaDocument mantığı) — kod hazır"]
+      F1c["F1c 🔶 UX: 'Kaldır'→'Kuyruktan kaldır' + ayrı onaylı 'Fikri sil' — kod hazır"]
+    end
+    subgraph FAZ2["FAZ 2 — DOĞRULUK: timeline düzeltme modeli"]
+      F2a["F2a timeline_entry_revisions migration + RLS + pgTAP"]
+      F2b["F2b Web+mobil düzeltme UI (orijinal korunur, revizyon geçmişi görünür)"]
+      F2c["F2c Düzeltme sonrası AI/embedding yeniden kuyruk (enqueue_node_processing)"]
+    end
+    subgraph FAZ3["FAZ 3 — BEYİN DERİNLİĞİ: etkileşimli ajanlar"]
+      F3a["F3a Sokratik 5N1K koçu (FR-AI-02): eksik boyut tespiti + ai_sessions oturumu + cevapları timeline/dokümana işleme"]
+      F3b["F3b AI ile ana dokümana sentez (FR-VER-04): yeni node_versions + change_summary + diff önizleme + onay"]
+      F3c["F3c FR-AI-03 pazar araştırmacısı"]
+      F3d["F3d FR-AI-04 danışma kurulu/SWOT/Lean Canvas"]
+      F3e["F3e FR-AI-05 MVP çıkarıcı → project_tasks"]
+    end
+    subgraph FAZ4["FAZ 4 — CANLIYA ÇIKIŞ (production)"]
+      F4a["F4a Supabase Cloud: migration/RLS uygulama + yedekleme"]
+      F4b["F4b Web deploy (Vercel) + worker scheduler (cron)"]
+      F4c["F4c Secrets, observability, maliyet alarmları"]
+      F4d["F4d Plan/ödeme akışı (production sonrası)"]
+    end
+    subgraph FAZ5["FAZ 5 — ÜRÜN BOŞLUKLARI"]
+      F5a["F5a FR-MED-06 TMDB/Google Books"]
+      F5b["F5b FR-REM-03 mod asistanı"]
+      F5c["F5c FCM teslim ✅: google-services.json + EAS build"]
+      F5d["F5d Mobil widget (FR-CAP-06)"]
+      F5e["F5e WhatsApp Cloud API (hesap açılınca)"]
+      F5f["F5f Video transkripti (ffmpeg+STT)"]
+      F5g["F5g Vault biyometrik/PIN (FR-SEC-02)"]
+      F5h["F5h Ev süpürgesi: README durum tazeleme, @mindloom/db testi, LibreOffice ile .doc/.xls"]
+    end
+    subgraph FAZ6["FAZ 6 — BLOKAJLI PARK"]
+      F6a["F6a M05 Gemini asistan ⛔ Connected Apps erişimi"]
+      F6b["F6b M06 Siri ⛔ iPhone + Apple Developer"]
+    end
+    F1a --> F1b --> F1c --> F2a --> F2b --> F2c --> F3a --> F3b
+    F3b --> F4a --> F4b --> F4c --> F4d
+    F3b -.paralel.-> F3c --> F3d --> F3e
+    F4c -.paralel.-> F5a
+    F5a --> F5b --> F5c --> F5d --> F5e --> F5f --> F5g --> F5h
+    F6a -.dış erişim.-> F4b
+```
+
+### FAZ 1 — kabul kriterleri (build edilebilir detay)
+
+| Dilim | Dosyalar (öngörülen) | Kabul |
+|---|---|---|
+| F1a Mobil fikir detayı | `apps/mobile/app/ideas/[id].tsx`, `apps/mobile/src/db/ideas.ts`, yeni bileşenler | Mobilde başlık + ana doküman + timeline (transkript/OCR/belge metni read-only) + sürüm geçmişi/rollback görünür; RLS kapsamlı |
+| F1b Mobil düzenleme | `apps/mobile/app/ideas/[id].tsx` (veya alt ekran), `packages/shared` capture/doküman sözleşmeleri | Başlık/doküman düzenlemesi web'e yansıyor (aynı `commit_node_version`/update yolu); offline düzenleme MVP dışı |
+| F1c UX düzeltme | `apps/mobile/app/index.tsx`, `packages/shared/src/i18n/messages/tr.json` + `en.json` | "Kaldır" → "Kuyruktan kaldır" (fikri silmez); ayrı + onaylı "Fikri sil" aksiyonu; i18n çift dil |
+| Kapılar | - | `pnpm lint/typecheck/test` + `pnpm --filter @mindloom/mobile export:android` + cihaz e2e; `verify-handoff.ps1` |
+
+> **FAZ 1 uygulama durumu (2026-12-14):** F1a/F1b/F1c kodu `feat/mobile-idea-detail` branch’inde tamamlandı; `lint`, `typecheck`, `test` (376 Vitest) ve Android export PASSED. Cihaz e2e `NOT_RUN` (Docker/Supabase kapalı).
+
+### FAZ 2 — mimari karar (öneri kesinleşti)
+
+`timeline_entries` append-only'dir (`revoke update, delete`); transkript/OCR/belge metni **asla doğrudan UPDATE edilmez**. Düzeltme modeli:
+
+```text
+timeline_entry_revisions
+├── id, workspace_id, original_entry_id → timeline_entries(id)
+├── corrected_text, created_by, created_at
+├── RLS: private.can_read/write_mind_node_in_workspace (Vault-güvenli)
+└── kural: AI zenginleştirme + embedding EN SON revizyonu kullanır;
+          düzeltme sonrası enqueue_node_processing yeniden tetiklenir
+```
+
+### FAZ 3 — ajan sözleşmesi
+
+Tüm ajanlar `packages/ai` gateway'inden çıkar; `assertAiAllowed` + `ai_analyses` maliyet ledger'ı zorunlu; çıktılar Zod şemalı (`generateObject`/`streamObject`); FR-AI-02 eksik boyut çerçevesi: *Nerede, Nasıl, Kim/Hedef Kitle, Kiminle/Ekip, Neden Şimdi, Sermaye, Gelir Modeli*.
+
+### FAZ 4–6 — kısa kabul notları
+
+- **F4:** production DB hiçbir geliştirme/testte kullanılmaz; migration sırası yerel `supabase db reset` ile birebir doğrulanmadan push edilmez; secrets yalnızca platform secret deposunda.
+- **F5:** her madde bağımsız dilim; F5c (FCM) teslimde Google API kısıtı listesi (package + SHA-1'ler) güncellenir.
+- **F6:** blokaj çözülünce `docs/08` sözleşmesine (offline-first, idempotent, Vault'a kayıt yok, log yok) sadık kalınır; iPhone yoksa `BLOCKED_DEVICE_REQUIRED`.
+
+---
+
+## 8. Kritik Yol ve Bağımlılık Zinciri
+
+```mermaid
+flowchart LR
+    K1["F1 Mobil detay/düzenleme"] --> K2["F2 timeline düzeltme"]
+    K2 --> K3["F3a Sokratik koç"]
+    K3 --> K4["F3b AI sentez (VER-04)"]
+    K4 --> K5["F3c-e derin ajanlar"]
+    K5 --> K6["F4 production deploy"]
+    S1c["F5c FCM teslim"] -.-> K1
+    S2c["F5a-d kanal/medya"] -.-> K6
+    S3c["F6 asistanlar"] -.dış erişim.-> K6
+```
+
+**Tek cümle:** Mobil üzerinde-çalışma → düzeltme modeli → Sokratik koç → AI sentez → derin ajanlar → canlıya çıkış. Bu zincir bittiğinde MindLoom "yaşayan ikinci beyin" vaadini **cihazdan buluta** kadar kesintisiz tutar.
+
+---
+
+## 9. Dilim Yaşam Döngüsü Protokolü (her dilimde aynı)
+
+**Dilim başında okunacak kaynaklar (çelişki varsa önce kullanıcıya rapor):**
+1. `AGENTS.md` — değiştirilemez çerçeve (RLS disiplini, UUIDv7, i18n, kapılar, git protokolü)
+2. `PROJECT_STATE.md` — canlı devir (aktif milestone/branch/PR, doğrulama tablosu)
+3. `HANDOFF.md` + `scripts/handoff-open.ps1` — açılış prosedürü
+4. `docs/03` FR matrisi — dilimin hedeflediği FR metni
+5. `docs/01–09` ilgili mimari dokümanı
+6. Bu dosya — sıradaki FAZ + kapsam kaydı mekanizması
+7. GitHub Issues — varsa bağla, yoksa aç
+8. `main` CI + son tag — yeşil doğrulanmadan yeni dilim başlanmaz
+
+**Uygulama adımları:**
+1. Ön kontrol: `git status --short --branch`, `git fetch --tags origin`, `main` CI `PASSED`
+2. Kapsamı FR matrisiyle hizala; büyüyorsa kır → mini dilim
+3. Feature branch (kısa ömürlü) + uygulama (Zod, i18n tr/en, RLS/policy → migration + pgTAP)
+4. Kapılar: `pnpm lint` / `typecheck` / `test` / `build` / `verify:sql` / pgTAP+smoke / markdownlint / `verify-handoff.ps1` — hepsi `PASSED` ya açıkça `NOT_RUN`
+5. Kapanış: `PROJECT_STATE.md` + bu dosyanın ilgili satırları güncellenir → PR → **CI tamamen yeşil olmadan merge yok** → squash merge → branch sil → `main` çek → gerekirse `handoff/...` tag
+6. `git status --porcelain` boş değilse devir hazır değildir
+
+---
+
+## 10. Kapsam Kayması Mekanizması (geçmiş ders)
+
+**Geçmişte olan:** Orijinal 14 günlük P1→P4 sırası terk edildi; medya odası ~7 dilimle aşırı ağırlık kazandı, beyin katmanı geride kaldı (76 commit'in ~23'ü `docs:` kaydıydı). Bu ders FAZ sırasının sabit tutulması gerektiğini öğretti.
+
+**Kural:** Bir dilim, bu dosyadaki sıradaki FAZ maddesiyle eşleşmiyorsa:
+1. Sıradan çıkarma **gerekçesi** yazılır (bu bölümün altına).
+2. Ertelenen madde hangi FAZ'a taşındı işaretlenir.
+3. Gerekçe yazılmadan PR merge edilmez.
+
+**Aktif sapma kayıtları:**
+- (2026-12-14) FAZ sırası, 2026-12-13 "beyin zinciri" planından **mobil kullanılabilirlik önceliğine** kaydırıldı — gerekçe: beyin katmanı canlıya çıktı (Gemini+STT+OCR+embed ✅); artık darboğaz kullanıcı deneyimi (kullanıcı gözlemi: "telefondan notu açamıyorum").
+- README "Güncel Proje Durumu" bölümü hâlâ eski metin taşıyabilir → F5h ev süpürgesi maddesi.
+
+---
+
+## 11. Açık Kararlar (önerilerle)
+
+| # | Karar | Öneri | Durum |
+|---|---|---|---|
+| 1 | Mobil detayda transkript düzeltme hemen mi, FAZ 2'de mi? | Önce **read-only + ana doküman düzenleme**; düzeltme FAZ 2'de | Kullanıcı onayına sunuldu |
+| 2 | Transkript revizyonu: yeni tablo mu, RPC+audit mi? | **`timeline_entry_revisions` tablosu** (append-only tarihçeyle tutarlı, temiz izolasyon) | Öneri kesinleşti gibi; FAZ 2 başında teyit |
+| 3 | Production deploy MVP'den önce mi, sonra mı? | **Sonra**: FAZ 1–3 bitmeden canlıya çıkılmaz | Kullanıcı onayına sunuldu |
+
+---
+
+## 12. Bilinen Sınırlar / Manuel İşler
+
+- LibreOffice kurulu değil → `.doc`/`.xls` canlı dönüştürme `CONVERTER_MISSING` (🟡 `NOT_RUN`).
+- FCM teslimi ✅: `google-services.json` + EAS development build doğrulandı.
+- EAS development build mevcut; yeni native bağımlılıkta yeniden build gerekir; yeni imza SHA-1'i Google API kısıt listesine eklenmeli.
+- Siri/Apple Developer ve Gemini Connected Apps erişimi yok (FAZ 6).
+- WhatsApp Cloud API hesabı yok (FAZ 5).
+- TTS işitsel çıktısı programatik doğrulanamaz (`NOT_RUN`).
+- Eski GitHub PR sayfalarındaki commit kopyaları tamamen silinemez; repo geçmişi temizlendi.
+- Yerel `.env.local` dosyaları repoda yok; yeni makinede `handoff-open.ps1` oluşturur.
+- Production DB hiçbir geliştirme/test adımında kullanılmaz.
+
+---
+
+## 13. Build-Ready İlk Atomik Adım (başka oturum doğrudan uygulayabilir)
+
+**Dilim:** FAZ 1 — Mobil Fikir Detayı + Ana Doküman Düzenleme + UX düzeltmesi (F1a+F1b+F1c tek dilim; büyürse F1c önce bağımsız mini dilim).
+
+```powershell
+# 1. Açılış (Supabase/Docker gerekmiyorsa açma; cihaz auth testi gerekiyorsa -Device)
+git fetch --tags origin
+git switch main
+git pull --ff-only
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1
+
+# 2. Dal
+git switch -c feat/mobile-idea-detail
+
+# 3. Uygulama (öngörülen dosyalar)
+#    apps/mobile/app/ideas/[id].tsx  → detay: başlık, ana doküman, timeline,
+#                                      transkript/OCR/belge metni (read-only), sürüm/rollback korunur
+#    apps/mobile/src/db/ideas.ts     → RLS'li sorgu katmanı genişletme
+#    apps/mobile/app/index.tsx       → "Kuyruktan kaldır" + onaylı "Fikri sil"
+#    packages/shared/src/i18n/messages/tr.json + en.json → yeni metinler çift dil
+
+# 4. Kapılar
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm --filter @mindloom/mobile export:android
+# DB'ye dokunulmuyorsa pgTAP gerekmez; dokunuluyorsa: pnpm supabase:reset + pnpm supabase:test
+
+# 5. Kapanış
+#    PROJECT_STATE.md + bu dosyanın F1a/F1b/F1c satırları güncelle
+#    PR → CI 6/6 yeşil → squash merge → branch sil → main çek → handoff tag
+```
+
+**Kabul kriterleri:**
+1. Mobilde fikir içeriği + timeline görünür (transkript/OCR/belge read-only).
+2. Başlık/doküman düzenlemesi web'e yansıyor.
+3. "Kaldır" fikri silmiyor (yalnızca kuyruk); "Fikri sil" ayrı ve onaylı.
+4. Cihaz e2e kaydı `PROJECT_STATE.md`'e işlenir (cihaz yoksa `NOT_RUN`).
+
+---
+
+## 14. Bu Dosyanın Bakımı + Skill Kurulumu
+
+- **Güncelleme zamanı:** her dilim kapanışında (FR matrisi + katman haritası + zaman çizelgesi + FAZ işaretleri + sapma kayıtları).
+- **Repoya taşıma (önerilen ilk dokümantasyon dilimi):** `docs/10-master-yol-haritasi.md` + README doküman haritasına satır. İki makine tek kaynaktan okur; bu plan-dizini kopyası arşive düşer.
+- **Skill:** `mindloom-roadmap` skill'i her oturumda bu haritayı yükler/sadakati hatırlatır. Kurulum (build modunda tek adım):
+
+```text
+~/.config/opencode/skills/mindloom-roadmap/SKILL.md   → kullanıcı-genel (bu makine)
+.opencode/skills/mindloom-roadmap/SKILL.md            → repo-seviye (her makine/CI)
+```
+
+Skill içeriği `.opencode/skills/mindloom-roadmap/SKILL.md` altında repodadır; kullanıcı-genel kopya `~/.config/opencode/skills/mindloom-roadmap/SKILL.md` altında tutulur.

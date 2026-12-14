@@ -19,6 +19,19 @@ export interface MobileVersionRow {
   created_at: string;
 }
 
+export interface MobileTimelineEntry {
+  id: string;
+  entry_type: string;
+  body_md: string;
+  transcript_text: string | null;
+  ocr_text: string | null;
+  extracted_text: string | null;
+  created_at: string;
+}
+
+export const MAX_MOBILE_IDEA_TITLE_LENGTH = 200;
+export const MAX_MOBILE_IDEA_CONTENT_LENGTH = 50_000;
+
 const IDEA_COLUMNS = 'id, title, current_content_md, updated_at';
 
 export async function listIdeas(
@@ -72,6 +85,118 @@ export async function listVersions(
   }
 
   return (data ?? []) as MobileVersionRow[];
+}
+
+export async function listTimeline(
+  supabase: SupabaseClient,
+  nodeId: string,
+): Promise<MobileTimelineEntry[]> {
+  const { data, error } = await supabase
+    .from('timeline_entries')
+    .select(
+      'id, entry_type, body_md, transcript_text, ocr_text, extracted_text, created_at',
+    )
+    .eq('node_id', nodeId)
+    .order('created_at', { ascending: true })
+    .limit(200);
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []) as MobileTimelineEntry[];
+}
+
+export type IdeaDocumentValidation =
+  | { ok: true; title: string; content: string }
+  | { ok: false; code: 'TITLE_TOO_LONG' | 'EMPTY_CONTENT' | 'CONTENT_TOO_LONG' };
+
+export function validateIdeaDocumentInput(
+  rawTitle: string,
+  rawContent: string,
+): IdeaDocumentValidation {
+  const title = rawTitle.trim();
+  const content = rawContent.trim();
+
+  if (title.length > MAX_MOBILE_IDEA_TITLE_LENGTH) {
+    return { ok: false, code: 'TITLE_TOO_LONG' };
+  }
+
+  if (!content) {
+    return { ok: false, code: 'EMPTY_CONTENT' };
+  }
+
+  if (content.length > MAX_MOBILE_IDEA_CONTENT_LENGTH) {
+    return { ok: false, code: 'CONTENT_TOO_LONG' };
+  }
+
+  return { ok: true, title, content };
+}
+
+export async function updateIdeaDocument(
+  supabase: SupabaseClient,
+  nodeId: string,
+  title: string,
+  content: string,
+): Promise<void> {
+  const validation = validateIdeaDocumentInput(title, content);
+
+  if (!validation.ok) {
+    throw new Error(validation.code);
+  }
+
+  const { error } = await supabase.rpc('commit_node_version', {
+    p_node_id: nodeId,
+    p_title: validation.title,
+    p_content_md: validation.content,
+  });
+
+  if (error) {
+    throw error;
+  }
+}
+
+export async function deleteIdea(
+  supabase: SupabaseClient,
+  nodeId: string,
+): Promise<void> {
+  const { data: attachments, error: attachmentError } = await supabase
+    .from('attachments')
+    .select('bucket_id, storage_path')
+    .eq('node_id', nodeId);
+
+  if (attachmentError) {
+    throw attachmentError;
+  }
+
+  const byBucket = new Map<string, string[]>();
+  for (const attachment of attachments ?? []) {
+    const bucket = attachment.bucket_id as string;
+    const path = attachment.storage_path as string;
+    if (!bucket || !path) {
+      continue;
+    }
+    byBucket.set(bucket, [...(byBucket.get(bucket) ?? []), path]);
+  }
+
+  for (const [bucket, paths] of byBucket) {
+    if (paths.length === 0) {
+      continue;
+    }
+    const { error: removeError } = await supabase.storage.from(bucket).remove(paths);
+    if (removeError) {
+      throw removeError;
+    }
+  }
+
+  const { error: deleteError } = await supabase
+    .from('mind_nodes')
+    .delete()
+    .eq('id', nodeId);
+
+  if (deleteError) {
+    throw deleteError;
+  }
 }
 
 export async function getHeadVersionId(
