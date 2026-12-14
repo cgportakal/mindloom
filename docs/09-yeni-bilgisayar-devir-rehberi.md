@@ -173,6 +173,24 @@ additional_redirect_urls = ["http://localhost:3000/**", "mindloom://**", "exp://
 
 Supabase Cloud kullanılıyorsa aynı adresler panelde **Authentication → URL Configuration → Redirect URLs** altına eklenir.
 
+### Geliştirme otomatik girişi
+
+Yerel testte magic link beklemeden giriş için (yalnızca development):
+
+```text
+apps/mobile/.env.local:
+EXPO_PUBLIC_DEV_AUTH_EMAIL=dev@mindloom.local
+EXPO_PUBLIC_DEV_AUTH_PASSWORD=<yerel-test-parolası>
+
+apps/web/.env.local:
+NEXT_PUBLIC_DEV_AUTH_EMAIL=dev@mindloom.local
+NEXT_PUBLIC_DEV_AUTH_PASSWORD=<yerel-test-parolası>
+```
+
+- Bu değerler repoda yoktur; `.env.local` gitignore’ludur.
+- `NODE_ENV=production` / production build’de otomatik giriş çalışmaz.
+- Test hesabı yalnızca yerel Supabase’de oluşturulur; gerçek kullanıcı hesabı kullanılmaz.
+
 ### ⚠️ Güvenlik kuralları
 
 - ❌ `service_role` anahtarı istemciye (client) konmaz.
