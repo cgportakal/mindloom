@@ -9,6 +9,7 @@ import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { NoteComposer } from '../../../components/note-composer';
+import { TimelineRevisionEditor } from '../../../components/timeline-revision-editor';
 import { ReminderPanel, type ReminderItem } from '../../../components/reminder-panel';
 import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
@@ -144,13 +145,19 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
+  const [{ data: timelineData }, { data: revisionData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
         .select('id, entry_type, body_md, transcript_text, ocr_text, extracted_text, structured_payload, created_at')
         .eq('node_id', idea.id)
         .order('created_at', { ascending: true })
+        .limit(200),
+      supabase
+        .from('timeline_entry_revisions')
+        .select('timeline_entry_id, corrected_text, created_at')
+        .eq('node_id', idea.id)
+        .order('created_at', { ascending: false })
         .limit(200),
       supabase
         .from('mind_nodes')
@@ -212,6 +219,15 @@ export default async function IdeaDetailPage({
     ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
+  const latestRevisionByEntry = new Map<string, string>();
+  for (const revision of (revisionData ?? []) as Array<{
+    timeline_entry_id: string;
+    corrected_text: string;
+  }>) {
+    if (!latestRevisionByEntry.has(revision.timeline_entry_id)) {
+      latestRevisionByEntry.set(revision.timeline_entry_id, revision.corrected_text);
+    }
+  }
   const relatedIdeas: RelatedIdea[] = [];
   for (const row of [...((outgoingLinks ?? []) as RelatedLinkRow[]), ...((incomingLinks ?? []) as RelatedLinkRow[])]) {
     const node = firstRelation(row.mind_nodes);
@@ -466,6 +482,13 @@ export default async function IdeaDetailPage({
                       ? (payload?.branch_name ?? '')
                       : '';
                 const entryText = body || stageChangeText || versionText;
+                const revisionText = latestRevisionByEntry.get(entry.id) ?? null;
+                const editableText =
+                  revisionText ??
+                  entry.transcript_text ??
+                  entry.ocr_text ??
+                  entry.extracted_text ??
+                  '';
                 const documentPreview = entry.extracted_text
                   ? previewDocumentText(entry.extracted_text)
                   : null;
@@ -483,34 +506,53 @@ export default async function IdeaDetailPage({
                     {entryText ? (
                       <div className="timeline-entry-body">{entryText}</div>
                     ) : null}
-                    {entry.transcript_text ? (
+                    {revisionText ? (
                       <div className="timeline-entry-media-text">
                         <span className="timeline-entry-media-label">
-                          {messages.timelineTranscriptLabel}
+                          {messages.mobileRevisionLabel}
                         </span>
-                        {entry.transcript_text}
+                        {revisionText}
                       </div>
-                    ) : null}
-                    {entry.ocr_text ? (
-                      <div className="timeline-entry-media-text">
-                        <span className="timeline-entry-media-label">
-                          {messages.timelineOcrLabel}
-                        </span>
-                        {entry.ocr_text}
-                      </div>
-                    ) : null}
-                    {documentPreview ? (
-                      <div className="timeline-entry-media-text">
-                        <span className="timeline-entry-media-label">
-                          {messages.entryDocument}
-                        </span>
-                        {documentPreview.text}
-                        {documentPreview.truncated ? (
-                          <span className="timeline-entry-media-label">
-                            {messages.timelineDocumentTruncated}
-                          </span>
+                    ) : (
+                      <>
+                        {entry.transcript_text ? (
+                          <div className="timeline-entry-media-text">
+                            <span className="timeline-entry-media-label">
+                              {messages.timelineTranscriptLabel}
+                            </span>
+                            {entry.transcript_text}
+                          </div>
                         ) : null}
-                      </div>
+                        {entry.ocr_text ? (
+                          <div className="timeline-entry-media-text">
+                            <span className="timeline-entry-media-label">
+                              {messages.timelineOcrLabel}
+                            </span>
+                            {entry.ocr_text}
+                          </div>
+                        ) : null}
+                        {documentPreview ? (
+                          <div className="timeline-entry-media-text">
+                            <span className="timeline-entry-media-label">
+                              {messages.entryDocument}
+                            </span>
+                            {documentPreview.text}
+                            {documentPreview.truncated ? (
+                              <span className="timeline-entry-media-label">
+                                {messages.timelineDocumentTruncated}
+                              </span>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </>
+                    )}
+                    {editableText ? (
+                      <TimelineRevisionEditor
+                        ideaId={idea.id}
+                        entryId={entry.id}
+                        initialText={editableText}
+                        messages={messages}
+                      />
                     ) : null}
                   </div>
                 );

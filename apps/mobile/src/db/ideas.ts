@@ -8,6 +8,7 @@ export interface MobileIdeaRow {
 }
 
 export interface MobileIdeaDetail extends MobileIdeaRow {
+  workspace_id: string;
   active_branch_id: string | null;
 }
 
@@ -26,6 +27,13 @@ export interface MobileTimelineEntry {
   transcript_text: string | null;
   ocr_text: string | null;
   extracted_text: string | null;
+  created_at: string;
+}
+
+export interface MobileTimelineRevision {
+  id: string;
+  timeline_entry_id: string;
+  corrected_text: string;
   created_at: string;
 }
 
@@ -58,7 +66,7 @@ export async function getIdea(
 ): Promise<MobileIdeaDetail | null> {
   const { data, error } = await supabase
     .from('mind_nodes')
-    .select(`${IDEA_COLUMNS}, active_branch_id`)
+    .select(`${IDEA_COLUMNS}, workspace_id, active_branch_id`)
     .eq('id', ideaId)
     .maybeSingle();
 
@@ -105,6 +113,52 @@ export async function listTimeline(
   }
 
   return (data ?? []) as MobileTimelineEntry[];
+}
+
+export async function listTimelineRevisions(
+  supabase: SupabaseClient,
+  nodeId: string,
+): Promise<MobileTimelineRevision[]> {
+  const { data, error } = await supabase
+    .from('timeline_entry_revisions')
+    .select('id, timeline_entry_id, corrected_text, created_at')
+    .eq('node_id', nodeId)
+    .order('created_at', { ascending: false })
+    .limit(200);
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []) as MobileTimelineRevision[];
+}
+
+export async function addTimelineRevision(
+  supabase: SupabaseClient,
+  input: {
+    workspaceId: string;
+    nodeId: string;
+    timelineEntryId: string;
+    userId: string;
+    correctedText: string;
+  },
+): Promise<void> {
+  const correctedText = input.correctedText.trim();
+  if (!correctedText) {
+    throw new Error('EMPTY_REVISION');
+  }
+
+  const { error } = await supabase.from('timeline_entry_revisions').insert({
+    workspace_id: input.workspaceId,
+    node_id: input.nodeId,
+    timeline_entry_id: input.timelineEntryId,
+    created_by: input.userId,
+    corrected_text: correctedText,
+  });
+
+  if (error) {
+    throw error;
+  }
 }
 
 export type IdeaDocumentValidation =
