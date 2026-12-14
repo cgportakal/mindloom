@@ -100,6 +100,7 @@ Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü
 | **07** | [`docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md`](./docs/07-yazilim-gelistirme-yasam-dongusu-sdlc.md) | Uzman SDLC süreçleri, CI/CD, YZ Eval testleri ve **Antigravity / OpenCode Sprint Prompt Rehberi**. |
 | **08** | [`docs/08-mobil-asistan-yakalama-mimarisi.md`](./docs/08-mobil-asistan-yakalama-mimarisi.md) | Siri/App Intents ve Gemini/AppFunctions ile offline-first, idempotent sesli asistan yakalama mimarisi. |
 | **09** | [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md) | Yeni bilgisayarda kurulum, Supabase, cihaz testi, doğrulama ve sorun giderme rehberi. |
+| **10** | [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md) | Master yol haritası: MVP konumu, 7 katmanlı durum haritası, FR matrisi, fazlar ve sıradaki atomik adımlar. |
 | **HANDOFF** | [`HANDOFF.md`](./HANDOFF.md) | Ajanın tek açma/kapama playbook’u: otomasyon betikleri, cihaz akışı, karar matrisi ve yasaklar. |
 | **State** | [`PROJECT_STATE.md`](./PROJECT_STATE.md) | İki bilgisayar ve ajanlar arasındaki canlı devir kaydı. |
 
