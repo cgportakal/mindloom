@@ -6,14 +6,14 @@
 
 ## 1. Aktif durum
 
-- Durum: `IN_PROGRESS`
-- Aktif milestone: **FAZ 1 — Mobil fikir detayı + ana doküman düzenleme + UX düzeltmesi**
-- Aktif branch: `feat/mobile-idea-detail`
+- Durum: `READY_FOR_NEXT_SESSION`
+- Aktif milestone: **FAZ 1 — Mobil fikir detayı + ana doküman düzenleme + UX düzeltmesi (kod tamam, cihaz e2e bekliyor)**
+- Aktif branch: `main`
 - Aktif issue: Yok
-- Aktif PR: Hazırlanıyor
-- Son tamamlanan: **FAZ 1 kod teslimi (F1a/F1b/F1c); cihaz e2e bekliyor**
-- Son doğrulanmış kod commit’i: `cc74c6f` (branch); `main` kod tabanı `c4dddba`
-- `main` CI: `PASSED`; FAZ 1 branch CI hazırlanıyor
+- Aktif PR: Yok
+- Son tamamlanan: **FAZ 1 kod teslimi (F1a/F1b/F1c) + `mindloom-roadmap` skill + master yol haritası — PR #128**
+- Son doğrulanmış kod commit’i: `bf2c64e` (`main`, PR #128)
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
   - `handoff/documents-acceptance-v1` → `1d005b4`
@@ -22,9 +22,11 @@
   - `handoff/final-2026-12-14` → `ab6095b` (public handoff merge)
   - `handoff/public-ci-closeout` → `a951bad` (public CI/security closeout)
   - `handoff/public-ci-final-state` → `71a878c` (final state)
+  - `handoff/public-ci-final` → `21294fd` (branch protection + final main)
+  - `handoff/faz1-mobile-idea-detail` → `bf2c64e` (FAZ 1 kod teslimi)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash’ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md)
+- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
 - Son güncelleme: `2026-12-14`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
@@ -439,9 +441,9 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış commit: bu state PR’ının merge commit’i; kod commit’i `c4dddba` (history rewrite sonrası #121). D1/D2 belge alımı ve web/cihaz/gerçek OCR kabulü tamamlandı.
-- PR #124, #125 ve #126 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`.
-- FAZ 1 kodlandı (`feat/mobile-idea-detail`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
+- `main` son doğrulanmış kod commit: `bf2c64e` (FAZ 1, PR #128); bu state PR’ı bunun üzerine dokümantasyon ekler.
+- PR #124, #125, #126 ve #128 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`.
+- FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -569,8 +571,10 @@
 | D2 taranmış PDF OCR (stub) | `PASSED` | Yerel worker e2e: 1 sayfa PNG → `document_ocr`, `ocr_pages=1`, `extracted_text` |
 | D2 taranmış PDF OCR (Gemini) | `PASSED` | Görsel-only PDF → `gemini-3.5-flash-lite` → “Kafe butcesi 120 TL”; `document_ocr`, `ocr_pages=1` |
 | Final handoff lokal kapıları | `PASSED` | `handoff-close.ps1`: lint/typecheck/test/build, mobile export, verify:sql, markdownlint, verify-handoff |
-| FAZ 1 mobil detay/düzenleme | `PASSED` | `apps/mobile/app/ideas/[id].tsx`: başlık, ana doküman düzenleme, timeline/transkript/OCR/belge read-only, onaylı silme; lint/typecheck/test/export |
+| FAZ 1 mobil detay/düzenleme | `PASSED` | `apps/mobile/app/ideas/[id].tsx`: başlık, ana doküman düzenleme, timeline/transkript/OCR/belge read-only, onaylı silme; lint/typecheck/test/export + CI web/mobile/quality |
 | FAZ 1 cihaz e2e | `NOT_RUN` | Cihazda açma/düzenleme/silme kabulü henüz yapılmadı (`Docker/Supabase` kapalı) |
+| `mindloom-roadmap` skill | `PASSED` | Repo `.opencode/skills/mindloom-roadmap/SKILL.md` + kullanıcı-genel kopya; OpenCode skill olarak keşfedildi |
+| Master yol haritası | `PASSED` | `docs/10-master-yol-haritasi.md` + README harita satırı; markdownlint PASSED |
 | Final handoff PR #124 CI | `PASSED` | `ci-quality` 21 sn; docs/workflow değişiminde ağır job çalışmadı |
 | Public CI ağır iş akışları | `PASSED` | `ci-web`, `ci-mobile`, `ci-db` workflow_dispatch ile 3/3 success |
 | `@mindloom/ai` gateway | `PASSED` | 31 test: gizlilik, şema, stub, OpenRouter, maliyet, gateway |
@@ -659,8 +663,8 @@
 
 Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otomasyon betikleriyle yapılır.
 
-- `main` son doğrulanmış kod commit: `c4dddba` (history rewrite sonrası mobil belge düzeltmesi); `main` son commit bu state PR’ının merge commit’i.
-- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`.
+- `main` son doğrulanmış kod commit: `bf2c64e` (FAZ 1, PR #128); `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **376 Vitest + 27 node:test**, pgTAP **178 assertion** (12 dosya) + schema smoke.
