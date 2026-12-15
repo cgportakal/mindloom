@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION` (FAZ 4a/4b bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`)
-- Aktif milestone: **FAZ 5 — bağımsız dilimler tamamlandı (F5a/F5b/F5c/F5d/F5g/F5h); F5f video transkripti ve F5e WhatsApp (hesap yok) kaldı; FAZ 4 bulut erişimi bekliyor**
-- Aktif branch: `main`
+- Aktif milestone: **FAZ 5 — F5a/F5b/F5c/F5d/F5f/F5g/F5h tamamlandı; yalnızca F5e WhatsApp (hesap yok) kaldı; FAZ 4 bulut erişimi bekliyor**
+- Aktif branch: `feat/f5f-video-transcription` (PR hazırlığı)
 - Aktif issue: Yok
-- Aktif PR: Yok
-- Son tamamlanan: **F5h ev süpürgesi (PR #160): README durum/teknoloji tazeleme, bilinen sınırlar; `@mindloom/db` test yer tutucusu migration çapraz kontrollü 5 Vitest testiyle değiştirildi (toplam 536 Vitest)**
-- Son doğrulanmış kod commit’i: `98ccab9` (`main`, PR #160)
+- Aktif PR: F5f video yükleme + transkript PR'ı (numarası merge sonrası closeout'ta işlenir)
+- Son tamamlanan: **F5f video yükleme + transkript: `video-captures` bucket (50 MB, MP4/WebM/MOV/M4V), web `/api/videos` + “Video yükle”, mobil “Video” seçici, `video_capture` timeline, `ffmpeg` ses çıkarma + STT → `transcript_text` + `media_transcription` defteri; web + SM-A276B cihaz e2e PASSED, canlı Gemini video STT smoke `NOT_RUN` (stub)**
+- Son doğrulanmış kod commit’i: `98ccab9` (`main`, F5h PR #160); `main` HEAD `0399078` (F5h closeout, PR #161)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -41,9 +41,10 @@
   - `handoff/fr-cap-06-device-fixes` → `d2349e4` (FR-CAP-06 widget / development build cihaz düzeltmeleri)
   - `handoff/f5h-housekeeping` → `98ccab9` (F5h ev süpürgesi: README + `@mindloom/db` testleri)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash'ler değişti.
+- F5f etiketi (`handoff/f5f-video-transcription`) merge sonrası closeout adımında eklenecek.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
-- Son güncelleme: `2026-12-15`
+- Son güncelleme: `2026-12-16`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -589,6 +590,18 @@
 - Testler: 2 yeni birim test (toplam **531 Vitest + 44 node:test**); lint/typecheck/build/Android export/verify:sql/verify:production PASSED.
 - PR #158 ile `d2349e4` olarak `main`e alındı.
 
+### F5f — Video yükleme + FFmpeg ses çıkarma + STT transkripti (2026-12-16)
+
+- DB (`20261216000100_video_captures.sql`): private `video-captures` bucket (50 MiB; `video/mp4`, `video/webm`, `video/quicktime`, `video/x-m4v`); `attachments.bucket_id` check'ine `video-captures`, `timeline_entries.entry_type` check'ine `video_capture` eklendi; 4 storage politikası `documents` + `video-captures` kapsayacak şekilde yeniden oluşturuldu. `video_captures_test.sql`: 11 pgTAP assertion (bucket private/boyut/MIME, timeline + attachment insert, kuyruk payload'ı `mime_type`/`original_file_name`, 4 storage politikası).
+- Web: `apps/web/src/lib/video-upload.ts` (MIME/uzantı eşleme, 50 MB ve tür doğrulaması, storage yol sözleşmesi; 5 test) + `POST /api/videos` (oturum, düğüm erişimi, storage yükleme, `video_capture` timeline + attachment; hata halinde rollback) + fikir detayında `VideoUpload` bileşeni (`tr`/`en` `videoUpload*` metinleri, iletiler).
+- Mobil: `CaptureKind`/`PendingMedia` `video` ile genişletildi; `sync/media.ts` `video-captures` bucket, `video_capture` timeline, video MIME→uzantı eşlemesi ve `MAX_VIDEO_BYTES` (50 MB); `capture-sync.ts` varsayılan `video/mp4`; `CaptureScreen` “Video” butonu (`expo-image-picker` `mediaTypes: ['videos']`), önizleme etiketi ve kuyruk tür/süre etiketi; mobil fikir detayında `video_capture` etiketi.
+- AI/worker: `mediaKindForMimeType` `video/*` → `transcribe`; `apps/web/src/lib/video-transcription.ts` `FFMPEG_PATH` override + Windows/macOS/Linux otomatik algılama, `-vn -ac 1 -ar 16000 -c:a aac -b:a 64k` ile M4A çıkarma (geçici dizin temizliği, 120 sn zaman aşımı, `FFMPEG_MISSING`/`AUDIO_EXTRACTION_FAILED`/`EMPTY_VIDEO`/`AUDIO_TOO_LARGE` hata kodları; 6 test); `media-processing.ts` `MEDIA_BUCKETS` içine `video-captures`; `media-processing-worker.ts` video dalında ffmpeg çıkarımı + STT + ledger'a `source_mime_type`/`video_byte_length`/`audio_mime_type`; eksik ffmpeg terminal hata (`retry` yok).
+- Paylaşılan: `attachmentKindFor` `video-captures` → `video`; `entryVideo`/`timelineTranscriptLabel` (“Transkript”/“Transcript”) ve mobil `mobileVideo*` metinleri `tr`/`en`; sentez kaynak türlerine `video_capture`.
+- Ortam/docs: `.env.example` `FFMPEG_PATH`; `docs/11` §5.4 video transkripti runtime gereksinimi + 6 storage bucket kontrol listesi; `docs/09` §4.2 ffmpeg kurulum/doğrulama; README ve `docs/10` durum/FR matrisi güncellendi.
+- Doğrulama: yerel Supabase reset + pgTAP **256 assertion / 22 dosya** + schema smoke 1/1 PASSED; `pnpm lint`, `typecheck`, `test` (**549 Vitest + 44 node:test**), `build`, mobil Android export, `verify:sql` (22 pgTAP dosyası, 35 SECURITY DEFINER), `verify:production` 11/11, markdownlint PASSED.
+- E2E: `ffmpeg 9.1` gerçek olarak kuruldu (kullanıcı kapsamı) ve 2 sn'lik test MP4'ünden 14921 bayt ses çıkarıldı; web `/api/videos` yüklemesi → worker `claimed=1/completed=1` → fikir detayında video oynatıcı (`96.mp4`/`test-klip.mp4`), “Video” etiketi ve “TRANSKRİPT” metni; SM-A276B cihaz e2e: “Video” → picker (`Videos`) → `Video - 96.mp4` önizleme → `Cihaza kaydet` → `Video · 0:02` → `Eşitlendi.` → worker transkripti + `media_transcription` defteri PASSED.
+- Sınır: canlı Gemini video STT smoke `NOT_RUN` (yerel e2e stub `MEDIA_PROVIDER=stub`); production runtime'da ffmpeg kurulu değilse `FFMPEG_MISSING` beklenir (`docs/11` §5.4).
+
 ### F5h — Ev süpürgesi: README + `@mindloom/db` testleri (2026-12-16)
 
 - `@mindloom/db` test yer tutucusu (`node -e "process.exit(0)"`) kaldırıldı; pakete `vitest` ve `@types/node` devDependency eklendi, script `vitest run` yapıldı.
@@ -600,7 +613,8 @@
 
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış kod commit: `98ccab9` (PR #160, F5h ev süpürgesi); FR-CAP-06 cihaz düzeltmeleri `d2349e4` (PR #158); FR-CAP-06 `56539f5` (PR #156); FR-REM-03 `8384f8c` (PR #154); FR-MED-06 `12a986e` (PR #152); FR-SEC-02 `b0e76fe` (PR #150); LibreOffice `.doc`/`.xls` `b649a49` (PR #148); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
+- Aktif çalışma: `feat/f5f-video-transcription` branch'inde **F5f video yükleme + FFmpeg ses çıkarma + STT transkripti** tamamlandı; web + SM-A276B cihaz e2e, gerçek `ffmpeg 9.1` çıkarımı, tüm yerel kapılar ve pgTAP PASSED; PR/CI/merge closeout adımında.
+- `main` son doğrulanmış kod commit: `0399078` (F5h closeout, PR #161); F5h kodu `98ccab9` (PR #160); FR-CAP-06 cihaz düzeltmeleri `d2349e4` (PR #158); FR-CAP-06 `56539f5` (PR #156); FR-REM-03 `8384f8c` (PR #154); FR-MED-06 `12a986e` (PR #152); FR-SEC-02 `b0e76fe` (PR #150); LibreOffice `.doc`/`.xls` `b649a49` (PR #148); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
 - PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144, #146, #148, #150, #152, #154, #156, #158 ve #160 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`, `handoff/libreoffice-legacy-documents` → `b649a49`, `handoff/fr-sec-02-vault-lock` → `b0e76fe`, `handoff/fr-med-06-media-catalog` → `12a986e`, `handoff/fr-rem-03-mood-assistant` → `8384f8c`, `handoff/fr-cap-06-home-widget` → `56539f5`, `handoff/fr-cap-06-device-fixes` → `d2349e4`, `handoff/f5h-housekeeping` → `98ccab9`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
@@ -619,6 +633,7 @@
 - FR-CAP-06 ana ekran widget'ı PR #156 ile merge edildi (`56539f5`): Android `MindLoomCaptureWidget` (Sesli Not / Hızlı Metin) tek dokunuşla ses kaydını başlatır veya metin alanına odaklanır; 4 birim test; Android cihaz e2e PASSED, iOS cihaz kabulü `BLOCKED_DEVICE_REQUIRED`.
 - FR-CAP-06 cihaz düzeltmeleri PR #158 ile merge edildi (`d2349e4`): çift widget niyeti tekilleştirildi, ses modunda klavye kapatıldı, eski geri bildirim temizlendi, Share Sheet bridge `isExpoGoClient()` ile düzeltildi; EAS development APK cihazda doğrulandı.
 - F5h ev süpürgesi PR #160 ile merge edildi (`98ccab9`): README durum/teknoloji tazeleme, `@mindloom/db` testleri (5 Vitest, migration çapraz kontrolü); toplam 536 Vitest + 44 node:test.
+- F5f video yükleme + transkript (`feat/f5f-video-transcription`): `video-captures` bucket + `video_capture` timeline + storage politikaları (11 pgTAP), web `/api/videos` + `VideoUpload`, mobil `Video` seçici/kuyruk/sync, `video-transcription.ts` ffmpeg ses çıkarma + worker STT/ledger entegrasyonu; 13 yeni Vitest (toplam 549 Vitest + 44 node:test), pgTAP 256 assertion / 22 dosya; web + SM-A276B cihaz e2e PASSED; canlı Gemini video STT smoke `NOT_RUN` (stub).
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -783,6 +798,12 @@
 | FR-CAP-06 takip düzeltmeleri | `PASSED` | `d2349e4`: çift widget niyeti/`Medya eklenemedi.` engellendi, ses modunda klavye kapatıldı, ShareIntentBridge `isExpoGoClient()` ile düzeltildi; birim testler 6/6 |
 | F5h `@mindloom/db` testleri | `PASSED` | 5 Vitest: `PUBLIC_TABLES` benzersiz/snake_case, çekirdek tablolar, migration `create table public.*` çapraz kontrolü (≥10 tablo), `PublicTableName` ve `MindNodeSummary` tip eşleşmesi |
 | F5h README/ev süpürgesi | `PASSED` | README güncel durum + bilinen sınırlar + gerçek teknoloji yığını; docs/10 F5h ✅; lint/typecheck/test/build/export/verify:sql/verify:production/markdownlint PASSED; CI 4/4 |
+| F5f video pgTAP | `PASSED` | `video_captures_test.sql`: 11 assertion — `video-captures` private/50 MiB/MIME, `video_capture` timeline + `video-captures` attachment insert, kuyruk payload `video/mp4` + `original_file_name`, 4 storage politikası (`documents` + `video-captures`); toplam 256 assertion / 22 dosya + schema smoke 1/1 |
+| F5f video birim testleri | `PASSED` | `video-upload.test.ts` (5), `video-transcription.test.ts` (6: MIME, `FFMPEG_PATH`/otomatik algılama, ffmpeg args, `FFMPEG_MISSING`), `media-processing.test.ts` video job (+1), mobil `capture-rows.test.ts` video (+1); toplam **549 Vitest + 44 node:test** |
+| F5f ffmpeg çıkarımı | `PASSED` | `ffmpeg 9.1` (kullanıcı kapsamı) 2 sn test MP4 → 14921 bayt 16 kHz mono AAC M4A; eksik binary `FFMPEG_MISSING` |
+| F5f web e2e | `PASSED` | Fikir detayında `Video yükle` → `/api/videos` 200 → `video_capture` + `video-captures` attachment (21984 bayt); worker `claimed=1, completed=1` → `transcript_text` + `media_transcription` (`source_mime_type=video/mp4`, `video_byte_length=21984`, `audio_mime_type=audio/mp4`); tarayıcıda `<video>`, “Video” ve “TRANSKRİPT” görüldü |
+| F5f mobil cihaz e2e | `PASSED` | SM-A276B (EAS development build + Metro): “Video” → Android picker `Videos` → `Video - 96.mp4` önizleme → `Cihaza kaydet` → kuyruk `Video · 0:02` → `online · 1 Bekleyen kayıt` → `Eşitlendi.`; DB `video_capture` + `video-captures` (21984 bayt, 2000 ms, 320×240); worker → `transcript_text` + ledger; web fikir detayında video ve transkript görüldü |
+| F5f canlı Gemini video STT | `NOT_RUN` | Yerel e2e `MEDIA_PROVIDER=stub` ile yapıldı; canlı Gemini STT video smoke çalıştırılmadı |
 | EAS development APK cihaz doğrulaması | `PASSED` | Build `777094e3-214c-44fd-adaa-6d197191a5fa` SM-A276B'ye kuruldu; widget ses/metin + tekrar dokunuş, Share Sheet (`PaylasimTesti` → Supabase), push token (`registered`), hatırlatıcı (`scheduled 1`), fikir detayı/ses oynatma PASSED; logcat hatasız |
 | FR-CAP-06 Android cihaz e2e | `PASSED` | SM-A276B Android 17: widget galeriden eklendi; **Sesli Not** tek dokunuşla `Kaydediliyor...` başlattı, durdurma + `Cihaza kaydet` → `mobile_quick` Supabase kaydı; **Hızlı Metin** tek dokunuşla `EditText` `focused=true` + `mInputShown=true`, yazılan not kaydedilip eşitlendi |
 | FR-CAP-06 iOS cihaz e2e | `BLOCKED_DEVICE_REQUIRED` | iPhone/Apple Developer yok; SwiftUI layout registry JS çıkarımı PASSED |
@@ -811,9 +832,9 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md).
 
-1. FAZ 4a/4b bulut uygulaması: `docs/11-production-deploy-runbook.md` adımlarını çalıştır (gerekli erişimler: Supabase erişim token'ı + DB şifresi, Vercel proje bağlantısı, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`). Yerel hazırlık PR #146 ile tamamlandı.
-2. FAZ 1/2 cihaz kabulü: mobil fikir detayı + ana doküman düzenleme + transkript/OCR revizyonu; cihaz e2e.
-3. FAZ 5 kalan dilimleri (F5a FR-MED-06, F5b FR-REM-03, F5c FCM teslimi, F5d FR-CAP-06, F5g FR-SEC-02, F5h ev süpürgesi ve LibreOffice `.doc`/`.xls` tamamlandı; bulut erişimi beklenirken bağımsız ilerletilebilir): F5f video transkripti (ffmpeg+STT), F5e WhatsApp Cloud API (hesap yok).
+1. FAZ 4a/4b bulut uygulaması: `docs/11-production-deploy-runbook.md` adımlarını çalıştır (gerekli erişimler: Supabase erişim token'ı + DB şifresi, Vercel proje bağlantısı, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`). Yerel hazırlık PR #146 ile tamamlandı; production worker runtime'ında ffmpeg gereksinimi `docs/11` §5.4.
+2. F5e WhatsApp Cloud API: WhatsApp Business hesabı/erişimi açılınca Cloud API webhook yakalama dilimi (`docs/09` / `docs/10`); hesap yoksa `NOT_RUN`/blokajı sürdür.
+3. F5f kalan canlı doğrulama: `MEDIA_PROVIDER=google` ile kısa bir video yükleyip canlı Gemini STT transkriptini ve `media_transcription` kaydını doğrula; ayrıca FAZ 1/2 cihaz kabulünü (mobil fikir detayı + doküman düzenleme + transkript/OCR revizyonu) tamamla.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -828,7 +849,9 @@
 - Share Sheet yalnızca development build’de çalışır; Expo Go’da köprü yüklenmez.
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`. FR-CAP-06 yerel Android debug build doğrulaması ASCII kopya kökte (Türkçe `ı` içeren yol C++ prefab aşamasında başarısız olduğu için) Gradle `assembleDebug` ile başarıyla yapıldı; repodaki `apps/mobile/android` üretilmiş/ignored klasördür.
 - FR-VER-07 tamamlandı; `EMBEDDING_PROVIDER=google` (`gemini-embedding-001`) canlı doğrulandı, yerel hash sağlayıcısı anahtarsız yedek.
-- STT/OCR Gemini (`MEDIA_PROVIDER=google`) ile canlı doğrulandı; anahtar yalnızca `apps/web/.env.local` içinde, stub yedek korunuyor.
+- STT/OCR Gemini (`MEDIA_PROVIDER=google`) ile ses ve görselde canlı doğrulandı; anahtar yalnızca `apps/web/.env.local` içinde, stub yedek korunuyor. Video için canlı Gemini STT smoke `NOT_RUN` (yerel video e2e stub ile PASSED).
+- Video transkripti (F5f): worker çalışma zamanında `ffmpeg` gerekir (`PATH` / `FFMPEG_PATH`; Windows kullanıcı kurulumu otomatik algılanır). Yerel makinede `ffmpeg 9.1` kullanıcı kapsamına kuruldu; standart Vercel serverless runtime'da ffmpeg yoktur, bu durumda video işleri `FFMPEG_MISSING` terminal hatasıyla arşivlenir; production'da ffmpeg kurulu container/VM gerekir (`docs/11` §5.4).
+- F5f mobil video akışı yeni native modül gerektirmez (`expo-image-picker` mevcut EAS development build'de zaten var); JS değişiklikleri Metro üzerinden mevcut APK ile çalışır, yeniden EAS build gerekmez.
 - İşçi zamanlaması: yerel CLI + Task Scheduler hazır; production için `.github/workflows/production-workers.yml` (5 dk cron) hazır ancak GitHub repo değişken/secret'ları (`MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL`, `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`) tanımlanmadan çalışmaz (`BLOCKED_CREDENTIALS_REQUIRED`).
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
 - FR-MED-06: `TMDB_API_KEY` yok → TMDB canlı film/dizi kartları `NOT_RUN` (auto modda stub); Google Books canlı çağrısı bu ortamda 429, OpenLibrary yedeği canlı doğrulandı. Bazı OpenLibrary çalışmalarında açıklama/puan boş olabilir.
@@ -851,7 +874,7 @@
   - `apps/web/.env.local` → `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
   - `apps/mobile/.env.local` → `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - Yerel Supabase redirect listesinde `http://localhost:3000/**`, `mindloom://**` ve `exp://**` bulunmalı.
-- Canlı YZ/medya/Telegram testleri için `apps/web/.env.local` içine ayrıca `GOOGLE_AI_API_KEY`, `AI_PROVIDER`, `MEDIA_PROVIDER`, `EMBEDDING_PROVIDER`, `AI_WORKER_SECRET`, `CHANNEL_LINK_SECRET` ve gerekiyorsa `TELEGRAM_BOT_TOKEN` eklenir; hiçbiri repoya commit edilmez. Gizli Kasa web kilidi için `VAULT_UNLOCK_SECRET` opsiyoneldir (boşsa service role key kullanılır). Katalog kartları için `MEDIA_CATALOG_PROVIDER`, `TMDB_API_KEY` ve `GOOGLE_BOOKS_API_KEY` opsiyoneldir (boşsa stub/OpenLibrary).
+- Canlı YZ/medya/Telegram testleri için `apps/web/.env.local` içine ayrıca `GOOGLE_AI_API_KEY`, `AI_PROVIDER`, `MEDIA_PROVIDER`, `EMBEDDING_PROVIDER`, `AI_WORKER_SECRET`, `CHANNEL_LINK_SECRET` ve gerekiyorsa `TELEGRAM_BOT_TOKEN` eklenir; hiçbiri repoya commit edilmez. Gizli Kasa web kilidi için `VAULT_UNLOCK_SECRET` opsiyoneldir (boşsa service role key kullanılır). Katalog kartları için `MEDIA_CATALOG_PROVIDER`, `TMDB_API_KEY` ve `GOOGLE_BOOKS_API_KEY` opsiyoneldir (boşsa stub/OpenLibrary). Video transkripti için `FFMPEG_PATH` opsiyoneldir (boşsa `PATH`/yaygın yollar otomatik algılanır; ayrıntı `docs/09` §4.2).
 - Telefon testi için: `adb reverse tcp:54321 tcp:54321`, `tcp:54324`, `tcp:8081`; Expo Go 58.x kurulu olmalı.
 - **Share Sheet / native dev build** için ek araçlar (yalnızca native derleme yapacak makinede gerekir):
   - JDK 17 (`JAVA_HOME`), Android cmdline-tools.
@@ -871,7 +894,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa F5f video transkripti (ffmpeg+STT) veya hesap açılırsa F5e WhatsApp Cloud API. Sıra `docs/10`.
+7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa hesap açılırsa F5e WhatsApp Cloud API veya F5f canlı Gemini video STT smoke + FAZ 1/2 cihaz kabulü. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -881,11 +904,12 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - Kapanış (2026-12-15): `handoff-close.ps1` kapıları çalıştırıldı ve Supabase `--no-backup` ile durduruldu; Metro, web dev, `adb` ters portları ve arka plan süreçleri kapatıldı. Cihazdaki EAS development build (`com.mindloomzihinos.app`) SM-A276B üzerinde FAZ 1/2 detay, Sokratik koç, canlı doküman sentezi ve medya ekleri ekranlarıyla test edildi; cihaz bağlantısı kesilebilir.
 
-- `main` son doğrulanmış kod commit: `98ccab9` (PR #160, F5h ev süpürgesi); FR-CAP-06 cihaz düzeltmeleri `d2349e4` (PR #158); FR-CAP-06 `56539f5`; FR-REM-03 `8384f8c`; FR-MED-06 `12a986e`; FR-SEC-02 `b0e76fe`; LibreOffice `.doc`/`.xls` `b649a49`; FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
+- `main` son doğrulanmış kod commit: `0399078` (F5h closeout, PR #161); F5h kodu `98ccab9` (PR #160); FR-CAP-06 cihaz düzeltmeleri `d2349e4` (PR #158); FR-CAP-06 `56539f5`; FR-REM-03 `8384f8c`; FR-MED-06 `12a986e`; FR-SEC-02 `b0e76fe`; LibreOffice `.doc`/`.xls` `b649a49`; FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
 - `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`; `handoff/libreoffice-legacy-documents` → `b649a49`; `handoff/fr-sec-02-vault-lock` → `b0e76fe`; `handoff/fr-med-06-media-catalog` → `12a986e`; `handoff/fr-rem-03-mood-assistant` → `8384f8c`; `handoff/fr-cap-06-home-widget` → `56539f5`; `handoff/fr-cap-06-device-fixes` → `d2349e4`; `handoff/f5h-housekeeping` → `98ccab9`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **536 Vitest + 44 node:test**, pgTAP **245 assertion** (21 dosya) + schema smoke.
+- `main` CI (F5h): `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. F5f PR CI sonucu merge öncesi doğrulanacak; yerel toplam **549 Vitest + 44 node:test**, pgTAP **256 assertion** (22 dosya) + schema smoke.
+- F5f video yükleme + transkript (`feat/f5f-video-transcription`, closeout PR'ı bekliyor): `video-captures` bucket (50 MB, MP4/WebM/MOV/M4V) + `video_capture` timeline + storage politikaları; web `/api/videos` + `VideoUpload`, mobil `Video` seçici/kuyruk/sync, `video-transcription.ts` ffmpeg 16 kHz mono AAC çıkarma + `media-processing-worker` STT/ledger; web ve SM-A276B cihaz e2e PASSED, gerçek `ffmpeg 9.1` çıkarımı PASSED, canlı Gemini video STT smoke `NOT_RUN` (stub), pgTAP 256 assertion / 22 dosya, **549 Vitest + 44 node:test**.
 - F5h ev süpürgesi (PR #160, `98ccab9`): README durum/bilinen sınırlar/teknoloji yığını güncellendi; `@mindloom/db` test yer tutucusu 5 Vitest testiyle değiştirildi (migration tablo çapraz kontrolü + tip sözleşmeleri); CI 4/4 yeşil.
 - FR-CAP-06 cihaz düzeltmeleri (PR #158, `d2349e4`): çift widget niyeti/`Medya eklenemedi.` hatası, ses modunda klavye kapanması, eski geri bildirim ve development build Share Sheet köprüsü düzeltildi; EAS development APK'sı SM-A276B'de doğrulandı (widget ses/metin + tekrar dokunuş, Share Sheet, push `registered`, hatırlatıcı `scheduled 1`).
 - FR-CAP-06 ana ekran widget'ı (PR #156, `56539f5`): Android `MindLoomCaptureWidget` (4x2, Sesli Not / Hızlı Metin), `mindloom://capture?mode=voice|text` deep link'i + `CaptureScreen` otomatik kayıt/metin odağı; 4 birim test; Android cihaz e2e PASSED, iOS cihaz kabulü `BLOCKED_DEVICE_REQUIRED`.
@@ -901,7 +925,8 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
 - Development build kabulü: EAS development rebuild (`expo-document-picker` dahil) kuruldu; PDF → `Belge · Eşitlendi` → `extracted_text="Dev build belge testi"` PASSED.
-- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); FR-SEC-02 Vault, LibreOffice `.doc`/`.xls`, F5a FR-MED-06, F5b FR-REM-03, F5d FR-CAP-06 ve F5h ev süpürgesi tamamlandı; sıradaki bağımsız dilim F5f video transkripti (F5e WhatsApp hesap açılınca).
+- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); FR-SEC-02 Vault, LibreOffice `.doc`/`.xls`, F5a FR-MED-06, F5b FR-REM-03, F5d FR-CAP-06, F5f video yükleme + transkript ve F5h ev süpürgesi tamamlandı; sıradaki bağımsız dilim F5e WhatsApp (hesap açılınca); FAZ 4 bulut deploy'u erişim bekliyor.
+- F5f oturum kapanışı (2026-12-16): `ffmpeg 9.1` kullanıcı kapsamına kuruldu (`%LOCALAPPDATA%\Programs\ffmpeg\bin\ffmpeg.exe`, otomatik algılama); web `/api/videos` + fikir detayı `VideoUpload` tarayıcı e2e; SM-A276B EAS development build + Metro cihaz e2e (video seç/kaydet/eşitle, worker transkripti); yerel Supabase reset + 22 dosya pgTAP 256 assertion + schema smoke; **549 Vitest + 44 node:test**; Metro/web dev/Supabase kapatıldı, `adb reverse` temizlendi, cihazdaki test videosu silindi.
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development APK** (`777094e3-214c-44fd-adaa-6d197191a5fa`, `com.mindloomzihinos.app`, `expo-widgets` dahil) kurulu. Development build JS paketini Metro'dan alır; cihazda kullanmak için `handoff-open.ps1 -Device` veya `expo start --dev-client` + `adb reverse tcp:8081 tcp:8081` gerekir. Widget galeriye eklendi ve cihazda bırakıldı; cihaz bağlantısı güvenle kesilebilir.
 - PR #124, #125 ve #126 merge edildi; etiketler `ab6095b`, `a951bad`, `71a878c` üzerinde. Açık PR/Issue yok.

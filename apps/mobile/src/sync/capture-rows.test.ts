@@ -94,6 +94,30 @@ describe('buildTimelineEntryRow', () => {
     });
   });
 
+  it('maps a video capture to a video entry with duration and dimensions', () => {
+    const capture = createCapture({
+      text: '',
+      captureKind: 'video',
+      mediaUri: 'file:///clip.mp4',
+      mediaMimeType: 'video/mp4',
+      mediaDurationMs: 12_000,
+      mediaWidth: 1280,
+      mediaHeight: 720,
+    });
+
+    expect(buildTimelineEntryRow('ws-1', 'user-1', 'node-1', capture)).toMatchObject({
+      entry_type: 'video_capture',
+      body_md: '',
+      structured_payload: {
+        capture_kind: 'video',
+        media_mime_type: 'video/mp4',
+        media_duration_ms: 12_000,
+        media_width: 1280,
+        media_height: 720,
+      },
+    });
+  });
+
   it('maps an image capture to an image entry with dimensions', () => {
     const capture = createCapture({
       text: 'Tabela',

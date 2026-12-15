@@ -23,9 +23,11 @@ function createProvider(overrides: Partial<MediaProvider> = {}): MediaProvider {
 }
 
 describe('mediaKindForMimeType', () => {
-  it('maps audio and image MIME types', () => {
+  it('maps audio, video and image MIME types', () => {
     expect(mediaKindForMimeType('audio/mp4')).toBe('transcribe');
     expect(mediaKindForMimeType('AUDIO/MPEG')).toBe('transcribe');
+    expect(mediaKindForMimeType('video/mp4')).toBe('transcribe');
+    expect(mediaKindForMimeType('VIDEO/WEBM')).toBe('transcribe');
     expect(mediaKindForMimeType('image/jpeg')).toBe('ocr');
     expect(mediaKindForMimeType('application/pdf')).toBeNull();
   });

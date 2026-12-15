@@ -13,6 +13,7 @@ export const MAX_MEDIA_AUDIO_BYTES = 25 * 1024 * 1024;
 export const MAX_MEDIA_IMAGE_BYTES = 10 * 1024 * 1024;
 
 const AUDIO_MIME_PREFIX = 'audio/';
+const VIDEO_MIME_PREFIX = 'video/';
 const IMAGE_MIME_PREFIX = 'image/';
 
 /**
@@ -21,7 +22,7 @@ const IMAGE_MIME_PREFIX = 'image/';
  */
 export function mediaKindForMimeType(mimeType: string): MediaKind | null {
   const normalized = mimeType.trim().toLowerCase();
-  if (normalized.startsWith(AUDIO_MIME_PREFIX)) {
+  if (normalized.startsWith(AUDIO_MIME_PREFIX) || normalized.startsWith(VIDEO_MIME_PREFIX)) {
     return 'transcribe';
   }
   if (normalized.startsWith(IMAGE_MIME_PREFIX)) {

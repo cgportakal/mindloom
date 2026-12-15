@@ -21,6 +21,7 @@ interface CreatedTimelineEntry {
 function defaultMimeType(capture: QueuedCapture): string {
   if (capture.captureKind === 'voice') return 'audio/mp4';
   if (capture.captureKind === 'image') return 'image/jpeg';
+  if (capture.captureKind === 'video') return 'video/mp4';
   if (capture.captureKind === 'document') {
     return documentMimeFor(capture.mediaFileName);
   }

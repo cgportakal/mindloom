@@ -25,6 +25,11 @@ import {
 import { resolveMediaProviderForUser } from './ai-provider-resolve';
 import { createSupabaseAdminClient } from './supabase/admin';
 import { normalizeAiLocale } from './ai-enrichment';
+import {
+  VideoExtractionError,
+  extractAudioFromVideo,
+  isVideoMimeType,
+} from './video-transcription';
 
 interface QueueRow {
   msg_id: number;
@@ -391,17 +396,31 @@ async function processMessage(
   }
 
   try {
+    const isVideo = isVideoMimeType(job.mimeType);
+    let mediaData = arrayBuffer;
+    let mediaMimeType = job.mimeType;
+    let mediaFileName = job.storagePath.split('/').pop();
+    let videoByteLength: number | null = null;
+
+    if (isVideo) {
+      const extracted = await extractAudioFromVideo(new Uint8Array(arrayBuffer));
+      mediaData = extracted.data;
+      mediaMimeType = extracted.mimeType;
+      mediaFileName = extracted.fileName;
+      videoByteLength = arrayBuffer.byteLength;
+    }
+
     const result = await processMedia(
       {
         kind: mediaKind,
-        data: arrayBuffer,
-        mimeType: job.mimeType,
+        data: mediaData,
+        mimeType: mediaMimeType,
         locale: normalizeAiLocale(await loadWorkspaceLocale(admin, job.workspaceId)),
         privacy: {
           allowAiProcessing: node.allow_ai_processing,
           isVault: node.is_vault,
         },
-        fileName: job.storagePath.split('/').pop(),
+        fileName: mediaFileName,
       },
       provider,
     );
@@ -444,6 +463,13 @@ async function processMessage(
         kind: result.kind,
         language: result.language,
         byte_length: result.byteLength,
+        source_mime_type: job.mimeType,
+        ...(videoByteLength !== null
+          ? {
+              video_byte_length: videoByteLength,
+              audio_mime_type: mediaMimeType,
+            }
+          : {}),
       },
       completed_at: new Date().toISOString(),
     });
@@ -455,6 +481,15 @@ async function processMessage(
     await archiveMessage(admin, row.msg_id);
     return 'completed';
   } catch (error) {
+    if (error instanceof VideoExtractionError) {
+      if (error.code === 'AUDIO_EXTRACTION_FAILED') {
+        return 'retried';
+      }
+      await recordFailure(admin, job, provider.model, error.code);
+      await archiveMessage(admin, row.msg_id);
+      return 'failed';
+    }
+
     if (error instanceof AiGatewayError && isTerminalMediaErrorCode(error.code)) {
       await recordFailure(admin, job, provider.model, error.code);
       await archiveMessage(admin, row.msg_id);

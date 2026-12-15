@@ -40,10 +40,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 - **D1 (belge alımı):** private `documents` bucket (25 MB), PDF/DOCX/XLSX çıkarımı, `.doc`/`.xls` LibreOffice dönüştürme, `extracted_text`, media worker belge dalı, Telegram `document`, mobil `expo-document-picker` + kuyruk v3.
 - **D2 (web + OCR):** `/api/documents` multipart yükleme, fikir detayında “Belge yükle”, taranmış PDF’de ilk 10 sayfa PNG → OCR → `document_ocr`.
 - **Kabul:** web yükleme tarayıcı e2e, gerçek Gemini OCR, Expo Go 58 ve EAS development build belge akışı geçti.
+- **F5f (video):** private `video-captures` bucket (50 MB, MP4/WebM/MOV/M4V), web `/api/videos` + mobil `Video` seçici, `video_capture` timeline, `media_processing` worker'da `ffmpeg` ile 16 kHz mono AAC ses çıkarma → STT → `transcript_text` + `media_transcription` defteri.
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** FAZ 5 kalan dilimleri (F5f video transkripti, F5e WhatsApp Cloud API — hesap açılınca) ve erişim gelince FAZ 4 bulut deploy'u. FR-SEC-02 Gizli Kasa, LibreOffice `.doc`/`.xls`, F5a FR-MED-06 katalog kartları, F5b FR-REM-03 mod asistanı, F5d FR-CAP-06 ana ekran widget'ı ve F5h ev süpürgesi tamamlandı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** F5e WhatsApp Cloud API (hesap açılınca) ve erişim gelince FAZ 4 bulut deploy'u. FR-SEC-02 Gizli Kasa, LibreOffice `.doc`/`.xls`, F5a FR-MED-06 katalog kartları, F5b FR-REM-03 mod asistanı, F5d FR-CAP-06 ana ekran widget'ı, F5h ev süpürgesi ve F5f video yükleme + transkript tamamlandı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
@@ -58,7 +59,8 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 5. **Docker Desktop** → yerel Supabase (local Supabase) için zorunlu.
 6. **Android platform-tools (`adb`)** → fiziksel cihaz testi için.
 7. İsteğe bağlı (**eski `.doc`/`.xls` belge dönüştürme** için): **LibreOffice** — standart kurulum yolları otomatik algılanır; farklı konum için `apps/web/.env.local` içine `LIBREOFFICE_PATH` yazılır. Ayrıntı §4.1.
-8. İsteğe bağlı (yalnızca **native dev build** / Share Sheet için):
+8. İsteğe bağlı (**video transkripti** için): **FFmpeg** — `PATH` veya yaygın Windows kullanıcı kurulumu otomatik algılanır; farklı konum için `apps/web/.env.local` içine `FFMPEG_PATH` yazılır. Ayrıntı §4.2.
+9. İsteğe bağlı (yalnızca **native dev build** / Share Sheet için):
    - **JDK 17** (Temurin 17 vb.) ve `JAVA_HOME`
    - **Android SDK cmdline-tools** + şu paketler: `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.1.12297006`, `cmake;3.22.1`
    - **ninja 1.12+** (CMake 3.22 ile gelen 1.10 uzun yolları desteklemez)
@@ -200,6 +202,33 @@ Doğrulama: `pnpm --filter @mindloom/web exec vitest run src/lib/document-extrac
 gerçek `.doc`/`.xls` fixture'larını dönüştürür; LibreOffice yoksa ilgili test `skipped` olur.
 Production çalışma zamanında LibreOffice yoksa yalnızca `.doc`/`.xls` girdileri `CONVERTER_MISSING`
 ile reddedilir; PDF/DOCX/XLSX etkilenmez (`docs/11`).
+
+### 4.2 FFmpeg (video transkripti)
+
+Video yüklemelerinde `media_processing` worker'ı videodan tek kanallı 16 kHz AAC sesi ayırır ve bunu
+mevcut STT sağlayıcısına (`MEDIA_PROVIDER`) gönderir. `FFMPEG_PATH` tanımlıysa doğrudan o kullanılır;
+Windows'ta `%LOCALAPPDATA%\Programs\ffmpeg\bin\ffmpeg.exe` ve `%LOCALAPPDATA%\Microsoft\WinGet\Links\ffmpeg.exe`,
+macOS'ta Homebrew yolları, Linux'ta `/usr/bin/ffmpeg` otomatik denenir; bulunamazsa `PATH` üzerindeki
+`ffmpeg` çağrılır. `ffmpeg` yoksa video işleri `FFMPEG_MISSING` terminal hatasıyla arşivlenir; ses ve
+belge işleri etkilenmez.
+
+Windows'ta yönetici yetkisi olmadan kullanıcı kapsamına kurulum örneği (indirilen zip'in SHA-256'sını
+doğrulayın):
+
+```powershell
+$zip = "$env:TEMP\ffmpeg-release-essentials.zip"
+Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $zip
+Expand-Archive -LiteralPath $zip -DestinationPath "$env:TEMP\ffmpeg-extract" -Force
+$exe = Get-ChildItem "$env:TEMP\ffmpeg-extract" -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+$dest = "$env:LOCALAPPDATA\Programs\ffmpeg\bin"
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Copy-Item -LiteralPath $exe.FullName -Destination (Join-Path $dest "ffmpeg.exe") -Force
+& (Join-Path $dest "ffmpeg.exe") -version | Select-Object -First 1
+```
+
+Doğrulama: `pnpm --filter @mindloom/web exec vitest run src/lib/video-transcription.test.ts` (geçersiz
+`FFMPEG_PATH` ile `FFMPEG_MISSING` yolu da sınanır). Production çalışma zamanında ffmpeg gereksinimi
+`docs/11` §5.4'te belgelenmiştir; standart Vercel serverless runtime'da ffmpeg yoktur.
 
 ### Geliştirme otomatik girişi
 

@@ -56,7 +56,7 @@ flowchart LR
       V5["5. Akıllı hatırlatma + Serendipity"]
       V6["6. Vault + tam veri özgürlüğü"]
     end
-    V1 -->|"6/7 kanal canlı; WhatsApp/video ⬜, asistan ⛔"| S1[" GENÇ→OLGUN "]
+    V1 -->|"6/7 kanal canlı; WhatsApp ⬜, asistan ⛔"| S1[" GENÇ→OLGUN "]
     V2 -->|"FR-VER-01..07 ✅; FR-VER-04 sentez ✅ (stub e2e; canlı Gemini smoke NOT_RUN 503)"| S2[" OLGUN "]
     V3 -->|"K1+STT+OCR+embed+BYOK+Gemini canlı ✅; L2 ajanlar ⬜"| S3[" BEYİN: büyük ölçüde canlı "]
     V4 -->|"FR-MED-01..06 ✅; TMDB canlı çağrı NOT_RUN (anahtar yok)"| S4[" OLGUN "]
@@ -66,7 +66,7 @@ flowchart LR
 
 | MVP Vaadi | Durum | Kanıt özeti |
 |---|---|---|
-| 1. Sıfır sürtünmeli yakalama | 🔶 | FR-CAP-01/02/04/05/07 ✅; belge alımı ✅; FR-CAP-03 görsel OCR ✅ (FR matrisine bak); **widget ✅ FR-CAP-06** (Android cihaz e2e; iOS cihaz testi `BLOCKED_DEVICE_REQUIRED`); WhatsApp ❌ hesap yok, video ⬜, Siri/Gemini asistanı ⛔ |
+| 1. Sıfır sürtünmeli yakalama | 🔶 | FR-CAP-01/02/04/05/07 ✅; belge alımı ✅; FR-CAP-03 görsel OCR ✅ (FR matrisine bak); **widget ✅ FR-CAP-06** (Android cihaz e2e; iOS cihaz testi `BLOCKED_DEVICE_REQUIRED`); **video yükleme + transkript ✅ F5f** (ffmpeg + STT; web/mobil; stub e2e); WhatsApp ❌ hesap yok, Siri/Gemini asistanı ⛔ |
 | 2. Evrim + zaman makinesi | ✅ | FR-VER-01/02/03/05/06/07 ✅; **FR-VER-04 "YZ ile sentezle" ✅** (web önizleme + diff + onay + `ai_synthesis` sürümü; stub e2e PASSED, canlı Gemini smoke `NOT_RUN` — Google 503) |
 | 3. YZ fikir laboratuvarı | ✅ | Katman-1 tam ✅ (canlı Gemini + BYOK + STT + OCR + embedding); FR-AI-02 Sokratik koç ✅ + FR-AI-03 pazar araştırması ✅ + FR-AI-04 danışma kurulu/SWOT/Lean Canvas ✅ + FR-AI-05 MVP çıkarıcı ✅ (web; canlı Gemini çağrıları kısmen `NOT_RUN`) |
 | 4. Medya merkezi | ✅ | FR-MED-01/02/03/04/05 ✅ (oynatıcı PR #88); **FR-MED-06 ✅** (film/dizi TMDB + kitap Google Books→OpenLibrary katalog kartları; `MEDIA_CATALOG_PROVIDER=auto/stub/live`; canlı OpenLibrary e2e, TMDB canlı çağrı `NOT_RUN`) |
@@ -91,7 +91,7 @@ flowchart TB
         C_Offline["💾 SQLite kuyruk + idempotent sync ✅"]
         C_Widget["📱 Ana ekran widget ✅ FR-CAP-06 (Android cihaz e2e)"]
         C_Whats["💬 WhatsApp Cloud API ❌ hesap yok"]
-        C_Video["🎬 Video transkripti ⬜ (ffmpeg+STT)"]
+        C_Video["🎬 Video yükleme + transkript ✅ (ffmpeg+STT)"]
         C_Siri["🗣 Siri (M06) ⛔ iPhone/Apple Dev yok"]
         C_GeminiAs["🗣 Gemini asistan (M05) ⛔ Connected Apps yok"]
     end
@@ -168,7 +168,7 @@ flowchart TB
 
 | Katman | Olgunluk | Tek cümle |
 |---|---|---|
-| L1 Yakalama | Olgun | Fikrin cihazdan kaybolması pratikte imkansız; kalan: WhatsApp, video, asistanlar (⛔). |
+| L1 Yakalama | Olgun | Fikrin cihazdan kaybolması pratikte imkansız; video yükleme + transkript ✅; kalan: WhatsApp, asistanlar (⛔). |
 | L2 İstemci | Olgun | Web işbaşında; mobil fikir detayı, doküman düzenleme, revizyon ve silme eklendi (FAZ 1/2); cihaz kabulünün bir kısmı `NOT_RUN`. |
 | L3 Kuyruk/API | Olgun | pgmq + periyodik CLI işçisi + Telegram webhook çalışıyor; Realtime ⬜. |
 | L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; append-only timeline düzeltme modeli `timeline_entry_revisions` ✅ (FAZ 2). |
@@ -191,7 +191,7 @@ Share Sheet     ✅    Telegram webhook   ✅    attachments+Storage   ✅    Em
 Belge (PDF/…)   ✅    offline SQLite     ✅    media_items/…        ✅    Gemini canlı + BYOK    ✅   AI sentez (VER-04)   ✅  ←← FAZ 3b  Mod asistanı       ✅  ←← FAZ 5
 Telegram        ✅                                                                    Sokratik koç         ✅  ←← FAZ 3a
 Widget          ✅ ←← FAZ 5                                                                 L2 ajanlar           ⬜  ←← FAZ 3 sonrası
-WhatsApp/video  ⬜ ←← FAZ 5
+WhatsApp        ⬜ ←← FAZ 5 (video transkripti ✅ F5f)
 Siri/Gemini as. ⛔ FAZ 6
 ```
 
@@ -254,7 +254,7 @@ flowchart LR
 | FR-CAP-06 | Ana ekran widget | ✅ Android `MindLoomCaptureWidget` (`expo-widgets` + Jetpack Compose, 4x2): **Sesli Not** / **Hızlı Metin** butonları `mindloom://capture?mode=voice` / `mode=text` açar; uygulama ses kaydını başlatır veya metin alanına odaklanır. 6 birim test + Android cihaz e2e (çift niyet/klavye/tekrar dokunuş düzeltmeleri PR #158 ile); iOS SwiftUI layout hazır, cihaz kabulü `BLOCKED_DEVICE_REQUIRED` |
 | FR-CAP-07 | Telegram botu (WhatsApp sonraki faz) | ✅ Telegram · ❌ WhatsApp (hesap yok) |
 | FR-CAP-08/09/10 | Siri / Gemini asistan yakalama + idempotency | ⛔ FAZ 6 (erişim/hesap yok; sözleşme `docs/08`) |
-| — | Video yükleme + transkript | ⬜ FAZ 5 (ffmpeg + STT) |
+| — | Video yükleme + transkript | ✅ F5f: `video-captures` bucket (50 MB, MP4/WebM/MOV/M4V), web + mobil video yükleme, `video_capture` timeline, `media_processing` → ffmpeg (16 kHz mono AAC) → STT → `transcript_text` + `media_transcription` ledger; gizlilik kilidi geçerli; stub e2e + gerçek ffmpeg çıkarımı PASSED, canlı Gemini STT smoke `NOT_RUN` (stub) |
 | — | Belge alımı PDF/DOCX/XLSX + taranmış PDF | ✅ (D1/D2) · `.doc/.xls` ✅ LibreOffice otomatik algılama + dönüştürme (production runtime'da LibreOffice gerekir) |
 
 ### 6.2 FR-VER — Bilgi Mimarisi & Versiyonlama
@@ -358,7 +358,7 @@ flowchart TD
       F5c["F5c FCM teslim ✅: google-services.json + EAS build"]
       F5d["F5d ✅ Mobil widget (FR-CAP-06, PR #156; cihaz düzeltmeleri PR #158)"]
       F5e["F5e WhatsApp Cloud API (hesap açılınca)"]
-      F5f["F5f Video transkripti (ffmpeg+STT)"]
+      F5f["F5f ✅ Video yükleme + transkript (ffmpeg+STT)"]
       F5g["F5g ✅ Vault biyometrik/PIN kilidi (FR-SEC-02, PR #150)"]
       F5h["F5h ✅ Ev süpürgesi: README durum/teknoloji tazeleme, @mindloom/db testleri (PR #160; LibreOffice .doc/.xls ✅ PR #148)"]
     end
@@ -406,6 +406,8 @@ flowchart TD
 > **FR-SEC-02 Gizli Kasa uygulama durumu (2026-12-15):** PR #150 ile `b0e76fe` olarak merge edildi; `profiles.vault_pin_hash` istemci kolon yetkilerinden çıkarıldı; bcrypt PIN belirleme/doğrulama RPC'leri (5 hatalı denemede 5 dk kilit) + `is_vault=true` iken `allow_ai_processing=false` zorlayan trigger eklendi (`vault_pin_test.sql`: 14 assertion). Web: `/vault` PIN oluşturma/unlock/kilit, imzalı HttpOnly çerez (15 dk), fikir detayında “Gizli Kasa'ya taşı / Kasadan çıkar”, kilitli fikir/sürüm/merge/okuyucu ekranları, varsayılan liste/arama/serendipity/medya-okuyucu listelerinden Vault gizleme, export PIN-korumalı. Mobil: `/vault` ekranı, `expo-local-authentication` (biyometrik/cihaz doğrulaması) + PIN fallback, arka plana geçince kilit, fikir detayında taşı/çıkar. Web e2e (PIN oluşturma, yanlış/doğru PIN, taşıma, liste/arama gizleme, kilitli sayfada başlık/içerik sızmaması, export redirect/zip, kasadan çıkarma) ve SM-A276B cihaz e2e (eski dev build PIN fallback + Expo Go; arka plan kilidi) PASSED; kayıtlı parmak iziyle **biyometrik sensör kabulü PASSED** (Expo Go, `Parmak izinizi tarayın.` prompt → vault açıldı, fingerprint accept 1→2); mevcut EAS dev build eski olduğu için native modül için yeniden build gerekir.
 >
 > **FR-MED-06 medya katalog kartları uygulama durumu (2026-12-15):** PR #152 ile `12a986e` olarak merge edildi. Medya odasında film/dizi/kitap adı araması: `MEDIA_CATALOG_PROVIDER=auto|stub|live`; TMDB (`TMDB_API_KEY` varsa canlı, yoksa auto stub; yönetmen/yaratıcı, afiş, yıl, özet, puan, TR platformları), Google Books (`GOOGLE_BOOKS_API_KEY` opsiyonel) → hata/boş sonuçta OpenLibrary yedeği (kapak, yazar, yıl, açıklama, puan). `media_items.summary` kolonu + katalog arama indeksi (`media_catalog_test.sql`: 5 assertion). `MediaCatalogSearch` bileşeni + `searchMediaCatalogAction`/`addCatalogMediaAction`, kütüphane kartları medya odasında afiş/kapak, tür, yönetmen/yazar, yıl, puan, özet ve platformlarla listelenir. Stub e2e (film+kitap ekleme, yenilemede kalıcılık), canlı OpenLibrary e2e (Google Books 429 → OpenLibrary yedeği, Victor Hugo kartı) PASSED; TMDB canlı çağrısı `NOT_RUN` (anahtar yok), Google Books canlı çağrısı bu ortamda 429 döndü. 10 birim test.
+>
+> **F5f video yükleme + transkript uygulama durumu (2026-12-16):** `20261216000100_video_captures.sql` ile private `video-captures` bucket (50 MiB, `video/mp4`, `video/webm`, `video/quicktime`, `video/x-m4v`), `attachments.bucket_id` ve `timeline_entries.entry_type` check'lerine `video-captures`/`video_capture` eklendi ve 4 storage politikası `documents` + `video-captures` kapsayacak şekilde yenilendi (`video_captures_test.sql`: 11 pgTAP assertion). Web: `POST /api/videos` multipart yükleme + fikir detayında “Video yükle” bileşeni (50 MB/MIME doğrulaması, `tr`/`en` hata metinleri). Mobil: `CaptureScreen` “Video” butonu (`expo-image-picker` `videos`), `video` yakalama türü, `video-captures` bucket + `video_capture` timeline eşlemesi ve 50 MB sınırı. AI/worker: `mediaKindForMimeType` video → `transcribe`; `video-transcription.ts` `FFMPEG_PATH`/otomatik algılama ile `-vn -ac 1 -ar 16000 -c:a aac -b:a 64k` ses çıkarır; `media-processing-worker` video dalında sesi STT'ye gönderir, `transcript_text` alanına yazar, düğüm işlerini yeniden kuyruğa alır ve `media_transcription` defter kaydına `source_mime_type`, `video_byte_length`, `audio_mime_type` ekler; eksik ffmpeg `FFMPEG_MISSING` terminal hatasıdır. Doğrulama: web `/api/videos` + tarayıcı e2e (fikir detayında video oynatıcı + transkript), SM-A276B cihaz e2e (video seç → kaydet → eşitle → worker → transkript), gerçek `ffmpeg 9.1` ses çıkarımı ve worker stub STT e2e PASSED; canlı Gemini video STT smoke `NOT_RUN` (stub sağlayıcı). Toplam **549 Vitest + 44 node:test**, pgTAP **256 assertion / 22 dosya**.
 >
 > **F5h ev süpürgesi uygulama durumu (2026-12-16):** PR #160 ile `98ccab9` olarak merge edildi. README "Güncel Proje Durumu", bilinen sınırlar ve teknoloji yığını gerçek bağımlılıklara göre tazelendi. `@mindloom/db` test yer tutucusu (`node -e "process.exit(0)"`) kaldırıldı; `packages/db/src/index.test.ts` ile 5 Vitest testi eklendi (`PUBLIC_TABLES` benzersiz/snake_case, çok kiracılı çekirdek tablolar, migration `create table public.*` çapraz kontrolü, `PublicTableName` ve `MindNodeSummary` tip sözleşmeleri). CI 4/4 yeşil. Toplam **536 Vitest + 44 node:test**, pgTAP **245 assertion / 21 dosya**.
 >

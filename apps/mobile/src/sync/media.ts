@@ -1,10 +1,11 @@
 import type { CaptureKind } from '../db/capture-queue';
 
-export type MediaBucket = 'audio-notes' | 'visual-captures' | 'documents';
+export type MediaBucket = 'audio-notes' | 'visual-captures' | 'video-captures' | 'documents';
 export type TimelineEntryType =
   | 'text_note'
   | 'voice_memo'
   | 'image_capture'
+  | 'video_capture'
   | 'document_capture';
 
 const MIME_EXTENSIONS: Record<string, string> = {
@@ -18,6 +19,10 @@ const MIME_EXTENSIONS: Record<string, string> = {
   'image/png': '.png',
   'image/webp': '.webp',
   'image/heic': '.heic',
+  'video/mp4': '.mp4',
+  'video/webm': '.webm',
+  'video/quicktime': '.mov',
+  'video/x-m4v': '.m4v',
   'application/pdf': '.pdf',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
@@ -28,6 +33,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
 export function bucketForKind(kind: CaptureKind): MediaBucket | null {
   if (kind === 'voice') return 'audio-notes';
   if (kind === 'image') return 'visual-captures';
+  if (kind === 'video') return 'video-captures';
   if (kind === 'document') return 'documents';
   return null;
 }
@@ -35,6 +41,7 @@ export function bucketForKind(kind: CaptureKind): MediaBucket | null {
 export function timelineEntryTypeForKind(kind: CaptureKind): TimelineEntryType {
   if (kind === 'voice') return 'voice_memo';
   if (kind === 'image') return 'image_capture';
+  if (kind === 'video') return 'video_capture';
   if (kind === 'document') return 'document_capture';
   return 'text_note';
 }
@@ -60,6 +67,7 @@ export function buildStoragePath(params: {
 }
 
 export const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
 export const DOCUMENT_EXTENSION_MIMES: Record<string, string> = {
   '.pdf': 'application/pdf',

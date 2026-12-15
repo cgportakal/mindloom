@@ -167,6 +167,7 @@ export async function listTimeline(
 const ATTACHMENT_BUCKETS = [
   'audio-notes',
   'visual-captures',
+  'video-captures',
   'article-snapshots',
   'documents',
 ];

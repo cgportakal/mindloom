@@ -27,6 +27,7 @@ describe('attachmentKindFor', () => {
   it('falls back to known buckets', () => {
     expect(attachmentKindFor({ bucketId: 'audio-notes' })).toBe('audio');
     expect(attachmentKindFor({ bucketId: 'visual-captures' })).toBe('image');
+    expect(attachmentKindFor({ bucketId: 'video-captures' })).toBe('video');
     expect(attachmentKindFor({ bucketId: 'documents' })).toBe('document');
     expect(attachmentKindFor({ bucketId: 'article-snapshots' })).toBe('document');
   });

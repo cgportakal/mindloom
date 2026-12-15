@@ -14,6 +14,7 @@ export type EntryTypeLabelKey =
   | 'entryTextNote'
   | 'entryVoiceMemo'
   | 'entryImageCapture'
+  | 'entryVideo'
   | 'entryDocument'
   | 'entryWebClip'
   | 'entryAiInsight'
@@ -34,6 +35,7 @@ const ENTRY_TYPE_LABEL_KEYS: Record<string, EntryTypeLabelKey> = {
   text_note: 'entryTextNote',
   voice_memo: 'entryVoiceMemo',
   image_capture: 'entryImageCapture',
+  video_capture: 'entryVideo',
   document_capture: 'entryDocument',
   web_clip: 'entryWebClip',
   ai_insight: 'entryAiInsight',

@@ -10,7 +10,12 @@ export const MEDIA_PROCESSING_MAX_ATTEMPTS = 3;
 export const MEDIA_PROCESSING_BATCH_SIZE = 3;
 
 /** Yalnızca medya ve belge kovaları işlenir; dışa aktarımlar hariç. */
-const MEDIA_BUCKETS = new Set(['audio-notes', 'visual-captures', 'documents']);
+const MEDIA_BUCKETS = new Set([
+  'audio-notes',
+  'visual-captures',
+  'video-captures',
+  'documents',
+]);
 
 export type MediaJobKind = 'transcribe' | 'ocr';
 
