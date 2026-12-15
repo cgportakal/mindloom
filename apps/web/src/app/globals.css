@@ -2389,6 +2389,132 @@ textarea {
   margin-top: 2px;
 }
 
+.free-time-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.free-time-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.free-time-control-group {
+  display: grid;
+  gap: 6px;
+}
+
+.free-time-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.free-time-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(5, 10, 24, 0.35);
+  color: var(--text);
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.free-time-chip.active {
+  border-color: var(--accent, #7c5cff);
+  background: rgba(124, 92, 255, 0.2);
+  color: #e7e0ff;
+}
+
+.free-time-chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.free-time-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.free-time-card {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  background: rgba(5, 10, 24, 0.35);
+}
+
+.free-time-cover {
+  width: 64px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(124, 92, 255, 0.12);
+}
+
+.free-time-cover-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cfc4ff;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.free-time-body {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.free-time-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.free-time-type {
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(124, 92, 255, 0.16);
+  color: #cfc4ff;
+}
+
+.free-time-title {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.free-time-title:hover {
+  text-decoration: underline;
+}
+
+.free-time-reason {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.83rem;
+  line-height: 1.4;
+}
+
+.free-time-open {
+  color: var(--accent, #9d8cff);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {

@@ -15,6 +15,7 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
 - Güncel ajan devir kaydı: [`PROJECT_STATE.md`](./PROJECT_STATE.md)
 - Gizli Kasa (FR-SEC-02): web'de Kasa PIN'i, mobilde biyometrik/cihaz doğrulaması veya PIN; Vault notları varsayılan liste/aramada gizlenir ve AI işlemesine kapalıdır.
 - Medya katalog kartları (FR-MED-06): film/dizi için TMDB (anahtar varsa), kitaplar için Google Books → OpenLibrary canlı arama ve stub; medya odasında afiş/kapak, yönetmen/yazar, yıl, özet ve puanlı kartlar.
+- Boş zaman ve mod asistanı (FR-REM-03): ana sayfada 10/30/45+ dk ve mod (Odaklanma, Okuma, Dinlenme/İzleme) veya Akşam Film Modu seçimiyle süreye/türe uygun 3 gerekçeli öneri.
 - Aktif geliştirme modeli: iki Windows makinesi, kısa ömürlü branch + PR + CI
 - Ajan kuralları: [`AGENTS.md`](./AGENTS.md)
 - OpenCode oturum komutları: `/session-start` ve `/handoff`

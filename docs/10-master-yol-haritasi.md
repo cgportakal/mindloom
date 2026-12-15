@@ -60,7 +60,7 @@ flowchart LR
     V2 -->|"FR-VER-01..07 ✅; FR-VER-04 sentez ✅ (stub e2e; canlı Gemini smoke NOT_RUN 503)"| S2[" OLGUN "]
     V3 -->|"K1+STT+OCR+embed+BYOK+Gemini canlı ✅; L2 ajanlar ⬜"| S3[" BEYİN: büyük ölçüde canlı "]
     V4 -->|"FR-MED-01..06 ✅; TMDB canlı çağrı NOT_RUN (anahtar yok)"| S4[" OLGUN "]
-    V5 -->|"FR-REM-01/02 ✅ (FCM teslim 🔶); FR-REM-03 ⬜"| S5[" İLK ADIMLAR ATILDI "]
+    V5 -->|"FR-REM-01/02/03 ✅ (FCM teslim ✅)"| S5[" OLGUN "]
     V6 -->|"RLS+opt-out+ZIP export ✅; biyometrik/PIN kilit ✅"| S6[" OLGUN "]
 ```
 
@@ -70,7 +70,7 @@ flowchart LR
 | 2. Evrim + zaman makinesi | ✅ | FR-VER-01/02/03/05/06/07 ✅; **FR-VER-04 "YZ ile sentezle" ✅** (web önizleme + diff + onay + `ai_synthesis` sürümü; stub e2e PASSED, canlı Gemini smoke `NOT_RUN` — Google 503) |
 | 3. YZ fikir laboratuvarı | ✅ | Katman-1 tam ✅ (canlı Gemini + BYOK + STT + OCR + embedding); FR-AI-02 Sokratik koç ✅ + FR-AI-03 pazar araştırması ✅ + FR-AI-04 danışma kurulu/SWOT/Lean Canvas ✅ + FR-AI-05 MVP çıkarıcı ✅ (web; canlı Gemini çağrıları kısmen `NOT_RUN`) |
 | 4. Medya merkezi | ✅ | FR-MED-01/02/03/04/05 ✅ (oynatıcı PR #88); **FR-MED-06 ✅** (film/dizi TMDB + kitap Google Books→OpenLibrary katalog kartları; `MEDIA_CATALOG_PROVIDER=auto/stub/live`; canlı OpenLibrary e2e, TMDB canlı çağrı `NOT_RUN`) |
-| 5. Hatırlatma/Serendipity | 🔶 | FR-REM-01 ✅ (yerel bildirim + uzak push altyapısı; **FCM teslimi ✅**: `google-services.json` + EAS development build doğrulandı); FR-REM-02 ✅; FR-REM-03 ⬜ |
+| 5. Hatırlatma/Serendipity | ✅ | FR-REM-01 ✅ (yerel bildirim + uzak push altyapısı; **FCM teslimi ✅**: `google-services.json` + EAS development build doğrulandı); FR-REM-02 ✅; **FR-REM-03 ✅** (boş zaman & mod asistanı: 10/30/45+ dk ve modlar + Akşam Film Modu; `v_free_time_candidates` filtresi; 3 gerekçeli öneri) |
 | 6. Vault + taşınabilirlik | ✅ | FR-SEC-01/03/04 ✅ (RLS, opt-out, ZIP export); **FR-SEC-02 ✅** web Kasa PIN kilidi + mobil biyometrik/PIN kilidi; Vault notları varsayılan liste/aramada gizli, export PIN korumalı; `profiles.vault_pin_hash` istemciye kapalı, 5 hatalı denemede 5 dk kilit |
 
 ---
@@ -142,7 +142,7 @@ flowchart TB
         Meta["TMDB / Google Books / OpenLibrary katalog kartları ✅ FR-MED-06"]
         Rem["Hatırlatıcı + cron + yerel bildirim ✅ FR-REM-01 (FCM teslimi ✅)"]
         Serend["Haftalık Serendipity ✅ FR-REM-02"]
-        Mode["Mod / boş zaman asistanı ⬜ FR-REM-03"]
+        Mode["Mod / boş zaman asistanı ✅ FR-REM-03"]
     end
 
     subgraph L7["KATMAN 7 — Güvenlik, Vault & SaaS"]
@@ -173,7 +173,7 @@ flowchart TB
 | L3 Kuyruk/API | Olgun | pgmq + periyodik CLI işçisi + Telegram webhook çalışıyor; Realtime ⬜. |
 | L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; append-only timeline düzeltme modeli `timeline_entry_revisions` ✅ (FAZ 2). |
 | L5 YZ | Canlı, tam ajan seti | Katman-1 nöronları ateşlendi (Gemini+BYOK+STT+OCR+embed); Sokratik 5N1K koçu ✅ + canlı doküman sentezi ✅ + pazar araştırması ✅ + danışma kurulu/SWOT/Lean Canvas ✅ + MVP çıkarıcı/proje görevleri ✅ (web). |
-| L6 Medya/Hatırlatma | Olgun | 6/6 medya FR ✅ (TMDB/Google Books/OpenLibrary katalog kartları ✅ FR-MED-06); hatırlatma+Serendipity ✅; mod asistanı ⬜; FCM teslimi ✅. |
+| L6 Medya/Hatırlatma | Olgun | 6/6 medya FR ✅ (TMDB/Google Books/OpenLibrary katalog kartları ✅ FR-MED-06); hatırlatma+Serendipity+boş zaman/mod asistanı ✅ (FR-REM-03); FCM teslimi ✅. |
 | L7 Güvenlik/SaaS | Kod-olgun, production hazırlığı yerel tam | DB/repo güvenliği güçlü; health ucu + güvenlik başlıkları + yedek/doğrulama + worker cron + runbook hazır (PR #146); **bulut deploy/backup uygulaması `BLOCKED_CREDENTIALS_REQUIRED`** - FAZ 4. |
 
 ---
@@ -188,7 +188,7 @@ Mobil hızlı     ✅    client_mutation_id ✅    timeline append-only  ✅    
 Ses + STT       ✅    pgmq iş kuyruğu    ✅    node_versions (DAG)   ✅    STT transkripti         ✅   Branch fork/switch ✅        Haftalık Serendipity  ✅
 Fotoğraf + OCR  ✅    periyodik worker   ✅    node_branches         ✅    OCR metni               ✅   Üç yönlü merge        ✅    Uzak push altyapısı   ✅
 Share Sheet     ✅    Telegram webhook   ✅    attachments+Storage   ✅    Embedding + node_links  ✅   Mobil detay/düzenleme ✅  ←← FAZ 1   FCM teslimi        🔶
-Belge (PDF/…)   ✅    offline SQLite     ✅    media_items/…        ✅    Gemini canlı + BYOK    ✅   AI sentez (VER-04)   ✅  ←← FAZ 3b  Mod asistanı       ⬜  ←← FAZ 5
+Belge (PDF/…)   ✅    offline SQLite     ✅    media_items/…        ✅    Gemini canlı + BYOK    ✅   AI sentez (VER-04)   ✅  ←← FAZ 3b  Mod asistanı       ✅  ←← FAZ 5
 Telegram        ✅                                                                    Sokratik koç         ✅  ←← FAZ 3a
 Widget          ⬜ ←← FAZ 5                                                                 L2 ajanlar           ⬜  ←← FAZ 3 sonrası
 WhatsApp/video  ⬜ ←← FAZ 5
@@ -298,7 +298,7 @@ flowchart LR
 |---|---|---|
 | FR-REM-01 | Tarih/saat + doğal dil hatırlatıcı + snooze | ✅ kod + cihaz bildirimi + FCM teslimi (`google-services.json` + EAS build) |
 | FR-REM-02 | Haftalık Serendipity | ✅ |
-| FR-REM-03 | Mod / boş zaman asistanı | ⬜ FAZ 5 |
+| FR-REM-03 | Mod / boş zaman asistanı | ✅ Ana sayfada `FreeTimePanel`: 10/30/45+ dk ve modlar (Odaklanma/Geliştirme, Okuma, Dinlenme/İzleme) + Akşam Film Modu; `v_free_time_candidates` görünümünden süre/tür filtresi, yarım kalan içeriğe öncelik, 3 gerekçeli öneri; 5 birim test + 5 pgTAP assertion; web e2e PASSED; cihaz e2e `NOT_RUN` (panel web'de) |
 
 ### 6.6 FR-SEC — Güvenlik & SaaS
 
@@ -354,7 +354,7 @@ flowchart TD
     end
     subgraph FAZ5["FAZ 5 — ÜRÜN BOŞLUKLARI"]
       F5a["F5a ✅ FR-MED-06 TMDB/Google Books/OpenLibrary katalog kartları (PR #152)"]
-      F5b["F5b FR-REM-03 mod asistanı"]
+      F5b["F5b ✅ FR-REM-03 boş zaman / mod asistanı"]
       F5c["F5c FCM teslim ✅: google-services.json + EAS build"]
       F5d["F5d Mobil widget (FR-CAP-06)"]
       F5e["F5e WhatsApp Cloud API (hesap açılınca)"]
@@ -405,7 +405,9 @@ flowchart TD
 >
 > **FR-SEC-02 Gizli Kasa uygulama durumu (2026-12-15):** PR #150 ile `b0e76fe` olarak merge edildi; `profiles.vault_pin_hash` istemci kolon yetkilerinden çıkarıldı; bcrypt PIN belirleme/doğrulama RPC'leri (5 hatalı denemede 5 dk kilit) + `is_vault=true` iken `allow_ai_processing=false` zorlayan trigger eklendi (`vault_pin_test.sql`: 14 assertion). Web: `/vault` PIN oluşturma/unlock/kilit, imzalı HttpOnly çerez (15 dk), fikir detayında “Gizli Kasa'ya taşı / Kasadan çıkar”, kilitli fikir/sürüm/merge/okuyucu ekranları, varsayılan liste/arama/serendipity/medya-okuyucu listelerinden Vault gizleme, export PIN-korumalı. Mobil: `/vault` ekranı, `expo-local-authentication` (biyometrik/cihaz doğrulaması) + PIN fallback, arka plana geçince kilit, fikir detayında taşı/çıkar. Web e2e (PIN oluşturma, yanlış/doğru PIN, taşıma, liste/arama gizleme, kilitli sayfada başlık/içerik sızmaması, export redirect/zip, kasadan çıkarma) ve SM-A276B cihaz e2e (eski dev build PIN fallback + Expo Go; arka plan kilidi) PASSED; kayıtlı parmak iziyle **biyometrik sensör kabulü PASSED** (Expo Go, `Parmak izinizi tarayın.` prompt → vault açıldı, fingerprint accept 1→2); mevcut EAS dev build eski olduğu için native modül için yeniden build gerekir.
 >
-> **FR-MED-06 medya katalog kartları uygulama durumu (2026-12-15):** PR #152 ile `12a986e` olarak merge edildi. Medya odasında film/dizi/kitap adı araması: `MEDIA_CATALOG_PROVIDER=auto|stub|live`; TMDB (`TMDB_API_KEY` varsa canlı, yoksa auto stub; yönetmen/yaratıcı, afiş, yıl, özet, puan, TR platformları), Google Books (`GOOGLE_BOOKS_API_KEY` opsiyonel) → hata/boş sonuçta OpenLibrary yedeği (kapak, yazar, yıl, açıklama, puan). `media_items.summary` kolonu + katalog arama indeksi (`media_catalog_test.sql`: 5 assertion). `MediaCatalogSearch` bileşeni + `searchMediaCatalogAction`/`addCatalogMediaAction`, kütüphane kartları medya odasında afiş/kapak, tür, yönetmen/yazar, yıl, puan, özet ve platformlarla listelenir. Stub e2e (film+kitap ekleme, yenilemede kalıcılık), canlı OpenLibrary e2e (Google Books 429 → OpenLibrary yedeği, Victor Hugo kartı) PASSED; TMDB canlı çağrısı `NOT_RUN` (anahtar yok), Google Books canlı çağrısı bu ortamda 429 döndü. 10 birim test. Toplam **520 Vitest + 44 node:test**, pgTAP **240 assertion / 20 dosya**.
+> **FR-MED-06 medya katalog kartları uygulama durumu (2026-12-15):** PR #152 ile `12a986e` olarak merge edildi. Medya odasında film/dizi/kitap adı araması: `MEDIA_CATALOG_PROVIDER=auto|stub|live`; TMDB (`TMDB_API_KEY` varsa canlı, yoksa auto stub; yönetmen/yaratıcı, afiş, yıl, özet, puan, TR platformları), Google Books (`GOOGLE_BOOKS_API_KEY` opsiyonel) → hata/boş sonuçta OpenLibrary yedeği (kapak, yazar, yıl, açıklama, puan). `media_items.summary` kolonu + katalog arama indeksi (`media_catalog_test.sql`: 5 assertion). `MediaCatalogSearch` bileşeni + `searchMediaCatalogAction`/`addCatalogMediaAction`, kütüphane kartları medya odasında afiş/kapak, tür, yönetmen/yazar, yıl, puan, özet ve platformlarla listelenir. Stub e2e (film+kitap ekleme, yenilemede kalıcılık), canlı OpenLibrary e2e (Google Books 429 → OpenLibrary yedeği, Victor Hugo kartı) PASSED; TMDB canlı çağrısı `NOT_RUN` (anahtar yok), Google Books canlı çağrısı bu ortamda 429 döndü. 10 birim test.
+>
+> **FR-REM-03 boş zaman / mod asistanı uygulama durumu (2026-12-15):** Ana sayfada `FreeTimePanel`: boş süre (10/30/45+ dk) ve mod (Odaklanma/Geliştirme, Okuma, Dinlenme/İzleme) + Akşam Film Modu (film/dizi, süre sınırı yok). `v_free_time_candidates` görünümünden (`security_invoker`, tamamlanmış/arşiv/Vault hariç) adaylar; `recommendFreeTime` tür/süre filtresi, yarım kalan içeriğe öncelik, en fazla 3 gerekçeli öneri (devam / süreye uygun / akşam filmi) üretir. `loadFreeTimeRecommendations` server action + `FreeTimePanel` istemci bileşeni; `tr`/`en` metinler. 5 birim test (`free-time.test.ts`) + 5 pgTAP (`free_time_view_test.sql`: security_invoker, filtreler, RLS). Web e2e (10 dk varsayılan, 30 dk yarım makale önceliği, Akşam Film Modu, Dinlenme/İzleme; Vault/bitmiş/arşiv gizli) PASSED; cihaz e2e `NOT_RUN` (panel web'de).
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
