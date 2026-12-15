@@ -159,6 +159,8 @@ AppFunctions veya Gemini kullanılamayan cihazlarda:
 
 kullanılır. Eski custom App Actions serbest metin için yalnızca `en-US` desteklediğinden Türkçe komutların ana garantisi olarak kullanılmaz.
 
+**Widget yedeği (FR-CAP-06):** Android ana ekran widget'ı (`MindLoomCaptureWidget`) iki butonla `mindloom://capture?mode=voice` ve `mindloom://capture?mode=text` deep link'ini açar; uygulama oturum hazırsa ses kaydını doğrudan başlatır veya metin alanına odaklanıp klavyeyi açar. Kayıt mevcut `capture_queue` + idempotent sync yolunu kullanır; Vault'a yazmaz, not içeriğini loglamaz. iOS SwiftUI widget layout'u hazırdır; cihaz kabulü `BLOCKED_DEVICE_REQUIRED`.
+
 ---
 
 ## 5. Yetkilendirme, Offline ve Çakışma Kuralları
