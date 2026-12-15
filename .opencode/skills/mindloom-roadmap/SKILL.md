@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 ## 3. Dilim seçimi kuralı
 
 1. Master haritada **aktif FAZ'ın ilk işaretsiz maddesi** seçilir.
-2. 2026-12-15 itibarıyla aktif dilim: **FAZ 4a/4b bulut uygulaması — `docs/11-production-deploy-runbook.md` adımları (Supabase Cloud migration/RLS + yedek/PITR, Vercel deploy, production worker cron)**. FAZ 1, FAZ 2, FAZ 3 (3a-3e) tamamlandı; FAZ 4a/4b yerel hazırlığı PR #146, LibreOffice `.doc`/`.xls` dönüştürme PR #148 ile merge edildi. Bulut erişim anahtarları yoksa kod uydurma; `BLOCKED_CREDENTIALS_REQUIRED` olarak raporla. Erişim beklenirken bağımsız yerel dilimler (FR-SEC-02 Vault, FAZ 5) ilerletilebilir.
+2. 2026-12-15 itibarıyla aktif dilim: **FAZ 4a/4b bulut uygulaması — `docs/11-production-deploy-runbook.md` adımları (Supabase Cloud migration/RLS + yedek/PITR, Vercel deploy, production worker cron)**. FAZ 1, FAZ 2, FAZ 3 (3a-3e) tamamlandı; FAZ 4a/4b yerel hazırlığı PR #146, LibreOffice `.doc`/`.xls` dönüştürme PR #148, FR-SEC-02 Gizli Kasa PR #150 ile merge edildi. Bulut erişim anahtarları yoksa kod uydurma; `BLOCKED_CREDENTIALS_REQUIRED` olarak raporla. Erişim beklenirken bağımsız yerel dilimler (FAZ 5) ilerletilebilir.
 3. Sıradaki FAZ maddesiyle eşleşmeyen bir iş istenirse: master haritanın **"Kapsam Kayması Mekanizması"** bölümüne (a) gerekçe, (b) ertelenen maddenin yeni FAZ'i yazılır — **yazılmadan PR merge edilmez**.
 4. Kapsam büyüyorsa kır → mini dilim. Her dilim kısa ömürlü feature branch'te.
 
@@ -62,6 +62,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 - FAZ 3a-3e tamamlandı (PR #133, #135, #140, #142, #144): Sokratik koç, canlı doküman sentezi, pazar araştırması, danışma kurulu/SWOT/Lean Canvas, MVP çıkarıcı + `project_tasks`.
 - FAZ 4a/4b yerel hazırlığı tamamlandı (PR #146, `69cfdfe`): `backup:db`/`verify:backup` + restore tatbikatı, `verify:production` (11/11), `/api/health`, güvenlik başlıkları, `production-workers` cron workflow'u ve `docs/11-production-deploy-runbook.md`.
 - LibreOffice `.doc`/`.xls` dönüştürme tamamlandı (PR #148, `b649a49`): otomatik `soffice` algılama + `LIBREOFFICE_PATH`, izole profil, gerçek fixture testi ve web → worker e2e; production runtime'da LibreOffice gereksinimi `docs/11` §5.3.
+- FR-SEC-02 Gizli Kasa tamamlandı (PR #150, `b0e76fe`): bcrypt PIN RPC'leri + 5 deneme kilidi, `is_vault` AI opt-out trigger'ı, web Kasa PIN/çerez/export koruması, mobil biyometrik/PIN kilidi ve arka plan kilidi; web + SM-A276B cihaz e2e PASSED; gerçek biyometrik sensör kabulü `NOT_RUN` (yeni EAS dev build + kayıtlı biyometrik gerekir).
 - Kalan bulut kabulü: production Supabase projesine migration/RLS (`supabase db push`), günlük yedek + PITR, uzak yedek doğrulaması, Vercel deploy, GitHub repo değişken/secret'ları ve `production-workers` ilk yeşil tetiklemesi; production DB hiçbir geliştirme/test verisiyle kirletilmez.
 - Cloud hesabı/anahtarı yoksa kod uydurma; blokajı ve gerekli erişimleri (Supabase token + DB şifresi, Vercel erişimi, GitHub vars/secrets) `PROJECT_STATE.md`'e yaz.
 - Cihaz e2e kaydı `PROJECT_STATE.md`'e işlenir (cihaz yoksa `NOT_RUN`).
