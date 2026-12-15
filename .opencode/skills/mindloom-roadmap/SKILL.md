@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 ## 3. Dilim seçimi kuralı
 
 1. Master haritada **aktif FAZ'ın ilk işaretsiz maddesi** seçilir.
-2. 2026-12-15 itibarıyla aktif dilim: **FAZ 3e — Projeye dönüştürücü (FR-AI-05): MVP çıkarıcı, ilk 7 günlük doğrulama görevleri/kilometre taşları/bütçe kalemleri, `ai_analyses` (`action_plan_mvp`) ve `project_tasks` aktarımı**. FAZ 1, FAZ 2, FAZ 3a, FAZ 3b, FAZ 3c ve FAZ 3d tamamlandı.
+2. 2026-12-15 itibarıyla aktif dilim: **FAZ 4a — Canlıya çıkış (production): Supabase Cloud migration/RLS uygulama + yedekleme, Vercel web deploy ve worker zamanlayıcı**. FAZ 1, FAZ 2 ve FAZ 3 (3a–3e) tamamlandı; FAZ 4 hesap/erişim gerektirir (erişim yoksa blokajı raporla).
 3. Sıradaki FAZ maddesiyle eşleşmeyen bir iş istenirse: master haritanın **"Kapsam Kayması Mekanizması"** bölümüne (a) gerekçe, (b) ertelenen maddenin yeni FAZ'i yazılır — **yazılmadan PR merge edilmez**.
 4. Kapsam büyüyorsa kır → mini dilim. Her dilim kısa ömürlü feature branch'te.
 
@@ -57,13 +57,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 - Uydurma ilerleme yüzdesi veya doğrulanmamış `PASSED`.
 - Production DB'yi herhangi bir geliştirme/test adımında kullanmak.
 
-## 6. Aktif dilim kabul kriterleri (FAZ 3e hazırlığı)
+## 6. Aktif dilim kabul kriterleri (FAZ 4a hazırlığı)
 
-- FAZ 3a Sokratik koç (tamamlandı, PR #133): `ai_sessions`, `socratic_qa` timeline, onaylı doküman sürümü, `socratic_coach` maliyet satırı.
-- FAZ 3b AI sentez (tamamlandı, PR #135): diff önizleme + onay, `ai_synthesis` sürümü, `change_summary`, `document_synthesis` maliyet satırı.
-- FAZ 3c pazar araştırmacısı (tamamlandı, PR #140): Tavily/Google Places araçları + stub modu, kaynak URL doğrulamalı rapor, `location_market_research` defteri.
-- FAZ 3d danışma kurulu/SWOT/Lean Canvas (tamamlandı, PR #142): 4 persona, SWOT, 9 kutulu Lean Canvas, 3 risk/pivot, `advisory_board_swot` defteri, pivotun senaryo dalına dönüşmesi.
-- FAZ 3e projeye dönüştürücü: kullanıcı tetiklemeli MVP çıkarıcı; ilk 7 günlük doğrulama görevleri, kilometre taşları ve bütçe kalemleri; `assertAiAllowed` + `ai_analyses` (`action_plan_mvp`), onay sonrası `project_tasks` atomik aktarımı, Zod şemalı çıktı, TR/EN UI.
+- FAZ 3a–3e tamamlandı (PR #133, #135, #140, #142, #144): Sokratik koç, canlı doküman sentezi, pazar araştırması, danışma kurulu/SWOT/Lean Canvas, MVP çıkarıcı + `project_tasks`.
+- FAZ 4a: production Supabase projesine migration/RLS uygulama, yedekleme politikası, web deploy (Vercel) ve worker scheduler; production DB hiçbir geliştirme/test verisiyle kirletilmez.
+- Cloud hesabı/anahtarı yoksa kod uydurma; blokajı ve gerekli erişimleri `PROJECT_STATE.md`'e yaz, yerel doğrulanabilir hazırlık dosyalarını tamamla.
 - Cihaz e2e kaydı `PROJECT_STATE.md`'e işlenir (cihaz yoksa `NOT_RUN`).
 
 ## 7. Dilim kapanışında bu skill'in güncellenmesi
