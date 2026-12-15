@@ -1932,6 +1932,151 @@ textarea {
   }
 }
 
+.advisory-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.advisory-report {
+  display: grid;
+  gap: 14px;
+}
+
+.advisory-persona-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.advisory-persona-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.advisory-persona-label {
+  color: #cfc4ff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.advisory-persona-headline {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.advisory-persona-assessment {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.advisory-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.advisory-swot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.advisory-swot-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+}
+
+.advisory-swot-card strong {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.advisory-swot-card.swot-s {
+  border-color: rgba(74, 222, 128, 0.4);
+  background: rgba(34, 197, 94, 0.06);
+}
+
+.advisory-swot-card.swot-w {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.advisory-swot-card.swot-o {
+  border-color: rgba(96, 165, 250, 0.4);
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.advisory-swot-card.swot-t {
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.advisory-canvas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.advisory-canvas-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  background: rgba(5, 10, 24, 0.35);
+}
+
+.advisory-canvas-box strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #cfc4ff;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.advisory-canvas-box p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.advisory-pivot-list {
+  display: grid;
+  gap: 8px;
+}
+
+.advisory-pivot-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(5, 10, 24, 0.35);
+  display: grid;
+  gap: 8px;
+}
+
+.advisory-pivot-card p {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {

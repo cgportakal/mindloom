@@ -2,6 +2,7 @@ import type { Layer1Enrichment } from './enrichment-schema';
 import type { SocraticHistoryItem } from './socratic-schema';
 import type { DocumentSynthesis } from './synthesis-schema';
 import type { MarketPlaceEvidence, MarketWebEvidence } from './market-research-schema';
+import type { AdvisoryBoardReport } from './advisory-board-schema';
 import type { AiPrivacyContext } from './privacy';
 import type { TokenUsage } from './cost';
 
@@ -26,7 +27,7 @@ export interface StructuredPromptInput {
   system: string;
   user: string;
   locale: AiLocale;
-  kind?: 'socratic' | 'document_synthesis' | 'market_research';
+  kind?: 'socratic' | 'document_synthesis' | 'market_research' | 'advisory_board';
   /**
    * Yerel stub sağlayıcısının sohbet geçmişini ayrıştırmadan kapsama
    * hesaplayabilmesi için isteğe bağlı bağlam. Harici sağlayıcılar bu alanı
@@ -55,6 +56,17 @@ export interface StructuredPromptInput {
     currencyCode: string;
     webEvidence: MarketWebEvidence[];
     places: MarketPlaceEvidence[];
+  };
+  /**
+   * Yerel stub sağlayıcısının danışma kurulu raporunu deterministik üretmesi
+   * için isteğe bağlı bağlam.
+   */
+  advisoryBoard?: {
+    title: string;
+    contentMd: string;
+    timelineText: string;
+    researchContext: string;
+    currencyCode: string;
   };
 }
 
@@ -86,6 +98,15 @@ export interface DocumentSynthesisResult {
 
 export interface MarketResearchResult {
   research: import('./market-research-schema').MarketResearchReport;
+  provider: string;
+  model: string;
+  usage: TokenUsage;
+  estimatedCostUsd: number | null;
+  billingSource: AiBillingSource;
+}
+
+export interface AdvisoryBoardResult {
+  report: AdvisoryBoardReport;
   provider: string;
   model: string;
   usage: TokenUsage;

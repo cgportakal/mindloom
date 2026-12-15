@@ -18,6 +18,7 @@ import type {
   MarketPlaceEvidence,
   MarketResearchReport,
 } from '../market-research-schema';
+import type { AdvisoryBoardReport } from '../advisory-board-schema';
 
 const TR_STOPWORDS = new Set([
   'bir',
@@ -557,6 +558,160 @@ function buildStubMarketResearch(input: StructuredPromptInput): MarketResearchRe
   };
 }
 
+function buildStubAdvisoryBoard(input: StructuredPromptInput): AdvisoryBoardReport {
+  const isTr = input.locale === 'tr';
+  const context = input.advisoryBoard;
+  const title = context?.title?.trim().slice(0, 120) || (isTr ? 'Bu fikir' : 'This idea');
+  const currency = context?.currencyCode?.trim().toUpperCase().slice(0, 3) || (isTr ? 'TRY' : 'USD');
+  const hasResearch = Boolean(context?.researchContext?.trim());
+
+  return {
+    executiveSummary: isTr
+      ? `${title} için danışma kurulu dört açıdan inceledi: finansal varsayımlar netleşmeli, ilk 100 müşteri kanalı somutlaşmalı ve en güçlü kırılganlıklar için pivot seçenekleri hazır tutulmalı.${hasResearch ? ' Pazar araştırması bağlamı değerlendirmeye dahil edildi.' : ''}`
+      : `The advisory board reviewed ${title} from four angles: financial assumptions must be explicit, the first-100-customer channel must be concrete, and pivot options should be ready for the most fragile risks.${hasResearch ? ' Market research context was included in the review.' : ''}`,
+    personaReviews: [
+      {
+        persona: 'finance',
+        headline: isTr
+          ? 'Başabaş noktası ve nakit tamponu yazılı olmalı'
+          : 'Break-even and cash buffer must be explicit',
+        assessment: isTr
+          ? `Başlangıç maliyetleri ${currency} cinsinden kalemlere ayrılmalı; sabit giderlerin kaç aylık nakit tamponuyla karşılanacağı ve başabaş için gereken aylık gelir net tanımlanmalı.`
+          : `Starting costs should be itemized in ${currency}; the monthly fixed costs, cash buffer months and the monthly revenue needed for break-even must be explicit.`,
+        keyQuestions: isTr
+          ? ['Aylık sabit gider tavanı nedir?', 'Başabaşa kaç ayda ulaşılması bekleniyor?']
+          : ['What is the monthly fixed-cost ceiling?', 'How many months to break-even are expected?'],
+        recommendations: isTr
+          ? ['En az 3 aylık nakit tamponu ayır.', 'Kritik maliyetleri sözleşmeyle sabitle.']
+          : ['Reserve at least a 3-month cash buffer.', 'Lock critical costs with contracts.'],
+      },
+      {
+        persona: 'marketing',
+        headline: isTr
+          ? 'İlk 100 müşteri tek bir kanaldan gelmeli'
+          : 'First 100 customers should come from one channel',
+        assessment: isTr
+          ? 'Konumlandırma tek cümleyle anlatılmalı ve ilk müşteri kazanımı için en olası tek kanal seçilip ölçülmeli.'
+          : 'Positioning should fit in one sentence, and one most likely acquisition channel should be chosen and measured for the first customers.',
+        keyQuestions: isTr
+          ? ['İlk 100 müşteri tam olarak nereden gelecek?', 'Ağızdan ağıza yayılımı tetikleyen şey ne?']
+          : ['Where exactly will the first 100 customers come from?', 'What triggers word-of-mouth?'],
+        recommendations: isTr
+          ? ['Tek kanalda 2 haftalık küçük bir kampanya testi yap.', 'Teklifi tek bir net faydaya indir.']
+          : ['Run a 2-week small campaign test in one channel.', 'Reduce the offer to one clear benefit.'],
+      },
+      {
+        persona: 'devil_advocate',
+        headline: isTr
+          ? 'Talep zayıfsa veya maliyetler kaçarsa model hızla sıkışır'
+          : 'Weak demand or cost creep can squeeze the model quickly',
+        assessment: isTr
+          ? 'En olası başarısızlık nedenleri: yeterli talep olmaması, müşteri edinme maliyetinin geliri aşması ve operasyonel maliyetlerin kontrolden çıkması. Her biri için erken uyarı sinyali tanımlanmalı.'
+          : 'The most likely failure modes are insufficient demand, acquisition cost exceeding revenue, and operational costs drifting out of control. Early warning signals should be defined for each.',
+        keyQuestions: isTr
+          ? ['Hangi sinyal gelirse 4 hafta içinde pivot edilmeli?', 'Bu iş 12 ay sonra kapanırsa en olası sebep ne olur?']
+          : ['Which signal should trigger a pivot within 4 weeks?', 'If this closes in 12 months, what is the most likely reason?'],
+        recommendations: isTr
+          ? ['Öldürme kriterini baştan yaz.', 'Haftalık tek bir birim ekonomi metriği izle.']
+          : ['Define kill criteria upfront.', 'Track one unit-economics metric weekly.'],
+      },
+      {
+        persona: 'customer',
+        headline: isTr
+          ? 'Müşteri neden alışkanlığını bırakıp sana gelsin?'
+          : 'Why would a customer break their habit for you?',
+        assessment: isTr
+          ? 'Müşteri için değişim maliyeti düşük, güven ve hız yüksek olmalı. İlk deneyimde yaşanacak en küçük sürtünme kaybı büyütür.'
+          : 'Switching cost should be low while trust and speed are high. The smallest friction in the first experience will amplify churn.',
+        keyQuestions: isTr
+          ? ['Müşteri bugün bu ihtiyacı nasıl karşılıyor?', 'İlk deneyimde onu en çok ne ikna eder?']
+          : ['How does the customer solve this today?', 'What convinces them most in the first experience?'],
+        recommendations: isTr
+          ? ['İlk deneyimi tek adımda tamamlanacak kadar sadeleştir.', 'Gerçek 5 müşteriyle görüşüp itirazları not et.']
+          : ['Simplify the first experience to a single step.', 'Interview 5 real customers and record objections.'],
+      },
+    ],
+    swot: {
+      strengths: isTr
+        ? ['Odaklı ve anlaşılır bir fikir tanımı', 'Hızlı deneme yapılabilecek yalın kapsam']
+        : ['Focused and clear idea definition', 'Lean scope that allows fast experiments'],
+      weaknesses: isTr
+        ? ['Finansal varsayımların henüz sayısallaşmaması', 'İlk müşteri kanalının netleşmemesi']
+        : ['Financial assumptions are not yet quantified', 'First customer channel is not clear'],
+      opportunities: isTr
+        ? ['Bölgede yeterince karşılanmayan bir ihtiyaca odaklanmak', 'Dijital görünürlükle ilk müşterilere hızlı ulaşmak']
+        : ['Focus on an underserved local need', 'Reach first customers quickly through digital visibility'],
+      threats: isTr
+        ? ['Benzer işletmelerin hızlı kopyalaması', 'Kira ve tedarik maliyetlerindeki artış']
+        : ['Fast copying by similar businesses', 'Rising rent and supply costs'],
+    },
+    leanCanvas: {
+      problem: isTr
+        ? 'Hedef müşterinin mevcut çözümü yavaş, pahalı veya güvenilir değil.'
+        : 'The target customer’s current alternative is slow, expensive or unreliable.',
+      customerSegments: isTr
+        ? 'Bölgedeki ilk benimseyici müşteri grubu.'
+        : 'Early adopter customer segment in the target location.',
+      uniqueValueProposition: isTr
+        ? 'Tek adımda hızlı, şeffaf ve güvenilir sonuç.'
+        : 'Fast, transparent and reliable outcome in one step.',
+      solution: isTr
+        ? 'Sadeleştirilmiş hizmet akışı ve net paketler.'
+        : 'Simplified service flow and clear packages.',
+      channels: isTr
+        ? 'Yerel ağızdan ağıza + tek dijital kanal.'
+        : 'Local word-of-mouth + one digital channel.',
+      revenueStreams: isTr
+        ? `Satış başına gelir ve/veya aylık abonelik (${currency}).`
+        : `Per-sale revenue and/or monthly subscription (${currency}).`,
+      costStructure: isTr
+        ? 'Mekân/kira, tedarik, ekip ve müşteri kazanımı.'
+        : 'Premises/rent, supply, team and customer acquisition.',
+      keyMetrics: isTr
+        ? 'İlk 100 müşteri, tekrar alma oranı, müşteri edinme maliyeti.'
+        : 'First 100 customers, repeat rate, customer acquisition cost.',
+      unfairAdvantage: isTr
+        ? 'Henüz yok; yerel uzmanlaşma ve müşteri ilişkisiyle inşa edilmeli.'
+        : 'Not yet; build it through local specialization and customer relationships.',
+    },
+    riskPivots: isTr
+      ? [
+          {
+            risk: 'Yeterli talep oluşmaması',
+            mitigation: '4 haftalık ön talep testi ve gerçek müşteri görüşmeleri yap.',
+            pivot: 'Fiziksel nokta yerine önce çevrimiçi veya pop-up pilotla başla.',
+          },
+          {
+            risk: 'Müşteri edinme maliyetinin geliri aşması',
+            mitigation: 'Tek kanalda küçük bütçeli kampanya testi ve düzenli CAC ölçümü yap.',
+            pivot: 'B2B işletmelere toplu hizmet veya abonelik modeline geç.',
+          },
+          {
+            risk: 'Operasyon ve sabit maliyetlerin sürpriz büyümesi',
+            mitigation: 'Kira, tedarik ve personel varsayımlarını sözleşmeyle sabitle.',
+            pivot: 'Kapsamı daraltıp yalnızca en kârlı tek ürün/hizmete odaklan.',
+          },
+        ]
+      : [
+          {
+            risk: 'Insufficient demand',
+            mitigation: 'Run a 4-week pre-demand test and real customer interviews.',
+            pivot: 'Start with an online or pop-up pilot instead of a physical location.',
+          },
+          {
+            risk: 'Customer acquisition cost exceeds revenue',
+            mitigation: 'Test one channel with a small budget and measure CAC regularly.',
+            pivot: 'Move to a B2B bulk service or subscription model.',
+          },
+          {
+            risk: 'Operational and fixed costs grow unexpectedly',
+            mitigation: 'Lock rent, supply and staffing assumptions with contracts.',
+            pivot: 'Narrow scope to the single most profitable product or service.',
+          },
+        ],
+  };
+}
+
 export function createStubProvider(): EnrichmentProvider {
   return {
     id: 'stub',
@@ -587,12 +742,14 @@ export function createStubProvider(): EnrichmentProvider {
           ? buildStubSynthesis(input)
           : input.kind === 'market_research'
             ? buildStubMarketResearch(input)
-            : buildStubCoach(input);
+            : input.kind === 'advisory_board'
+              ? buildStubAdvisoryBoard(input)
+              : buildStubCoach(input);
       const promptTokens = estimateTokens(`${input.system}\n${input.user}`);
       const completionText =
         input.kind === 'document_synthesis'
           ? `${(raw as DocumentSynthesis).changeSummary}\n${(raw as DocumentSynthesis).synthesizedContent}`
-          : input.kind === 'market_research'
+          : input.kind === 'market_research' || input.kind === 'advisory_board'
             ? JSON.stringify(raw)
             : [
                 (raw as SocraticCoach).nextQuestion ?? '',

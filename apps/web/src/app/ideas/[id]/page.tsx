@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
+import { AdvisoryBoardPanel } from '../../../components/advisory-board-panel';
 import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
 import { DocumentSynthesisPanel } from '../../../components/document-synthesis-panel';
 import { DocumentUpload } from '../../../components/document-upload';
@@ -19,6 +20,9 @@ import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
 import { VersionPanel, type VersionItem } from '../../../components/version-panel';
 import { BranchPanel, type BranchItem } from '../../../components/branch-panel';
+import {
+  parseStoredAdvisoryBoardRow,
+} from '../../../lib/advisory-board';
 import {
   ATTACHMENT_SIGNED_URL_TTL_SECONDS,
   buildIdeaAttachmentView,
@@ -160,7 +164,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: attachmentData }, { data: marketResearchData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
+  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: attachmentData }, { data: marketResearchData }, { data: advisoryBoardData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -197,6 +201,15 @@ export default async function IdeaDetailPage({
         .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
         .eq('node_id', idea.id)
         .eq('analysis_type', 'location_market_research')
+        .eq('status', 'completed')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('ai_analyses')
+        .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
+        .eq('node_id', idea.id)
+        .eq('analysis_type', 'advisory_board_swot')
         .eq('status', 'completed')
         .order('created_at', { ascending: false })
         .limit(1)
@@ -281,6 +294,7 @@ export default async function IdeaDetailPage({
   const { byEntry: attachmentsByEntry, unlinked: unlinkedAttachments } =
     groupAttachmentsByTimelineEntry(signedAttachments);
   const marketResearchReport = parseStoredMarketResearchRow(marketResearchData);
+  const advisoryBoardReport = parseStoredAdvisoryBoardRow(advisoryBoardData);
   const latestRevisionByEntry = new Map<string, string>();
   for (const revision of (revisionData ?? []) as Array<{
     timeline_entry_id: string;
@@ -422,6 +436,15 @@ export default async function IdeaDetailPage({
             allowAiProcessing={idea.allow_ai_processing}
             isVault={idea.is_vault}
             initialReport={marketResearchReport}
+            messages={messages}
+          />
+
+          <AdvisoryBoardPanel
+            ideaId={idea.id}
+            locale={locale}
+            allowAiProcessing={idea.allow_ai_processing}
+            isVault={idea.is_vault}
+            initialReport={advisoryBoardReport}
             messages={messages}
           />
 
