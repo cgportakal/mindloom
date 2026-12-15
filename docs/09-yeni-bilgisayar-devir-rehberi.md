@@ -43,7 +43,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** FAZ 5 kalan dilimleri (F5b mod asistanı, F5d widget, F5e WhatsApp, F5f video, F5h ev süpürgesi) ve erişim gelince FAZ 4 bulut deploy'u. FR-SEC-02 Gizli Kasa, LibreOffice `.doc`/`.xls` ve F5a FR-MED-06 katalog kartları tamamlandı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** FAZ 5 kalan dilimleri (F5d widget, F5e WhatsApp, F5f video, F5h ev süpürgesi) ve erişim gelince FAZ 4 bulut deploy'u. FR-SEC-02 Gizli Kasa, LibreOffice `.doc`/`.xls`, F5a FR-MED-06 katalog kartları ve F5b FR-REM-03 mod asistanı tamamlandı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 

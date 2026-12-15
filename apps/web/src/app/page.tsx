@@ -4,12 +4,19 @@ import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { CapturePanel } from '../components/capture-panel';
 import { DueReminders, type DueReminderItem } from '../components/due-reminders';
+import { FreeTimePanel } from '../components/free-time-panel';
 import { IdeaFilters } from '../components/idea-filters';
 import { IdeaList } from '../components/idea-list';
 import { LanguageToggle } from '../components/language-toggle';
 import { LoginForm } from '../components/login-form';
 import { SerendipityPanel } from '../components/serendipity-panel';
 import { SignOutButton } from '../components/sign-out-button';
+import {
+  DEFAULT_FREE_TIME_MINUTES,
+  DEFAULT_FREE_TIME_MODE,
+  recommendFreeTime,
+} from '../lib/free-time';
+import { loadFreeTimeCandidates } from '../lib/free-time-data';
 import {
   buildIdeaSearchQuery,
   firstParam,
@@ -110,6 +117,13 @@ export default async function HomePage({
   });
 
   const weeklySeeds = await ensureWeeklyOffers(supabase, user.id);
+  const freeTimeCandidates = await loadFreeTimeCandidates(supabase);
+  const freeTimeRecommendations = recommendFreeTime({
+    candidates: freeTimeCandidates,
+    mode: DEFAULT_FREE_TIME_MODE,
+    availableMinutes: DEFAULT_FREE_TIME_MINUTES,
+    locale,
+  });
 
   return (
     <main className="app-shell wide">
@@ -148,6 +162,14 @@ export default async function HomePage({
         reminders={dueReminders}
         messages={messages}
         dateLocale={dateLocale}
+      />
+
+      <FreeTimePanel
+        initialRecommendations={freeTimeRecommendations}
+        initialMode={DEFAULT_FREE_TIME_MODE}
+        initialMinutes={DEFAULT_FREE_TIME_MINUTES}
+        locale={locale}
+        messages={messages}
       />
 
       <SerendipityPanel items={weeklySeeds} messages={messages} />
