@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION` (FAZ 4a/4b bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`)
-- Aktif milestone: **FAZ 5 — F5a FR-MED-06 medya katalog kartları tamamlandı; FAZ 4 bulut erişimi bekliyor**
+- Aktif milestone: **FAZ 5 — F5a FR-MED-06 ve F5b FR-REM-03 tamamlandı; FAZ 4 bulut erişimi bekliyor**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **FR-MED-06 film/dizi/kitap katalog kartları (PR #152): TMDB / Google Books→OpenLibrary arama, medya odası kartları, `media_items.summary` + 5 pgTAP assertion**
-- Son doğrulanmış kod commit’i: `12a986e` (`main`, PR #152)
+- Son tamamlanan: **FR-REM-03 boş zaman / mod asistanı (PR #154): 10/30/45+ dk ve modlar + Akşam Film Modu, `v_free_time_candidates` filtresi, 3 gerekçeli öneri, 5 pgTAP assertion**
+- Son doğrulanmış kod commit’i: `8384f8c` (`main`, PR #154)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -36,6 +36,7 @@
   - `handoff/libreoffice-legacy-documents` → `b649a49` (LibreOffice `.doc`/`.xls` otomatik algılama ve doğrulama)
   - `handoff/fr-sec-02-vault-lock` → `b0e76fe` (FR-SEC-02 Gizli Kasa biyometrik/PIN kilidi)
   - `handoff/fr-med-06-media-catalog` → `12a986e` (FR-MED-06 film/dizi/kitap katalog kartları)
+  - `handoff/fr-rem-03-mood-assistant` → `8384f8c` (FR-REM-03 boş zaman / mod asistanı)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash'ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
@@ -555,10 +556,20 @@
 - Docs: `.env.example`, `docs/09`, `docs/10`, `docs/11`, `README`, `tr`/`en` i18n anahtarları.
 - PR #152 ile `12a986e` olarak `main`e alındı.
 
+### FR-REM-03 — Boş zaman / mod asistanı (2026-12-15)
+
+- Ana sayfada `FreeTimePanel`: boş süre (10/30/45+ dk) ve mod (Odaklanma/Geliştirme, Okuma, Dinlenme/İzleme) veya Akşam Film Modu (film/dizi, süre sınırı yok).
+- `free-time.ts` / `free-time-data.ts`: `v_free_time_candidates` (`security_invoker`; tamamlanmış/arşiv/Vault hariç) adaylarını tür ve süreye göre filtreler; yarım kalan içeriğe öncelik verir; en fazla 3 öneriyi TR/EN tek cümle gerekçeyle döner (devam / süreye uygun / akşam filmi); makale linki `/reader/:id`, diğerleri `/ideas/:id`.
+- `loadFreeTimeRecommendations` oturum kontrollü server action; `FreeTimePanel` istemci bileşeni (çipler, yükleniyor/hata/boş durum, kapak/placeholder, tür/süre/gerekçe/Aç).
+- Testler: 5 birim test (`free-time.test.ts`: mod/süre doğrulama, süre/tür filtresi, yarım önceliği + TR/EN gerekçe, Akşam Film Modu, 3 sonuç/boş havuz); 5 pgTAP assertion (`free_time_view_test.sql`: security_invoker, queued/in_progress filtresi, tamamlanmış/arşiv/Vault hariç, süre kolonu, RLS).
+- Web e2e: varsayılan 10 dk Odaklanma (kitap/makale/video), 30 dk'da yarım makale ilk sırada `Devam et: %40 tamamlandı.`, Akşam Film Modu'nda film kartı, Dinlenme/İzleme'de video kartı; tamamlanmış/arşiv/Vault görünmedi PASSED.
+- DB migration gerekmedi (mevcut view kullanıldı). Docs: `README`, `docs/09`, `docs/10`; `tr`/`en` i18n anahtarları.
+- PR #154 ile `8384f8c` olarak `main`e alındı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış kod commit: `12a986e` (PR #152, FR-MED-06); FR-SEC-02 `b0e76fe` (PR #150); LibreOffice `.doc`/`.xls` `b649a49` (PR #148); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
-- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144, #146, #148, #150 ve #152 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`, `handoff/libreoffice-legacy-documents` → `b649a49`, `handoff/fr-sec-02-vault-lock` → `b0e76fe`, `handoff/fr-med-06-media-catalog` → `12a986e`.
+- `main` son doğrulanmış kod commit: `8384f8c` (PR #154, FR-REM-03); FR-MED-06 `12a986e` (PR #152); FR-SEC-02 `b0e76fe` (PR #150); LibreOffice `.doc`/`.xls` `b649a49` (PR #148); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
+- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144, #146, #148, #150, #152 ve #154 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`, `handoff/libreoffice-legacy-documents` → `b649a49`, `handoff/fr-sec-02-vault-lock` → `b0e76fe`, `handoff/fr-med-06-media-catalog` → `12a986e`, `handoff/fr-rem-03-mood-assistant` → `8384f8c`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
 - FAZ 2 kodlandı ve PR #131 ile merge edildi (`87c614a`): `timeline_entry_revisions` tablosu + RLS + append-only trigger + pgTAP; mobil ve web transkript/OCR/belge metni düzeltme UI; AI/embedding worker en son revizyonu kullanır.
@@ -572,6 +583,7 @@
 - LibreOffice `.doc`/`.xls` dönüştürme PR #148 ile merge edildi (`b649a49`): otomatik `soffice` algılama (Windows/macOS/`LIBREOFFICE_PATH`), izole profil, gerçek fixture testi (14 test) ve web → media worker e2e (2 belge tamamlandı, `extracted_text` + `document_extraction` kayıtları).
 - FR-SEC-02 Gizli Kasa PR #150 ile merge edildi (`b0e76fe`): Kasa PIN RPC'leri + 5 deneme kilidi, `is_vault` AI opt-out trigger'ı, web PIN kilidi/çerez/export koruması, mobil biyometrik/PIN kilidi ve arka plan kilidi; 14 pgTAP + 7 web + 4 mobil test; web ve SM-A276B cihaz PIN e2e PASSED. Kullanıcı parmak izi ekledikten sonra Expo Go biyometrik prompt kabulü tekrar test edildi: `Parmak izinizi tarayın.` prompt'u açıldı, fingerprint accept 1→2 ve vault açıldı (`PASSED`).
 - FR-MED-06 medya katalog kartları PR #152 ile merge edildi (`12a986e`): TMDB (anahtar varsa canlı, yoksa stub) + Google Books→OpenLibrary kitap arama, medya odası kütüphane kartları, `media_items.summary` kolonu; 10 birim test + 5 pgTAP assertion; stub ve canlı OpenLibrary e2e PASSED, TMDB canlı çağrı `NOT_RUN` (`TMDB_API_KEY` yok).
+- FR-REM-03 boş zaman / mod asistanı PR #154 ile merge edildi (`8384f8c`): ana sayfa paneli, 10/30/45+ dk ve modlar + Akşam Film Modu, `v_free_time_candidates` filtresi, 3 gerekçeli öneri; 5 birim test + 5 pgTAP assertion; web e2e PASSED.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -730,6 +742,8 @@
 | FR-MED-06 web e2e (stub + canlı kitap) | `PASSED` | Stub: "Inception" film+kitap eklendi, yenilemede 2 kart; canlı auto: "Sefiller" Google Books 429 → OpenLibrary yedeği (Victor Hugo, 2000, kapak) eklendi; DB `media_items` alanları doğrulandı |
 | FR-MED-06 TMDB canlı çağrı | `NOT_RUN` | `TMDB_API_KEY` tanımlı değil; film/dizi auto modda stub kart üretiyor |
 | FR-MED-06 pgTAP | `PASSED` | `media_catalog_test.sql`: 5 assertion (summary kolonu, katalog indeksi, meta verili insert, özet okuma, RLS izolasyonu) |
+| FR-REM-03 mod asistanı | `PASSED` | 5 birim test (`free-time.test.ts`) + 5 pgTAP (`free_time_view_test.sql`); web e2e: 10 dk varsayılan, 30 dk yarım makale önceliği + `Devam et: %40 tamamlandı.`, Akşam Film Modu film kartı, Dinlenme/İzleme video kartı; Vault/bitmiş/arşiv gizli |
+| FR-REM-03 cihaz e2e | `NOT_RUN` | Panel web ana sayfasında; mobil UI yok |
 | Fikir detayı medya ekleri (web + mobil) | `PASSED` | Paylaşılan tür/ad/uzantı yardımcıları + web `attachments.test.ts` (2) + mobil `attachments.test.ts` (4); web ve SM-A276B cihaz e2e (görsel, ses oynatma, PDF kartı) |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -737,8 +751,8 @@
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
-| `pnpm verify:sql` | `PASSED` | 20 pgTAP dosyası, 35 SECURITY DEFINER |
-| Supabase yerel pgTAP | `PASSED` | 240 assertion (20 dosya) + 1/1 schema smoke |
+| `pnpm verify:sql` | `PASSED` | 21 pgTAP dosyası, 35 SECURITY DEFINER |
+| Supabase yerel pgTAP | `PASSED` | 245 assertion (21 dosya) + 1/1 schema smoke |
 | FAZ 3a Sokratik koç | `PASSED` | Yerel web e2e (stub): oturum + `socratic_qa` timeline + doküman v3 + `ai_analyses` ledger; canlı Google Gemini structured çıktı smoke PASSED |
 | FAZ 3a cihaz e2e | `NOT_RUN` | Koç başlatma web’de; mobil timeline görünümü hazır |
 | FAZ 3b doküman sentezi | `PASSED` | Yerel web e2e (stub): `NO_NEW_ENTRIES` → not → diff önizleme v3→v4 → onay → `v4` `ai_synthesis` + `version_snapshot` + `ai_analyses` `document_synthesis` |
@@ -756,7 +770,7 @@
 
 1. FAZ 4a/4b bulut uygulaması: `docs/11-production-deploy-runbook.md` adımlarını çalıştır (gerekli erişimler: Supabase erişim token'ı + DB şifresi, Vercel proje bağlantısı, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`). Yerel hazırlık PR #146 ile tamamlandı.
 2. FAZ 1/2 cihaz kabulü: mobil fikir detayı + ana doküman düzenleme + transkript/OCR revizyonu; cihaz e2e.
-3. FAZ 5 kalan dilimleri (F5a FR-MED-06, F5c FCM teslimi, F5g FR-SEC-02 ve LibreOffice `.doc`/`.xls` tamamlandı; bulut erişimi beklenirken bağımsız ilerletilebilir): F5b mod asistanı (FR-REM-03), F5d mobil widget, F5e WhatsApp Cloud API (hesap yok), F5f video transkripti, F5h ev süpürgesi (README/@mindloom/db testi).
+3. FAZ 5 kalan dilimleri (F5a FR-MED-06, F5b FR-REM-03, F5c FCM teslimi, F5g FR-SEC-02 ve LibreOffice `.doc`/`.xls` tamamlandı; bulut erişimi beklenirken bağımsız ilerletilebilir): F5d mobil widget (FR-CAP-06), F5e WhatsApp Cloud API (hesap yok), F5f video transkripti (ffmpeg+STT), F5h ev süpürgesi (README/@mindloom/db testi).
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -814,7 +828,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa FAZ 5 kalan dilimleri (F5b mod asistanı, F5d widget, F5e WhatsApp, F5f video, F5h ev süpürgesi). Sıra `docs/10`.
+7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa FAZ 5 kalan dilimleri (F5d widget, F5e WhatsApp, F5f video, F5h ev süpürgesi). Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -824,11 +838,12 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - Kapanış (2026-12-15): `handoff-close.ps1` kapıları çalıştırıldı ve Supabase `--no-backup` ile durduruldu; Metro, web dev, `adb` ters portları ve arka plan süreçleri kapatıldı. Cihazdaki EAS development build (`com.mindloomzihinos.app`) SM-A276B üzerinde FAZ 1/2 detay, Sokratik koç, canlı doküman sentezi ve medya ekleri ekranlarıyla test edildi; cihaz bağlantısı kesilebilir.
 
-- `main` son doğrulanmış kod commit: `12a986e` (PR #152, FR-MED-06); FR-SEC-02 `b0e76fe`; LibreOffice `.doc`/`.xls` `b649a49`; FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
-- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`; `handoff/libreoffice-legacy-documents` → `b649a49`; `handoff/fr-sec-02-vault-lock` → `b0e76fe`; `handoff/fr-med-06-media-catalog` → `12a986e`.
+- `main` son doğrulanmış kod commit: `8384f8c` (PR #154, FR-REM-03); FR-MED-06 `12a986e`; FR-SEC-02 `b0e76fe`; LibreOffice `.doc`/`.xls` `b649a49`; FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`; `handoff/libreoffice-legacy-documents` → `b649a49`; `handoff/fr-sec-02-vault-lock` → `b0e76fe`; `handoff/fr-med-06-media-catalog` → `12a986e`; `handoff/fr-rem-03-mood-assistant` → `8384f8c`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **520 Vitest + 44 node:test**, pgTAP **240 assertion** (20 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **525 Vitest + 44 node:test**, pgTAP **245 assertion** (21 dosya) + schema smoke.
+- FR-REM-03 boş zaman / mod asistanı (PR #154, `8384f8c`): ana sayfa paneli, 10/30/45+ dk ve modlar + Akşam Film Modu, `v_free_time_candidates` filtresi, 3 gerekçeli öneri; 5 birim test + 5 pgTAP; web e2e PASSED, cihaz e2e `NOT_RUN` (panel web'de).
 - FR-MED-06 medya katalog kartları (PR #152, `12a986e`): `media_items.summary` + katalog arama indeksi (`media_catalog_test.sql`: 5 assertion), `MEDIA_CATALOG_PROVIDER=auto|stub|live`, TMDB detay + Google Books→OpenLibrary kitap arama, medya odası arama/kart ekleme ve kalıcı kütüphane kartları. Stub e2e (film+kitap) ve canlı OpenLibrary e2e (Google Books 429 → Victor Hugo kartı) PASSED; TMDB canlı çağrı `NOT_RUN` (`TMDB_API_KEY` yok).
 - FR-SEC-02 biyometrik retest (2026-12-15): kullanıcı cihaza parmak izi ekledikten sonra Expo Go'da `Parmak izinizi tarayın.` prompt'u açıldı, fingerprint accept 1→2 ve Vault biyometrik olarak açıldı (`PASSED`).
 - FR-SEC-02 Gizli Kasa (PR #150, `b0e76fe`): `profiles` PIN hash/deneme kolonları istemciye kapalı bcrypt RPC'ler (5 denemede 5 dk kilit), `is_vault` AI opt-out trigger'ı, web `/vault` PIN + imzalı HttpOnly çerez (15 dk) + kilitli fikir/sürüm/merge/okuyucu ekranları + liste/arama/serendipity/medya-okuyucu gizleme + export koruması, mobil `/vault` biyometrik/PIN + arka plan kilidi. Web e2e ve SM-A276B cihaz PIN e2e PASSED; cihazda kayıtlı biyometrik olmadığı için gerçek sensör prompt'u `NOT_RUN`, yeni EAS development build `expo-local-authentication` içerir.
@@ -840,7 +855,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
 - Development build kabulü: EAS development rebuild (`expo-document-picker` dahil) kuruldu; PDF → `Belge · Eşitlendi` → `extracted_text="Dev build belge testi"` PASSED.
-- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); FR-SEC-02 Vault, LibreOffice `.doc`/`.xls` ve F5a FR-MED-06 tamamlandı; sıradaki bağımsız dilim FAZ 5 (F5b mod asistanı vb.).
+- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); FR-SEC-02 Vault, LibreOffice `.doc`/`.xls`, F5a FR-MED-06 ve F5b FR-REM-03 tamamlandı; sıradaki bağımsız dilim FAZ 5 (F5d widget, F5h ev süpürgesi vb.).
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
 - PR #124, #125 ve #126 merge edildi; etiketler `ab6095b`, `a951bad`, `71a878c` üzerinde. Açık PR/Issue yok.
