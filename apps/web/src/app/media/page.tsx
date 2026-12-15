@@ -5,6 +5,7 @@ import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { LanguageToggle } from '../../components/language-toggle';
 import { MediaAnchorPlayer, type AnchorTarget, type MediaAnchorItem } from '../../components/media-anchor-player';
+import { MediaCatalogSearch } from '../../components/media-catalog-search';
 import { MediaLinkForm } from '../../components/media-link-form';
 import { SignOutButton } from '../../components/sign-out-button';
 import {
@@ -50,8 +51,45 @@ interface MediaLinkRow {
   media_subtype: string;
   source_url: string | null;
   playable_stream_url: string | null;
+  creator_or_author: string | null;
+  release_year: number | null;
+  cover_image_url: string | null;
+  external_rating: number | string | null;
+  summary: string | null;
+  external_catalog_source: string | null;
+  watch_or_listen_providers: unknown;
   created_at: string;
   mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
+}
+
+function catalogKindLabel(subtype: string, messages: ReturnType<typeof getMessages>): string | null {
+  if (subtype === 'movie') {
+    return messages.mediaCatalogTypeMovie;
+  }
+  if (subtype === 'series') {
+    return messages.mediaCatalogTypeSeries;
+  }
+  if (subtype === 'book') {
+    return messages.mediaCatalogTypeBook;
+  }
+  return null;
+}
+
+function providerNames(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const names: string[] = [];
+  for (const item of value) {
+    if (typeof item !== 'object' || item === null) {
+      continue;
+    }
+    const provider = (item as { provider?: unknown }).provider;
+    if (typeof provider === 'string' && provider.trim() && !names.includes(provider.trim())) {
+      names.push(provider.trim());
+    }
+  }
+  return names.slice(0, 5);
 }
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
@@ -165,14 +203,20 @@ export default async function MediaRoomPage({
   const { data: linkData } = await supabase
     .from('media_items')
     .select(
-      'node_id, media_subtype, source_url, playable_stream_url, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
+      'node_id, media_subtype, source_url, playable_stream_url, creator_or_author, release_year, cover_image_url, external_rating, summary, external_catalog_source, watch_or_listen_providers, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
     )
-    .in('media_subtype', ['video', 'music', 'podcast'])
+    .in('media_subtype', ['video', 'music', 'podcast', 'movie', 'series', 'book'])
     .order('created_at', { ascending: false })
     .limit(50);
 
   const mediaLinks = ((linkData ?? []) as MediaLinkRow[]).filter(
     (row) => !relationIsVault(row.mind_nodes),
+  );
+  const catalogCards = mediaLinks.filter((row) =>
+    row.media_subtype === 'movie' || row.media_subtype === 'series' || row.media_subtype === 'book',
+  );
+  const streamLinks = mediaLinks.filter(
+    (row) => row.media_subtype === 'video' || row.media_subtype === 'music' || row.media_subtype === 'podcast',
   );
 
   const anchorRows = ((anchorData ?? []) as AnchorRow[]).filter(
@@ -231,14 +275,84 @@ export default async function MediaRoomPage({
         ) : null}
 
         <div className="media-section">
+          <MediaCatalogSearch messages={messages} />
+
+          {catalogCards.length > 0 ? (
+            <ul className="media-library-list">
+              {catalogCards.map((card) => {
+                const title = relationTitle(card.mind_nodes) || messages.untitledIdea;
+                const kind = catalogKindLabel(card.media_subtype, messages) ?? card.media_subtype;
+                const rating =
+                  typeof card.external_rating === 'number'
+                    ? card.external_rating
+                    : typeof card.external_rating === 'string' && card.external_rating.trim()
+                      ? Number(card.external_rating)
+                      : null;
+                const meta = [
+                  kind,
+                  card.creator_or_author,
+                  card.release_year ? String(card.release_year) : null,
+                  rating !== null && Number.isFinite(rating)
+                    ? `${messages.mediaCatalogRating}: ${rating.toFixed(1)}/10`
+                    : null,
+                ].filter(Boolean);
+                const providers = providerNames(card.watch_or_listen_providers);
+
+                return (
+                  <li className="media-library-card" key={card.node_id}>
+                    {card.cover_image_url ? (
+                      <img
+                        className="media-library-cover"
+                        src={card.cover_image_url}
+                        alt={title}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <div className="media-library-cover media-library-cover-empty" aria-hidden="true">
+                        {kind.slice(0, 1)}
+                      </div>
+                    )}
+                    <div className="media-library-body">
+                      <div className="media-meta">
+                        <Link className="media-title" href={`/ideas/${card.node_id}`}>
+                          {title}
+                        </Link>
+                        <span className="status">{meta.join(' · ')}</span>
+                      </div>
+                      {card.summary ? <p className="media-library-summary">{card.summary}</p> : null}
+                      {providers.length > 0 ? (
+                        <span className="status">
+                          {messages.mediaCatalogProviders}: {providers.join(', ')}
+                        </span>
+                      ) : null}
+                      {card.source_url ? (
+                        <a
+                          className="media-download"
+                          href={card.source_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {messages.mediaLinkOpen}
+                        </a>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+        </div>
+
+        <div className="media-section">
           <h2 className="panel-title">{messages.mediaLinksTitle}</h2>
           <MediaLinkForm messages={messages} />
 
-          {mediaLinks.length === 0 ? (
+          {streamLinks.length === 0 ? (
             <p className="status">{messages.mediaLinksEmpty}</p>
           ) : (
             <ul className="media-embed-list">
-              {mediaLinks.map((link) => {
+              {streamLinks.map((link) => {
                 const title = relationTitle(link.mind_nodes) || messages.untitledIdea;
                 const subtypeLabel =
                   link.media_subtype === 'video'

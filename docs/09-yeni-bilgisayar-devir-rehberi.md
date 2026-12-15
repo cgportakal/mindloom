@@ -156,6 +156,9 @@ GOOGLE_AI_API_KEY=               # Google AI Studio; asla commit edilmez
 OPENROUTER_API_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 VAULT_UNLOCK_SECRET=             # opsiyonel: Gizli Kasa web kilidi HMAC anahtarı (boşsa service role key)
+MEDIA_CATALOG_PROVIDER=auto      # auto | stub | live
+TMDB_API_KEY=                    # opsiyonel: film/dizi canlı katalog
+GOOGLE_BOOKS_API_KEY=            # opsiyonel: kitaplar (boşsa/429'da OpenLibrary)
 ```
 
 `AI_PROVIDER=stub`, `MEDIA_PROVIDER=stub` ve `EMBEDDING_PROVIDER=local` anahtarsız çalışır.
