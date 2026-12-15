@@ -43,7 +43,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** LibreOffice kurulumu ile `.doc`/`.xls` canlı dönüştürme doğrulaması; ardından FR-SEC-02 Vault biyometrik kilidi. Tüm sıra: `docs/10-birlesik-yol-haritasi.md`.
+**Sıradaki iş:** FR-SEC-02 Vault biyometrik kilidi; ardından FAZ 5 dilimleri ve erişim gelince FAZ 4 bulut deploy'u. LibreOffice `.doc`/`.xls` dönüştürme tamamlandı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
@@ -57,7 +57,8 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 4. **pnpm 12.26.0**
 5. **Docker Desktop** → yerel Supabase (local Supabase) için zorunlu.
 6. **Android platform-tools (`adb`)** → fiziksel cihaz testi için.
-7. İsteğe bağlı (yalnızca **native dev build** / Share Sheet için):
+7. İsteğe bağlı (**eski `.doc`/`.xls` belge dönüştürme** için): **LibreOffice** — standart kurulum yolları otomatik algılanır; farklı konum için `apps/web/.env.local` içine `LIBREOFFICE_PATH` yazılır. Ayrıntı §4.1.
+8. İsteğe bağlı (yalnızca **native dev build** / Share Sheet için):
    - **JDK 17** (Temurin 17 vb.) ve `JAVA_HOME`
    - **Android SDK cmdline-tools** + şu paketler: `platforms;android-37.0`, `build-tools;37.0.0`, `ndk;27.1.12297006`, `cmake;3.22.1`
    - **ninja 1.12+** (CMake 3.22 ile gelen 1.10 uzun yolları desteklemez)
@@ -172,6 +173,29 @@ additional_redirect_urls = ["http://localhost:3000/**", "mindloom://**", "exp://
 - `exp://**` → Expo Go geliştirme oturumu
 
 Supabase Cloud kullanılıyorsa aynı adresler panelde **Authentication → URL Configuration → Redirect URLs** altına eklenir.
+
+### 4.1 LibreOffice (eski `.doc`/`.xls` belgeleri)
+
+`apps/web` eski Office biçimlerini `soffice` ile geçici olarak `.docx`/`.xlsx`'e çevirir.
+Windows'ta standart kurulum yolları (`%ProgramFiles%\LibreOffice\program\soffice.com/.exe` ve
+`%LOCALAPPDATA%\Programs\LibreOffice\program\soffice.com/.exe`) otomatik algılanır; macOS'ta
+`/Applications/LibreOffice.app/Contents/MacOS/soffice` kullanılır. Farklı bir konum için
+`apps/web/.env.local` içine `LIBREOFFICE_PATH=<çalıştırılabilir-yol>` yazılır.
+
+Yönetici yetkisi olmadan kullanıcı kapsamına çıkarma örneği (yalnızca yerel geliştirme; sürümü
+güncel kararlı sürümle değiştirin ve indirilen MSI'ın SHA-256'sını doğrulayın):
+
+```powershell
+curl.exe -L --fail -o "$env:TEMP\LibreOffice_Win_x86-64.msi" `
+  "https://download.documentfoundation.org/libreoffice/stable/<sürüm>/win/x86_64/LibreOffice_<sürüm>_Win_x86-64.msi"
+msiexec /a "$env:TEMP\LibreOffice_Win_x86-64.msi" /qn TARGETDIR="$env:LOCALAPPDATA\Programs\LibreOffice"
+& "$env:LOCALAPPDATA\Programs\LibreOffice\program\soffice.com" --version
+```
+
+Doğrulama: `pnpm --filter @mindloom/web exec vitest run src/lib/document-extraction.test.ts`
+gerçek `.doc`/`.xls` fixture'larını dönüştürür; LibreOffice yoksa ilgili test `skipped` olur.
+Production çalışma zamanında LibreOffice yoksa yalnızca `.doc`/`.xls` girdileri `CONVERTER_MISSING`
+ile reddedilir; PDF/DOCX/XLSX etkilenmez (`docs/11`).
 
 ### Geliştirme otomatik girişi
 
