@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durum işaretleri yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz e2e, `PROJECT_STATE.md`). Uydurma yok; çalıştırılmayan kontrol `NOT_RUN` olarak yazılır.
 >
-> **Kanıt anı:** 2026-12-15 · `main` = `12a986e` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#152 · repo **public** · CI 4 workflow · **520 Vitest + 44 node:test · 240 pgTAP assertion / 20 dosya**.
+> **Kanıt anı:** 2026-12-15 · `main` = `8384f8c` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#154 · repo **public** · CI 4 workflow · **525 Vitest + 44 node:test · 245 pgTAP assertion / 21 dosya**.
 >
 > **Bu dosya şunların yerini alır (superseder):** `mindloom-mvp-ve-gelecek-plani.md`, `mindloom-yol-haritasi.md`, `mindloom-birlesik-rota.md`, `mindloom-ozet-rapor.md` (hepsi bu klasörde arşiv olarak kalır).
 >
@@ -26,10 +26,10 @@
 | Alan | Durum | Kanıt/Not |
 |---|---|---|
 | Repo | `cgportakal/mindloom` — **public** | Lisans yok → all rights reserved (`LICENSE`) |
-| `main` | `12a986e`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`), `faz3c-market-research` (`b3fe392`), `faz3d-advisory-board` (`e57d8dc`), `faz3e-action-plan` (`2f869ae`), `faz4a-production-readiness` (`69cfdfe`), `libreoffice-legacy-documents` (`b649a49`), `fr-sec-02-vault-lock` (`b0e76fe`), `fr-med-06-media-catalog` (`12a986e`) |
+| `main` | `8384f8c`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`), `faz3c-market-research` (`b3fe392`), `faz3d-advisory-board` (`e57d8dc`), `faz3e-action-plan` (`2f869ae`), `faz4a-production-readiness` (`69cfdfe`), `libreoffice-legacy-documents` (`b649a49`), `fr-sec-02-vault-lock` (`b0e76fe`), `fr-med-06-media-catalog` (`12a986e`), `fr-rem-03-mood-assistant` (`8384f8c`) |
 | Branch protection | ✅ | `main` required check: **"Quality, policy and secret scan"**; force push/deletion kapalı; admin bypass kapalı |
 | CI | ✅ 4 path-filtreli workflow | `ci-quality` (Markdown, SQL policy, whitespace, gitleaks) · `ci-web` · `ci-mobile` · `ci-db` (pgTAP) |
-| Testler | ✅ | **520 Vitest + 44 node:test · 240 pgTAP assertion / 20 dosya** + schema smoke |
+| Testler | ✅ | **525 Vitest + 44 node:test · 245 pgTAP assertion / 21 dosya** + schema smoke |
 | Repo güvenliği | ✅ | Secret scanning + **push protection** açık; vulnerability alerts açık; dış fork PR onayı `all_external_contributors`; Dependabot otomatik PR kapalı |
 | Google API kısıtı | ✅ | Android app restriction doğrulandı: package `com.mindloomzihinos.app` + doğru EAS SHA-1 → Firebase Installation 200; sahte SHA-1 → 403. Yeni imza (yerel debug/Play) eklenirse SHA-1 listeye girilmeli |
 | Servisler (kapanış) | ✅ | Supabase (`handoff-close.ps1 --no-backup`), Metro ve web dev kapalı; `adb` ters port yönlendirmeleri temizlendi; "MindLoom Workers" görevi Disabled; cihaz bağlantısı güvenle kesilebilir |
@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = 12a986e (2026-12-15)"])
+    PUB --> HERE(["📍 BURADAYIZ — main = 8384f8c (2026-12-15)"])
 ```
 
 ### Kanıt defteri
@@ -354,7 +354,7 @@ flowchart TD
     end
     subgraph FAZ5["FAZ 5 — ÜRÜN BOŞLUKLARI"]
       F5a["F5a ✅ FR-MED-06 TMDB/Google Books/OpenLibrary katalog kartları (PR #152)"]
-      F5b["F5b ✅ FR-REM-03 boş zaman / mod asistanı"]
+      F5b["F5b ✅ FR-REM-03 boş zaman / mod asistanı (PR #154)"]
       F5c["F5c FCM teslim ✅: google-services.json + EAS build"]
       F5d["F5d Mobil widget (FR-CAP-06)"]
       F5e["F5e WhatsApp Cloud API (hesap açılınca)"]
@@ -407,7 +407,7 @@ flowchart TD
 >
 > **FR-MED-06 medya katalog kartları uygulama durumu (2026-12-15):** PR #152 ile `12a986e` olarak merge edildi. Medya odasında film/dizi/kitap adı araması: `MEDIA_CATALOG_PROVIDER=auto|stub|live`; TMDB (`TMDB_API_KEY` varsa canlı, yoksa auto stub; yönetmen/yaratıcı, afiş, yıl, özet, puan, TR platformları), Google Books (`GOOGLE_BOOKS_API_KEY` opsiyonel) → hata/boş sonuçta OpenLibrary yedeği (kapak, yazar, yıl, açıklama, puan). `media_items.summary` kolonu + katalog arama indeksi (`media_catalog_test.sql`: 5 assertion). `MediaCatalogSearch` bileşeni + `searchMediaCatalogAction`/`addCatalogMediaAction`, kütüphane kartları medya odasında afiş/kapak, tür, yönetmen/yazar, yıl, puan, özet ve platformlarla listelenir. Stub e2e (film+kitap ekleme, yenilemede kalıcılık), canlı OpenLibrary e2e (Google Books 429 → OpenLibrary yedeği, Victor Hugo kartı) PASSED; TMDB canlı çağrısı `NOT_RUN` (anahtar yok), Google Books canlı çağrısı bu ortamda 429 döndü. 10 birim test.
 >
-> **FR-REM-03 boş zaman / mod asistanı uygulama durumu (2026-12-15):** Ana sayfada `FreeTimePanel`: boş süre (10/30/45+ dk) ve mod (Odaklanma/Geliştirme, Okuma, Dinlenme/İzleme) + Akşam Film Modu (film/dizi, süre sınırı yok). `v_free_time_candidates` görünümünden (`security_invoker`, tamamlanmış/arşiv/Vault hariç) adaylar; `recommendFreeTime` tür/süre filtresi, yarım kalan içeriğe öncelik, en fazla 3 gerekçeli öneri (devam / süreye uygun / akşam filmi) üretir. `loadFreeTimeRecommendations` server action + `FreeTimePanel` istemci bileşeni; `tr`/`en` metinler. 5 birim test (`free-time.test.ts`) + 5 pgTAP (`free_time_view_test.sql`: security_invoker, filtreler, RLS). Web e2e (10 dk varsayılan, 30 dk yarım makale önceliği, Akşam Film Modu, Dinlenme/İzleme; Vault/bitmiş/arşiv gizli) PASSED; cihaz e2e `NOT_RUN` (panel web'de).
+> **FR-REM-03 boş zaman / mod asistanı uygulama durumu (2026-12-15):** PR #154 ile `8384f8c` olarak merge edildi. Ana sayfada `FreeTimePanel`: boş süre (10/30/45+ dk) ve mod (Odaklanma/Geliştirme, Okuma, Dinlenme/İzleme) + Akşam Film Modu (film/dizi, süre sınırı yok). `v_free_time_candidates` görünümünden (`security_invoker`, tamamlanmış/arşiv/Vault hariç) adaylar; `recommendFreeTime` tür/süre filtresi, yarım kalan içeriğe öncelik, en fazla 3 gerekçeli öneri (devam / süreye uygun / akşam filmi) üretir. `loadFreeTimeRecommendations` server action + `FreeTimePanel` istemci bileşeni; `tr`/`en` metinler. 5 birim test (`free-time.test.ts`) + 5 pgTAP (`free_time_view_test.sql`: security_invoker, filtreler, RLS). Web e2e (10 dk varsayılan, 30 dk yarım makale önceliği, Akşam Film Modu, Dinlenme/İzleme; Vault/bitmiş/arşiv gizli) PASSED; cihaz e2e `NOT_RUN` (panel web'de). Toplam **525 Vitest + 44 node:test**, pgTAP **245 assertion / 21 dosya**.
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
