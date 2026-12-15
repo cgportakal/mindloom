@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -78,10 +79,18 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
   const [mediaBusy, setMediaBusy] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
   const handledWidgetIntentRef = useRef<number | null>(null);
+  const recordingStartRef = useRef(false);
+  const mountedRef = useRef(true);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
+
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     return subscribeToCaptureQueue(() => {
@@ -106,29 +115,44 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
     }
 
     handledWidgetIntentRef.current = widgetIntent.id;
+    setFeedback(null);
 
     if (widgetIntent.mode === 'text') {
       requestAnimationFrame(() => inputRef.current?.focus());
       return;
     }
 
-    if (recorderState.isRecording) {
+    if (recorderState.isRecording || recordingStartRef.current) {
       return;
     }
 
+    Keyboard.dismiss();
+    inputRef.current?.blur();
+    recordingStartRef.current = true;
     setMediaError(null);
     void (async () => {
-      const permission = await requestRecordingPermissionsAsync();
-      if (!permission.granted) {
-        setMediaError(messages.mobileMicrophonePermission);
-        return;
-      }
-
       try {
-        await recorder.prepareToRecordAsync();
-        recorder.record();
-      } catch {
-        setMediaError(messages.mobileMediaError);
+        const permission = await requestRecordingPermissionsAsync();
+        if (!mountedRef.current) {
+          return;
+        }
+        if (!permission.granted) {
+          setMediaError(messages.mobileMicrophonePermission);
+          return;
+        }
+
+        try {
+          await recorder.prepareToRecordAsync();
+          if (mountedRef.current) {
+            recorder.record();
+          }
+        } catch {
+          if (mountedRef.current) {
+            setMediaError(messages.mobileMediaError);
+          }
+        }
+      } finally {
+        recordingStartRef.current = false;
       }
     })();
   }, [mediaBusy, recorderState.isRecording, session, widgetIntent]);
@@ -190,6 +214,8 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
       return;
     }
 
+    Keyboard.dismiss();
+    inputRef.current?.blur();
     try {
       await recorder.prepareToRecordAsync();
       recorder.record();

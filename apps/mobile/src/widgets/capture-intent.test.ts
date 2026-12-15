@@ -4,6 +4,7 @@ import { buildCaptureWidgetProps } from './capture-widget-props';
 import {
   WIDGET_CAPTURE_TEXT_URL,
   WIDGET_CAPTURE_VOICE_URL,
+  isDuplicateWidgetIntent,
   parseWidgetCaptureMode,
 } from './capture-intent';
 
@@ -17,6 +18,18 @@ describe('parseWidgetCaptureMode', () => {
   it('rejects missing or unknown modes', () => {
     expect(parseWidgetCaptureMode(undefined)).toBeNull();
     expect(parseWidgetCaptureMode('camera')).toBeNull();
+  });
+});
+
+describe('isDuplicateWidgetIntent', () => {
+  it('deduplicates the same mode arriving twice from one tap', () => {
+    expect(isDuplicateWidgetIntent({ mode: 'voice', at: 1000 }, 'voice', 1400)).toBe(true);
+  });
+
+  it('accepts a different mode or a later tap', () => {
+    expect(isDuplicateWidgetIntent({ mode: 'voice', at: 1000 }, 'text', 1200)).toBe(false);
+    expect(isDuplicateWidgetIntent({ mode: 'voice', at: 1000 }, 'voice', 2600)).toBe(false);
+    expect(isDuplicateWidgetIntent(null, 'voice', 1000)).toBe(false);
   });
 });
 
