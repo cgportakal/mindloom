@@ -14,6 +14,10 @@ import {
   DOCUMENT_SYNTHESIS_MAX_CONTENT_LENGTH,
   type DocumentSynthesis,
 } from '../synthesis-schema';
+import type {
+  MarketPlaceEvidence,
+  MarketResearchReport,
+} from '../market-research-schema';
 
 const TR_STOPWORDS = new Set([
   'bir',
@@ -332,6 +336,227 @@ function buildStubSynthesis(input: StructuredPromptInput): DocumentSynthesis {
   return { synthesizedContent, changeSummary };
 }
 
+function buildStubMarketResearch(input: StructuredPromptInput): MarketResearchReport {
+  const isTr = input.locale === 'tr';
+  const context = input.marketResearch;
+  const location = context?.locationQuery?.trim() || (isTr ? 'hedef bölge' : 'target location');
+  const category = context?.businessCategory?.trim() || (isTr ? 'iş fikri' : 'business idea');
+  const rawCurrency = context?.currencyCode?.trim().toUpperCase() ?? '';
+  const currency = rawCurrency.length === 3 ? rawCurrency : isTr ? 'TRY' : 'USD';
+  const places = context?.places ?? [];
+  const webEvidence = context?.webEvidence ?? [];
+
+  const fallbackPlaces: MarketPlaceEvidence[] = isTr
+    ? [
+        {
+          name: `${category} — Örnek İşletme 1`,
+          address: `${location} merkez`,
+          rating: 4.2,
+          reviewCount: 86,
+          priceLevel: 'PRICE_LEVEL_MODERATE',
+          primaryType: category,
+          reviews: [
+            {
+              text: 'Fiyatlar yüksek, yoğun saatlerde bekleme süresi uzun.',
+              rating: 3,
+            },
+          ],
+        },
+        {
+          name: `${category} — Örnek İşletme 2`,
+          address: `${location} merkez`,
+          rating: 4.5,
+          reviewCount: 142,
+          priceLevel: 'PRICE_LEVEL_MODERATE',
+          primaryType: category,
+          reviews: [
+            {
+              text: 'Hizmet güzel ancak paket veya hızlı çözüm seçenekleri sınırlı.',
+              rating: 4,
+            },
+          ],
+        },
+      ]
+    : [
+        {
+          name: `${category} — Sample Business 1`,
+          address: `${location} center`,
+          rating: 4.2,
+          reviewCount: 86,
+          priceLevel: 'PRICE_LEVEL_MODERATE',
+          primaryType: category,
+          reviews: [
+            {
+              text: 'Prices are high and waits are long during peak hours.',
+              rating: 3,
+            },
+          ],
+        },
+        {
+          name: `${category} — Sample Business 2`,
+          address: `${location} center`,
+          rating: 4.5,
+          reviewCount: 142,
+          priceLevel: 'PRICE_LEVEL_MODERATE',
+          primaryType: category,
+          reviews: [
+            {
+              text: 'Good service, but fast and flexible options are limited.',
+              rating: 4,
+            },
+          ],
+        },
+      ];
+
+  const sourcePlaces = places.length > 0 ? places : fallbackPlaces;
+  const competitors = sourcePlaces.slice(0, 6).map((place) => ({
+    name: place.name,
+    rating: place.rating,
+    reviewCount: place.reviewCount,
+    priceLevel: place.priceLevel,
+    note:
+      place.reviews[0]?.text.trim().slice(0, 300) ??
+      (isTr ? 'Yerel rakip gözlemi.' : 'Local competitor observation.'),
+  }));
+
+  const density =
+    places.length <= 1 ? 'low' : places.length <= 3 ? 'medium' : 'saturated';
+  const competitionScore = density === 'low' ? 3 : density === 'medium' ? 6 : 9;
+  const densityLabel = isTr
+    ? density === 'low'
+      ? 'düşük'
+      : density === 'medium'
+        ? 'orta'
+        : 'doygun'
+    : density;
+
+  const trAmounts = currency === 'TRY' ? [150_000, 500_000] : [5_000, 15_000];
+  const [minAmount, maxAmount] = trAmounts;
+  const capitalItems = isTr
+    ? [
+        {
+          category: 'Mekân ve kurulum',
+          range: `${Math.round(minAmount * 0.35)}-${Math.round(maxAmount * 0.4)} ${currency}`,
+          note: 'Kira depozitosu, tadilat ve temel kurulum.',
+        },
+        {
+          category: 'Ekipman ve ilk stok',
+          range: `${Math.round(minAmount * 0.25)}-${Math.round(maxAmount * 0.3)} ${currency}`,
+          note: 'Faaliyet için gerekli ekipman ve başlangıç stoğu.',
+        },
+        {
+          category: 'Pazarlama ve yasal giderler',
+          range: `${Math.round(minAmount * 0.1)}-${Math.round(maxAmount * 0.15)} ${currency}`,
+          note: 'Lisans, izin ve ilk müşteri kazanımı.',
+        },
+      ]
+    : [
+        {
+          category: 'Premises and setup',
+          range: `${Math.round(minAmount * 0.35)}-${Math.round(maxAmount * 0.4)} ${currency}`,
+          note: 'Deposit, fit-out and basic setup.',
+        },
+        {
+          category: 'Equipment and initial stock',
+          range: `${Math.round(minAmount * 0.25)}-${Math.round(maxAmount * 0.3)} ${currency}`,
+          note: 'Core equipment and opening inventory.',
+        },
+        {
+          category: 'Marketing and legal costs',
+          range: `${Math.round(minAmount * 0.1)}-${Math.round(maxAmount * 0.15)} ${currency}`,
+          note: 'Licensing, permits and first customer acquisition.',
+        },
+      ];
+
+  const citations: Array<{ title: string; url: string }> = [];
+  const seenUrls = new Set<string>();
+  for (const item of webEvidence) {
+    try {
+      const url = new URL(item.url.trim());
+      if ((url.protocol === 'http:' || url.protocol === 'https:') && !seenUrls.has(url.href)) {
+        seenUrls.add(url.href);
+        citations.push({
+          title: item.title.trim().slice(0, 300) || url.href,
+          url: url.href,
+        });
+      }
+    } catch {
+      // Skip malformed evidence URLs.
+    }
+    if (citations.length >= 5) break;
+  }
+  if (citations.length === 0) {
+    const slug = encodeURIComponent(
+      `${location}-${category}`.toLocaleLowerCase('tr-TR').slice(0, 60),
+    );
+    citations.push(
+      {
+        title: isTr
+          ? `Demo kaynak: ${category} pazar notları (stub)`
+          : `Demo source: ${category} market notes (stub)`,
+        url: `https://example.com/mindloom-stub/${slug}-trends`,
+      },
+      {
+        title: isTr
+          ? `Demo kaynak: ${location} yerel pazar görünümü (stub)`
+          : `Demo source: ${location} local market outlook (stub)`,
+        url: `https://example.com/mindloom-stub/${slug}-local`,
+      },
+    );
+  }
+
+  return {
+    executiveVerdict: {
+      summary: isTr
+        ? `${location} bölgesinde ${category} alanı ${sourcePlaces.length} işletme sinyaliyle incelendi; rekabet yoğunluğu ${densityLabel} görünüyor. Farklılaşma için müşteri yorumlarındaki fiyat ve hız beklentilerine odaklanmak gerekiyor.`
+        : `${location} shows ${sourcePlaces.length} local business signals for ${category}; competition density looks ${densityLabel}. Differentiation should focus on price transparency and speed expectations seen in reviews.`,
+      competitionScore,
+    },
+    localCompetitionSummary: {
+      density,
+      competitors,
+      opportunityGaps: isTr
+        ? [
+            'Şeffaf fiyatlandırma ve net paketlerle yorumlardaki fiyat beklentisine yanıt vermek.',
+            'Yoğun saatlerde bekleme süresini azaltan hızlı ve öngörülebilir bir deneyim sunmak.',
+            'Bölgede yeterince karşılanmayan bir ihtiyaç için uzmanlaşmış konumlandırma yapmak.',
+          ]
+        : [
+            'Respond to price expectations in reviews with transparent pricing and clear packages.',
+            'Offer a fast, predictable experience that reduces peak-hour waiting.',
+            'Build a focused positioning around an underserved local need.',
+          ],
+      demandTrends: isTr
+        ? [
+            `${location} bölgesinde ${category} talebi yerel yoğunluk ve tekrar eden müşteri ihtiyaçlarıyla şekilleniyor.`,
+            'Müşteriler hızlı erişim, şeffaf fiyat ve güvenilir kaliteyi birlikte bekliyor.',
+            'Dijital görünürlük ve paket/hızlı çözüm seçenekleri tercih edilme oranını artırabilir.',
+          ]
+        : [
+            `Demand for ${category} in ${location} is shaped by local density and recurring customer needs.`,
+            'Customers expect fast access, transparent pricing and reliable quality together.',
+            'Digital visibility and packaged/fast options can improve preference.',
+          ],
+    },
+    estimatedCapitalBreakdown: {
+      minAmount,
+      maxAmount,
+      currency,
+      items: capitalItems,
+    },
+    regulatoryAndOperationalNotes: isTr
+      ? [
+          'Faaliyet izinleri, işletme ruhsatı ve sektöre özel belgeler bölgeye göre değişebilir; başlamadan önce yerel yönetimden teyit alın.',
+          'Tedarikçi, kira ve personel maliyetlerini sözleşmeyle sabitleyip nakit akışı için en az 3 aylık tampon bütçe ayırın.',
+        ]
+      : [
+          'Permits, business licences and sector-specific documents vary by location; confirm them with local authorities before launch.',
+          'Lock supplier, rent and staffing assumptions with contracts and keep at least a 3-month cash buffer.',
+        ],
+    citations,
+  };
+}
+
 export function createStubProvider(): EnrichmentProvider {
   return {
     id: 'stub',
@@ -360,16 +585,20 @@ export function createStubProvider(): EnrichmentProvider {
       const raw =
         input.kind === 'document_synthesis'
           ? buildStubSynthesis(input)
-          : buildStubCoach(input);
+          : input.kind === 'market_research'
+            ? buildStubMarketResearch(input)
+            : buildStubCoach(input);
       const promptTokens = estimateTokens(`${input.system}\n${input.user}`);
       const completionText =
         input.kind === 'document_synthesis'
           ? `${(raw as DocumentSynthesis).changeSummary}\n${(raw as DocumentSynthesis).synthesizedContent}`
-          : [
-              (raw as SocraticCoach).nextQuestion ?? '',
-              (raw as SocraticCoach).missingDimensions.join(' '),
-              (raw as SocraticCoach).suggestions.join(' '),
-            ].join('\n');
+          : input.kind === 'market_research'
+            ? JSON.stringify(raw)
+            : [
+                (raw as SocraticCoach).nextQuestion ?? '',
+                (raw as SocraticCoach).missingDimensions.join(' '),
+                (raw as SocraticCoach).suggestions.join(' '),
+              ].join('\n');
       const completionTokens = estimateTokens(completionText);
 
       return {

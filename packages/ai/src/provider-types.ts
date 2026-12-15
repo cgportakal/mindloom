@@ -1,6 +1,7 @@
 import type { Layer1Enrichment } from './enrichment-schema';
 import type { SocraticHistoryItem } from './socratic-schema';
 import type { DocumentSynthesis } from './synthesis-schema';
+import type { MarketPlaceEvidence, MarketWebEvidence } from './market-research-schema';
 import type { AiPrivacyContext } from './privacy';
 import type { TokenUsage } from './cost';
 
@@ -25,7 +26,7 @@ export interface StructuredPromptInput {
   system: string;
   user: string;
   locale: AiLocale;
-  kind?: 'socratic' | 'document_synthesis';
+  kind?: 'socratic' | 'document_synthesis' | 'market_research';
   /**
    * Yerel stub sağlayıcısının sohbet geçmişini ayrıştırmadan kapsama
    * hesaplayabilmesi için isteğe bağlı bağlam. Harici sağlayıcılar bu alanı
@@ -42,6 +43,18 @@ export interface StructuredPromptInput {
   synthesis?: {
     currentContent: string;
     timelineText: string;
+  };
+  /**
+   * Yerel stub sağlayıcısının pazar araştırması raporunu toplanan kanıtlardan
+   * deterministik üretebilmesi için isteğe bağlı bağlam.
+   */
+  marketResearch?: {
+    title: string;
+    locationQuery: string;
+    businessCategory: string;
+    currencyCode: string;
+    webEvidence: MarketWebEvidence[];
+    places: MarketPlaceEvidence[];
   };
 }
 
@@ -64,6 +77,15 @@ export interface EnrichmentResult {
 
 export interface DocumentSynthesisResult {
   synthesis: DocumentSynthesis;
+  provider: string;
+  model: string;
+  usage: TokenUsage;
+  estimatedCostUsd: number | null;
+  billingSource: AiBillingSource;
+}
+
+export interface MarketResearchResult {
+  research: import('./market-research-schema').MarketResearchReport;
   provider: string;
   model: string;
   usage: TokenUsage;

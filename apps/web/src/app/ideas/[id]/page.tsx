@@ -7,6 +7,7 @@ import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
 import { DocumentSynthesisPanel } from '../../../components/document-synthesis-panel';
 import { DocumentUpload } from '../../../components/document-upload';
 import { IdeaAttachmentViewCard } from '../../../components/idea-attachment';
+import { MarketResearchPanel } from '../../../components/market-research-panel';
 import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
@@ -31,6 +32,7 @@ import {
   previewDocumentText,
   stageLabel,
 } from '../../../lib/ideas';
+import { parseStoredMarketResearchRow } from '../../../lib/market-research';
 import { formatDurationSeconds } from '../../../lib/media';
 import { parseStoredSocraticSession, toSocraticSessionView } from '../../../lib/socratic';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
@@ -158,7 +160,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: attachmentData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
+  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: attachmentData }, { data: marketResearchData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -190,6 +192,15 @@ export default async function IdeaDetailPage({
         .in('bucket_id', [...TIMELINE_ATTACHMENT_BUCKETS])
         .order('created_at', { ascending: true })
         .limit(100),
+      supabase
+        .from('ai_analyses')
+        .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
+        .eq('node_id', idea.id)
+        .eq('analysis_type', 'location_market_research')
+        .eq('status', 'completed')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
       supabase
         .from('mind_nodes')
         .select('id, title, current_content_md, stage, created_at')
@@ -269,6 +280,7 @@ export default async function IdeaDetailPage({
   );
   const { byEntry: attachmentsByEntry, unlinked: unlinkedAttachments } =
     groupAttachmentsByTimelineEntry(signedAttachments);
+  const marketResearchReport = parseStoredMarketResearchRow(marketResearchData);
   const latestRevisionByEntry = new Map<string, string>();
   for (const revision of (revisionData ?? []) as Array<{
     timeline_entry_id: string;
@@ -401,6 +413,15 @@ export default async function IdeaDetailPage({
             locale={locale}
             allowAiProcessing={idea.allow_ai_processing}
             isVault={idea.is_vault}
+            messages={messages}
+          />
+
+          <MarketResearchPanel
+            ideaId={idea.id}
+            locale={locale}
+            allowAiProcessing={idea.allow_ai_processing}
+            isVault={idea.is_vault}
+            initialReport={marketResearchReport}
             messages={messages}
           />
 
