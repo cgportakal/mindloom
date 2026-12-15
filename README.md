@@ -13,12 +13,13 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
 - GitHub deposu: [`cgportakal/mindloom`](https://github.com/cgportakal/mindloom) — **public**
 - Özgün Antigravity başlangıcı: `baseline/antigravity`
 - Güncel ajan devir kaydı: [`PROJECT_STATE.md`](./PROJECT_STATE.md)
-- Güncel durum (2026-12-16): FAZ 1–5 ürün dilimleri tamamlandı (F5h ev süpürgesi dahil); bulut production deploy'u erişim/secret bekliyor (`BLOCKED_CREDENTIALS_REQUIRED`).
+- Güncel durum (2026-12-16): FAZ 1–5 ürün dilimleri tamamlandı (F5f video yükleme + transkript ve F5h ev süpürgesi dahil); bulut production deploy'u erişim/secret bekliyor (`BLOCKED_CREDENTIALS_REQUIRED`).
 - Veri katmanı paketi (`@mindloom/db`): `PUBLIC_TABLES` ve `MindNodeSummary` sözleşmeleri; Supabase migration tanımlarıyla çapraz kontrol yapan 5 Vitest testi.
 - Gizli Kasa (FR-SEC-02): web'de Kasa PIN'i, mobilde biyometrik/cihaz doğrulaması veya PIN; Vault notları varsayılan liste/aramada gizlenir ve AI işlemesine kapalıdır.
 - Medya katalog kartları (FR-MED-06): film/dizi için TMDB (anahtar varsa), kitaplar için Google Books → OpenLibrary canlı arama ve stub; medya odasında afiş/kapak, yönetmen/yazar, yıl, özet ve puanlı kartlar.
 - Boş zaman ve mod asistanı (FR-REM-03): ana sayfada 10/30/45+ dk ve mod (Odaklanma, Okuma, Dinlenme/İzleme) veya Akşam Film Modu seçimiyle süreye/türe uygun 3 gerekçeli öneri.
 - Ana ekran widget'ı (FR-CAP-06): Android'de `MindLoomCaptureWidget` (Sesli Not / Hızlı Metin) tek dokunuşla uygulamayı `mindloom://capture` ile açıp ses kaydını başlatır veya metin girişine odaklanır; Expo Go'da çalışmaz, development build gerektirir. iOS widget layout'u hazırdır; iOS cihaz kabulü `BLOCKED_DEVICE_REQUIRED`.
+- Video yükleme ve transkript (F5f): fikir detayında 50 MB'a kadar MP4/WebM/MOV/M4V video yükleme (web + mobil); `media_processing` worker'ı `ffmpeg` ile sesi ayırır, STT sağlayıcısıyla transkript üretir ve zaman tünelinde gösterir.
 - Aktif geliştirme modeli: iki Windows makinesi, kısa ömürlü branch + PR + CI
 - Ajan kuralları: [`AGENTS.md`](./AGENTS.md)
 - OpenCode oturum komutları: `/session-start` ve `/handoff`
@@ -29,16 +30,17 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
   - Public repo olduğu için standart GitHub-hosted runner dakikaları ücretsizdir; self-hosted runner gerekmez.
   - Bulut production adımları (Supabase Cloud migration/yedek, Vercel deploy, GitHub worker secret'ları) `BLOCKED_CREDENTIALS_REQUIRED`; yerel runbook [`docs/11`](./docs/11-production-deploy-runbook.md) hazır.
   - Fiziksel iPhone ve Apple Developer Program hesabı henüz yok; Siri ve iOS widget cihaz kabulü `BLOCKED_DEVICE_REQUIRED`. iOS SwiftUI widget layout'u hazırdır.
-  - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektirir; WhatsApp Cloud API hesabı ve video transkripti dilimi henüz yoktur.
+  - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektirir; WhatsApp Cloud API hesabı henüz yoktur.
   - Expo Go özel `mindloom://` şemasını ve widget/Share Sheet gibi native modülleri desteklemez; development build gerekir. Development build JS paketini Metro'dan alır; bağımsız preview/production APK için EAS ortam değişkenleri ve bulut Supabase gerekir.
   - `TMDB_API_KEY` yoksa film/dizi kartları stub üretir; Google Books hata/limit durumunda OpenLibrary yedeği kullanılır.
   - Eski `.doc`/`.xls` belge dönüştürme için LibreOffice gerekir (Windows/macOS standart kurulum otomatik algılanır, `LIBREOFFICE_PATH` ile geçersiz kılınabilir); kurulu değilse `CONVERTER_MISSING` döner. Production çalışma zamanında da LibreOffice kurulu olmalıdır; ayrıntı `docs/09` ve `docs/11`.
+  - Video transkripti için worker çalışma zamanında `ffmpeg` gerekir (`PATH` veya `FFMPEG_PATH`; Windows'ta yaygın kullanıcı kurulumları otomatik algılanır); yoksa video işleri `FFMPEG_MISSING` ile başarısız arşivlenir. Standart Vercel serverless runtime'da ffmpeg yoktur; video worker'ı ffmpeg kurulu container/VM üzerinde çalıştırılmalıdır; ayrıntı `docs/11`.
 
 ---
 
 ## 🎯 Temel Değer Önerisi
 
-1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), PDF/DOCX/XLSX belge, iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram botu (WhatsApp hesabı açılınca planlı) üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
+1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), video (transkript), PDF/DOCX/XLSX belge, iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram botu (WhatsApp hesabı açılınca planlı) üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
 2. **Evrimsel Yaşam Döngüsü ve Zaman Makinesi (Git-DAG Versiyonlama):** Notlar statik metinler değildir. `Tohum (Seed)` → `Filiz (Sprout)` → `Aktif Proje (Project)` → `Arşiv` evrelerinden geçer. Eklenen her ses, görsel ve metin kronolojik **Gelişim Akışı (Timeline)** içinde tutulur; yapay zeka bunları en üstteki **Canlı Ana Dokümana** sentezleyerek `v1, v2, v3...` versiyonları üretir. Ayrıca fikirler **A Planı / B Planı** şeklinde dallanabilir (*Branching / Pivot*).
 3. **İki Katmanlı Yapay Zeka Fikir Laboratuvarı:**
    - **Katman 1 (Otomatik & Hızlı):** Not kaydedildiği anda sesi yazıya döker, görseli okur, akıllı kart şablonunu seçer, `pgvector` ile 6 ay önceki ilgili düşüncelerle otomatik bağ kurar ve ilk Sokratik soruları üretir.
