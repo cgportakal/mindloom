@@ -8,6 +8,7 @@ import { AdvisoryBoardPanel } from '../../../components/advisory-board-panel';
 import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
 import { DocumentSynthesisPanel } from '../../../components/document-synthesis-panel';
 import { DocumentUpload } from '../../../components/document-upload';
+import { VideoUpload } from '../../../components/video-upload';
 import { IdeaAttachmentViewCard } from '../../../components/idea-attachment';
 import { MarketResearchPanel } from '../../../components/market-research-panel';
 import { IdeaDocument } from '../../../components/idea-document';
@@ -682,6 +683,7 @@ export default async function IdeaDetailPage({
 
           <NoteComposer ideaId={idea.id} messages={messages} />
           <DocumentUpload ideaId={idea.id} messages={messages} />
+          <VideoUpload ideaId={idea.id} messages={messages} />
 
           {entries.length === 0 ? (
             <p className="status">{messages.timelineEmpty}</p>

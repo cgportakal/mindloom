@@ -8,6 +8,7 @@ import {
 export const TIMELINE_ATTACHMENT_BUCKETS = [
   'audio-notes',
   'visual-captures',
+  'video-captures',
   'article-snapshots',
   'documents',
 ] as const;

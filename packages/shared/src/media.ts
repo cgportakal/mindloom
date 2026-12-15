@@ -84,6 +84,7 @@ export function attachmentKindFor(input: AttachmentDescriptorInput): AttachmentK
   const bucket = (input.bucketId ?? '').trim().toLowerCase();
   if (bucket === 'audio-notes') return 'audio';
   if (bucket === 'visual-captures') return 'image';
+  if (bucket === 'video-captures') return 'video';
   if (bucket === 'documents' || bucket === 'article-snapshots') return 'document';
 
   const extension =

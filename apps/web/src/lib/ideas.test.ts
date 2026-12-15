@@ -64,6 +64,7 @@ describe('stage helpers', () => {
 describe('entryTypeLabel', () => {
   it('maps known timeline entry types', () => {
     expect(entryTypeLabelKey('voice_memo')).toBe('entryVoiceMemo');
+    expect(entryTypeLabelKey('video_capture')).toBe('entryVideo');
     expect(entryTypeLabelKey('document_capture')).toBe('entryDocument');
     expect(entryTypeLabel('text_note', messages)).toBe(messages.entryTextNote);
   });

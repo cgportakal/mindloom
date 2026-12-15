@@ -54,6 +54,22 @@ describe('parseMediaProcessingJob', () => {
     expect(job?.requestedBy).toBeNull();
   });
 
+  it('accepts video captures', () => {
+    const job = parseMediaProcessingJob({
+      ...validJob(),
+      bucket_id: 'video-captures',
+      storage_path: `${workspaceId}/${nodeId}/klip.mp4`,
+      mime_type: 'video/mp4',
+      original_file_name: 'Tatil klibi.mp4',
+    });
+
+    expect(job).toMatchObject({
+      bucketId: 'video-captures',
+      mimeType: 'video/mp4',
+      originalFileName: 'Tatil klibi.mp4',
+    });
+  });
+
   it('accepts documents and keeps the original file name', () => {
     const job = parseMediaProcessingJob({
       ...validJob(),

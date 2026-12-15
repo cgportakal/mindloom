@@ -10,6 +10,7 @@ export const SYNTHESIS_ENTRY_TYPES = new Set([
   'text_note',
   'voice_memo',
   'image_capture',
+  'video_capture',
   'document_capture',
   'web_clip',
   'ai_insight',

@@ -42,6 +42,7 @@
 | `TELEGRAM_BOT_TOKEN` / `CHANNEL_LINK_SECRET` | Vercel + Telegram bot işçisi (server-only) | **Evet** | Telegram yakalama kanalı. |
 | `EXPO_ACCESS_TOKEN` | GitHub Actions secret | **Evet** | Expo push güvenlik token'ı (opsiyonel). |
 | `LIBREOFFICE_PATH` | Web çalışma zamanı (server-only) | Hayır | Eski `.doc`/`.xls` dönüştürme için LibreOffice yolu (opsiyonel; standart yollar otomatik algılanır). |
+| `FFMPEG_PATH` | Web çalışma zamanı (server-only) | Hayır | Video transkripti için ffmpeg yolu (opsiyonel; `PATH` ve yaygın kurulum yolları otomatik denenir). |
 | `NEXT_PUBLIC_DEV_AUTH_*` / `EXPO_PUBLIC_DEV_AUTH_*` | Production'da **boş** | Hayır | Otomatik test girişi yalnızca yerel geliştirme içindir. |
 
 GitHub Actions repository değişkenleri: `MINDLOOM_WEB_URL` (`https://<domain>`),
@@ -107,7 +108,7 @@ where n.nspname = 'public'
 ```
 
 Beklenen bucket'lar `article-snapshots`, `audio-notes`, `documents`, `exports`,
-`visual-captures` ve hepsi `public = false` olmalıdır:
+`video-captures` ve `visual-captures` olmalı ve hepsi `public = false` olmalıdır:
 
 ```sql
 select id, public, file_size_limit
@@ -119,8 +120,8 @@ Ek kontroller: `select count(*) from pg_policies where schemaname = 'public';` b
 sayısını (yerel migration sonrası sayı) verir; `private` şemasındaki `SECURITY DEFINER`
 fonksiyonlarda `set search_path = ''` ve `revoke execute` kuralları `pnpm verify:sql` ile
 denetlenmiştir. Storage bucket'ları migration tarafından oluşturulur; dosya boyutu ve MIME
-sınırları (`audio-notes` 50 MiB, `visual-captures` 20 MiB, `article-snapshots` 20 MiB,
-`exports` 500 MiB, `documents` 25 MiB) dashboard'da teyit edilir.
+sınırları (`audio-notes` 50 MiB, `visual-captures` 20 MiB, `video-captures` 50 MiB,
+`article-snapshots` 20 MiB, `exports` 500 MiB, `documents` 25 MiB) dashboard'da teyit edilir.
 
 ## 4. Yedekleme ve Geri Yükleme
 
@@ -214,6 +215,20 @@ desteklemek için `/api/media/worker` işini LibreOffice kurulu bir container/VM
 değişkenini tanımlayın. Windows/macOS'ta standart kurulum yolları otomatik algılanır. Dağıtım
 sonrası bir `.doc` ve `.xls` yüklemesiyle `extracted_text` oluştuğu doğrulanır.
 
+### 5.4 Video Transkripti (FFmpeg)
+
+Yüklenen videolar (`video-captures`, 50 MiB, MP4/WebM/MOV/M4V) `media_processing` kuyruğuna girer.
+Worker videoyu indirdikten sonra `ffmpeg` ile tek kanallı 16 kHz AAC sesi ayırır ve mevcut STT
+sağlayıcısına (`MEDIA_PROVIDER`) gönderir; transkript `timeline_entries.transcript_text` alanına
+ve maliyet defterine (`media_transcription`) yazılır. `ffmpeg` yerelde çalışır; gizlilik kilidi
+(`is_vault` / `allow_ai_processing=false`) sağlayıcı çağrısından önce uygulanır.
+
+Standart Vercel serverless çalışma zamanında ffmpeg kurulu değildir; bu durumda video işleri
+`FFMPEG_MISSING` ile başarısız arşivlenir (ses ve belge işleri etkilenmez). Production'da video
+transkriptini desteklemek için `/api/media/worker` işini ffmpeg kurulu bir container/VM üzerinde
+çalıştırın veya web uygulamasını böyle bir runtime'da barındırın; farklı konumdaysa `FFMPEG_PATH`
+tanımlayın. Dağıtım sonrası kısa bir test videosu yüklenip `transcript_text` oluştuğu doğrulanır.
+
 ## 6. Production Worker Zamanlayıcı (Cron)
 
 `.github/workflows/production-workers.yml` her 5 dakikada bir çalışır ve `workflow_dispatch` ile
@@ -264,7 +279,7 @@ group by 1;
   `pnpm verify:sql`, `pnpm verify:production`.
 - [ ] Supabase Cloud projesi açıldı; `supabase db push --dry-run` incelendi ve `supabase db push`
   uygulandı; tüm migration'lar kayıtlı.
-- [ ] Production RLS/şema sorguları 0 eksik döndü; 5 storage bucket `public=false`.
+- [ ] Production RLS/şema sorguları 0 eksik döndü; 6 storage bucket `public=false` (`video-captures` dahil).
 - [ ] Auth Site URL / redirect URLs / SMTP / anonymous kapalı ayarları yapıldı.
 - [ ] Günlük yedek + PITR açık; uzak yedek alındı ve `verify:backup` ile doğrulandı; restore
   tatbikatı Scratch projede geçti.
@@ -273,6 +288,8 @@ group by 1;
 - [ ] `/api/health` `200` + tüm güvenlik başlıkları doğrulandı.
 - [ ] Eski `.doc`/`.xls` desteği gerekiyorsa production çalışma zamanında LibreOffice kurulu ve bir
   yükleme ile `extracted_text` doğrulandı (yoksa `CONVERTER_MISSING` beklenir).
+- [ ] Video transkripti gerekiyorsa worker çalışma zamanında ffmpeg kurulu ve bir video yüklemesiyle
+  `transcript_text` doğrulandı (yoksa `FFMPEG_MISSING` beklenir).
 - [ ] GitHub değişken/secret'ları tanımlı; `production-workers` manuel tetiklemesi yeşil.
 - [ ] Uptime ve hata alarmları etkin; ilk maliyet/usage kontrolü yapıldı.
 - [ ] Mobil EAS production profili production Supabase URL/anahtarına yönlendirildi (ayrı dilim).
