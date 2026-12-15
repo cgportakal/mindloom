@@ -19,6 +19,7 @@ import type {
   MarketResearchReport,
 } from '../market-research-schema';
 import type { AdvisoryBoardReport } from '../advisory-board-schema';
+import type { ActionPlan } from '../action-plan-schema';
 
 const TR_STOPWORDS = new Set([
   'bir',
@@ -712,6 +713,79 @@ function buildStubAdvisoryBoard(input: StructuredPromptInput): AdvisoryBoardRepo
   };
 }
 
+function buildStubActionPlan(input: StructuredPromptInput): ActionPlan {
+  const isTr = input.locale === 'tr';
+  const context = input.actionPlan;
+  const title = context?.title?.trim().slice(0, 120) || (isTr ? 'Bu fikir' : 'This idea');
+  const rawCurrency = context?.currencyCode?.trim().toUpperCase() ?? '';
+  const currency = rawCurrency.length === 3 ? rawCurrency : isTr ? 'TRY' : 'USD';
+  const large = currency === 'TRY' ? [150_000, 250_000, 100_000] : [10_000, 15_000, 5_000];
+
+  const validationTasks = isTr
+    ? [
+        { day: 1, title: 'Problem ve hedef müşteri görüşmeleri', description: 'En az 5 hedef müşteriyle problemin sıklığını ve mevcut çözümünü sor.', priority: 1, estimatedCostAmount: 0 },
+        { day: 2, title: 'Değer önerisi taslağı', description: 'Tek cümlelik değer önerisini görüşme notlarına göre netleştir.', priority: 1, estimatedCostAmount: null },
+        { day: 3, title: 'MVP kapsamını kilitle', description: 'Çekirdek özellikleri ve kapsam dışı maddeleri yazılı hale getir.', priority: 1, estimatedCostAmount: null },
+        { day: 4, title: 'Elle yapılan pilot', description: 'Tek bir müşteriye manuel pilot sunup sonucu ölç.', priority: 2, estimatedCostAmount: Math.round(large[0] * 0.05) },
+        { day: 5, title: 'Fiyat ve ödeme testi', description: '3 fiyat seviyesini görüşmelerde test et ve ödeme isteğini gözle.', priority: 2, estimatedCostAmount: 0 },
+        { day: 6, title: 'Talep kanalı denemesi', description: 'Tek kanalda küçük bir tanıtım denemesi başlat ve dönüşümü ölç.', priority: 2, estimatedCostAmount: Math.round(large[2] * 0.2) },
+        { day: 7, title: 'Doğrulama kararı ve sonraki adım', description: 'Toplanan kanıtlara göre devam, düzelt veya pivot kararını yaz.', priority: 1, estimatedCostAmount: null },
+      ]
+    : [
+        { day: 1, title: 'Problem and customer interviews', description: 'Ask at least 5 target customers about the frequency of the problem and current alternatives.', priority: 1, estimatedCostAmount: 0 },
+        { day: 2, title: 'Draft value proposition', description: 'Refine a one-sentence value proposition using interview notes.', priority: 1, estimatedCostAmount: null },
+        { day: 3, title: 'Lock MVP scope', description: 'Document must-have features and explicitly out-of-scope items.', priority: 1, estimatedCostAmount: null },
+        { day: 4, title: 'Manual pilot', description: 'Deliver a manual pilot to one customer and measure the result.', priority: 2, estimatedCostAmount: Math.round(large[0] * 0.05) },
+        { day: 5, title: 'Pricing and willingness-to-pay test', description: 'Test 3 price points in interviews and observe willingness to pay.', priority: 2, estimatedCostAmount: 0 },
+        { day: 6, title: 'Demand channel test', description: 'Run a small promotion in one channel and measure conversion.', priority: 2, estimatedCostAmount: Math.round(large[2] * 0.2) },
+        { day: 7, title: 'Validation decision and next step', description: 'Decide go, adjust or pivot based on collected evidence.', priority: 1, estimatedCostAmount: null },
+      ];
+
+  return {
+    summary: isTr
+      ? `${title} fikri için 7 günlük doğrulama planı: önce gerçek müşteri problemi, fiyat ve tek kanal talebi test edilir; MVP kapsamı dar tutulur.`
+      : `Seven-day validation plan for ${title}: first test the real customer problem, pricing and demand in one channel while keeping MVP scope narrow.`,
+    currency,
+    mvpScope: {
+      valueProposition: isTr
+        ? 'Hedef müşterinin sorununu tek adımda hızlı ve şeffaf biçimde çözmek.'
+        : 'Solve the target customer problem in one fast and transparent step.',
+      targetCustomer: isTr
+        ? 'Sorunu sık yaşayan ve mevcut çözümden memnun olmayan ilk benimseyici müşteriler.'
+        : 'Early adopters who face the problem often and are unhappy with current alternatives.',
+      coreFeatures: isTr
+        ? ['Tek adımda temel hizmet akışı', 'Şeffaf fiyat ve paket bilgisi', 'Talep toplama ve geri bildirim formu']
+        : ['Single-step core service flow', 'Transparent price and package information', 'Demand capture and feedback form'],
+      outOfScope: isTr
+        ? ['Otomasyon ve gelişmiş entegrasyonlar', 'İkinci kanal ve ikinci şehir', 'Geniş özellik seti']
+        : ['Automation and advanced integrations', 'Second channel and second city', 'Broad feature set'],
+    },
+    validationTasks,
+    milestones: isTr
+      ? [
+          { title: 'Problem doğrulandı', successCriteria: 'En az 10 görüşmeden 6’sı problemi önemli buluyor.', targetDay: 7 },
+          { title: 'İlk ödeme sinyali', successCriteria: 'En az 2 müşteri pilot veya ön ödeme için evet diyor.', targetDay: 30 },
+          { title: 'Tekrarlanabilir kanal', successCriteria: 'Tek kanalda ölçülebilir müşteri kazanımı ve dönüşüm oranı elde edildi.', targetDay: 60 },
+        ]
+      : [
+          { title: 'Problem validated', successCriteria: 'At least 6 of 10 interviews rate the problem as important.', targetDay: 7 },
+          { title: 'First payment signal', successCriteria: 'At least 2 customers say yes to a pilot or prepayment.', targetDay: 30 },
+          { title: 'Repeatable channel', successCriteria: 'Measurable acquisition and conversion are achieved in one channel.', targetDay: 60 },
+        ],
+    budgetItems: isTr
+      ? [
+          { category: 'Pilot ve kurulum', amount: large[0], note: 'MVP pilotu için temel kurulum ve malzeme.' },
+          { category: 'Pazarlama ve müşteri kazanımı', amount: large[1], note: 'İlk kanal denemeleri ve içerik üretimi.' },
+          { category: 'Operasyon ve yedek bütçe', amount: large[2], note: 'Sözleşme, izin ve beklenmeyen giderler.' },
+        ]
+      : [
+          { category: 'Pilot and setup', amount: large[0], note: 'Basic setup and materials for the MVP pilot.' },
+          { category: 'Marketing and acquisition', amount: large[1], note: 'First channel experiments and content.' },
+          { category: 'Operations and contingency', amount: large[2], note: 'Contracts, permits and unexpected costs.' },
+        ],
+  };
+}
+
 export function createStubProvider(): EnrichmentProvider {
   return {
     id: 'stub',
@@ -744,12 +818,16 @@ export function createStubProvider(): EnrichmentProvider {
             ? buildStubMarketResearch(input)
             : input.kind === 'advisory_board'
               ? buildStubAdvisoryBoard(input)
-              : buildStubCoach(input);
+              : input.kind === 'action_plan'
+                ? buildStubActionPlan(input)
+                : buildStubCoach(input);
       const promptTokens = estimateTokens(`${input.system}\n${input.user}`);
       const completionText =
         input.kind === 'document_synthesis'
           ? `${(raw as DocumentSynthesis).changeSummary}\n${(raw as DocumentSynthesis).synthesizedContent}`
-          : input.kind === 'market_research' || input.kind === 'advisory_board'
+          : input.kind === 'market_research' ||
+              input.kind === 'advisory_board' ||
+              input.kind === 'action_plan'
             ? JSON.stringify(raw)
             : [
                 (raw as SocraticCoach).nextQuestion ?? '',
