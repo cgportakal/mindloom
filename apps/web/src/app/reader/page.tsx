@@ -16,12 +16,17 @@ interface ArticleRow {
   progress_percent: number;
   consumption_status: string;
   created_at: string;
-  mind_nodes: { title: string } | { title: string }[] | null;
+  mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
 }
 
 function relationTitle(relation: ArticleRow['mind_nodes']): string {
   const node = Array.isArray(relation) ? relation[0] : relation;
   return node?.title?.trim() ?? '';
+}
+
+function relationIsVault(relation: ArticleRow['mind_nodes']): boolean {
+  const node = Array.isArray(relation) ? relation[0] : relation;
+  return node?.is_vault === true;
 }
 
 function sourceHost(sourceUrl: string | null): string {
@@ -55,13 +60,15 @@ export default async function ReaderListPage() {
   const { data } = await supabase
     .from('media_items')
     .select(
-      'node_id, source_url, estimated_duration_minutes, progress_percent, consumption_status, created_at, mind_nodes!media_items_node_id_fkey(title)',
+      'node_id, source_url, estimated_duration_minutes, progress_percent, consumption_status, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
     )
     .eq('media_subtype', 'article')
     .order('created_at', { ascending: false })
     .limit(50);
 
-  const articles = (data ?? []) as ArticleRow[];
+  const articles = ((data ?? []) as ArticleRow[]).filter(
+    (article) => !relationIsVault(article.mind_nodes),
+  );
 
   return (
     <main className="app-shell wide">

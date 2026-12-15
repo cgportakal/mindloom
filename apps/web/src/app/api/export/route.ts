@@ -10,6 +10,7 @@ import {
   createSupabaseAccessTokenClient,
   createSupabaseServerClient,
 } from '../../../lib/supabase/server';
+import { isVaultUnlockedCookie, VAULT_UNLOCK_COOKIE } from '../../../lib/vault';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -102,6 +103,26 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   if (!user) {
     return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+  }
+
+  const { data: vaultNodeData } = await supabase
+    .from('mind_nodes')
+    .select('id')
+    .eq('is_vault', true)
+    .limit(1);
+  const hasVaultNodes = Array.isArray(vaultNodeData) && vaultNodeData.length > 0;
+
+  if (hasVaultNodes) {
+    const cookieToken = request.cookies.get(VAULT_UNLOCK_COOKIE)?.value;
+    const unlocked =
+      Boolean(cookieUser) &&
+      isVaultUnlockedCookie(cookieToken, user.id, { env: process.env });
+    if (!unlocked) {
+      if (cookieUser) {
+        return NextResponse.redirect(new URL('/vault?next=/api/export', request.url));
+      }
+      return NextResponse.json({ error: 'VAULT_LOCKED' }, { status: 403 });
+    }
   }
 
   const [nodesResult, versionsResult, timelineResult, linksResult, attachmentsResult, workspacesResult] =

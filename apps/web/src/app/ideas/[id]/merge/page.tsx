@@ -5,8 +5,10 @@ import { getMessages, isLocale } from '@mindloom/shared';
 import { LanguageToggle } from '../../../../components/language-toggle';
 import { MergeForm } from '../../../../components/merge-form';
 import { SignOutButton } from '../../../../components/sign-out-button';
+import { VaultLockedView } from '../../../../components/vault-locked-view';
 import { isUuid } from '../../../../lib/ideas';
 import { mergeThreeWay } from '../../../../lib/merge';
+import { isVaultUnlocked } from '../../../../lib/vault-server';
 import { createSupabaseServerClient } from '../../../../lib/supabase/server';
 import { versionLabel } from '../../../../lib/versioning';
 
@@ -46,6 +48,29 @@ export default async function MergeBranchPage({
 
   if (!user) {
     redirect('/login');
+  }
+
+  const { data: accessData } = await supabase
+    .from('mind_nodes')
+    .select('id, is_vault')
+    .eq('id', id)
+    .eq('created_by', user.id)
+    .maybeSingle();
+
+  if (!accessData) {
+    notFound();
+  }
+
+  if ((accessData as { is_vault: boolean }).is_vault && !(await isVaultUnlocked(user.id))) {
+    const { data: hasPinData } = await supabase.rpc('has_vault_pin');
+    return (
+      <VaultLockedView
+        locale={locale}
+        messages={messages}
+        hasPin={hasPinData === true}
+        backHref={`/ideas/${id}`}
+      />
+    );
   }
 
   const { data: ideaData } = await supabase

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,11 +14,13 @@ import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileAttachmentView } from '../../src/components/mobile-attachment';
 import { MobileLogin } from '../../src/components/mobile-login';
+import { MobileVaultUnlock } from '../../src/components/mobile-vault-unlock';
 import {
   addTimelineRevision,
   deleteIdea,
   getHeadVersionId,
   getIdea,
+  getIdeaAccess,
   ideaDisplayTitle,
   listIdeaAttachments,
   listTimeline,
@@ -38,6 +41,8 @@ import {
 } from '../../src/media/attachments';
 import { useSession } from '../../src/hooks/use-session';
 import { getSupabaseClient } from '../../src/lib/supabase';
+import { isVaultUnlocked, lockVault } from '../../src/vault/vault-access';
+import { hasVaultPin, setIdeaVaultFlag } from '../../src/vault/vault-api';
 import { authorKindLabel, versionLabel } from '../../src/versioning/labels';
 
 const messages = getMessages('tr');
@@ -108,6 +113,9 @@ export default function IdeaDetailScreen() {
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [vaultLocked, setVaultLocked] = useState(false);
+  const [hasPin, setHasPin] = useState(false);
+  const [vaultBusy, setVaultBusy] = useState(false);
 
   const load = useCallback(async () => {
     if (!session || !ideaId) {
@@ -119,6 +127,31 @@ export default function IdeaDetailScreen() {
 
     try {
       const supabase = getSupabaseClient();
+      const access = await getIdeaAccess(supabase, ideaId);
+
+      if (!access) {
+        setIdea(null);
+        setVersions([]);
+        setTimeline([]);
+        setRevisions([]);
+        setAttachments([]);
+        setError(messages.mobileIdeasLoadFailed);
+        return;
+      }
+
+      if (access.is_vault && !isVaultUnlocked(session.user.id)) {
+        setVaultLocked(true);
+        setHasPin(await hasVaultPin(supabase));
+        setIdea(null);
+        setVersions([]);
+        setTimeline([]);
+        setRevisions([]);
+        setAttachments([]);
+        setTitle('');
+        setContent('');
+        return;
+      }
+
       const nextIdea = await getIdea(supabase, ideaId);
 
       if (!nextIdea) {
@@ -131,6 +164,7 @@ export default function IdeaDetailScreen() {
         return;
       }
 
+      setVaultLocked(false);
       const [nextVersions, nextHead, nextTimeline, nextRevisions, nextAttachments] =
         await Promise.all([
           listVersions(supabase, nextIdea.id),
@@ -158,6 +192,50 @@ export default function IdeaDetailScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') {
+        lockVault();
+        if (idea?.is_vault) {
+          setIdea(null);
+          setTitle('');
+          setContent('');
+          setVersions([]);
+          setTimeline([]);
+          setRevisions([]);
+          setAttachments([]);
+          setHasPin(true);
+          setVaultLocked(true);
+        }
+      }
+    });
+    return () => subscription.remove();
+  }, [idea?.is_vault]);
+
+  async function toggleVault() {
+    if (!idea || vaultBusy) {
+      return;
+    }
+
+    setVaultBusy(true);
+    setError(null);
+    setFeedback(null);
+
+    try {
+      await setIdeaVaultFlag(getSupabaseClient(), idea.id, !idea.is_vault);
+      await load();
+    } catch (toggleError) {
+      const code = toggleError instanceof Error ? toggleError.message : '';
+      setError(
+        code === 'VAULT_PIN_REQUIRED'
+          ? messages.mobileVaultPinRequired
+          : messages.mobileVaultMoveFailed,
+      );
+    } finally {
+      setVaultBusy(false);
+    }
+  }
 
   async function saveDocument() {
     if (!idea || saving) {
@@ -262,6 +340,31 @@ export default function IdeaDetailScreen() {
     return <MobileLogin messages={messages} />;
   }
 
+  if (vaultLocked) {
+    return (
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.topbar}>
+          <Pressable onPress={() => router.push('/ideas')}>
+            <Text style={styles.link}>{messages.mobileBack}</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push('/vault')}>
+            <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
+          </Pressable>
+        </View>
+        <Text style={styles.title}>{messages.mobileVaultLockedTitle}</Text>
+        {busy ? <ActivityIndicator color={colors.primary} /> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        <MobileVaultUnlock
+          supabase={getSupabaseClient()}
+          userId={session.user.id}
+          hasPin={hasPin}
+          messages={messages}
+          onUnlocked={() => void load()}
+        />
+      </ScrollView>
+    );
+  }
+
   const latestRevisionByEntry = new Map<string, string>();
   for (const revision of revisions) {
     if (!latestRevisionByEntry.has(revision.timeline_entry_id)) {
@@ -273,12 +376,17 @@ export default function IdeaDetailScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.topbar}>
-        <Pressable onPress={() => router.push('/ideas')}>
-          <Text style={styles.link}>{messages.mobileBack}</Text>
-        </Pressable>
-        <Pressable onPress={() => router.push('/')}>
-          <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
-        </Pressable>
+        <View style={styles.topbarLinks}>
+          <Pressable onPress={() => router.push('/ideas')}>
+            <Text style={styles.link}>{messages.mobileBack}</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push('/')}>
+            <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push('/vault')}>
+            <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
+          </Pressable>
+        </View>
       </View>
 
       <Text style={styles.title}>
@@ -288,6 +396,14 @@ export default function IdeaDetailScreen() {
       {busy ? <ActivityIndicator color={colors.primary} /> : null}
       {feedback ? <Text style={styles.success}>{feedback}</Text> : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
+
+      {idea ? (
+        <Pressable onPress={() => void toggleVault()} disabled={vaultBusy}>
+          <Text style={styles.link}>
+            {idea.is_vault ? messages.mobileVaultRemoveFromVault : messages.mobileVaultMoveToVault}
+          </Text>
+        </Pressable>
+      ) : null}
 
       {idea ? (
         <View style={styles.documentCard}>
@@ -569,6 +685,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  topbarLinks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    flexWrap: 'wrap',
   },
   title: {
     color: colors.text,

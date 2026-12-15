@@ -55,6 +55,7 @@ export default async function HomePage({
     .from('mind_nodes')
     .select('id, title, current_content_md, stage, created_at')
     .eq('created_by', user.id)
+    .eq('is_vault', false)
     .order('created_at', { ascending: false })
     .limit(50);
 
@@ -82,7 +83,7 @@ export default async function HomePage({
 
   const { data: dueData } = await supabase
     .from('reminders')
-    .select('id, node_id, remind_at, mind_nodes!reminders_node_id_fkey(title)')
+    .select('id, node_id, remind_at, mind_nodes!reminders_node_id_fkey(title, is_vault)')
     .eq('user_id', user.id)
     .eq('status', 'sent')
     .order('remind_at', { ascending: true })
@@ -92,13 +93,18 @@ export default async function HomePage({
     id: string;
     node_id: string;
     remind_at: string;
-    mind_nodes: { title: string } | { title: string }[] | null;
+    mind_nodes:
+      | { title: string; is_vault?: boolean }
+      | Array<{ title: string; is_vault?: boolean }>
+      | null;
   }>).map((row) => {
     const node = Array.isArray(row.mind_nodes) ? row.mind_nodes[0] : row.mind_nodes;
     return {
       id: row.id,
       nodeId: row.node_id,
-      title: node?.title?.trim() || messages.untitledIdea,
+      title: node?.is_vault
+        ? messages.vaultHiddenTitle
+        : node?.title?.trim() || messages.untitledIdea,
       remindAt: row.remind_at,
     };
   });
@@ -118,6 +124,9 @@ export default async function HomePage({
           </Link>
           <Link className="status" href="/reader">
             {messages.readerTitle}
+          </Link>
+          <Link className="status" href="/vault">
+            {messages.vaultTitle}
           </Link>
           <Link className="status" href="/settings/ai">
             {messages.aiSettingsLink}

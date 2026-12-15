@@ -20,6 +20,9 @@ import { TimelineRevisionEditor } from '../../../components/timeline-revision-ed
 import { ReminderPanel, type ReminderItem } from '../../../components/reminder-panel';
 import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
+import { VaultControls } from '../../../components/vault-controls';
+import { VaultLockButton } from '../../../components/vault-lock-button';
+import { VaultLockedView } from '../../../components/vault-locked-view';
 import { VersionPanel, type VersionItem } from '../../../components/version-panel';
 import { BranchPanel, type BranchItem } from '../../../components/branch-panel';
 import { parseStoredActionPlanRow } from '../../../lib/action-plan';
@@ -42,6 +45,7 @@ import {
 import { parseStoredMarketResearchRow } from '../../../lib/market-research';
 import { formatDurationSeconds } from '../../../lib/media';
 import { parseStoredSocraticSession, toSocraticSessionView } from '../../../lib/socratic';
+import { isVaultUnlocked } from '../../../lib/vault-server';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -81,6 +85,7 @@ interface TimelineEntry {
 interface RelatedNodeRelation {
   id: string;
   title: string;
+  is_vault?: boolean;
 }
 
 interface RelatedLinkRow {
@@ -98,7 +103,7 @@ interface IdeaAnchorAttachment {
   bucket_id: string;
   storage_path: string;
   duration_seconds: number | null;
-  mind_nodes: { title: string } | { title: string }[] | null;
+  mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
 }
 
 interface IdeaAnchorRow {
@@ -110,7 +115,7 @@ interface IdeaAnchorRow {
 }
 
 interface IdeaQuoteMedia {
-  mind_nodes: { title: string } | { title: string }[] | null;
+  mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
 }
 
 interface IdeaQuoteRow {
@@ -152,6 +157,31 @@ export default async function IdeaDetailPage({
 
   if (!user) {
     redirect('/login');
+  }
+
+  const { data: accessData } = await supabase
+    .from('mind_nodes')
+    .select('id, is_vault')
+    .eq('id', id)
+    .eq('created_by', user.id)
+    .maybeSingle();
+
+  if (!accessData) {
+    notFound();
+  }
+
+  const access = accessData as { id: string; is_vault: boolean };
+  const vaultLocked = access.is_vault && !(await isVaultUnlocked(user.id));
+
+  if (vaultLocked) {
+    const { data: hasPinData } = await supabase.rpc('has_vault_pin');
+    return (
+      <VaultLockedView
+        locale={locale}
+        messages={messages}
+        hasPin={hasPinData === true}
+      />
+    );
   }
 
   const { data: ideaData } = await supabase
@@ -238,6 +268,7 @@ export default async function IdeaDetailPage({
         .from('mind_nodes')
         .select('id, title, current_content_md, stage, created_at')
         .eq('created_by', user.id)
+        .eq('is_vault', false)
         .order('created_at', { ascending: false })
         .limit(30),
       supabase
@@ -254,14 +285,14 @@ export default async function IdeaDetailPage({
       supabase
         .from('attachment_highlights')
         .select(
-          'id, attachment_id, timestamp_seconds, note_md, attachments!attachment_highlights_attachment_id_fkey(bucket_id, storage_path, duration_seconds, mind_nodes!attachments_node_id_fkey(title))',
+          'id, attachment_id, timestamp_seconds, note_md, attachments!attachment_highlights_attachment_id_fkey(bucket_id, storage_path, duration_seconds, mind_nodes!attachments_node_id_fkey(title, is_vault))',
         )
         .eq('linked_idea_node_id', idea.id)
         .order('timestamp_seconds', { ascending: true }),
       supabase
         .from('media_highlights')
         .select(
-          'id, media_node_id, quoted_text, user_annotation, media_items!media_highlights_media_node_id_fkey(mind_nodes!media_items_node_id_fkey(title))',
+          'id, media_node_id, quoted_text, user_annotation, media_items!media_highlights_media_node_id_fkey(mind_nodes!media_items_node_id_fkey(title, is_vault))',
         )
         .eq('linked_idea_node_id', idea.id)
         .eq('highlight_kind', 'text_quote')
@@ -276,7 +307,7 @@ export default async function IdeaDetailPage({
       supabase
         .from('node_links')
         .select(
-          'similarity_score, mind_nodes!node_links_target_node_id_fkey(id, title)',
+          'similarity_score, mind_nodes!node_links_target_node_id_fkey(id, title, is_vault)',
         )
         .eq('source_node_id', idea.id)
         .eq('link_type', 'semantic_auto')
@@ -285,7 +316,7 @@ export default async function IdeaDetailPage({
       supabase
         .from('node_links')
         .select(
-          'similarity_score, mind_nodes!node_links_source_node_id_fkey(id, title)',
+          'similarity_score, mind_nodes!node_links_source_node_id_fkey(id, title, is_vault)',
         )
         .eq('target_node_id', idea.id)
         .eq('link_type', 'semantic_auto')
@@ -336,7 +367,7 @@ export default async function IdeaDetailPage({
   const relatedIdeas: RelatedIdea[] = [];
   for (const row of [...((outgoingLinks ?? []) as RelatedLinkRow[]), ...((incomingLinks ?? []) as RelatedLinkRow[])]) {
     const node = firstRelation(row.mind_nodes);
-    if (!node || node.id === idea.id) {
+    if (!node || node.id === idea.id || node.is_vault) {
       continue;
     }
     if (relatedIdeas.some((item) => item.id === node.id)) {
@@ -352,8 +383,14 @@ export default async function IdeaDetailPage({
   const recentIdeas = (recentData ?? []) as MindNodeSummary[];
   const versions = (versionsData ?? []) as VersionItem[];
   const branches = (branchesData ?? []) as BranchItem[];
-  const ideaAnchors = (anchorData ?? []) as IdeaAnchorRow[];
-  const ideaQuotes = (quoteData ?? []) as IdeaQuoteRow[];
+  const ideaAnchors = ((anchorData ?? []) as IdeaAnchorRow[]).filter((anchor) => {
+    const attachment = firstRelation(anchor.attachments);
+    return !firstRelation(attachment?.mind_nodes ?? null)?.is_vault;
+  });
+  const ideaQuotes = ((quoteData ?? []) as IdeaQuoteRow[]).filter((quote) => {
+    const media = firstRelation(quote.media_items);
+    return !firstRelation(media?.mind_nodes ?? null)?.is_vault;
+  });
   const reminders: ReminderItem[] = ((reminderData ?? []) as Array<{
     id: string;
     remind_at: string;
@@ -393,6 +430,12 @@ export default async function IdeaDetailPage({
           <Link className="status" href="/reader">
             {messages.readerTitle}
           </Link>
+          <Link className="status" href="/vault">
+            {messages.vaultTitle}
+          </Link>
+          {idea.is_vault ? (
+            <VaultLockButton messages={messages} redirectTo="/" />
+          ) : null}
           <LanguageToggle locale={locale} messages={messages} />
           <SignOutButton messages={messages} />
         </div>
@@ -425,6 +468,11 @@ export default async function IdeaDetailPage({
             <span className="status">
               {new Date(idea.created_at).toLocaleString(dateLocale)}
             </span>
+            <VaultControls
+              ideaId={idea.id}
+              isVault={idea.is_vault}
+              messages={messages}
+            />
           </div>
 
           <IdeaDocument

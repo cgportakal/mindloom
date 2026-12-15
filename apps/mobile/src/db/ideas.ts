@@ -15,6 +15,12 @@ export interface MobileIdeaRow {
 export interface MobileIdeaDetail extends MobileIdeaRow {
   workspace_id: string;
   active_branch_id: string | null;
+  is_vault: boolean;
+}
+
+export interface MobileIdeaAccess {
+  id: string;
+  is_vault: boolean;
 }
 
 export interface MobileVersionRow {
@@ -56,6 +62,7 @@ export async function listIdeas(
     .from('mind_nodes')
     .select(IDEA_COLUMNS)
     .eq('created_by', userId)
+    .eq('is_vault', false)
     .order('updated_at', { ascending: false })
     .limit(50);
 
@@ -66,13 +73,49 @@ export async function listIdeas(
   return (data ?? []) as MobileIdeaRow[];
 }
 
+export async function listVaultIdeas(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<MobileIdeaRow[]> {
+  const { data, error } = await supabase
+    .from('mind_nodes')
+    .select(IDEA_COLUMNS)
+    .eq('created_by', userId)
+    .eq('is_vault', true)
+    .order('updated_at', { ascending: false })
+    .limit(100);
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? []) as MobileIdeaRow[];
+}
+
+export async function getIdeaAccess(
+  supabase: SupabaseClient,
+  ideaId: string,
+): Promise<MobileIdeaAccess | null> {
+  const { data, error } = await supabase
+    .from('mind_nodes')
+    .select('id, is_vault')
+    .eq('id', ideaId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return (data as MobileIdeaAccess | null) ?? null;
+}
+
 export async function getIdea(
   supabase: SupabaseClient,
   ideaId: string,
 ): Promise<MobileIdeaDetail | null> {
   const { data, error } = await supabase
     .from('mind_nodes')
-    .select(`${IDEA_COLUMNS}, workspace_id, active_branch_id`)
+    .select(`${IDEA_COLUMNS}, workspace_id, active_branch_id, is_vault`)
     .eq('id', ideaId)
     .maybeSingle();
 

@@ -13,6 +13,7 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
 - GitHub deposu: [`cgportakal/mindloom`](https://github.com/cgportakal/mindloom) — **public**
 - Özgün Antigravity başlangıcı: `baseline/antigravity`
 - Güncel ajan devir kaydı: [`PROJECT_STATE.md`](./PROJECT_STATE.md)
+- Gizli Kasa (FR-SEC-02): web'de Kasa PIN'i, mobilde biyometrik/cihaz doğrulaması veya PIN; Vault notları varsayılan liste/aramada gizlenir ve AI işlemesine kapalıdır.
 - Aktif geliştirme modeli: iki Windows makinesi, kısa ömürlü branch + PR + CI
 - Ajan kuralları: [`AGENTS.md`](./AGENTS.md)
 - OpenCode oturum komutları: `/session-start` ve `/handoff`
