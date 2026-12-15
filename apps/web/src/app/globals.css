@@ -1849,6 +1849,89 @@ textarea {
   background: #fff;
 }
 
+.research-panel {
+  display: grid;
+  gap: 10px;
+}
+
+.research-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(110px, 0.6fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.research-field {
+  display: grid;
+  gap: 4px;
+}
+
+.research-submit {
+  display: flex;
+}
+
+.research-report {
+  display: grid;
+  gap: 12px;
+}
+
+.research-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.research-competitor-list,
+.research-gap-list,
+.research-trend-list,
+.research-capital-list,
+.research-notes-list,
+.research-citation-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.research-competitor-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.research-competitor {
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.research-competitor-note {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.research-capital-total {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.research-citation-list a {
+  align-self: auto;
+  text-align: left;
+}
+
+@media (max-width: 860px) {
+  .research-form {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {
