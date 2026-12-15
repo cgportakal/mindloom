@@ -1,12 +1,15 @@
+import { readFileSync } from 'node:fs';
 import JSZip from 'jszip';
 import { describe, expect, it } from 'vitest';
 import * as XLSX from 'xlsx';
 import {
+  DocumentExtractionError,
   MAX_DOCUMENT_BYTES,
   documentKindForMime,
   extractDocumentText,
   normalizeExtractedText,
   renderPdfPageImages,
+  resolveSofficeBinary,
   truncateExtractedText,
 } from './document-extraction';
 
@@ -87,7 +90,53 @@ describe('documentKindForMime', () => {
     expect(documentKindForMime('application/msword')).toBe('legacy_doc');
     expect(documentKindForMime('application/vnd.ms-excel')).toBe('legacy_xls');
     expect(documentKindForMime('application/octet-stream', 'rapor.DOCX')).toBe('docx');
+    expect(documentKindForMime('application/octet-stream', 'eski.DOC')).toBe('legacy_doc');
+    expect(documentKindForMime('application/octet-stream', 'tablo.XLS')).toBe('legacy_xls');
     expect(documentKindForMime('image/png')).toBeNull();
+  });
+});
+
+describe('resolveSofficeBinary', () => {
+  it('prefers an explicit LIBREOFFICE_PATH override', () => {
+    expect(
+      resolveSofficeBinary({ LIBREOFFICE_PATH: ' C:/tools/soffice.com ' }, () => false, 'win32'),
+    ).toBe('C:/tools/soffice.com');
+  });
+
+  it('auto-detects Windows Program Files and per-user installs', () => {
+    const env = {
+      ProgramFiles: 'C:\\Program Files',
+      LOCALAPPDATA: 'C:\\Users\\dev\\AppData\\Local',
+    };
+    expect(
+      resolveSofficeBinary(
+        env,
+        (candidate) => candidate === 'C:\\Program Files\\LibreOffice\\program\\soffice.com',
+        'win32',
+      ),
+    ).toBe('C:\\Program Files\\LibreOffice\\program\\soffice.com');
+
+    expect(
+      resolveSofficeBinary(
+        env,
+        (candidate) =>
+          candidate ===
+          'C:\\Users\\dev\\AppData\\Local\\Programs\\LibreOffice\\program\\soffice.exe',
+        'win32',
+      ),
+    ).toBe('C:\\Users\\dev\\AppData\\Local\\Programs\\LibreOffice\\program\\soffice.exe');
+  });
+
+  it('detects the macOS app bundle and falls back to PATH elsewhere', () => {
+    expect(
+      resolveSofficeBinary(
+        {},
+        (candidate) => candidate === '/Applications/LibreOffice.app/Contents/MacOS/soffice',
+        'darwin',
+      ),
+    ).toBe('/Applications/LibreOffice.app/Contents/MacOS/soffice');
+    expect(resolveSofficeBinary({}, () => false, 'linux')).toBe('soffice');
+    expect(resolveSofficeBinary({}, () => false, 'win32')).toBe('soffice');
   });
 });
 
@@ -186,6 +235,42 @@ describe('extractDocumentText', () => {
       }
     }
   });
+
+  it('converts real legacy .doc and .xls files through LibreOffice when available', async (ctx) => {
+    const docBytes = new Uint8Array(
+      readFileSync(new URL('./fixtures/legacy-sample.doc', import.meta.url)),
+    );
+    const xlsBytes = new Uint8Array(
+      readFileSync(new URL('./fixtures/legacy-sample.xls', import.meta.url)),
+    );
+
+    let docResult: Awaited<ReturnType<typeof extractDocumentText>>;
+    try {
+      docResult = await extractDocumentText(docBytes, {
+        mimeType: 'application/msword',
+        fileName: 'eski-rapor.doc',
+      });
+    } catch (error) {
+      if (error instanceof DocumentExtractionError && error.code === 'CONVERTER_MISSING') {
+        ctx.skip();
+        return;
+      }
+      throw error;
+    }
+
+    expect(docResult.kind).toBe('legacy_doc');
+    expect(docResult.text).toContain('MindLoom eski belge');
+
+    const xlsResult = await extractDocumentText(xlsBytes, {
+      mimeType: 'application/vnd.ms-excel',
+      fileName: 'eski-menu.xls',
+    });
+
+    expect(xlsResult.kind).toBe('legacy_xls');
+    expect(xlsResult.text).toContain('Kahve');
+    expect(xlsResult.text).toContain('Fiyat');
+    expect(xlsResult.pageCount).toBe(1);
+  }, 120_000);
 });
 
 describe('renderPdfPageImages', () => {

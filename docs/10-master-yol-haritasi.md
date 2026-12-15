@@ -235,7 +235,7 @@ flowchart LR
 | STT/OCR/embedding/Serendipity | `handoff/stt-ocr-ver-serendipity-closeout` tag | FR-CAP-02/03, FR-VER-07, FR-REM-02 kanıtları `PROJECT_STATE.md`'de |
 | Telegram | `handoff/telegram-channel-*` tag | metin/ses/fotoğraf/belge |
 | Paket kimliği | `handoff/zihinos-package-*` tag | Google API kısıtı: doğru SHA-1 → 200, sahte → 403 |
-| Belge alımı (D1/D2) | PR #123/#124 + `handoff/final-2026-12-14` | taranmış PDF OCR e2e; `.doc/.xls` 🟡 `CONVERTER_MISSING` (LibreOffice yok) |
+| Belge alımı (D1/D2) | PR #123/#124 + `handoff/final-2026-12-14` | taranmış PDF OCR e2e; `.doc/.xls` ✅ LibreOffice 26.8.3 canlı dönüştürme + fixture testi + web/worker e2e |
 | Public CI kapanışı | PR #125/#126/#127 | branch protection + path-filtreli 4 workflow |
 
 ---
@@ -255,7 +255,7 @@ flowchart LR
 | FR-CAP-07 | Telegram botu (WhatsApp sonraki faz) | ✅ Telegram · ❌ WhatsApp (hesap yok) |
 | FR-CAP-08/09/10 | Siri / Gemini asistan yakalama + idempotency | ⛔ FAZ 6 (erişim/hesap yok; sözleşme `docs/08`) |
 | — | Video yükleme + transkript | ⬜ FAZ 5 (ffmpeg + STT) |
-| — | Belge alımı PDF/DOCX/XLSX + taranmış PDF | ✅ (D1/D2) · `.doc/.xls` 🟡 LibreOffice kurulu değil |
+| — | Belge alımı PDF/DOCX/XLSX + taranmış PDF | ✅ (D1/D2) · `.doc/.xls` ✅ LibreOffice otomatik algılama + dönüştürme (production runtime'da LibreOffice gerekir) |
 
 ### 6.2 FR-VER — Bilgi Mimarisi & Versiyonlama
 
@@ -494,7 +494,7 @@ flowchart LR
 
 ## 12. Bilinen Sınırlar / Manuel İşler
 
-- LibreOffice kurulu değil → `.doc`/`.xls` canlı dönüştürme `CONVERTER_MISSING` (🟡 `NOT_RUN`).
+- LibreOffice `.doc`/`.xls` yerel Windows makinede ✅ (26.8.3, otomatik algılama + izole profil); production runtime'da LibreOffice kurulu değilse `CONVERTER_MISSING` döner.
 - FCM teslimi ✅: `google-services.json` + EAS development build doğrulandı.
 - EAS development build mevcut; yeni native bağımlılıkta yeniden build gerekir; yeni imza SHA-1'i Google API kısıt listesine eklenmeli.
 - Siri/Apple Developer ve Gemini Connected Apps erişimi yok (FAZ 6).

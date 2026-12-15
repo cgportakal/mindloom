@@ -23,7 +23,7 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
   - Public repo olduğu için standart GitHub-hosted runner dakikaları ücretsizdir; self-hosted runner gerekmez.
   - Fiziksel iPhone ve Apple Developer Program hesabı henüz yok; Siri cihaz kabul testi blokeli izlenir.
   - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektirir.
-  - LibreOffice bu makinede kurulu değil; `.doc`/`.xls` dönüştürme `CONVERTER_MISSING` ile raporlanır.
+  - Eski `.doc`/`.xls` belge dönüştürme için LibreOffice gerekir (Windows/macOS standart kurulum otomatik algılanır, `LIBREOFFICE_PATH` ile geçersiz kılınabilir); kurulu değilse `CONVERTER_MISSING` döner. Production çalışma zamanında da LibreOffice kurulu olmalıdır; ayrıntı `docs/09` ve `docs/11`.
 
 ---
 

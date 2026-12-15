@@ -37,6 +37,7 @@
 | `AI_WORKER_SECRET` | Vercel (server-only), GitHub Actions secret | **Evet** | Worker uçlarının `x-mindloom-worker-secret` başlığı. |
 | `TELEGRAM_BOT_TOKEN` / `CHANNEL_LINK_SECRET` | Vercel + Telegram bot işçisi (server-only) | **Evet** | Telegram yakalama kanalı. |
 | `EXPO_ACCESS_TOKEN` | GitHub Actions secret | **Evet** | Expo push güvenlik token'ı (opsiyonel). |
+| `LIBREOFFICE_PATH` | Web çalışma zamanı (server-only) | Hayır | Eski `.doc`/`.xls` dönüştürme için LibreOffice yolu (opsiyonel; standart yollar otomatik algılanır). |
 | `NEXT_PUBLIC_DEV_AUTH_*` / `EXPO_PUBLIC_DEV_AUTH_*` | Production'da **boş** | Hayır | Otomatik test girişi yalnızca yerel geliştirme içindir. |
 
 GitHub Actions repository değişkenleri: `MINDLOOM_WEB_URL` (`https://<domain>`),
@@ -199,6 +200,16 @@ curl.exe -sI https://<domain>/login
 - Sihirli bağlantı girişi, Ctrl+K yakalama, medya yükleme ve bir YZ aksiyonu duman testinden
   geçirilir; `ai_analyses` maliyet kaydı oluştuğu doğrulanır.
 
+### 5.3 Eski Office Belgeleri (LibreOffice)
+
+`.doc` ve `.xls` yüklemeleri `soffice` ile geçici `.docx`/`.xlsx` dosyalarına çevrilir.
+Standart Vercel serverless çalışma zamanında LibreOffice kurulu değildir; bu iki biçim
+`CONVERTER_MISSING` ile reddedilir (PDF/DOCX/XLSX etkilenmez). Eski Office belgelerini production'da
+desteklemek için `/api/media/worker` işini LibreOffice kurulu bir container/VM üzerinde çalıştırın
+(veya web uygulamasını böyle bir runtime'da barındırın) ve farklı konumdaysa `LIBREOFFICE_PATH`
+değişkenini tanımlayın. Windows/macOS'ta standart kurulum yolları otomatik algılanır. Dağıtım
+sonrası bir `.doc` ve `.xls` yüklemesiyle `extracted_text` oluştuğu doğrulanır.
+
 ## 6. Production Worker Zamanlayıcı (Cron)
 
 `.github/workflows/production-workers.yml` her 5 dakikada bir çalışır ve `workflow_dispatch` ile
@@ -256,6 +267,8 @@ group by 1;
 - [ ] Vercel production deploy yeşil; env değişkenleri yalnızca gerekli kapsamlarda tanımlı;
   dev auth değişkenleri yok.
 - [ ] `/api/health` `200` + tüm güvenlik başlıkları doğrulandı.
+- [ ] Eski `.doc`/`.xls` desteği gerekiyorsa production çalışma zamanında LibreOffice kurulu ve bir
+  yükleme ile `extracted_text` doğrulandı (yoksa `CONVERTER_MISSING` beklenir).
 - [ ] GitHub değişken/secret'ları tanımlı; `production-workers` manuel tetiklemesi yeşil.
 - [ ] Uptime ve hata alarmları etkin; ilk maliyet/usage kontrolü yapıldı.
 - [ ] Mobil EAS production profili production Supabase URL/anahtarına yönlendirildi (ayrı dilim).

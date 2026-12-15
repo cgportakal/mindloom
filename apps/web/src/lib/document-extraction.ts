@@ -1,7 +1,9 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import mammoth from 'mammoth';
 import { PDFParse } from 'pdf-parse';
 import * as XLSX from 'xlsx';
@@ -104,13 +106,51 @@ function ensureSize(bytes: Uint8Array): void {
   }
 }
 
-function sofficeBinary(): string {
-  return process.env.LIBREOFFICE_PATH?.trim() || 'soffice';
+export function resolveSofficeBinary(
+  env: Record<string, string | undefined> = process.env,
+  exists: (candidate: string) => boolean = existsSync,
+  platform: NodeJS.Platform = process.platform,
+): string {
+  const explicit = env.LIBREOFFICE_PATH?.trim();
+  if (explicit) {
+    return explicit;
+  }
+
+  if (platform === 'win32') {
+    const roots = [
+      env.ProgramFiles,
+      env['ProgramFiles(x86)'],
+      env.LOCALAPPDATA ? path.win32.join(env.LOCALAPPDATA, 'Programs') : undefined,
+    ];
+    for (const root of roots) {
+      if (!root) {
+        continue;
+      }
+      for (const binary of ['soffice.com', 'soffice.exe']) {
+        const candidate = path.win32.join(root, 'LibreOffice', 'program', binary);
+        if (exists(candidate)) {
+          return candidate;
+        }
+      }
+    }
+    return 'soffice';
+  }
+
+  if (platform === 'darwin') {
+    const candidate = '/Applications/LibreOffice.app/Contents/MacOS/soffice';
+    if (exists(candidate)) {
+      return candidate;
+    }
+  }
+
+  return 'soffice';
 }
 
-function runConverter(inputPath: string, targetExtension: string): Promise<string> {
+async function runConverter(inputPath: string, targetExtension: string): Promise<string> {
   const outDir = path.dirname(inputPath);
-  const binary = sofficeBinary();
+  const binary = resolveSofficeBinary();
+  const profileDir = path.join(outDir, 'lo-profile');
+  await mkdir(profileDir, { recursive: true });
 
   return new Promise((resolve, reject) => {
     const child = spawn(
@@ -122,6 +162,7 @@ function runConverter(inputPath: string, targetExtension: string): Promise<strin
         targetExtension,
         '--outdir',
         outDir,
+        `-env:UserInstallation=${pathToFileURL(profileDir).href}`,
         inputPath,
       ],
       { windowsHide: true },
@@ -130,7 +171,7 @@ function runConverter(inputPath: string, targetExtension: string): Promise<strin
     const timer = setTimeout(() => {
       child.kill();
       reject(new DocumentExtractionError('CONVERSION_FAILED'));
-    }, 60_000);
+    }, 120_000);
 
     child.on('error', (error) => {
       clearTimeout(timer);
@@ -149,7 +190,12 @@ function runConverter(inputPath: string, targetExtension: string): Promise<strin
       }
 
       const base = path.basename(inputPath, path.extname(inputPath));
-      resolve(path.join(outDir, `${base}.${targetExtension}`));
+      const outputPath = path.join(outDir, `${base}.${targetExtension}`);
+      if (!existsSync(outputPath)) {
+        reject(new DocumentExtractionError('CONVERSION_FAILED'));
+        return;
+      }
+      resolve(outputPath);
     });
   });
 }
@@ -166,7 +212,12 @@ async function convertLegacy(
     await writeFile(inputPath, bytes);
     const target = kind === 'legacy_doc' ? 'docx' : 'xlsx';
     const outputPath = await runConverter(inputPath, target);
-    const converted = await readFile(outputPath);
+    let converted: Buffer;
+    try {
+      converted = await readFile(outputPath);
+    } catch {
+      throw new DocumentExtractionError('CONVERSION_FAILED');
+    }
     return {
       data: new Uint8Array(converted),
       convertedKind: target,
