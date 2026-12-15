@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION` (FAZ 4a/4b bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`)
-- Aktif milestone: **FAZ 4a/4b production readiness hazırlığı tamamlandı (bulut uygulaması erişim bekliyor); LibreOffice `.doc`/`.xls` dönüştürme tamamlandı**
+- Aktif milestone: **FAZ 4a/4b bulut uygulaması erişim bekliyor; FR-SEC-02 Gizli Kasa biyometrik/PIN kilidi tamamlandı**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **LibreOffice `.doc`/`.xls` (PR #148): otomatik algılama (Windows/macOS + `LIBREOFFICE_PATH`), izole dönüştürme profili, gerçek fixture testi ve web → worker e2e doğrulaması**
-- Son doğrulanmış kod commit’i: `b649a49` (`main`, PR #148)
+- Son tamamlanan: **FR-SEC-02 Gizli Kasa (PR #150): web Kasa PIN kilidi, mobil biyometrik/PIN kilidi, Vault gizleme + export koruması, bcrypt PIN RPC/5 deneme kilidi ve AI opt-out trigger'ı**
+- Son doğrulanmış kod commit’i: `b0e76fe` (`main`, PR #150)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -34,6 +34,7 @@
   - `handoff/faz3e-action-plan` → `2f869ae` (FAZ 3e MVP çıkarıcı / proje görevleri)
   - `handoff/faz4a-production-readiness` → `69cfdfe` (FAZ 4a/4b production readiness, yedekleme, health, worker cron)
   - `handoff/libreoffice-legacy-documents` → `b649a49` (LibreOffice `.doc`/`.xls` otomatik algılama ve doğrulama)
+  - `handoff/fr-sec-02-vault-lock` → `b0e76fe` (FR-SEC-02 Gizli Kasa biyometrik/PIN kilidi)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash'ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
@@ -532,10 +533,20 @@
 - Docs: `README`, `docs/09` (kurulum + doğrulama), `docs/11` (production runtime'da LibreOffice gereksinimi; Vercel varsayılan serverless'ında yoksa `CONVERTER_MISSING`), `docs/10`, `.env.example` (`LIBREOFFICE_PATH`).
 - PR #148 ile `b649a49` olarak `main`e alındı.
 
+### FR-SEC-02 — Gizli Kasa biyometrik/PIN kilidi (2026-12-15)
+
+- DB (`20261215000100_vault_pin_and_ai_lock.sql`): `profiles.vault_pin_hash` + `vault_pin_failed_attempts`/`vault_pin_locked_until`; gizli kolonlar `authenticated` kolon yetkilerinden çıkarıldı; bcrypt (cost 10) `set_vault_pin`/`verify_vault_pin`/`has_vault_pin` RPC'leri (5 hatalı denemede 5 dk kilit, mevcut PIN doğrulaması); `is_vault=true` iken `allow_ai_processing=false` zorlayan `mind_nodes` trigger'ı. `vault_pin_test.sql`: 14 pgTAP assertion.
+- Web: `/vault` sayfası (PIN oluşturma/unlock/kilit, 15 dk imzalı HttpOnly çerez; `VAULT_UNLOCK_SECRET` opsiyonel, yoksa service role key), fikir detayında “Gizli Kasa'ya taşı / Kasadan çıkar”, kilitli fikir/sürüm/merge/okuyucu ekranları (`VaultLockedView`), Vault notlarını ana liste/arama/son fikirler/ilişkili fikirler/Serendipity/medya-okuyucu listelerinden gizleme, hatırlatıcı başlığı maskeleme, `/api/export` PIN-korumalı yönlendirme/403.
+- Mobil: `expo-local-authentication@~58.0.3` + Face ID izni; `/vault` ekranı; biyometrik/cihaz doğrulaması veya PIN oluşturma/açma; eski development build'de native modül yoksa çökmeden uyarı + PIN fallback; arka plana geçişte otomatik kilit (15 dk TTL); fikir detayında kilitli ekran + taşı/çıkar; fikirler listesinde Vault notları gizli.
+- Web e2e: PIN oluşturma/kilit, taşıma, listede/aramada gizleme, kilitli sayfada başlık/içerik olmaması, yanlış/doğru PIN, kilitliyken `/api/export` → `/vault?next=/api/export`, açıkken ZIP 200, kasadan çıkarma; DB `is_vault=true, allow_ai_processing=false`.
+- Cihaz e2e (SM-A276B): Expo Go + mevcut EAS dev build ile liste gizleme, `/vault` PIN açma, kilitli detay ve satır içi PIN açma, taşıma/çıkarma, arka plan kilidi PASSED. Gerçek biyometrik sensör prompt'u `NOT_RUN` (cihazda kayıtlı biyometrik yok); yeni EAS development build native modülü içerir.
+- Docs: `README`, `docs/09`, `docs/10`, `docs/11`, `.env.example` (`VAULT_UNLOCK_SECRET`), `tr`/`en` i18n anahtarları.
+- PR #150 ile `b0e76fe` olarak `main`e alındı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış kod commit: `b649a49` (PR #148, LibreOffice `.doc`/`.xls`); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
-- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144, #146 ve #148 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`, `handoff/libreoffice-legacy-documents` → `b649a49`.
+- `main` son doğrulanmış kod commit: `b0e76fe` (PR #150, FR-SEC-02); LibreOffice `.doc`/`.xls` `b649a49` (PR #148); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
+- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144, #146, #148 ve #150 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`, `handoff/libreoffice-legacy-documents` → `b649a49`, `handoff/fr-sec-02-vault-lock` → `b0e76fe`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
 - FAZ 2 kodlandı ve PR #131 ile merge edildi (`87c614a`): `timeline_entry_revisions` tablosu + RLS + append-only trigger + pgTAP; mobil ve web transkript/OCR/belge metni düzeltme UI; AI/embedding worker en son revizyonu kullanır.
@@ -547,6 +558,7 @@
 - FAZ 3e kodlandı ve PR #144 ile merge edildi (`2f869ae`): MVP çıkarıcı; 7 günlük doğrulama görevleri, kilometre taşları, bütçe kalemleri, `action_plan_mvp` defter kaydı ve idempotent `project_tasks` aktarımı + Proje aşamasına geçiş.
 - FAZ 4a/4b hazırlık PR #146 ile merge edildi (`69cfdfe`): yedekleme + SHA-256 manifest + restore tatbikatı, `verify:production` kapısı, `/api/health`, güvenlik başlıkları, 5 dakikalık production worker cron workflow'u ve `docs/11` runbook'u; bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`.
 - LibreOffice `.doc`/`.xls` dönüştürme PR #148 ile merge edildi (`b649a49`): otomatik `soffice` algılama (Windows/macOS/`LIBREOFFICE_PATH`), izole profil, gerçek fixture testi (14 test) ve web → media worker e2e (2 belge tamamlandı, `extracted_text` + `document_extraction` kayıtları).
+- FR-SEC-02 Gizli Kasa PR #150 ile merge edildi (`b0e76fe`): Kasa PIN RPC'leri + 5 deneme kilidi, `is_vault` AI opt-out trigger'ı, web PIN kilidi/çerez/export koruması, mobil biyometrik/PIN kilidi ve arka plan kilidi; 14 pgTAP + 7 web + 4 mobil test; web ve SM-A276B cihaz PIN e2e PASSED.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -697,6 +709,10 @@
 | FAZ 4a/4b production hazırlığı | `PASSED` | `verify:production` 11/11; `backup:db:local` + `verify:backup` (3 dosya, 284.963 bayt, SHA-256) + scratch DB restore (satır sayıları eşit, RLS eksikliği 0); production sunucu `/api/health` 200 + güvenlik başlıkları, `x-powered-by` yok; 495 Vitest + 44 node:test |
 | FAZ 4a Supabase Cloud apply | `NOT_RUN` | `BLOCKED_CREDENTIALS_REQUIRED`: Supabase erişim token'ı/DB şifresi yok; `supabase db push`, Cloud yedek/PITR ve uzak `backup:db` çalıştırılmadı |
 | FAZ 4b Vercel deploy + cron | `NOT_RUN` | `BLOCKED_CREDENTIALS_REQUIRED`: Vercel hesabı/CLI token'ı ve GitHub Actions production değişken/secret'ları yok; workflow ilk tetiklemesi yapılmadı |
+| FR-SEC-02 Vault PIN/DB | `PASSED` | `vault_pin_test.sql` 14 assertion: kolon yetkileri, bcrypt PIN belirleme/doğrulama, mevcut PIN zorunluluğu, 5 hatalı denemede 5 dk kilit, Vault insert/update `allow_ai_processing=false` |
+| FR-SEC-02 web e2e | `PASSED` | Web: PIN oluşturma/kilit, Vault taşıma, ana liste/aramada gizli, kilitli sayfada başlık/içerik yok, yanlış/doğru PIN, kilitliyken `/api/export` → `/vault?next=/api/export`, açıkken ZIP 200 (`application/zip`, 4241 bayt), kasadan çıkarma; DB `is_vault=true, allow_ai_processing=false` |
+| FR-SEC-02 cihaz e2e | `PASSED` | SM-A276B: Expo Go + mevcut EAS dev build; listede Vault gizli, `/vault` PIN ile açıldı, kilitli detay + satır içi PIN, taşıma/çıkarma, arka plan kilidi; eski dev build biyometrik butonda LogBox açmadan PIN fallback |
+| FR-SEC-02 biyometrik sensör | `NOT_RUN` | Cihazda kayıtlı biyometrik yok (`dumpsys fingerprint` count=0); yeni EAS development build `expo-local-authentication` içerir, gerçek sensör prompt'u bekliyor |
 | Fikir detayı medya ekleri (web + mobil) | `PASSED` | Paylaşılan tür/ad/uzantı yardımcıları + web `attachments.test.ts` (2) + mobil `attachments.test.ts` (4); web ve SM-A276B cihaz e2e (görsel, ses oynatma, PDF kartı) |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -704,8 +720,8 @@
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
-| `pnpm verify:sql` | `PASSED` | 18 pgTAP dosyası, 32 SECURITY DEFINER |
-| Supabase yerel pgTAP | `PASSED` | 221 assertion (18 dosya) + 1/1 schema smoke |
+| `pnpm verify:sql` | `PASSED` | 19 pgTAP dosyası, 35 SECURITY DEFINER |
+| Supabase yerel pgTAP | `PASSED` | 235 assertion (19 dosya) + 1/1 schema smoke |
 | FAZ 3a Sokratik koç | `PASSED` | Yerel web e2e (stub): oturum + `socratic_qa` timeline + doküman v3 + `ai_analyses` ledger; canlı Google Gemini structured çıktı smoke PASSED |
 | FAZ 3a cihaz e2e | `NOT_RUN` | Koç başlatma web’de; mobil timeline görünümü hazır |
 | FAZ 3b doküman sentezi | `PASSED` | Yerel web e2e (stub): `NO_NEW_ENTRIES` → not → diff önizleme v3→v4 → onay → `v4` `ai_synthesis` + `version_snapshot` + `ai_analyses` `document_synthesis` |
@@ -723,7 +739,7 @@
 
 1. FAZ 4a/4b bulut uygulaması: `docs/11-production-deploy-runbook.md` adımlarını çalıştır (gerekli erişimler: Supabase erişim token'ı + DB şifresi, Vercel proje bağlantısı, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`). Yerel hazırlık PR #146 ile tamamlandı.
 2. FAZ 1/2 cihaz kabulü: mobil fikir detayı + ana doküman düzenleme + transkript/OCR revizyonu; cihaz e2e.
-3. FR-SEC-02 Vault biyometrik kilidi ve FAZ 5 dilimleri (LibreOffice `.doc`/`.xls` tamamlandı; bulut erişimi beklenirken bağımsız ilerletilebilir).
+3. FAZ 5 dilimleri (FR-SEC-02 Vault ve LibreOffice `.doc`/`.xls` tamamlandı; bulut erişimi beklenirken bağımsız ilerletilebilir): TMDB/Books, mod asistanı, widget, video transkripti, WhatsApp, F5h ev süpürgesi.
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -731,7 +747,7 @@
 - GitHub Actions public repolarda ücretsizdir; `ci-quality`, `ci-web`, `ci-mobile` ve `ci-db` başarıyla çalıştı. Ağır iş akışları path filtresiyle yalnızca ilgili değişimde tetiklenir.
 - Public repo olduğu için branch protection/ruleset artık kullanılabilir; mevcut akış CI + PR disipliniyle devam ediyor.
 - GitHub Free private depo sınırı geçersiz; depo public ve lisanssız (tüm haklar saklı).
-- **Development build:** `expo-document-picker` native modülü EAS development rebuild ile eklendi; API 37 cihazda belge akışı doğrulandı. Gelecekte native bağımlılık eklenirse yeniden derleme gerekir.
+- **Development build:** `expo-document-picker` native modülü EAS development rebuild ile eklendi; API 37 cihazda belge akışı doğrulandı. FR-SEC-02 ile `expo-local-authentication` eklendi; mevcut build'de PIN fallback çalışıyor, gerçek biyometrik sensör için yeni EAS development build gerekir (cihazda kayıtlı biyometrik de yok, sensör kabulü `NOT_RUN`).
 - **FR-AI-01 dilim 1 sınırı:** kuyruk web yakalaması veya manuel `/api/ai/worker` çağrısıyla boşalır; yalnızca mobil yakalamalar biriktiğinde periyodik tetikleyici yok. Dilim 2'de cron/Edge scheduler eklenecek.
 - OpenRouter canlı çağrı `NOT_RUN`; Gemini (`AI_PROVIDER=google`) canlı doğrulandı, `AI_PROVIDER=stub` varsayılan. BYOK şifreli anahtar saklama dilim 2b’de.
 - S21 **Android 15**; yeni **SM-A276B Android 17** M05 cihaz testi için uygun, ancak Gemini/Connected Apps erişimi hâlâ yok.
@@ -760,7 +776,7 @@
   - `apps/web/.env.local` → `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
   - `apps/mobile/.env.local` → `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 - Yerel Supabase redirect listesinde `http://localhost:3000/**`, `mindloom://**` ve `exp://**` bulunmalı.
-- Canlı YZ/medya/Telegram testleri için `apps/web/.env.local` içine ayrıca `GOOGLE_AI_API_KEY`, `AI_PROVIDER`, `MEDIA_PROVIDER`, `EMBEDDING_PROVIDER`, `AI_WORKER_SECRET`, `CHANNEL_LINK_SECRET` ve gerekiyorsa `TELEGRAM_BOT_TOKEN` eklenir; hiçbiri repoya commit edilmez.
+- Canlı YZ/medya/Telegram testleri için `apps/web/.env.local` içine ayrıca `GOOGLE_AI_API_KEY`, `AI_PROVIDER`, `MEDIA_PROVIDER`, `EMBEDDING_PROVIDER`, `AI_WORKER_SECRET`, `CHANNEL_LINK_SECRET` ve gerekiyorsa `TELEGRAM_BOT_TOKEN` eklenir; hiçbiri repoya commit edilmez. Gizli Kasa web kilidi için `VAULT_UNLOCK_SECRET` opsiyoneldir (boşsa service role key kullanılır).
 - Telefon testi için: `adb reverse tcp:54321 tcp:54321`, `tcp:54324`, `tcp:8081`; Expo Go 58.x kurulu olmalı.
 - **Share Sheet / native dev build** için ek araçlar (yalnızca native derleme yapacak makinede gerekir):
   - JDK 17 (`JAVA_HOME`), Android cmdline-tools.
@@ -780,7 +796,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa FR-SEC-02 Vault biyometrik kilidi ve FAZ 5 dilimleri. Sıra `docs/10`.
+7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa FAZ 5 dilimleri. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -790,11 +806,12 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - Kapanış (2026-12-15): `handoff-close.ps1` kapıları çalıştırıldı ve Supabase `--no-backup` ile durduruldu; Metro, web dev, `adb` ters portları ve arka plan süreçleri kapatıldı. Cihazdaki EAS development build (`com.mindloomzihinos.app`) SM-A276B üzerinde FAZ 1/2 detay, Sokratik koç, canlı doküman sentezi ve medya ekleri ekranlarıyla test edildi; cihaz bağlantısı kesilebilir.
 
-- `main` son doğrulanmış kod commit: `b649a49` (PR #148, LibreOffice `.doc`/`.xls`); FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
-- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`; `handoff/libreoffice-legacy-documents` → `b649a49`.
+- `main` son doğrulanmış kod commit: `b0e76fe` (PR #150, FR-SEC-02); LibreOffice `.doc`/`.xls` `b649a49`; FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`; `handoff/libreoffice-legacy-documents` → `b649a49`; `handoff/fr-sec-02-vault-lock` → `b0e76fe`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **499 Vitest + 44 node:test**, pgTAP **221 assertion** (18 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **510 Vitest + 44 node:test**, pgTAP **235 assertion** (19 dosya) + schema smoke.
+- FR-SEC-02 Gizli Kasa (PR #150, `b0e76fe`): `profiles` PIN hash/deneme kolonları istemciye kapalı bcrypt RPC'ler (5 denemede 5 dk kilit), `is_vault` AI opt-out trigger'ı, web `/vault` PIN + imzalı HttpOnly çerez (15 dk) + kilitli fikir/sürüm/merge/okuyucu ekranları + liste/arama/serendipity/medya-okuyucu gizleme + export koruması, mobil `/vault` biyometrik/PIN + arka plan kilidi. Web e2e ve SM-A276B cihaz PIN e2e PASSED; cihazda kayıtlı biyometrik olmadığı için gerçek sensör prompt'u `NOT_RUN`, yeni EAS development build `expo-local-authentication` içerir.
 - LibreOffice `.doc`/`.xls` (PR #148, `b649a49`): resmi LibreOffice 26.8.3 Windows MSI SHA-256 doğrulandı, yönetici yetkisi olmadan kullanıcı kapsamına çıkarıldı; otomatik algılama + izole profil + gerçek fixture testi; web → media worker e2e (2 belge, `claimed=2, completed=2`, `extracted_text` 36/54 karakter, `document_extraction` `legacy_doc`/`legacy_xls`) PASSED. Production runtime'da LibreOffice gereksinimi `docs/11`'de belgelendi.
 - FAZ 4a/4b (PR #146, `69cfdfe`): production readiness dilimi — `backup:db`/`verify:backup` + restore tatbikatı, `verify:production` (11/11; CI quality + handoff-close kapısı), `/api/health`, güvenlik başlıkları, `production-workers` cron workflow'u ve `docs/11` runbook'u. Bulut adımları (`supabase db push`, Cloud yedek/PITR, Vercel deploy, Actions ilk tetikleme) `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`.
 - Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
@@ -803,7 +820,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
 - Development build kabulü: EAS development rebuild (`expo-document-picker` dahil) kuruldu; PDF → `Belge · Eşitlendi` → `extracted_text="Dev build belge testi"` PASSED.
-- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); LibreOffice `.doc`/`.xls` tamamlandı; sıradaki bağımsız dilim FR-SEC-02 Vault / FAZ 5.
+- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); FR-SEC-02 Vault ve LibreOffice `.doc`/`.xls` tamamlandı; sıradaki bağımsız dilim FAZ 5.
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
 - PR #124, #125 ve #126 merge edildi; etiketler `ab6095b`, `a951bad`, `71a878c` üzerinde. Açık PR/Issue yok.
