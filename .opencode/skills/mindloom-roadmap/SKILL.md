@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 ## 3. Dilim seçimi kuralı
 
 1. Master haritada **aktif FAZ'ın ilk işaretsiz maddesi** seçilir.
-2. 2026-12-15 itibarıyla aktif dilim: **FAZ 4a — Canlıya çıkış (production): Supabase Cloud migration/RLS uygulama + yedekleme, Vercel web deploy ve worker zamanlayıcı**. FAZ 1, FAZ 2 ve FAZ 3 (3a–3e) tamamlandı; FAZ 4 hesap/erişim gerektirir (erişim yoksa blokajı raporla).
+2. 2026-12-15 itibarıyla aktif dilim: **FAZ 4a/4b bulut uygulaması — `docs/11-production-deploy-runbook.md` adımları (Supabase Cloud migration/RLS + yedek/PITR, Vercel deploy, production worker cron)**. FAZ 1, FAZ 2, FAZ 3 (3a-3e) tamamlandı; FAZ 4a/4b yerel hazırlığı PR #146 ile merge edildi. Bulut erişim anahtarları yoksa kod uydurma; `BLOCKED_CREDENTIALS_REQUIRED` olarak raporla. Erişim beklenirken bağımsız yerel dilimler (LibreOffice `.doc`/`.xls`, FR-SEC-02 Vault, FAZ 5) ilerletilebilir.
 3. Sıradaki FAZ maddesiyle eşleşmeyen bir iş istenirse: master haritanın **"Kapsam Kayması Mekanizması"** bölümüne (a) gerekçe, (b) ertelenen maddenin yeni FAZ'i yazılır — **yazılmadan PR merge edilmez**.
 4. Kapsam büyüyorsa kır → mini dilim. Her dilim kısa ömürlü feature branch'te.
 
@@ -57,11 +57,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 - Uydurma ilerleme yüzdesi veya doğrulanmamış `PASSED`.
 - Production DB'yi herhangi bir geliştirme/test adımında kullanmak.
 
-## 6. Aktif dilim kabul kriterleri (FAZ 4a hazırlığı)
+## 6. Aktif dilim kabul kriterleri (FAZ 4a/4b bulut uygulaması)
 
-- FAZ 3a–3e tamamlandı (PR #133, #135, #140, #142, #144): Sokratik koç, canlı doküman sentezi, pazar araştırması, danışma kurulu/SWOT/Lean Canvas, MVP çıkarıcı + `project_tasks`.
-- FAZ 4a: production Supabase projesine migration/RLS uygulama, yedekleme politikası, web deploy (Vercel) ve worker scheduler; production DB hiçbir geliştirme/test verisiyle kirletilmez.
-- Cloud hesabı/anahtarı yoksa kod uydurma; blokajı ve gerekli erişimleri `PROJECT_STATE.md`'e yaz, yerel doğrulanabilir hazırlık dosyalarını tamamla.
+- FAZ 3a-3e tamamlandı (PR #133, #135, #140, #142, #144): Sokratik koç, canlı doküman sentezi, pazar araştırması, danışma kurulu/SWOT/Lean Canvas, MVP çıkarıcı + `project_tasks`.
+- FAZ 4a/4b yerel hazırlığı tamamlandı (PR #146, `69cfdfe`): `backup:db`/`verify:backup` + restore tatbikatı, `verify:production` (11/11), `/api/health`, güvenlik başlıkları, `production-workers` cron workflow'u ve `docs/11-production-deploy-runbook.md`.
+- Kalan bulut kabulü: production Supabase projesine migration/RLS (`supabase db push`), günlük yedek + PITR, uzak yedek doğrulaması, Vercel deploy, GitHub repo değişken/secret'ları ve `production-workers` ilk yeşil tetiklemesi; production DB hiçbir geliştirme/test verisiyle kirletilmez.
+- Cloud hesabı/anahtarı yoksa kod uydurma; blokajı ve gerekli erişimleri (Supabase token + DB şifresi, Vercel erişimi, GitHub vars/secrets) `PROJECT_STATE.md`'e yaz.
 - Cihaz e2e kaydı `PROJECT_STATE.md`'e işlenir (cihaz yoksa `NOT_RUN`).
 
 ## 7. Dilim kapanışında bu skill'in güncellenmesi

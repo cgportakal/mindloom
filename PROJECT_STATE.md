@@ -6,13 +6,13 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **FAZ 3e Projeye dönüştürücü / MVP çıkarıcı (FR-AI-05) tamamlandı; FAZ 3 kapandı**
+- Durum: `READY_FOR_NEXT_SESSION` (FAZ 4a/4b bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`)
+- Aktif milestone: **FAZ 4a/4b production readiness hazırlığı tamamlandı (yerel doğrulama PASSED); Supabase Cloud/Vercel uygulaması erişim bekliyor**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **FAZ 3e (PR #144): MVP kapsamı, 7 günlük doğrulama görevleri, kilometre taşları, bütçe kalemleri ve idempotent `project_tasks` aktarımı**
-- Son doğrulanmış kod commit’i: `2f869ae` (`main`, PR #144)
+- Son tamamlanan: **FAZ 4a/4b hazırlık (PR #146): `backup:db` + `verify:backup` + restore tatbikatı, `verify:production` kapısı, `GET /api/health`, güvenlik başlıkları, `production-workers` cron workflow'u ve `docs/11` production runbook'u**
+- Son doğrulanmış kod commit’i: `69cfdfe` (`main`, PR #146)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -32,6 +32,7 @@
   - `handoff/faz3c-market-research` → `b3fe392` (FAZ 3c pazar araştırmacısı)
   - `handoff/faz3d-advisory-board` → `e57d8dc` (FAZ 3d danışma kurulu/SWOT/Lean Canvas)
   - `handoff/faz3e-action-plan` → `2f869ae` (FAZ 3e MVP çıkarıcı / proje görevleri)
+  - `handoff/faz4a-production-readiness` → `69cfdfe` (FAZ 4a/4b production readiness, yedekleme, health, worker cron)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash'ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
@@ -508,10 +509,22 @@
 - Cihaz testi (SM-A276B native EAS development build): otomatik giriş, fikir detayı ve `stage_change` timeline kaydı görüntülendi PASSED; proje görevleri paneli web'de (native mobilde ayrı UI yok). Canlı Gemini MVP planı çağrısı `NOT_RUN`.
 - PR #144 ile `2f869ae` olarak `main`e alındı.
 
+### FAZ 4a/4b — Production readiness: yedekleme, sağlık ucu ve worker cron
+
+- `pnpm backup:db:local` / `pnpm backup:db`: `supabase db dump` ile `schema.sql`, `data.sql`, `roles.sql` + boyut/SHA-256 `manifest.json`; `pnpm verify:backup <klasör>` manifest ve içerik doğrulaması; çıktılar `backups/` altında gitignore kapsamında, secret/URL loglanmaz.
+- `pnpm verify:production` (11 kontrol: env matrisi, tracked env yok, migration sırası, deploy asset'leri, güvenlik başlıkları, health proxy muafiyeti, worker workflow, runbook, package script'leri, CI kapısı); `ci-quality` ve `handoff-close.ps1` içine eklendi.
+- `GET /api/health`: Supabase REST erişimini publishable anahtarla yoklar; `200 {"status":"ok"}` / `503 {"status":"degraded"}`, `cache-control: no-store`, auth proxy'sinden muaf.
+- Güvenlik başlıkları (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, production'da `Strict-Transport-Security`, `poweredByHeader: false`).
+- `.github/workflows/production-workers.yml`: 5 dakikada bir `/api/ai/worker`, `/api/media/worker`, `/api/embed/worker` (`x-mindloom-worker-secret`) + `scripts/reminder-push.mjs --once`; `MINDLOOM_WEB_URL` yoksa atlar, concurrency korumalı.
+- `docs/11-production-deploy-runbook.md`: Supabase Cloud migration/RLS, auth/storage, yedek/PITR, restore tatbikatı, Vercel ayarları, GitHub değişken/secret'ları, izleme/maliyet, go-live ve rollback. `.env.example` production değişken matrisiyle genişletildi.
+- Yerel doğrulama: backup + `verify:backup` (3 dosya, 284.963 bayt) ve scratch DB restore tatbikatı (schema + data + roles, satır sayıları eşit, RLS eksikliği 0); production sunucu `/api/health` 200 + güvenlik başlıkları; 495 Vitest + 44 node:test.
+- Bulut adımları (Supabase Cloud migration/RLS + yedek/PITR, Vercel deploy, GitHub Actions ilk tetikleme) `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`: Supabase/Vercel erişimi ve GitHub repo değişken/secret'ları yok.
+- PR #146 ile `69cfdfe` olarak `main`e alındı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış kod commit: `2f869ae` (PR #144, FAZ 3e); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
-- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142 ve #144 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`.
+- `main` son doğrulanmış kod commit: `69cfdfe` (PR #146, FAZ 4a/4b); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
+- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144 ve #146 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
 - FAZ 2 kodlandı ve PR #131 ile merge edildi (`87c614a`): `timeline_entry_revisions` tablosu + RLS + append-only trigger + pgTAP; mobil ve web transkript/OCR/belge metni düzeltme UI; AI/embedding worker en son revizyonu kullanır.
@@ -521,6 +534,7 @@
 - FAZ 3c kodlandı ve PR #140 ile merge edildi (`b3fe392`): bölge/pazar araştırma ajanı; Tavily + Google Places araç soyutlaması, stub demo modu, kaynak URL doğrulamalı rapor, fikir detayı paneli ve `location_market_research` defter kaydı.
 - FAZ 3d kodlandı ve PR #142 ile merge edildi (`e57d8dc`): sanal danışma kurulu (4 persona), SWOT + Yalın Kanvas + risk/pivot raporu, `advisory_board_swot` defter kaydı ve pivotun tek tıkla senaryo dalına dönüştürülmesi.
 - FAZ 3e kodlandı ve PR #144 ile merge edildi (`2f869ae`): MVP çıkarıcı; 7 günlük doğrulama görevleri, kilometre taşları, bütçe kalemleri, `action_plan_mvp` defter kaydı ve idempotent `project_tasks` aktarımı + Proje aşamasına geçiş.
+- FAZ 4a/4b hazırlık PR #146 ile merge edildi (`69cfdfe`): yedekleme + SHA-256 manifest + restore tatbikatı, `verify:production` kapısı, `/api/health`, güvenlik başlıkları, 5 dakikalık production worker cron workflow'u ve `docs/11` runbook'u; bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -667,6 +681,9 @@
 | FAZ 3e MVP çıkarıcı | `PASSED` | Web e2e (stub LLM): 7 görev + 3 milestone + 3 bütçe kalemi → 13 `project_tasks` + `project` aşaması + `stage_change`; yenilemede plan/aktarım durumu; `ai_analyses` `action_plan_mvp` |
 | FAZ 3e canlı Gemini | `NOT_RUN` | Stub LLM ile e2e; canlı çağrı yapılmadı |
 | FAZ 3e cihaz smoke | `PASSED` | SM-A276B native build: otomatik giriş, fikir detayı, `stage_change` timeline kaydı görüntülendi |
+| FAZ 4a/4b production hazırlığı | `PASSED` | `verify:production` 11/11; `backup:db:local` + `verify:backup` (3 dosya, 284.963 bayt, SHA-256) + scratch DB restore (satır sayıları eşit, RLS eksikliği 0); production sunucu `/api/health` 200 + güvenlik başlıkları, `x-powered-by` yok; 495 Vitest + 44 node:test |
+| FAZ 4a Supabase Cloud apply | `NOT_RUN` | `BLOCKED_CREDENTIALS_REQUIRED`: Supabase erişim token'ı/DB şifresi yok; `supabase db push`, Cloud yedek/PITR ve uzak `backup:db` çalıştırılmadı |
+| FAZ 4b Vercel deploy + cron | `NOT_RUN` | `BLOCKED_CREDENTIALS_REQUIRED`: Vercel hesabı/CLI token'ı ve GitHub Actions production değişken/secret'ları yok; workflow ilk tetiklemesi yapılmadı |
 | Fikir detayı medya ekleri (web + mobil) | `PASSED` | Paylaşılan tür/ad/uzantı yardımcıları + web `attachments.test.ts` (2) + mobil `attachments.test.ts` (4); web ve SM-A276B cihaz e2e (görsel, ses oynatma, PDF kartı) |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -691,9 +708,9 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md).
 
-1. FAZ 4a — Supabase Cloud migration/RLS uygulama + yedekleme ve Vercel web deploy (production hesapları/erişimi gerektirir; FAZ 3 tamamlandı).
+1. FAZ 4a/4b bulut uygulaması: `docs/11-production-deploy-runbook.md` adımlarını çalıştır (gerekli erişimler: Supabase erişim token'ı + DB şifresi, Vercel proje bağlantısı, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`). Yerel hazırlık PR #146 ile tamamlandı.
 2. FAZ 1/2 cihaz kabulü: mobil fikir detayı + ana doküman düzenleme + transkript/OCR revizyonu; cihaz e2e.
-3. LibreOffice `.doc`/`.xls` doğrulaması ve FR-SEC-02 Vault biyometrik kilidi.
+3. LibreOffice `.doc`/`.xls` doğrulaması ve FR-SEC-02 Vault biyometrik kilidi (bulut erişimi beklenirken bağımsız ilerletilebilir).
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -709,9 +726,9 @@
 - Windows’ta yerel dev build kısa ASCII kök + hoisted bağımlılık ve ninja 1.12 gerektiriyor; ayrıntı `docs/09`.
 - FR-VER-07 tamamlandı; `EMBEDDING_PROVIDER=google` (`gemini-embedding-001`) canlı doğrulandı, yerel hash sağlayıcısı anahtarsız yedek.
 - STT/OCR Gemini (`MEDIA_PROVIDER=google`) ile canlı doğrulandı; anahtar yalnızca `apps/web/.env.local` içinde, stub yedek korunuyor.
-- İşçi zamanlaması: `ai:worker`, `media:worker`, `embed:worker`, `reminder:push` elle/CLI çalışıyor; periyodik zamanlayıcı production’a bağlanacak.
+- İşçi zamanlaması: yerel CLI + Task Scheduler hazır; production için `.github/workflows/production-workers.yml` (5 dk cron) hazır ancak GitHub repo değişken/secret'ları (`MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL`, `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`) tanımlanmadan çalışmaz (`BLOCKED_CREDENTIALS_REQUIRED`).
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
-- Uzak push: Firebase `mindloomzihin` + `com.mindloomzihinos.app` paketi, `google-services.json`, EAS FCM V1 servis hesabı anahtarı ve development build tamam; cihazda teslim doğrulandı. Kalan: periyodik gönderici zamanlaması (Task Scheduler/cron) production’a bağlanacak.
+- Uzak push: Firebase `mindloomzihin` + `com.mindloomzihinos.app` paketi, `google-services.json`, EAS FCM V1 servis hesabı anahtarı ve development build tamam; cihazda teslim doğrulandı. Production cron workflow'u (`production-workers.yml`) reminder adımını içerir; GitHub repo değişken/secret'ları tanımlanınca production'a bağlanır (`BLOCKED_CREDENTIALS_REQUIRED`).
 - FCM servis hesabı anahtarı Google Workspace org policy (`iam.disableServiceAccountKeyCreation`) nedeniyle kişisel Google hesabındaki ayrı Firebase projesinde üretildi; anahtar yalnızca EAS credentials’ta, repoda değil.
 - Gemini/Connected Apps erişimi yok; M05 uçtan uca testi blokeli.
 - iPhone/Apple Developer hesabı yok; M06 Siri fiziksel cihaz testi blokeli.
@@ -750,7 +767,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki ürün dilimi: LibreOffice doğrulaması; ardından FR-SEC-02 Vault biyometrik kilidi. Sıra `docs/10`.
+7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa LibreOffice `.doc`/`.xls` doğrulaması ve FR-SEC-02 Vault biyometrik kilidi. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -760,11 +777,12 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - Kapanış (2026-12-15): `handoff-close.ps1` kapıları çalıştırıldı ve Supabase `--no-backup` ile durduruldu; Metro, web dev, `adb` ters portları ve arka plan süreçleri kapatıldı. Cihazdaki EAS development build (`com.mindloomzihinos.app`) SM-A276B üzerinde FAZ 1/2 detay, Sokratik koç, canlı doküman sentezi ve medya ekleri ekranlarıyla test edildi; cihaz bağlantısı kesilebilir.
 
-- `main` son doğrulanmış kod commit: `2f869ae` (PR #144, FAZ 3e); FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
-- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`.
+- `main` son doğrulanmış kod commit: `69cfdfe` (PR #146, FAZ 4a/4b); FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **491 Vitest + 27 node:test**, pgTAP **221 assertion** (18 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **495 Vitest + 44 node:test**, pgTAP **221 assertion** (18 dosya) + schema smoke.
+- FAZ 4a/4b (PR #146, `69cfdfe`): production readiness dilimi — `backup:db`/`verify:backup` + restore tatbikatı, `verify:production` (11/11; CI quality + handoff-close kapısı), `/api/health`, güvenlik başlıkları, `production-workers` cron workflow'u ve `docs/11` runbook'u. Bulut adımları (`supabase db push`, Cloud yedek/PITR, Vercel deploy, Actions ilk tetikleme) `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`.
 - Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
 - Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.

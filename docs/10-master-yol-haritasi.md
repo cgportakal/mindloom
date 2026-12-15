@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durum işaretleri yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz e2e, `PROJECT_STATE.md`). Uydurma yok; çalıştırılmayan kontrol `NOT_RUN` olarak yazılır.
 >
-> **Kanıt anı:** 2026-12-15 · `main` = `2f869ae` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#144 · repo **public** · CI 4 workflow · **491 Vitest + 27 node:test · 221 pgTAP assertion / 18 dosya**.
+> **Kanıt anı:** 2026-12-15 · `main` = `69cfdfe` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#146 · repo **public** · CI 4 workflow · **495 Vitest + 44 node:test · 221 pgTAP assertion / 18 dosya**.
 >
 > **Bu dosya şunların yerini alır (superseder):** `mindloom-mvp-ve-gelecek-plani.md`, `mindloom-yol-haritasi.md`, `mindloom-birlesik-rota.md`, `mindloom-ozet-rapor.md` (hepsi bu klasörde arşiv olarak kalır).
 >
@@ -26,10 +26,10 @@
 | Alan | Durum | Kanıt/Not |
 |---|---|---|
 | Repo | `cgportakal/mindloom` — **public** | Lisans yok → all rights reserved (`LICENSE`) |
-| `main` | `2f869ae`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`), `faz3c-market-research` (`b3fe392`), `faz3d-advisory-board` (`e57d8dc`), `faz3e-action-plan` (`2f869ae`) |
+| `main` | `69cfdfe`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`), `faz3c-market-research` (`b3fe392`), `faz3d-advisory-board` (`e57d8dc`), `faz3e-action-plan` (`2f869ae`), `faz4a-production-readiness` (`69cfdfe`) |
 | Branch protection | ✅ | `main` required check: **"Quality, policy and secret scan"**; force push/deletion kapalı; admin bypass kapalı |
 | CI | ✅ 4 path-filtreli workflow | `ci-quality` (Markdown, SQL policy, whitespace, gitleaks) · `ci-web` · `ci-mobile` · `ci-db` (pgTAP) |
-| Testler | ✅ | **491 Vitest + 27 node:test · 221 pgTAP assertion / 18 dosya** + schema smoke |
+| Testler | ✅ | **495 Vitest + 44 node:test · 221 pgTAP assertion / 18 dosya** + schema smoke |
 | Repo güvenliği | ✅ | Secret scanning + **push protection** açık; vulnerability alerts açık; dış fork PR onayı `all_external_contributors`; Dependabot otomatik PR kapalı |
 | Google API kısıtı | ✅ | Android app restriction doğrulandı: package `com.mindloomzihinos.app` + doğru EAS SHA-1 → Firebase Installation 200; sahte SHA-1 → 403. Yeni imza (yerel debug/Play) eklenirse SHA-1 listeye girilmeli |
 | Servisler (kapanış) | ✅ | Supabase (`handoff-close.ps1 --no-backup`), Metro ve web dev kapalı; `adb` ters port yönlendirmeleri temizlendi; "MindLoom Workers" görevi Disabled; cihaz bağlantısı güvenle kesilebilir |
@@ -174,7 +174,7 @@ flowchart TB
 | L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; append-only timeline düzeltme modeli `timeline_entry_revisions` ✅ (FAZ 2). |
 | L5 YZ | Canlı, tam ajan seti | Katman-1 nöronları ateşlendi (Gemini+BYOK+STT+OCR+embed); Sokratik 5N1K koçu ✅ + canlı doküman sentezi ✅ + pazar araştırması ✅ + danışma kurulu/SWOT/Lean Canvas ✅ + MVP çıkarıcı/proje görevleri ✅ (web). |
 | L6 Medya/Hatırlatma | Olgun | 5/6 medya FR ✅; hatırlatma+Serendipity ✅; TMDB/Books ve mod asistanı ⬜; FCM teslimi ✅. |
-| L7 Güvenlik/SaaS | Kod-olgun, ops-yarım | DB/repo güvenliği güçlü; **canlıya çıkış (deploy/backup/monitoring) yok** — FAZ 4. |
+| L7 Güvenlik/SaaS | Kod-olgun, production hazırlığı yerel tam | DB/repo güvenliği güçlü; health ucu + güvenlik başlıkları + yedek/doğrulama + worker cron + runbook hazır (PR #146); **bulut deploy/backup uygulaması `BLOCKED_CREDENTIALS_REQUIRED`** - FAZ 4. |
 
 ---
 
@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = 2f869ae (2026-12-15)"])
+    PUB --> HERE(["📍 BURADAYIZ — main = 69cfdfe (2026-12-15)"])
 ```
 
 ### Kanıt defteri
@@ -309,7 +309,7 @@ flowchart LR
 | FR-SEC-03 | `allow_ai_processing=false` veri çıkış kilidi | ✅ |
 | FR-SEC-04 | Markdown+JSON ZIP export | ✅ |
 | FR-SEC-05 | Asistan güvenlik sözleşmesi | ⛔ FAZ 6 ile birlikte (sözleşme `docs/08`'de hazır) |
-| — | Production deploy/backup/monitoring | ❌ FAZ 4 |
+| — | Production deploy/backup/monitoring | 🔶 FAZ 4a/4b yerel hazırlık ✅ (PR #146: yedek + restore tatbikatı, `/api/health`, güvenlik başlıkları, worker cron, `verify:production`, runbook); bulut uygulama `BLOCKED_CREDENTIALS_REQUIRED` |
 | — | Plan/ödeme | ⬜ FAZ 4 sonrası |
 
 ### 6.7 UX borcu (kullanıcı gözlemi, 2026-12-14)
@@ -346,10 +346,10 @@ flowchart TD
       F3d["F3d ✅ FR-AI-04 danışma kurulu/SWOT/Lean Canvas (PR #142)"]
       F3e["F3e ✅ FR-AI-05 MVP çıkarıcı → project_tasks (PR #144)"]
     end
-    subgraph FAZ4["FAZ 4 — CANLIYA ÇIKIŞ (production)"]
-      F4a["F4a Supabase Cloud: migration/RLS uygulama + yedekleme"]
-      F4b["F4b Web deploy (Vercel) + worker scheduler (cron)"]
-      F4c["F4c Secrets, observability, maliyet alarmları"]
+    subgraph FAZ4["FAZ 4 - CANLIYA ÇIKIŞ (production)"]
+      F4a["F4a Supabase Cloud: migration/RLS uygulama + yedekleme (yerel hazırlık ✅ PR #146; bulut BLOCKED_CREDENTIALS_REQUIRED)"]
+      F4b["F4b Web deploy (Vercel) + worker scheduler (cron) (workflow + health ✅ PR #146; Vercel deploy BLOCKED_CREDENTIALS_REQUIRED)"]
+      F4c["F4c Secrets, observability, maliyet alarmları (güvenlik başlıkları + health ✅; Sentry/maliyet kesintisi ⬜)"]
       F4d["F4d Plan/ödeme akışı (production sonrası)"]
     end
     subgraph FAZ5["FAZ 5 — ÜRÜN BOŞLUKLARI"]
@@ -398,6 +398,8 @@ flowchart TD
 > **FAZ 3d uygulama durumu (2026-12-15):** Sanal danışma kurulu / SWOT + Lean Canvas (FR-AI-04) PR #142 ile `e57d8dc` olarak merge edildi; `AdvisoryBoardReportSchema` + `runAdvisoryBoard` gateway + prompt, fikir detayı paneli + server action, `advisory_board_swot` defter kaydı + 6 pgTAP assertion, pivotu `fork_node_branch` ile senaryo dalına dönüştürme. Web e2e (stub LLM) ve SM-A276B native smoke PASSED; canlı Gemini çağrısı `NOT_RUN`.
 >
 > **FAZ 3e uygulama durumu (2026-12-15):** Projeye dönüştürücü / MVP çıkarıcı (FR-AI-05) PR #144 ile `2f869ae` olarak merge edildi; `ActionPlanSchema` + `runActionPlanMvp` gateway + prompt, fikir detayı paneli + server action, `action_plan_mvp` defter kaydı + 6 pgTAP assertion, idempotent `project_tasks` aktarımı ve `stage_change` timeline kaydı. Web e2e (stub LLM) ve SM-A276B native smoke PASSED; canlı Gemini çağrısı `NOT_RUN`. FAZ 3 tamamlandı.
+>
+> **FAZ 4a/4b uygulama durumu (2026-12-15):** Production hazırlık dilimi PR #146 ile `69cfdfe` olarak merge edildi; `backup:db` + `verify:backup` (schema/data/roles + SHA-256 manifest), `verify:production` (11 kontrol; CI quality + handoff-close kapısı), `GET /api/health` (200/503, proxy muafiyeti), güvenlik başlıkları, 5 dakikalık `production-workers` workflow'u (3 kuyruk + reminder push) ve `docs/11-production-deploy-runbook.md` eklendi. Yerel yedek + SHA doğrulama + scratch DB restore tatbikatı (satır sayıları eşit, RLS eksikliği 0), production sunucu health/başlık duman testi ve tüm kalite kapıları PASSED. Supabase Cloud migration/RLS/yedekleme ve Vercel deploy adımları erişim anahtarları olmadığı için `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`.
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
