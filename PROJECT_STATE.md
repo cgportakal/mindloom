@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION` (FAZ 4a/4b bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`)
-- Aktif milestone: **FAZ 4a/4b production readiness hazırlığı tamamlandı (yerel doğrulama PASSED); Supabase Cloud/Vercel uygulaması erişim bekliyor**
+- Aktif milestone: **FAZ 4a/4b production readiness hazırlığı tamamlandı (bulut uygulaması erişim bekliyor); LibreOffice `.doc`/`.xls` dönüştürme tamamlandı**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **FAZ 4a/4b hazırlık (PR #146): `backup:db` + `verify:backup` + restore tatbikatı, `verify:production` kapısı, `GET /api/health`, güvenlik başlıkları, `production-workers` cron workflow'u ve `docs/11` production runbook'u**
-- Son doğrulanmış kod commit’i: `69cfdfe` (`main`, PR #146)
+- Son tamamlanan: **LibreOffice `.doc`/`.xls` (PR #148): otomatik algılama (Windows/macOS + `LIBREOFFICE_PATH`), izole dönüştürme profili, gerçek fixture testi ve web → worker e2e doğrulaması**
+- Son doğrulanmış kod commit’i: `b649a49` (`main`, PR #148)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -33,6 +33,7 @@
   - `handoff/faz3d-advisory-board` → `e57d8dc` (FAZ 3d danışma kurulu/SWOT/Lean Canvas)
   - `handoff/faz3e-action-plan` → `2f869ae` (FAZ 3e MVP çıkarıcı / proje görevleri)
   - `handoff/faz4a-production-readiness` → `69cfdfe` (FAZ 4a/4b production readiness, yedekleme, health, worker cron)
+  - `handoff/libreoffice-legacy-documents` → `b649a49` (LibreOffice `.doc`/`.xls` otomatik algılama ve doğrulama)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash'ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
@@ -427,14 +428,14 @@
 
 - Yeni `documents` bucket'ı private, 25 MB limitli; path sözleşmesi `{workspace_id}/{node_id}/{mutation}.{ext}`.
 - `attachments.original_file_name` + `page_count`, `timeline_entries.extracted_text` ve `document_capture` zaman tüneli türü eklendi.
-- Parser: `pdf-parse` (PDF), `mammoth` (DOCX), `xlsx` (XLSX); eski `.doc`/`.xls` LibreOffice (`LIBREOFFICE_PATH`, yoksa `CONVERTER_MISSING`) ile otomatik dönüştürülür.
+- Parser: `pdf-parse` (PDF), `mammoth` (DOCX), `xlsx` (XLSX); eski `.doc`/`.xls` LibreOffice (`LIBREOFFICE_PATH` veya standart kurulum yolları otomatik algılama; yoksa `CONVERTER_MISSING`) ile otomatik dönüştürülür.
 - Metin 200.000 karakterde saklanır; YZ ağ geçidi ilk 50.000 karakteri kullanır. Boş/şifreli/çok büyük dosyalar terminal hata koduyla işaretlenir.
 - `media_processing` işçisi belge dalını işler: indir → çıkar → `extracted_text` → `enqueue_node_processing` → `document_extraction` maliyet kaydı.
 - Kuyruk mesajı `original_file_name` taşır (trigger + servis RPC); Telegram `document` mesajları `documents` bucket'ına yüklenir.
 - Mobil: `expo-document-picker`, kuyruk v3 (`media_file_name`), belge yükleme/senkron ve “Belge” butonu.
 - Web zaman tüneli belge metninin ilk 4.000 karakterini gösterir; tam metin veritabanında kalır.
 - Testler: 8 çıkarım testi, worker belge e2e (yerel Supabase), `documents_intake_test.sql` (8 assertion).
-- Sınırlar: mobil belge seçici Expo Go ve development build’de PASSED (SM-A276B, EAS rebuild). LibreOffice bu makinede kurulu değil (`.doc`/`.xls` → `CONVERTER_MISSING`); web belge yükleme ve taranmış PDF OCR **D2**'de tamamlandı.
+- Sınırlar: mobil belge seçici Expo Go ve development build’de PASSED (SM-A276B, EAS rebuild). LibreOffice `.doc`/`.xls` dönüştürme sonradan tamamlandı (bkz. “Belge dönüştürme — LibreOffice”); web belge yükleme ve taranmış PDF OCR **D2**'de tamamlandı.
 
 ### D2 — Web belge yükleme + taranmış PDF OCR
 
@@ -446,7 +447,7 @@
 - PDF worker'a verilen `ArrayBuffer` detach olduğu için OCR öncesi sağlam kopya tutulur.
 - Testler: web yükleme doğrulama/path (4), PDF OCR bayrağı + PNG render (2), yerel worker OCR e2e (stub sağlayıcı: 1 sayfa → `document_ocr`), pgTAP 178 assertion.
 - PR #118 ile `main`e alındı.
-- Sınırlar: web yükleme ve cihaz belge seçici PASSED; gerçek Gemini OCR PASSED; LibreOffice kurulu değil.
+- Sınırlar: web yükleme ve cihaz belge seçici PASSED; gerçek Gemini OCR PASSED; LibreOffice `.doc`/`.xls` dönüştürme sonradan tamamlandı.
 
 ### FAZ 3a — Sokratik 5N1K koçu (FR-AI-02)
 
@@ -521,10 +522,20 @@
 - Bulut adımları (Supabase Cloud migration/RLS + yedek/PITR, Vercel deploy, GitHub Actions ilk tetikleme) `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`: Supabase/Vercel erişimi ve GitHub repo değişken/secret'ları yok.
 - PR #146 ile `69cfdfe` olarak `main`e alındı.
 
+### Belge dönüştürme — LibreOffice `.doc`/`.xls` (2026-12-15)
+
+- `resolveSofficeBinary`: `LIBREOFFICE_PATH` override → Windows `%ProgramFiles%`, `%ProgramFiles(x86)%`, `%LOCALAPPDATA%\Programs` altında `LibreOffice\program\soffice.com/.exe` → macOS `/Applications/LibreOffice.app/Contents/MacOS/soffice` → PATH `soffice` fallback.
+- Dönüştürme başına geçici `lo-profile` (`-env:UserInstallation=...`) ile izole LibreOffice profili; çıktı yoksa/okunamazsa `CONVERSION_FAILED`; timeout 120 sn.
+- Yerel makinede resmi LibreOffice 26.8.3 Windows MSI indirildi, SHA-256 doğrulandı ve yönetici yetkisi olmadan kullanıcı kapsamına çıkarıldı (`soffice.com --version` → LibreOffice 26.8.3.1); mutlak yol repoya yazılmadı, otomatik algılama doğrulandı.
+- Gerçek LibreOffice ile üretilmiş `legacy-sample.doc` ve `legacy-sample.xls` fixture'ları eklendi; `document-extraction.test.ts` 14 test (LibreOffice yoksa canlı test `skipped`; `LIBREOFFICE_PATH` geçersizken 13 passed + 1 skipped doğrulandı).
+- Web → worker e2e: fikir detayında `.doc` ve `.xls` yüklendi → 2 `document_capture` → `pnpm media:worker:once` `claimed=2, completed=2, failed=0` → `extracted_text` 36/54 karakter (`.xls` `page_count=1`), `ai_analyses` `document_extraction`/`local-document-parser` (`legacy_doc`/`legacy_xls`); arayüzde Türkçe metin ve sayfa içeriği göründü.
+- Docs: `README`, `docs/09` (kurulum + doğrulama), `docs/11` (production runtime'da LibreOffice gereksinimi; Vercel varsayılan serverless'ında yoksa `CONVERTER_MISSING`), `docs/10`, `.env.example` (`LIBREOFFICE_PATH`).
+- PR #148 ile `b649a49` olarak `main`e alındı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış kod commit: `69cfdfe` (PR #146, FAZ 4a/4b); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
-- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144 ve #146 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`.
+- `main` son doğrulanmış kod commit: `b649a49` (PR #148, LibreOffice `.doc`/`.xls`); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
+- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144, #146 ve #148 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`, `handoff/libreoffice-legacy-documents` → `b649a49`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
 - FAZ 2 kodlandı ve PR #131 ile merge edildi (`87c614a`): `timeline_entry_revisions` tablosu + RLS + append-only trigger + pgTAP; mobil ve web transkript/OCR/belge metni düzeltme UI; AI/embedding worker en son revizyonu kullanır.
@@ -535,6 +546,7 @@
 - FAZ 3d kodlandı ve PR #142 ile merge edildi (`e57d8dc`): sanal danışma kurulu (4 persona), SWOT + Yalın Kanvas + risk/pivot raporu, `advisory_board_swot` defter kaydı ve pivotun tek tıkla senaryo dalına dönüştürülmesi.
 - FAZ 3e kodlandı ve PR #144 ile merge edildi (`2f869ae`): MVP çıkarıcı; 7 günlük doğrulama görevleri, kilometre taşları, bütçe kalemleri, `action_plan_mvp` defter kaydı ve idempotent `project_tasks` aktarımı + Proje aşamasına geçiş.
 - FAZ 4a/4b hazırlık PR #146 ile merge edildi (`69cfdfe`): yedekleme + SHA-256 manifest + restore tatbikatı, `verify:production` kapısı, `/api/health`, güvenlik başlıkları, 5 dakikalık production worker cron workflow'u ve `docs/11` runbook'u; bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`.
+- LibreOffice `.doc`/`.xls` dönüştürme PR #148 ile merge edildi (`b649a49`): otomatik `soffice` algılama (Windows/macOS/`LIBREOFFICE_PATH`), izole profil, gerçek fixture testi (14 test) ve web → media worker e2e (2 belge tamamlandı, `extracted_text` + `document_extraction` kayıtları).
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -652,11 +664,12 @@
 | AI şema onarımı | `PASSED` | Geçersiz JSON’da tek onarım denemesi; “Merhabalar” → “Karşılama” |
 | Kanal pgTAP | `PASSED` | İstemci `is_verified` yazamaz; medya RPC yalnızca service_role |
 | FR-SEC-04 ZIP | `PASSED` | 200 + `application/zip`; 43 giriş, `export.json` sayaçları, medya dosyası dahil |
-| D1 belge çıkarımı | `PASSED` | PDF/DOCX/XLSX, 25 MB/200k limitleri, eski format `CONVERTER_MISSING` (8 test) |
+| D1 belge çıkarımı | `PASSED` | PDF/DOCX/XLSX + `.doc`/`.xls` (14 test; LibreOffice yoksa canlı test skipped), 25 MB/200k limitleri |
 | D1 worker belge e2e | `PASSED` | Yerel Supabase: PDF → `extracted_text` (38 karakter) + `document_extraction` defteri |
 | D1 `documents` pgTAP | `PASSED` | Private bucket, 25 MB, MIME listesi, `document_capture`, kuyruk `original_file_name` (8 assertion) |
 | D1 mobil belge seçici | `PASSED` | Expo Go 58 + development build (EAS rebuild): PDF seç → `Belge · Eşitlendi` → worker `extracted_text`; dev build native modülü doğrulandı |
-| D1 `.doc`/`.xls` dönüştürme | `NOT_RUN` | Bu makinede LibreOffice yok; `CONVERTER_MISSING` yolu doğrulandı |
+| D1 `.doc`/`.xls` dönüştürme | `PASSED` | LibreOffice 26.8.3.1 otomatik algılama (Windows kullanıcı kapsamı), izole profil, `LIBREOFFICE_PATH` override; gerçek `.doc`/`.xls` fixture → metin; `CONVERTER_MISSING` yolu test edildi |
+| D1 `.doc`/`.xls` web → worker e2e | `PASSED` | Fikir detayında 2 belge yüklendi; media worker `claimed=2, completed=2, failed=0`; `extracted_text` 36/54 karakter (`.xls` `page_count=1`); `document_extraction`/`local-document-parser` (`legacy_doc`/`legacy_xls`); arayüzde içerik göründü |
 | D2 web belge API/UI | `PASSED` | `/api/documents`, 25 MB/MIME doğrulaması, “Belge yükle” düğmesi; lint/typecheck/build/test |
 | D2 web yükleme tarayıcı e2e | `PASSED` | Oturumlu kullanıcı PDF seçti; `/api/documents` 200, zaman tünelinde `Belge`, worker metni çıkardı |
 | D2 taranmış PDF OCR (stub) | `PASSED` | Yerel worker e2e: 1 sayfa PNG → `document_ocr`, `ocr_pages=1`, `extracted_text` |
@@ -710,7 +723,7 @@
 
 1. FAZ 4a/4b bulut uygulaması: `docs/11-production-deploy-runbook.md` adımlarını çalıştır (gerekli erişimler: Supabase erişim token'ı + DB şifresi, Vercel proje bağlantısı, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`). Yerel hazırlık PR #146 ile tamamlandı.
 2. FAZ 1/2 cihaz kabulü: mobil fikir detayı + ana doküman düzenleme + transkript/OCR revizyonu; cihaz e2e.
-3. LibreOffice `.doc`/`.xls` doğrulaması ve FR-SEC-02 Vault biyometrik kilidi (bulut erişimi beklenirken bağımsız ilerletilebilir).
+3. FR-SEC-02 Vault biyometrik kilidi ve FAZ 5 dilimleri (LibreOffice `.doc`/`.xls` tamamlandı; bulut erişimi beklenirken bağımsız ilerletilebilir).
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -767,7 +780,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa LibreOffice `.doc`/`.xls` doğrulaması ve FR-SEC-02 Vault biyometrik kilidi. Sıra `docs/10`.
+7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa FR-SEC-02 Vault biyometrik kilidi ve FAZ 5 dilimleri. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -777,11 +790,12 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - Kapanış (2026-12-15): `handoff-close.ps1` kapıları çalıştırıldı ve Supabase `--no-backup` ile durduruldu; Metro, web dev, `adb` ters portları ve arka plan süreçleri kapatıldı. Cihazdaki EAS development build (`com.mindloomzihinos.app`) SM-A276B üzerinde FAZ 1/2 detay, Sokratik koç, canlı doküman sentezi ve medya ekleri ekranlarıyla test edildi; cihaz bağlantısı kesilebilir.
 
-- `main` son doğrulanmış kod commit: `69cfdfe` (PR #146, FAZ 4a/4b); FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
-- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`.
+- `main` son doğrulanmış kod commit: `b649a49` (PR #148, LibreOffice `.doc`/`.xls`); FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`; `handoff/libreoffice-legacy-documents` → `b649a49`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **495 Vitest + 44 node:test**, pgTAP **221 assertion** (18 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **499 Vitest + 44 node:test**, pgTAP **221 assertion** (18 dosya) + schema smoke.
+- LibreOffice `.doc`/`.xls` (PR #148, `b649a49`): resmi LibreOffice 26.8.3 Windows MSI SHA-256 doğrulandı, yönetici yetkisi olmadan kullanıcı kapsamına çıkarıldı; otomatik algılama + izole profil + gerçek fixture testi; web → media worker e2e (2 belge, `claimed=2, completed=2`, `extracted_text` 36/54 karakter, `document_extraction` `legacy_doc`/`legacy_xls`) PASSED. Production runtime'da LibreOffice gereksinimi `docs/11`'de belgelendi.
 - FAZ 4a/4b (PR #146, `69cfdfe`): production readiness dilimi — `backup:db`/`verify:backup` + restore tatbikatı, `verify:production` (11/11; CI quality + handoff-close kapısı), `/api/health`, güvenlik başlıkları, `production-workers` cron workflow'u ve `docs/11` runbook'u. Bulut adımları (`supabase db push`, Cloud yedek/PITR, Vercel deploy, Actions ilk tetikleme) `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`.
 - Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
 - Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
@@ -789,7 +803,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
 - Development build kabulü: EAS development rebuild (`expo-document-picker` dahil) kuruldu; PDF → `Belge · Eşitlendi` → `extracted_text="Dev build belge testi"` PASSED.
-- Yol haritası: [`docs/10-birlesik-yol-haritasi.md`](./docs/10-birlesik-yol-haritasi.md); sıradaki iş LibreOffice `.doc`/`.xls` doğrulaması.
+- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); LibreOffice `.doc`/`.xls` tamamlandı; sıradaki bağımsız dilim FR-SEC-02 Vault / FAZ 5.
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development build** (`com.mindloomzihinos.app`) kurulu; belge seçici her iki istemcide doğrulandı. Cihaz bağlantısı güvenle kesilebilir.
 - PR #124, #125 ve #126 merge edildi; etiketler `ab6095b`, `a951bad`, `71a878c` üzerinde. Açık PR/Issue yok.
