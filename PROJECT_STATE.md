@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION` (FAZ 4a/4b bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`)
-- Aktif milestone: **FAZ 5 — F5a FR-MED-06, F5b FR-REM-03 ve F5d FR-CAP-06 tamamlandı; FAZ 4 bulut erişimi bekliyor**
+- Aktif milestone: **FAZ 5 — bağımsız dilimler tamamlandı (F5a/F5b/F5c/F5d/F5g/F5h); F5f video transkripti ve F5e WhatsApp (hesap yok) kaldı; FAZ 4 bulut erişimi bekliyor**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **FR-CAP-06 widget cihaz düzeltmeleri (PR #158): çift widget niyeti/`Medya eklenemedi.` hatası, ses modunda klavye kapanması, `Sesli Eşitlendi` temizliği ve development build Share Sheet köprüsü düzeltildi; EAS development APK cihazda doğrulandı**
-- Son doğrulanmış kod commit’i: `d2349e4` (`main`, PR #158)
+- Son tamamlanan: **F5h ev süpürgesi (PR #160): README durum/teknoloji tazeleme, bilinen sınırlar; `@mindloom/db` test yer tutucusu migration çapraz kontrollü 5 Vitest testiyle değiştirildi (toplam 536 Vitest)**
+- Son doğrulanmış kod commit’i: `98ccab9` (`main`, PR #160)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -39,6 +39,7 @@
   - `handoff/fr-rem-03-mood-assistant` → `8384f8c` (FR-REM-03 boş zaman / mod asistanı)
   - `handoff/fr-cap-06-home-widget` → `56539f5` (FR-CAP-06 ana ekran mobil widget'ı)
   - `handoff/fr-cap-06-device-fixes` → `d2349e4` (FR-CAP-06 widget / development build cihaz düzeltmeleri)
+  - `handoff/f5h-housekeeping` → `98ccab9` (F5h ev süpürgesi: README + `@mindloom/db` testleri)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash'ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
@@ -588,10 +589,19 @@
 - Testler: 2 yeni birim test (toplam **531 Vitest + 44 node:test**); lint/typecheck/build/Android export/verify:sql/verify:production PASSED.
 - PR #158 ile `d2349e4` olarak `main`e alındı.
 
+### F5h — Ev süpürgesi: README + `@mindloom/db` testleri (2026-12-16)
+
+- `@mindloom/db` test yer tutucusu (`node -e "process.exit(0)"`) kaldırıldı; pakete `vitest` ve `@types/node` devDependency eklendi, script `vitest run` yapıldı.
+- `packages/db/src/index.test.ts` (5 test): `PUBLIC_TABLES` benzersiz/snake_case; çok kiracılı çekirdek tablolar mevcut; her tablo `supabase/migrations/*.sql` içindeki `create table public.<tablo>` tanımlarıyla çapraz doğrulanıyor (tarama en az 10 tablo bulur); `PublicTableName` tuple ile ve `MindNodeSummary` alanları web tüketicileriyle tip düzeyinde eşleşiyor.
+- README tazelendi: 2026-12-16 durumu, `@mindloom/db` paketi, güncel bilinen sınırlar (bulut deploy credentials, iPhone/Siri+iOS widget, Gemini Connected Apps/WhatsApp/video, development build + Metro, TMDB stub/OpenLibrary, LibreOffice), gerçek bağımlılıklara göre teknoloji yığını ve `docs/11` production DB yönlendirmesi.
+- `docs/10` F5h işareti ve ev süpürgesi notu güncellendi; DB migration değişikliği yok.
+- Doğrulama: lint/typecheck/build/Android export/verify:sql/verify:production/markdownlint PASSED; **536 Vitest + 44 node:test** (db 5/5); CI 4/4 yeşil.
+- PR #160 ile `98ccab9` olarak `main`e alındı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış kod commit: `d2349e4` (PR #158, FR-CAP-06 cihaz düzeltmeleri); FR-CAP-06 `56539f5` (PR #156); FR-REM-03 `8384f8c` (PR #154); FR-MED-06 `12a986e` (PR #152); FR-SEC-02 `b0e76fe` (PR #150); LibreOffice `.doc`/`.xls` `b649a49` (PR #148); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
-- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144, #146, #148, #150, #152, #154, #156 ve #158 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`, `handoff/libreoffice-legacy-documents` → `b649a49`, `handoff/fr-sec-02-vault-lock` → `b0e76fe`, `handoff/fr-med-06-media-catalog` → `12a986e`, `handoff/fr-rem-03-mood-assistant` → `8384f8c`, `handoff/fr-cap-06-home-widget` → `56539f5`, `handoff/fr-cap-06-device-fixes` → `d2349e4`.
+- `main` son doğrulanmış kod commit: `98ccab9` (PR #160, F5h ev süpürgesi); FR-CAP-06 cihaz düzeltmeleri `d2349e4` (PR #158); FR-CAP-06 `56539f5` (PR #156); FR-REM-03 `8384f8c` (PR #154); FR-MED-06 `12a986e` (PR #152); FR-SEC-02 `b0e76fe` (PR #150); LibreOffice `.doc`/`.xls` `b649a49` (PR #148); FAZ 4a/4b `69cfdfe` (PR #146); FAZ 3e `2f869ae` (PR #144); FAZ 3d `e57d8dc` (PR #142); FAZ 3c `b3fe392` (PR #140); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
+- PR #124, #125, #126, #128, #130, #131, #133, #135, #137, #140, #142, #144, #146, #148, #150, #152, #154, #156, #158 ve #160 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`, `handoff/faz3d-advisory-board` → `e57d8dc`, `handoff/faz3e-action-plan` → `2f869ae`, `handoff/faz4a-production-readiness` → `69cfdfe`, `handoff/libreoffice-legacy-documents` → `b649a49`, `handoff/fr-sec-02-vault-lock` → `b0e76fe`, `handoff/fr-med-06-media-catalog` → `12a986e`, `handoff/fr-rem-03-mood-assistant` → `8384f8c`, `handoff/fr-cap-06-home-widget` → `56539f5`, `handoff/fr-cap-06-device-fixes` → `d2349e4`, `handoff/f5h-housekeeping` → `98ccab9`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
 - FAZ 2 kodlandı ve PR #131 ile merge edildi (`87c614a`): `timeline_entry_revisions` tablosu + RLS + append-only trigger + pgTAP; mobil ve web transkript/OCR/belge metni düzeltme UI; AI/embedding worker en son revizyonu kullanır.
@@ -608,6 +618,7 @@
 - FR-REM-03 boş zaman / mod asistanı PR #154 ile merge edildi (`8384f8c`): ana sayfa paneli, 10/30/45+ dk ve modlar + Akşam Film Modu, `v_free_time_candidates` filtresi, 3 gerekçeli öneri; 5 birim test + 5 pgTAP assertion; web e2e PASSED.
 - FR-CAP-06 ana ekran widget'ı PR #156 ile merge edildi (`56539f5`): Android `MindLoomCaptureWidget` (Sesli Not / Hızlı Metin) tek dokunuşla ses kaydını başlatır veya metin alanına odaklanır; 4 birim test; Android cihaz e2e PASSED, iOS cihaz kabulü `BLOCKED_DEVICE_REQUIRED`.
 - FR-CAP-06 cihaz düzeltmeleri PR #158 ile merge edildi (`d2349e4`): çift widget niyeti tekilleştirildi, ses modunda klavye kapatıldı, eski geri bildirim temizlendi, Share Sheet bridge `isExpoGoClient()` ile düzeltildi; EAS development APK cihazda doğrulandı.
+- F5h ev süpürgesi PR #160 ile merge edildi (`98ccab9`): README durum/teknoloji tazeleme, `@mindloom/db` testleri (5 Vitest, migration çapraz kontrolü); toplam 536 Vitest + 44 node:test.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -770,6 +781,8 @@
 | FR-REM-03 cihaz e2e | `NOT_RUN` | Panel web ana sayfasında; mobil UI yok |
 | FR-CAP-06 widget birim testleri | `PASSED` | `capture-intent.test.ts`: 6 test (mod ayrıştırma, çift niyet tekilleştirme, TR/EN label/URL, deep link URL'leri) |
 | FR-CAP-06 takip düzeltmeleri | `PASSED` | `d2349e4`: çift widget niyeti/`Medya eklenemedi.` engellendi, ses modunda klavye kapatıldı, ShareIntentBridge `isExpoGoClient()` ile düzeltildi; birim testler 6/6 |
+| F5h `@mindloom/db` testleri | `PASSED` | 5 Vitest: `PUBLIC_TABLES` benzersiz/snake_case, çekirdek tablolar, migration `create table public.*` çapraz kontrolü (≥10 tablo), `PublicTableName` ve `MindNodeSummary` tip eşleşmesi |
+| F5h README/ev süpürgesi | `PASSED` | README güncel durum + bilinen sınırlar + gerçek teknoloji yığını; docs/10 F5h ✅; lint/typecheck/test/build/export/verify:sql/verify:production/markdownlint PASSED; CI 4/4 |
 | EAS development APK cihaz doğrulaması | `PASSED` | Build `777094e3-214c-44fd-adaa-6d197191a5fa` SM-A276B'ye kuruldu; widget ses/metin + tekrar dokunuş, Share Sheet (`PaylasimTesti` → Supabase), push token (`registered`), hatırlatıcı (`scheduled 1`), fikir detayı/ses oynatma PASSED; logcat hatasız |
 | FR-CAP-06 Android cihaz e2e | `PASSED` | SM-A276B Android 17: widget galeriden eklendi; **Sesli Not** tek dokunuşla `Kaydediliyor...` başlattı, durdurma + `Cihaza kaydet` → `mobile_quick` Supabase kaydı; **Hızlı Metin** tek dokunuşla `EditText` `focused=true` + `mInputShown=true`, yazılan not kaydedilip eşitlendi |
 | FR-CAP-06 iOS cihaz e2e | `BLOCKED_DEVICE_REQUIRED` | iPhone/Apple Developer yok; SwiftUI layout registry JS çıkarımı PASSED |
@@ -800,7 +813,7 @@
 
 1. FAZ 4a/4b bulut uygulaması: `docs/11-production-deploy-runbook.md` adımlarını çalıştır (gerekli erişimler: Supabase erişim token'ı + DB şifresi, Vercel proje bağlantısı, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`). Yerel hazırlık PR #146 ile tamamlandı.
 2. FAZ 1/2 cihaz kabulü: mobil fikir detayı + ana doküman düzenleme + transkript/OCR revizyonu; cihaz e2e.
-3. FAZ 5 kalan dilimleri (F5a FR-MED-06, F5b FR-REM-03, F5c FCM teslimi, F5d FR-CAP-06, F5g FR-SEC-02 ve LibreOffice `.doc`/`.xls` tamamlandı; bulut erişimi beklenirken bağımsız ilerletilebilir): F5h ev süpürgesi (README/@mindloom/db testi), F5e WhatsApp Cloud API (hesap yok), F5f video transkripti (ffmpeg+STT).
+3. FAZ 5 kalan dilimleri (F5a FR-MED-06, F5b FR-REM-03, F5c FCM teslimi, F5d FR-CAP-06, F5g FR-SEC-02, F5h ev süpürgesi ve LibreOffice `.doc`/`.xls` tamamlandı; bulut erişimi beklenirken bağımsız ilerletilebilir): F5f video transkripti (ffmpeg+STT), F5e WhatsApp Cloud API (hesap yok).
 
 ## 6. Blokajlar ve dış bağımlılıklar
 
@@ -858,7 +871,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa FAZ 5 kalan dilimleri (F5h ev süpürgesi, F5e WhatsApp, F5f video). Sıra `docs/10`.
+7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa F5f video transkripti (ffmpeg+STT) veya hesap açılırsa F5e WhatsApp Cloud API. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -868,11 +881,12 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - Kapanış (2026-12-15): `handoff-close.ps1` kapıları çalıştırıldı ve Supabase `--no-backup` ile durduruldu; Metro, web dev, `adb` ters portları ve arka plan süreçleri kapatıldı. Cihazdaki EAS development build (`com.mindloomzihinos.app`) SM-A276B üzerinde FAZ 1/2 detay, Sokratik koç, canlı doküman sentezi ve medya ekleri ekranlarıyla test edildi; cihaz bağlantısı kesilebilir.
 
-- `main` son doğrulanmış kod commit: `d2349e4` (PR #158, FR-CAP-06 cihaz düzeltmeleri); FR-CAP-06 `56539f5`; FR-REM-03 `8384f8c`; FR-MED-06 `12a986e`; FR-SEC-02 `b0e76fe`; LibreOffice `.doc`/`.xls` `b649a49`; FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
-- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`; `handoff/libreoffice-legacy-documents` → `b649a49`; `handoff/fr-sec-02-vault-lock` → `b0e76fe`; `handoff/fr-med-06-media-catalog` → `12a986e`; `handoff/fr-rem-03-mood-assistant` → `8384f8c`; `handoff/fr-cap-06-home-widget` → `56539f5`; `handoff/fr-cap-06-device-fixes` → `d2349e4`.
+- `main` son doğrulanmış kod commit: `98ccab9` (PR #160, F5h ev süpürgesi); FR-CAP-06 cihaz düzeltmeleri `d2349e4` (PR #158); FR-CAP-06 `56539f5`; FR-REM-03 `8384f8c`; FR-MED-06 `12a986e`; FR-SEC-02 `b0e76fe`; LibreOffice `.doc`/`.xls` `b649a49`; FAZ 4a/4b `69cfdfe`; FAZ 3e `2f869ae`; FAZ 3d `e57d8dc`; FAZ 3c `b3fe392`; medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`; `handoff/faz3d-advisory-board` → `e57d8dc`; `handoff/faz3e-action-plan` → `2f869ae`; `handoff/faz4a-production-readiness` → `69cfdfe`; `handoff/libreoffice-legacy-documents` → `b649a49`; `handoff/fr-sec-02-vault-lock` → `b0e76fe`; `handoff/fr-med-06-media-catalog` → `12a986e`; `handoff/fr-rem-03-mood-assistant` → `8384f8c`; `handoff/fr-cap-06-home-widget` → `56539f5`; `handoff/fr-cap-06-device-fixes` → `d2349e4`; `handoff/f5h-housekeeping` → `98ccab9`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **531 Vitest + 44 node:test**, pgTAP **245 assertion** (21 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **536 Vitest + 44 node:test**, pgTAP **245 assertion** (21 dosya) + schema smoke.
+- F5h ev süpürgesi (PR #160, `98ccab9`): README durum/bilinen sınırlar/teknoloji yığını güncellendi; `@mindloom/db` test yer tutucusu 5 Vitest testiyle değiştirildi (migration tablo çapraz kontrolü + tip sözleşmeleri); CI 4/4 yeşil.
 - FR-CAP-06 cihaz düzeltmeleri (PR #158, `d2349e4`): çift widget niyeti/`Medya eklenemedi.` hatası, ses modunda klavye kapanması, eski geri bildirim ve development build Share Sheet köprüsü düzeltildi; EAS development APK'sı SM-A276B'de doğrulandı (widget ses/metin + tekrar dokunuş, Share Sheet, push `registered`, hatırlatıcı `scheduled 1`).
 - FR-CAP-06 ana ekran widget'ı (PR #156, `56539f5`): Android `MindLoomCaptureWidget` (4x2, Sesli Not / Hızlı Metin), `mindloom://capture?mode=voice|text` deep link'i + `CaptureScreen` otomatik kayıt/metin odağı; 4 birim test; Android cihaz e2e PASSED, iOS cihaz kabulü `BLOCKED_DEVICE_REQUIRED`.
 - FR-REM-03 boş zaman / mod asistanı (PR #154, `8384f8c`): ana sayfa paneli, 10/30/45+ dk ve modlar + Akşam Film Modu, `v_free_time_candidates` filtresi, 3 gerekçeli öneri; 5 birim test + 5 pgTAP; web e2e PASSED, cihaz e2e `NOT_RUN` (panel web'de).
@@ -887,7 +901,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - D2 kabulü: oturumlu tarayıcıdan PDF yükleme (`/api/documents` 200 → `Belge` → `extracted_text`) ve görsel-only PDF’nin gerçek Gemini OCR’ı (`Kafe butcesi 120 TL`, `document_ocr`) geçti.
 - D1 mobil kabulü: SM-A276B / Expo Go 58’de PDF seçildi → `Belge · Eşitlendi` → worker `extracted_text="Mobil belge kabul testi"`; `copyToCacheDirectory:false` + legacy `copyAsync` düzeltmesi PR #121.
 - Development build kabulü: EAS development rebuild (`expo-document-picker` dahil) kuruldu; PDF → `Belge · Eşitlendi` → `extracted_text="Dev build belge testi"` PASSED.
-- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); FR-SEC-02 Vault, LibreOffice `.doc`/`.xls`, F5a FR-MED-06, F5b FR-REM-03 ve F5d FR-CAP-06 tamamlandı; sıradaki bağımsız dilim FAZ 5 (F5h ev süpürgesi vb.).
+- Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md); FR-SEC-02 Vault, LibreOffice `.doc`/`.xls`, F5a FR-MED-06, F5b FR-REM-03, F5d FR-CAP-06 ve F5h ev süpürgesi tamamlandı; sıradaki bağımsız dilim F5f video transkripti (F5e WhatsApp hesap açılınca).
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development APK** (`777094e3-214c-44fd-adaa-6d197191a5fa`, `com.mindloomzihinos.app`, `expo-widgets` dahil) kurulu. Development build JS paketini Metro'dan alır; cihazda kullanmak için `handoff-open.ps1 -Device` veya `expo start --dev-client` + `adb reverse tcp:8081 tcp:8081` gerekir. Widget galeriye eklendi ve cihazda bırakıldı; cihaz bağlantısı güvenle kesilebilir.
 - PR #124, #125 ve #126 merge edildi; etiketler `ab6095b`, `a951bad`, `71a878c` üzerinde. Açık PR/Issue yok.
