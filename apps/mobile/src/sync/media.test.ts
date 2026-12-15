@@ -13,10 +13,12 @@ describe('media helpers', () => {
     expect(bucketForKind('text')).toBeNull();
     expect(bucketForKind('voice')).toBe('audio-notes');
     expect(bucketForKind('image')).toBe('visual-captures');
+    expect(bucketForKind('video')).toBe('video-captures');
     expect(bucketForKind('document')).toBe('documents');
     expect(timelineEntryTypeForKind('text')).toBe('text_note');
     expect(timelineEntryTypeForKind('voice')).toBe('voice_memo');
     expect(timelineEntryTypeForKind('image')).toBe('image_capture');
+    expect(timelineEntryTypeForKind('video')).toBe('video_capture');
     expect(timelineEntryTypeForKind('document')).toBe('document_capture');
   });
 
@@ -24,6 +26,8 @@ describe('media helpers', () => {
     expect(extensionForMime('audio/mp4')).toBe('.m4a');
     expect(extensionForMime('image/jpeg')).toBe('.jpg');
     expect(extensionForMime('IMAGE/PNG')).toBe('.png');
+    expect(extensionForMime('video/mp4')).toBe('.mp4');
+    expect(extensionForMime('video/quicktime')).toBe('.mov');
     expect(extensionForMime('application/octet-stream')).toBe('');
     expect(extensionForMime(null)).toBe('');
   });

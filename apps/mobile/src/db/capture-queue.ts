@@ -2,7 +2,7 @@ import * as SQLite from 'expo-sqlite';
 import type { CaptureSource, Locale } from '@mindloom/shared';
 
 export type QueueStatus = 'pending' | 'syncing' | 'synced' | 'retry_wait' | 'failed';
-export type CaptureKind = 'text' | 'voice' | 'image' | 'document';
+export type CaptureKind = 'text' | 'voice' | 'image' | 'video' | 'document';
 
 export interface QueuedCapture {
   clientMutationId: string;

@@ -53,6 +53,8 @@ function entryTypeLabel(entryType: string): string {
       return messages.entryVoiceMemo;
     case 'image_capture':
       return messages.entryImageCapture;
+    case 'video_capture':
+      return messages.entryVideo;
     case 'document_capture':
       return messages.entryDocument;
     case 'web_clip':

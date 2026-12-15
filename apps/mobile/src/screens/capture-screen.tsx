@@ -34,6 +34,7 @@ import { persistMediaFile } from '../media/media-files';
 import {
   DOCUMENT_PICKER_MIME_TYPES,
   MAX_DOCUMENT_BYTES,
+  MAX_VIDEO_BYTES,
   documentMimeFor,
 } from '../sync/media';
 import type { WidgetCaptureMode } from '../widgets/capture-intent';
@@ -41,7 +42,7 @@ import type { WidgetCaptureMode } from '../widgets/capture-intent';
 const messages = getMessages('tr');
 
 interface PendingMedia {
-  kind: 'voice' | 'image' | 'document';
+  kind: 'voice' | 'image' | 'video' | 'document';
   uri: string;
   mimeType: string;
   sizeBytes: number;
@@ -269,6 +270,53 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
     }
   }
 
+  async function pickVideo() {
+    if (mediaBusy) {
+      return;
+    }
+
+    setMediaError(null);
+    setMediaBusy(true);
+
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['videos'],
+      });
+
+      const asset = result.canceled ? null : result.assets[0];
+      if (!asset) {
+        return;
+      }
+
+      if (typeof asset.fileSize === 'number' && asset.fileSize > MAX_VIDEO_BYTES) {
+        setMediaError(messages.mobileVideoTooLarge);
+        return;
+      }
+
+      const media = await persistMediaFile(asset.uri, Crypto.randomUUID());
+      if (media.sizeBytes > MAX_VIDEO_BYTES) {
+        setMediaError(messages.mobileVideoTooLarge);
+        return;
+      }
+
+      setPendingMedia({
+        kind: 'video',
+        uri: media.uri,
+        mimeType: asset.mimeType ?? 'video/mp4',
+        sizeBytes: asset.fileSize ?? media.sizeBytes,
+        fileName: asset.fileName ?? null,
+        durationMs: asset.duration ?? null,
+        width: asset.width || null,
+        height: asset.height || null,
+      });
+    } catch (error) {
+      console.warn('[video] pick failed', error);
+      setMediaError(messages.mobileMediaError);
+    } finally {
+      setMediaBusy(false);
+    }
+  }
+
   async function pickDocument() {
     if (mediaBusy) {
       return;
@@ -427,6 +475,11 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
               <Text style={styles.mediaLabel}>
                 {messages.mobileKindDocument}{pendingMedia.fileName ? ' - ' + pendingMedia.fileName : ''}
               </Text>
+            ) : pendingMedia.kind === 'video' ? (
+              <Text style={styles.mediaLabel}>
+                {messages.mobileKindVideo}{' - '}
+                {pendingMedia.fileName ?? formatDuration(pendingMedia.durationMs ?? 0)}
+              </Text>
             ) : (
               <Text style={styles.mediaLabel}>
                 {messages.mobileKindVoice}{' - '}{formatDuration(pendingMedia.durationMs ?? 0)}
@@ -470,6 +523,14 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
             disabled={mediaBusy || saving}
           >
             <Text style={styles.mediaButtonText}>{messages.mobileLibrary}</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.mediaButton}
+            onPress={() => void pickVideo()}
+            disabled={mediaBusy || saving}
+          >
+            <Text style={styles.mediaButtonText}>{messages.mobileVideo}</Text>
           </Pressable>
 
           <Pressable
@@ -530,9 +591,11 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                   ? messages.mobileKindVoice
                   : capture.captureKind === 'image'
                     ? messages.mobileKindImage
-                    : capture.captureKind === 'document'
-                      ? messages.mobileKindDocument
-                      : messages.mobileKindText;
+                    : capture.captureKind === 'video'
+                      ? messages.mobileKindVideo
+                      : capture.captureKind === 'document'
+                        ? messages.mobileKindDocument
+                        : messages.mobileKindText;
 
               return (
                 <View key={capture.clientMutationId} style={styles.queueItem}>
@@ -541,7 +604,8 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                   ) : null}
                   <Text style={styles.queueText}>
                     {capture.text ||
-                      (capture.captureKind === 'voice' && capture.mediaDurationMs
+                      ((capture.captureKind === 'voice' || capture.captureKind === 'video') &&
+                      capture.mediaDurationMs
                         ? `${kindLabel} · ${formatDuration(capture.mediaDurationMs)}`
                         : kindLabel)}
                   </Text>
