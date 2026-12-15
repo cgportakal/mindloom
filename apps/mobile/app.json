@@ -49,6 +49,34 @@
             "image/*"
           ]
         }
+      ],
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "MindLoomCaptureWidget",
+              "displayName": "MindLoom Hızlı Yakala",
+              "description": "Tek dokunuşla sesli not kaydet veya hızlı metin yaz.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widgets/capture-widget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 250,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "horizontal",
+                "initialLayout": "./src/widgets/capture-widget.tsx"
+              }
+            }
+          ]
+        }
       ]
     ]
   }

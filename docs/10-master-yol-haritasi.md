@@ -56,7 +56,7 @@ flowchart LR
       V5["5. Akıllı hatırlatma + Serendipity"]
       V6["6. Vault + tam veri özgürlüğü"]
     end
-    V1 -->|"5/7 kanal canlı; widget/WhatsApp/video ⬜, asistan ⛔"| S1[" GENÇ→OLGUN "]
+    V1 -->|"6/7 kanal canlı; WhatsApp/video ⬜, asistan ⛔"| S1[" GENÇ→OLGUN "]
     V2 -->|"FR-VER-01..07 ✅; FR-VER-04 sentez ✅ (stub e2e; canlı Gemini smoke NOT_RUN 503)"| S2[" OLGUN "]
     V3 -->|"K1+STT+OCR+embed+BYOK+Gemini canlı ✅; L2 ajanlar ⬜"| S3[" BEYİN: büyük ölçüde canlı "]
     V4 -->|"FR-MED-01..06 ✅; TMDB canlı çağrı NOT_RUN (anahtar yok)"| S4[" OLGUN "]
@@ -66,7 +66,7 @@ flowchart LR
 
 | MVP Vaadi | Durum | Kanıt özeti |
 |---|---|---|
-| 1. Sıfır sürtünmeli yakalama | 🔶 | FR-CAP-01/02/04/05/07 ✅; belge alımı ✅; FR-CAP-03 görsel OCR ✅ (FR matrisine bak); widget ⬜, WhatsApp ❌ hesap yok, video ⬜, Siri/Gemini asistanı ⛔ |
+| 1. Sıfır sürtünmeli yakalama | 🔶 | FR-CAP-01/02/04/05/07 ✅; belge alımı ✅; FR-CAP-03 görsel OCR ✅ (FR matrisine bak); **widget ✅ FR-CAP-06** (Android cihaz e2e; iOS cihaz testi `BLOCKED_DEVICE_REQUIRED`); WhatsApp ❌ hesap yok, video ⬜, Siri/Gemini asistanı ⛔ |
 | 2. Evrim + zaman makinesi | ✅ | FR-VER-01/02/03/05/06/07 ✅; **FR-VER-04 "YZ ile sentezle" ✅** (web önizleme + diff + onay + `ai_synthesis` sürümü; stub e2e PASSED, canlı Gemini smoke `NOT_RUN` — Google 503) |
 | 3. YZ fikir laboratuvarı | ✅ | Katman-1 tam ✅ (canlı Gemini + BYOK + STT + OCR + embedding); FR-AI-02 Sokratik koç ✅ + FR-AI-03 pazar araştırması ✅ + FR-AI-04 danışma kurulu/SWOT/Lean Canvas ✅ + FR-AI-05 MVP çıkarıcı ✅ (web; canlı Gemini çağrıları kısmen `NOT_RUN`) |
 | 4. Medya merkezi | ✅ | FR-MED-01/02/03/04/05 ✅ (oynatıcı PR #88); **FR-MED-06 ✅** (film/dizi TMDB + kitap Google Books→OpenLibrary katalog kartları; `MEDIA_CATALOG_PROVIDER=auto/stub/live`; canlı OpenLibrary e2e, TMDB canlı çağrı `NOT_RUN`) |
@@ -89,7 +89,7 @@ flowchart TB
         C_Share["🔗 Share Sheet (dev build, 4 görsel sınırı) ✅"]
         C_Telegram["🤖 Telegram botu: metin/ses/fotoğraf/belge ✅"]
         C_Offline["💾 SQLite kuyruk + idempotent sync ✅"]
-        C_Widget["📱 Ana ekran widget ⬜ FR-CAP-06"]
+        C_Widget["📱 Ana ekran widget ✅ FR-CAP-06 (Android cihaz e2e)"]
         C_Whats["💬 WhatsApp Cloud API ❌ hesap yok"]
         C_Video["🎬 Video transkripti ⬜ (ffmpeg+STT)"]
         C_Siri["🗣 Siri (M06) ⛔ iPhone/Apple Dev yok"]
@@ -168,7 +168,7 @@ flowchart TB
 
 | Katman | Olgunluk | Tek cümle |
 |---|---|---|
-| L1 Yakalama | Olgun | Fikrin cihazdan kaybolması pratikte imkansız; kalan: widget, WhatsApp, video, asistanlar (⛔). |
+| L1 Yakalama | Olgun | Fikrin cihazdan kaybolması pratikte imkansız; kalan: WhatsApp, video, asistanlar (⛔). |
 | L2 İstemci | Olgun | Web işbaşında; mobil fikir detayı, doküman düzenleme, revizyon ve silme eklendi (FAZ 1/2); cihaz kabulünün bir kısmı `NOT_RUN`. |
 | L3 Kuyruk/API | Olgun | pgmq + periyodik CLI işçisi + Telegram webhook çalışıyor; Realtime ⬜. |
 | L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; append-only timeline düzeltme modeli `timeline_entry_revisions` ✅ (FAZ 2). |
@@ -190,7 +190,7 @@ Fotoğraf + OCR  ✅    periyodik worker   ✅    node_branches         ✅    O
 Share Sheet     ✅    Telegram webhook   ✅    attachments+Storage   ✅    Embedding + node_links  ✅   Mobil detay/düzenleme ✅  ←← FAZ 1   FCM teslimi        🔶
 Belge (PDF/…)   ✅    offline SQLite     ✅    media_items/…        ✅    Gemini canlı + BYOK    ✅   AI sentez (VER-04)   ✅  ←← FAZ 3b  Mod asistanı       ✅  ←← FAZ 5
 Telegram        ✅                                                                    Sokratik koç         ✅  ←← FAZ 3a
-Widget          ⬜ ←← FAZ 5                                                                 L2 ajanlar           ⬜  ←← FAZ 3 sonrası
+Widget          ✅ ←← FAZ 5                                                                 L2 ajanlar           ⬜  ←← FAZ 3 sonrası
 WhatsApp/video  ⬜ ←← FAZ 5
 Siri/Gemini as. ⛔ FAZ 6
 ```
@@ -251,7 +251,7 @@ flowchart LR
 | FR-CAP-03 | Fotoğraf/ekran görüntüsü OCR | ✅ |
 | FR-CAP-04 | Offline-first kuyruk + kayıpsız sync | ✅ |
 | FR-CAP-05 | iOS/Android Share Sheet | ✅ (dev build; 4 görsel sınırı) |
-| FR-CAP-06 | Ana ekran widget | ⬜ FAZ 5 |
+| FR-CAP-06 | Ana ekran widget | ✅ Android `MindLoomCaptureWidget` (`expo-widgets` + Jetpack Compose, 4x2): **Sesli Not** / **Hızlı Metin** butonları `mindloom://capture?mode=voice` / `mode=text` açar; uygulama ses kaydını başlatır veya metin alanına odaklanır. 4 birim test + Android cihaz e2e; iOS SwiftUI layout hazır, cihaz kabulü `BLOCKED_DEVICE_REQUIRED` |
 | FR-CAP-07 | Telegram botu (WhatsApp sonraki faz) | ✅ Telegram · ❌ WhatsApp (hesap yok) |
 | FR-CAP-08/09/10 | Siri / Gemini asistan yakalama + idempotency | ⛔ FAZ 6 (erişim/hesap yok; sözleşme `docs/08`) |
 | — | Video yükleme + transkript | ⬜ FAZ 5 (ffmpeg + STT) |
@@ -356,7 +356,7 @@ flowchart TD
       F5a["F5a ✅ FR-MED-06 TMDB/Google Books/OpenLibrary katalog kartları (PR #152)"]
       F5b["F5b ✅ FR-REM-03 boş zaman / mod asistanı (PR #154)"]
       F5c["F5c FCM teslim ✅: google-services.json + EAS build"]
-      F5d["F5d Mobil widget (FR-CAP-06)"]
+      F5d["F5d ✅ Mobil widget (FR-CAP-06)"]
       F5e["F5e WhatsApp Cloud API (hesap açılınca)"]
       F5f["F5f Video transkripti (ffmpeg+STT)"]
       F5g["F5g ✅ Vault biyometrik/PIN kilidi (FR-SEC-02, PR #150)"]
@@ -406,6 +406,8 @@ flowchart TD
 > **FR-SEC-02 Gizli Kasa uygulama durumu (2026-12-15):** PR #150 ile `b0e76fe` olarak merge edildi; `profiles.vault_pin_hash` istemci kolon yetkilerinden çıkarıldı; bcrypt PIN belirleme/doğrulama RPC'leri (5 hatalı denemede 5 dk kilit) + `is_vault=true` iken `allow_ai_processing=false` zorlayan trigger eklendi (`vault_pin_test.sql`: 14 assertion). Web: `/vault` PIN oluşturma/unlock/kilit, imzalı HttpOnly çerez (15 dk), fikir detayında “Gizli Kasa'ya taşı / Kasadan çıkar”, kilitli fikir/sürüm/merge/okuyucu ekranları, varsayılan liste/arama/serendipity/medya-okuyucu listelerinden Vault gizleme, export PIN-korumalı. Mobil: `/vault` ekranı, `expo-local-authentication` (biyometrik/cihaz doğrulaması) + PIN fallback, arka plana geçince kilit, fikir detayında taşı/çıkar. Web e2e (PIN oluşturma, yanlış/doğru PIN, taşıma, liste/arama gizleme, kilitli sayfada başlık/içerik sızmaması, export redirect/zip, kasadan çıkarma) ve SM-A276B cihaz e2e (eski dev build PIN fallback + Expo Go; arka plan kilidi) PASSED; kayıtlı parmak iziyle **biyometrik sensör kabulü PASSED** (Expo Go, `Parmak izinizi tarayın.` prompt → vault açıldı, fingerprint accept 1→2); mevcut EAS dev build eski olduğu için native modül için yeniden build gerekir.
 >
 > **FR-MED-06 medya katalog kartları uygulama durumu (2026-12-15):** PR #152 ile `12a986e` olarak merge edildi. Medya odasında film/dizi/kitap adı araması: `MEDIA_CATALOG_PROVIDER=auto|stub|live`; TMDB (`TMDB_API_KEY` varsa canlı, yoksa auto stub; yönetmen/yaratıcı, afiş, yıl, özet, puan, TR platformları), Google Books (`GOOGLE_BOOKS_API_KEY` opsiyonel) → hata/boş sonuçta OpenLibrary yedeği (kapak, yazar, yıl, açıklama, puan). `media_items.summary` kolonu + katalog arama indeksi (`media_catalog_test.sql`: 5 assertion). `MediaCatalogSearch` bileşeni + `searchMediaCatalogAction`/`addCatalogMediaAction`, kütüphane kartları medya odasında afiş/kapak, tür, yönetmen/yazar, yıl, puan, özet ve platformlarla listelenir. Stub e2e (film+kitap ekleme, yenilemede kalıcılık), canlı OpenLibrary e2e (Google Books 429 → OpenLibrary yedeği, Victor Hugo kartı) PASSED; TMDB canlı çağrısı `NOT_RUN` (anahtar yok), Google Books canlı çağrısı bu ortamda 429 döndü. 10 birim test.
+>
+> **FR-CAP-06 ana ekran widget'ı uygulama durumu (2026-12-15):** Android ana ekran widget'ı `MindLoomCaptureWidget` (`expo-widgets` + `@expo/ui` Jetpack Compose, 4x2) eklendi: merkezlenmiş kartta başlık, **Sesli Not** / **Hızlı Metin** butonları ve ipucu. Butonlar `openURL` ile `mindloom://capture?mode=voice` / `mode=text` deep link'ini açar (`app/capture.tsx` → `CaptureScreen`); `CaptureScreen` oturum hazır olunca ses kaydını otomatik başlatır veya metin alanına odaklanıp klavyeyi açar; aynı ekrana gelen yeni widget linklerini `Linking.addEventListener` ile işler ve `useFocusEffect` ile çift tetiklemeyi önler. `CaptureWidgetBridge` uygulama açılışında widget snapshot'ını `tr` i18n metinleri ve tema renkleriyle günceller; Expo Go'da bridge çalışmaz. iOS SwiftUI layout'u (`capture-widget.ios.tsx`) ve `app.json` konfigürasyonu hazır; iOS cihaz kabulü `BLOCKED_DEVICE_REQUIRED`. 4 birim test (`capture-intent.test.ts`), Android bundle export, `expo prebuild` + Android Gradle `assembleDebug` ve Android layout registry çıkarımı başarılı. Android cihaz e2e (SM-A276B, Android 17): widget galeriden eklendi; **Sesli Not** tek dokunuşla uygulamayı açıp kaydı başlattı (`Kaydediliyor...`), durdurulup `Cihaza kaydet` ile `mobile_quick` kaydı olarak eşitlendi; **Hızlı Metin** tek dokunuşla metin alanına odaklandı ve klavyeyi açtı, yazılan not kaydedilip eşitlendi. Toplam **529 Vitest + 44 node:test**, pgTAP **245 assertion / 21 dosya**.
 >
 > **FR-REM-03 boş zaman / mod asistanı uygulama durumu (2026-12-15):** PR #154 ile `8384f8c` olarak merge edildi. Ana sayfada `FreeTimePanel`: boş süre (10/30/45+ dk) ve mod (Odaklanma/Geliştirme, Okuma, Dinlenme/İzleme) + Akşam Film Modu (film/dizi, süre sınırı yok). `v_free_time_candidates` görünümünden (`security_invoker`, tamamlanmış/arşiv/Vault hariç) adaylar; `recommendFreeTime` tür/süre filtresi, yarım kalan içeriğe öncelik, en fazla 3 gerekçeli öneri (devam / süreye uygun / akşam filmi) üretir. `loadFreeTimeRecommendations` server action + `FreeTimePanel` istemci bileşeni; `tr`/`en` metinler. 5 birim test (`free-time.test.ts`) + 5 pgTAP (`free_time_view_test.sql`: security_invoker, filtreler, RLS). Web e2e (10 dk varsayılan, 30 dk yarım makale önceliği, Akşam Film Modu, Dinlenme/İzleme; Vault/bitmiş/arşiv gizli) PASSED; cihaz e2e `NOT_RUN` (panel web'de). Toplam **525 Vitest + 44 node:test**, pgTAP **245 assertion / 21 dosya**.
 

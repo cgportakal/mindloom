@@ -16,6 +16,7 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
 - Gizli Kasa (FR-SEC-02): web'de Kasa PIN'i, mobilde biyometrik/cihaz doğrulaması veya PIN; Vault notları varsayılan liste/aramada gizlenir ve AI işlemesine kapalıdır.
 - Medya katalog kartları (FR-MED-06): film/dizi için TMDB (anahtar varsa), kitaplar için Google Books → OpenLibrary canlı arama ve stub; medya odasında afiş/kapak, yönetmen/yazar, yıl, özet ve puanlı kartlar.
 - Boş zaman ve mod asistanı (FR-REM-03): ana sayfada 10/30/45+ dk ve mod (Odaklanma, Okuma, Dinlenme/İzleme) veya Akşam Film Modu seçimiyle süreye/türe uygun 3 gerekçeli öneri.
+- Ana ekran widget'ı (FR-CAP-06): Android'de `MindLoomCaptureWidget` (Sesli Not / Hızlı Metin) tek dokunuşla uygulamayı `mindloom://capture` ile açıp ses kaydını başlatır veya metin girişine odaklanır; Expo Go'da çalışmaz, development build gerektirir. iOS widget layout'u hazırdır; iOS cihaz kabulü `BLOCKED_DEVICE_REQUIRED`.
 - Aktif geliştirme modeli: iki Windows makinesi, kısa ömürlü branch + PR + CI
 - Ajan kuralları: [`AGENTS.md`](./AGENTS.md)
 - OpenCode oturum komutları: `/session-start` ve `/handoff`
