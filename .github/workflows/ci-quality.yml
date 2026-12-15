@@ -41,6 +41,9 @@ jobs:
       - name: Verify SQL security policy
         run: node scripts/verify_sql_policy.mjs
 
+      - name: Verify production readiness
+        run: node scripts/production-readiness.mjs
+
       - name: Check whitespace
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then

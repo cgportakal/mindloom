@@ -1,0 +1,239 @@
+export const REQUIRED_ENV_KEYS = [
+  'NEXT_PUBLIC_SUPABASE_URL',
+  'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+  'EXPO_PUBLIC_SUPABASE_URL',
+  'EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'SUPABASE_DB_URL',
+  'AI_PROVIDER',
+  'AI_WORKER_SECRET',
+  'MARKET_RESEARCH_PROVIDER',
+];
+
+export const SECRET_ENV_KEYS = [
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'SUPABASE_DB_URL',
+  'AI_WORKER_SECRET',
+  'OPENROUTER_API_KEY',
+  'GOOGLE_AI_API_KEY',
+  'OPENAI_API_KEY',
+  'TAVILY_API_KEY',
+  'GOOGLE_PLACES_API_KEY',
+  'TELEGRAM_BOT_TOKEN',
+  'CHANNEL_LINK_SECRET',
+  'EXPO_ACCESS_TOKEN',
+];
+
+const FORBIDDEN_PUBLIC_SECRET_NAMES = new Set(SECRET_ENV_KEYS);
+
+const MIGRATION_FILE_PATTERN = /^\d{14}_[a-z0-9_]+\.sql$/;
+
+/**
+ * @param {string} text
+ * @returns {Map<string, string>}
+ */
+export function parseEnvFile(text) {
+  const entries = new Map();
+
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) {
+      continue;
+    }
+    const match = /^(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)$/.exec(line);
+    if (!match) {
+      continue;
+    }
+    let value = match[2].trim();
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
+      value = value.slice(1, -1);
+    }
+    entries.set(match[1], value);
+  }
+
+  return entries;
+}
+
+/**
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function validateEnvExample(text) {
+  const entries = parseEnvFile(text);
+  const problems = [];
+
+  for (const key of REQUIRED_ENV_KEYS) {
+    if (!entries.has(key)) {
+      problems.push(`ENV_EXAMPLE_MISSING_KEY: ${key}`);
+    }
+  }
+
+  for (const key of SECRET_ENV_KEYS) {
+    const value = entries.get(key);
+    if (value !== undefined && value !== '') {
+      problems.push(`ENV_EXAMPLE_SECRET_HAS_VALUE: ${key}`);
+    }
+  }
+
+  for (const key of entries.keys()) {
+    for (const prefix of ['NEXT_PUBLIC_', 'EXPO_PUBLIC_']) {
+      if (!key.startsWith(prefix)) {
+        continue;
+      }
+      const base = key.slice(prefix.length);
+      if (FORBIDDEN_PUBLIC_SECRET_NAMES.has(base)) {
+        problems.push(`ENV_EXAMPLE_PUBLIC_SECRET_NAME: ${key}`);
+      }
+    }
+  }
+
+  return problems;
+}
+
+/**
+ * @param {string[]} names
+ * @returns {string[]}
+ */
+export function validateMigrations(names) {
+  const problems = [];
+  const seen = new Set();
+
+  if (names.length === 0) {
+    return ['MIGRATIONS_EMPTY'];
+  }
+
+  for (const name of names) {
+    if (!MIGRATION_FILE_PATTERN.test(name)) {
+      problems.push(`MIGRATION_NAME_INVALID: ${name}`);
+    }
+    if (seen.has(name)) {
+      problems.push(`MIGRATION_DUPLICATE: ${name}`);
+    }
+    seen.add(name);
+  }
+
+  const sorted = [...seen].sort();
+  if (sorted.join('\n') !== [...seen].join('\n')) {
+    problems.push('MIGRATION_ORDER_UNSORTED');
+  }
+
+  return problems;
+}
+
+/**
+ * @param {string} text
+ * @param {string[]} keywords
+ * @returns {string[]}
+ */
+function requireKeywords(text, keywords, prefix) {
+  return keywords
+    .filter((keyword) => !text.includes(keyword))
+    .map((keyword) => `${prefix}_MISSING: ${keyword}`);
+}
+
+/**
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function validateRunbook(text) {
+  return requireKeywords(
+    text,
+    [
+      'supabase db push',
+      'Point-in-Time',
+      'Vercel',
+      'SUPABASE_DB_URL',
+      'backup:db',
+      'verify:production',
+      'x-mindloom-worker-secret',
+    ],
+    'RUNBOOK',
+  );
+}
+
+/**
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function validateWorkerWorkflow(text) {
+  return requireKeywords(
+    text,
+    [
+      'schedule:',
+      'cron:',
+      '/api/ai/worker',
+      '/api/media/worker',
+      '/api/embed/worker',
+      'x-mindloom-worker-secret',
+      'scripts/reminder-push.mjs',
+      'MINDLOOM_WEB_URL',
+    ],
+    'WORKER_WORKFLOW',
+  );
+}
+
+/**
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function validateNextConfig(text) {
+  return requireKeywords(
+    text,
+    [
+      'poweredByHeader: false',
+      'X-Content-Type-Options',
+      'X-Frame-Options',
+      'Referrer-Policy',
+      'Permissions-Policy',
+      'Strict-Transport-Security',
+    ],
+    'NEXT_CONFIG',
+  );
+}
+
+/**
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function validateProxyHealthExclusion(text) {
+  return text.includes('api/health') ? [] : ['PROXY_MISSING_HEALTH_EXCLUSION'];
+}
+
+/**
+ * @param {string[]} trackedFiles
+ * @returns {string[]}
+ */
+export function findTrackedEnvFiles(trackedFiles) {
+  return trackedFiles.filter((file) => {
+    const base = file.split(/[\\/]/).pop() ?? '';
+    if (!base.startsWith('.env')) {
+      return false;
+    }
+    return !base.endsWith('.example');
+  });
+}
+
+/**
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function validateGitignore(text) {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim());
+  return lines.includes('backups/') ? [] : ['GITIGNORE_MISSING_BACKUPS'];
+}
+
+/**
+ * @param {Record<string, string>} scripts
+ * @returns {string[]}
+ */
+export function validatePackageScripts(scripts) {
+  const required = ['backup:db', 'backup:db:local', 'verify:backup', 'verify:production'];
+  return required
+    .filter((name) => typeof scripts[name] !== 'string' || !scripts[name].trim())
+    .map((name) => `PACKAGE_SCRIPT_MISSING: ${name}`);
+}
