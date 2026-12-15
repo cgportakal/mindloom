@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 ## 3. Dilim seçimi kuralı
 
 1. Master haritada **aktif FAZ'ın ilk işaretsiz maddesi** seçilir.
-2. 2026-12-15 itibarıyla aktif dilim: **FAZ 3d — Sanal danışma kurulu / Şeytanın Avukatı / SWOT + Lean Canvas (FR-AI-04): 4 persona, kaynaklı `ai_analyses` raporu, JSON/UI kartları ve pivot önerileri**. FAZ 1, FAZ 2, FAZ 3a, FAZ 3b ve FAZ 3c tamamlandı.
+2. 2026-12-15 itibarıyla aktif dilim: **FAZ 3e — Projeye dönüştürücü (FR-AI-05): MVP çıkarıcı, ilk 7 günlük doğrulama görevleri/kilometre taşları/bütçe kalemleri, `ai_analyses` (`action_plan_mvp`) ve `project_tasks` aktarımı**. FAZ 1, FAZ 2, FAZ 3a, FAZ 3b, FAZ 3c ve FAZ 3d tamamlandı.
 3. Sıradaki FAZ maddesiyle eşleşmeyen bir iş istenirse: master haritanın **"Kapsam Kayması Mekanizması"** bölümüne (a) gerekçe, (b) ertelenen maddenin yeni FAZ'i yazılır — **yazılmadan PR merge edilmez**.
 4. Kapsam büyüyorsa kır → mini dilim. Her dilim kısa ömürlü feature branch'te.
 
@@ -57,12 +57,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 - Uydurma ilerleme yüzdesi veya doğrulanmamış `PASSED`.
 - Production DB'yi herhangi bir geliştirme/test adımında kullanmak.
 
-## 6. Aktif dilim kabul kriterleri (FAZ 3d hazırlığı)
+## 6. Aktif dilim kabul kriterleri (FAZ 3e hazırlığı)
 
 - FAZ 3a Sokratik koç (tamamlandı, PR #133): `ai_sessions`, `socratic_qa` timeline, onaylı doküman sürümü, `socratic_coach` maliyet satırı.
 - FAZ 3b AI sentez (tamamlandı, PR #135): diff önizleme + onay, `ai_synthesis` sürümü, `change_summary`, `document_synthesis` maliyet satırı.
 - FAZ 3c pazar araştırmacısı (tamamlandı, PR #140): Tavily/Google Places araçları + stub modu, kaynak URL doğrulamalı rapor, `location_market_research` defteri.
-- FAZ 3d danışma kurulu/SWOT/Lean Canvas: kullanıcı tetiklemeli 4 persona (finans, pazarlama, şeytanın avukatı, müşteri temsilcisi), `advisory_board_swot`/`lean_canvas` defter kayıtları, risk + pivot önerileri, Zod doğrulamalı structured çıktı, TR/EN UI.
+- FAZ 3d danışma kurulu/SWOT/Lean Canvas (tamamlandı, PR #142): 4 persona, SWOT, 9 kutulu Lean Canvas, 3 risk/pivot, `advisory_board_swot` defteri, pivotun senaryo dalına dönüşmesi.
+- FAZ 3e projeye dönüştürücü: kullanıcı tetiklemeli MVP çıkarıcı; ilk 7 günlük doğrulama görevleri, kilometre taşları ve bütçe kalemleri; `assertAiAllowed` + `ai_analyses` (`action_plan_mvp`), onay sonrası `project_tasks` atomik aktarımı, Zod şemalı çıktı, TR/EN UI.
 - Cihaz e2e kaydı `PROJECT_STATE.md`'e işlenir (cihaz yoksa `NOT_RUN`).
 
 ## 7. Dilim kapanışında bu skill'in güncellenmesi
