@@ -13,6 +13,8 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
 - GitHub deposu: [`cgportakal/mindloom`](https://github.com/cgportakal/mindloom) — **public**
 - Özgün Antigravity başlangıcı: `baseline/antigravity`
 - Güncel ajan devir kaydı: [`PROJECT_STATE.md`](./PROJECT_STATE.md)
+- Güncel durum (2026-12-16): FAZ 1–5 ürün dilimleri tamamlandı (F5h ev süpürgesi dahil); bulut production deploy'u erişim/secret bekliyor (`BLOCKED_CREDENTIALS_REQUIRED`).
+- Veri katmanı paketi (`@mindloom/db`): `PUBLIC_TABLES` ve `MindNodeSummary` sözleşmeleri; Supabase migration tanımlarıyla çapraz kontrol yapan 5 Vitest testi.
 - Gizli Kasa (FR-SEC-02): web'de Kasa PIN'i, mobilde biyometrik/cihaz doğrulaması veya PIN; Vault notları varsayılan liste/aramada gizlenir ve AI işlemesine kapalıdır.
 - Medya katalog kartları (FR-MED-06): film/dizi için TMDB (anahtar varsa), kitaplar için Google Books → OpenLibrary canlı arama ve stub; medya odasında afiş/kapak, yönetmen/yazar, yıl, özet ve puanlı kartlar.
 - Boş zaman ve mod asistanı (FR-REM-03): ana sayfada 10/30/45+ dk ve mod (Odaklanma, Okuma, Dinlenme/İzleme) veya Akşam Film Modu seçimiyle süreye/türe uygun 3 gerekçeli öneri.
@@ -25,15 +27,18 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
 - Güvenlik açığı bildirimi: [`SECURITY.md`](./SECURITY.md)
 - Bilinen sınırlar:
   - Public repo olduğu için standart GitHub-hosted runner dakikaları ücretsizdir; self-hosted runner gerekmez.
-  - Fiziksel iPhone ve Apple Developer Program hesabı henüz yok; Siri cihaz kabul testi blokeli izlenir.
-  - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektirir.
+  - Bulut production adımları (Supabase Cloud migration/yedek, Vercel deploy, GitHub worker secret'ları) `BLOCKED_CREDENTIALS_REQUIRED`; yerel runbook [`docs/11`](./docs/11-production-deploy-runbook.md) hazır.
+  - Fiziksel iPhone ve Apple Developer Program hesabı henüz yok; Siri ve iOS widget cihaz kabulü `BLOCKED_DEVICE_REQUIRED`. iOS SwiftUI widget layout'u hazırdır.
+  - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektirir; WhatsApp Cloud API hesabı ve video transkripti dilimi henüz yoktur.
+  - Expo Go özel `mindloom://` şemasını ve widget/Share Sheet gibi native modülleri desteklemez; development build gerekir. Development build JS paketini Metro'dan alır; bağımsız preview/production APK için EAS ortam değişkenleri ve bulut Supabase gerekir.
+  - `TMDB_API_KEY` yoksa film/dizi kartları stub üretir; Google Books hata/limit durumunda OpenLibrary yedeği kullanılır.
   - Eski `.doc`/`.xls` belge dönüştürme için LibreOffice gerekir (Windows/macOS standart kurulum otomatik algılanır, `LIBREOFFICE_PATH` ile geçersiz kılınabilir); kurulu değilse `CONVERTER_MISSING` döner. Production çalışma zamanında da LibreOffice kurulu olmalıdır; ayrıntı `docs/09` ve `docs/11`.
 
 ---
 
 ## 🎯 Temel Değer Önerisi
 
-1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), PDF/DOCX/XLSX belge, iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram/WhatsApp botu üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
+1. **Sıfır Sürtünmeli Yakalama (Zero-Friction Capture):** Hareket halindeyken sesli not, tek tıkla metin, fotoğraf/ekran görüntüsü (OCR), PDF/DOCX/XLSX belge, iOS/Android *Paylaş (Share Sheet)* menüsü, Ana Ekran Widget'ı veya Telegram botu (WhatsApp hesabı açılınca planlı) üzerinden saniyeler içinde yakalama. Başlık veya kategori seçmeye zorlamaz; çevrimdışı (Offline-First) çalışır.
 2. **Evrimsel Yaşam Döngüsü ve Zaman Makinesi (Git-DAG Versiyonlama):** Notlar statik metinler değildir. `Tohum (Seed)` → `Filiz (Sprout)` → `Aktif Proje (Project)` → `Arşiv` evrelerinden geçer. Eklenen her ses, görsel ve metin kronolojik **Gelişim Akışı (Timeline)** içinde tutulur; yapay zeka bunları en üstteki **Canlı Ana Dokümana** sentezleyerek `v1, v2, v3...` versiyonları üretir. Ayrıca fikirler **A Planı / B Planı** şeklinde dallanabilir (*Branching / Pivot*).
 3. **İki Katmanlı Yapay Zeka Fikir Laboratuvarı:**
    - **Katman 1 (Otomatik & Hızlı):** Not kaydedildiği anda sesi yazıya döker, görseli okur, akıllı kart şablonunu seçer, `pgvector` ile 6 ay önceki ilgili düşüncelerle otomatik bağ kurar ve ilk Sokratik soruları üretir.
@@ -114,11 +119,11 @@ Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü
 ## 🛠️ Teknoloji Yığını Özeti
 
 - **Monorepo & Paket Yönetimi:** `pnpm` + `Turborepo` + `TypeScript 5.x (strict)`
-- **Web Uygulaması (`apps/web`):** `Next.js 15+ (App Router)`, `React 19`, `Tailwind CSS v4`, `shadcn/ui`, `TanStack Query`, `React Flow` (Zihin Ağı / Graph View), `TipTap` (Canlı Doküman Editörü)
-- **Mobil Uygulama (`apps/mobile`):** `Expo SDK 58+ (React Native)`, `Expo Router`, `NativeWind`, `expo-sqlite` (Offline-First kuyruk), `expo-audio` / `react-native-track-player`, `expo-share-intent`, `expo-local-authentication` (Biyometrik Gizli Kasa), `expo-app-intents` (Siri; alpha), Android 16+ **AppFunctions/Android MCP** (Gemini)
-- **Veritabanı & Backend:** `Supabase` (`PostgreSQL 15+`, `pgvector`, `Auth`, `Storage`, `Realtime`, `Edge Functions`) + `Trigger.dev` veya `Supabase Queues (pgmq)` (Uzun süren YZ araştırma görevleri için)
-- **Yapay Zeka & Veri Zenginleştirme:** `Vercel AI SDK`, `OpenRouter` (Gemini, Claude, OpenAI tek kapıdan + BYOK), `Deepgram / Groq Whisper` (Sesten yazıya), `Tavily / Perplexity + Google Places API` (Web ve lokasyon pazar araştırması), `TMDB API` & `Google Books / OpenLibrary API`, `@mozilla/readability` (Temiz makale okuma)
-- **Uluslararasılaştırma (i18n):** `next-intl` (Web) + `i18next` / `expo-localization` (Mobil) — Türkçe (`tr-TR`) öncelikli, İngilizce (`en-US`) ve küresel para birimi/lokasyon hazır.
+- **Web Uygulaması (`apps/web`):** `Next.js 16 (App Router)`, `React 19`, `@supabase/ssr`, `JSZip`, `pdf-parse` / `mammoth` / `xlsx`, `Vitest`
+- **Mobil Uygulama (`apps/mobile`):** `Expo SDK 58 (React Native)`, `Expo Router`, `expo-sqlite` (Offline-First kuyruk), `expo-audio`, `expo-share-intent`, `expo-local-authentication` (biyometrik Gizli Kasa), `expo-notifications`, `expo-widgets` + `@expo/ui` (ana ekran widget'ı), `Vitest`; Siri/App Intents ve Gemini/AppFunctions hedefleri `docs/08` sözleşmesine bağlıdır
+- **Veritabanı & Backend:** `Supabase` (`PostgreSQL 15+`, `pgvector`, `Auth`, `Storage`, `RLS`, `pgmq`) + periyodik Node CLI worker'ları (`ai:worker`, `media:worker`, `embed:worker`, `reminders`) ve `production-workers` cron workflow'u
+- **Yapay Zeka & Veri Zenginleştirme:** Sağlayıcı soyutlamalı AI gateway (canlı Google Gemini, OpenRouter/BYOK, stub), Gemini tabanlı STT/OCR/embedding + yerel hash embedding, `Tavily` + `Google Places` araştırma istemcileri (anahtar yoksa stub), `TMDB` & `Google Books`/`OpenLibrary`, kendi temiz makale çıkarıcısı
+- **Uluslararasılaştırma (i18n):** `@mindloom/shared` içindeki `tr`/`en` sözlükleri (web + mobil ortak); Türkçe varsayılan, İngilizce anahtarları eşlenik.
 
 ---
 
@@ -192,7 +197,7 @@ pnpm test
 npx --yes markdownlint-cli@0.50.1 --config .markdownlint.json README.md AGENTS.md CLAUDE.md PROJECT_STATE.md docs/*.md .opencode/commands/*.md
 ```
 
-Uygulama kodu eklenmeden önce veritabanını canlıya basma. Mevcut SQL şeması güvenlik düzeltmeleri tamamlanana kadar yalnızca yerel/staging doğrulama için kullanılır.
+Production veritabanına yalnızca [`docs/11-production-deploy-runbook.md`](./docs/11-production-deploy-runbook.md) adımları ve onaylı erişimlerle `supabase db push` uygulanır; geliştirme ve test doğrulaması yerel Supabase üzerinde yapılır.
 
 ### 5. Supabase pgTAP testlerini çalıştırma
 

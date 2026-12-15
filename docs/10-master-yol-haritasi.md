@@ -102,7 +102,7 @@ flowchart TB
         M_App["Mobil 🔶: yakala+medya+Share Sheet+hatırlatıcı+rollback ✅"]
         M_Detail["Mobil fikir detayı ❌ /ideas/[id] yalnızca sürüm listesi"]
         M_Edit["Mobil ana doküman + timeline + transkript görüntüleme ❌"]
-        P_Pkgs["packages/shared,db,ai,ui-tokens ✅ (db test yer tutucusu ⬜ ev süpürgesi)"]
+        P_Pkgs["packages/shared,db,ai,ui-tokens ✅ (db testleri ✅ F5h ev süpürgesi)"]
         I18n["i18n tr/en ✅ (yeni metinlerde çift dil zorunlu)"]
     end
 
@@ -360,7 +360,7 @@ flowchart TD
       F5e["F5e WhatsApp Cloud API (hesap açılınca)"]
       F5f["F5f Video transkripti (ffmpeg+STT)"]
       F5g["F5g ✅ Vault biyometrik/PIN kilidi (FR-SEC-02, PR #150)"]
-      F5h["F5h Ev süpürgesi: README durum tazeleme, @mindloom/db testi (LibreOffice .doc/.xls ✅ PR #148)"]
+      F5h["F5h ✅ Ev süpürgesi: README durum/teknoloji tazeleme, @mindloom/db testleri (LibreOffice .doc/.xls ✅ PR #148)"]
     end
     subgraph FAZ6["FAZ 6 — BLOKAJLI PARK"]
       F6a["F6a M05 Gemini asistan ⛔ Connected Apps erişimi"]
@@ -490,7 +490,7 @@ flowchart LR
 **Aktif sapma kayıtları:**
 - (2026-12-14) FAZ sırası, 2026-12-13 "beyin zinciri" planından **mobil kullanılabilirlik önceliğine** kaydırıldı — gerekçe: beyin katmanı canlıya çıktı (Gemini+STT+OCR+embed ✅); artık darboğaz kullanıcı deneyimi (kullanıcı gözlemi: "telefondan notu açamıyorum").
 - (2026-12-15) FAZ 3c öncesi kısa tamamlama dilimi: **fikir detayında medya ekleri görüntüleme** (PR #137, `b8f3bd4`) — gerekçe: kullanıcı geri bildirimi "Fikirlerin detayında resim, ses, video veya belgenin kendisi görünmüyor"; mevcut FR-CAP-02/03, FR-VER-03 ve FR-MED-02 akışlarının okuma/oynatma ayağı eksikti. Yeni ürün kapsamı eklenmedi; FAZ 3c pazar araştırmacısı sırası korunuyor.
-- README "Güncel Proje Durumu" bölümü hâlâ eski metin taşıyabilir → F5h ev süpürgesi maddesi.
+- (2026-12-16) F5h ev süpürgesi tamamlandı: README "Güncel Proje Durumu", bilinen sınırlar ve teknoloji yığını gerçek bağımlılıklara göre tazelendi; `@mindloom/db` test yer tutucusu migration tablolarıyla çapraz kontrol yapan 5 Vitest testiyle değiştirildi. Sapma yok.
 
 ---
 
