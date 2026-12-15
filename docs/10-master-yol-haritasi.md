@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durum işaretleri yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz e2e, `PROJECT_STATE.md`). Uydurma yok; çalıştırılmayan kontrol `NOT_RUN` olarak yazılır.
 >
-> **Kanıt anı:** 2026-12-15 · `main` = `b0e76fe` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#150 · repo **public** · CI 4 workflow · **510 Vitest + 44 node:test · 235 pgTAP assertion / 19 dosya**.
+> **Kanıt anı:** 2026-12-15 · `main` = `12a986e` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#152 · repo **public** · CI 4 workflow · **520 Vitest + 44 node:test · 240 pgTAP assertion / 20 dosya**.
 >
 > **Bu dosya şunların yerini alır (superseder):** `mindloom-mvp-ve-gelecek-plani.md`, `mindloom-yol-haritasi.md`, `mindloom-birlesik-rota.md`, `mindloom-ozet-rapor.md` (hepsi bu klasörde arşiv olarak kalır).
 >
@@ -26,10 +26,10 @@
 | Alan | Durum | Kanıt/Not |
 |---|---|---|
 | Repo | `cgportakal/mindloom` — **public** | Lisans yok → all rights reserved (`LICENSE`) |
-| `main` | `b0e76fe`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`), `faz3c-market-research` (`b3fe392`), `faz3d-advisory-board` (`e57d8dc`), `faz3e-action-plan` (`2f869ae`), `faz4a-production-readiness` (`69cfdfe`), `libreoffice-legacy-documents` (`b649a49`), `fr-sec-02-vault-lock` (`b0e76fe`) |
+| `main` | `12a986e`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`), `faz3c-market-research` (`b3fe392`), `faz3d-advisory-board` (`e57d8dc`), `faz3e-action-plan` (`2f869ae`), `faz4a-production-readiness` (`69cfdfe`), `libreoffice-legacy-documents` (`b649a49`), `fr-sec-02-vault-lock` (`b0e76fe`), `fr-med-06-media-catalog` (`12a986e`) |
 | Branch protection | ✅ | `main` required check: **"Quality, policy and secret scan"**; force push/deletion kapalı; admin bypass kapalı |
 | CI | ✅ 4 path-filtreli workflow | `ci-quality` (Markdown, SQL policy, whitespace, gitleaks) · `ci-web` · `ci-mobile` · `ci-db` (pgTAP) |
-| Testler | ✅ | **510 Vitest + 44 node:test · 235 pgTAP assertion / 19 dosya** + schema smoke |
+| Testler | ✅ | **520 Vitest + 44 node:test · 240 pgTAP assertion / 20 dosya** + schema smoke |
 | Repo güvenliği | ✅ | Secret scanning + **push protection** açık; vulnerability alerts açık; dış fork PR onayı `all_external_contributors`; Dependabot otomatik PR kapalı |
 | Google API kısıtı | ✅ | Android app restriction doğrulandı: package `com.mindloomzihinos.app` + doğru EAS SHA-1 → Firebase Installation 200; sahte SHA-1 → 403. Yeni imza (yerel debug/Play) eklenirse SHA-1 listeye girilmeli |
 | Servisler (kapanış) | ✅ | Supabase (`handoff-close.ps1 --no-backup`), Metro ve web dev kapalı; `adb` ters port yönlendirmeleri temizlendi; "MindLoom Workers" görevi Disabled; cihaz bağlantısı güvenle kesilebilir |
@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = b0e76fe (2026-12-15)"])
+    PUB --> HERE(["📍 BURADAYIZ — main = 12a986e (2026-12-15)"])
 ```
 
 ### Kanıt defteri
@@ -353,7 +353,7 @@ flowchart TD
       F4d["F4d Plan/ödeme akışı (production sonrası)"]
     end
     subgraph FAZ5["FAZ 5 — ÜRÜN BOŞLUKLARI"]
-      F5a["F5a ✅ FR-MED-06 TMDB/Google Books/OpenLibrary katalog kartları"]
+      F5a["F5a ✅ FR-MED-06 TMDB/Google Books/OpenLibrary katalog kartları (PR #152)"]
       F5b["F5b FR-REM-03 mod asistanı"]
       F5c["F5c FCM teslim ✅: google-services.json + EAS build"]
       F5d["F5d Mobil widget (FR-CAP-06)"]
@@ -403,9 +403,9 @@ flowchart TD
 >
 > **LibreOffice `.doc`/`.xls` uygulama durumu (2026-12-15):** PR #148 ile `b649a49` olarak merge edildi; `resolveSofficeBinary` otomatik algılama (Windows/macOS/`LIBREOFFICE_PATH`), izole `UserInstallation` profili, `CONVERSION_FAILED` doğrulaması, gerçek LibreOffice 26.8.3.1 fixture'ları (`legacy-sample.doc`/`.xls`) ve test (14 test; yoksa canlı test `skipped`). Yerel makinede kullanıcı kapsamına kurulan LibreOffice ile web → upload → media worker → `extracted_text` (36/54 karakter) ve `document_extraction` kayıtları PASSED; arayüzde içerik göründü. Production runtime'da LibreOffice gereksinimi `docs/11` §5.3'te belgelendi.
 >
-> **FR-SEC-02 Gizli Kasa uygulama durumu (2026-12-15):** PR #150 ile `b0e76fe` olarak merge edildi; `profiles.vault_pin_hash` istemci kolon yetkilerinden çıkarıldı; bcrypt PIN belirleme/doğrulama RPC'leri (5 hatalı denemede 5 dk kilit) + `is_vault=true` iken `allow_ai_processing=false` zorlayan trigger eklendi (`vault_pin_test.sql`: 14 assertion). Web: `/vault` PIN oluşturma/unlock/kilit, imzalı HttpOnly çerez (15 dk), fikir detayında “Gizli Kasa'ya taşı / Kasadan çıkar”, kilitli fikir/sürüm/merge/okuyucu ekranları, varsayılan liste/arama/serendipity/medya-okuyucu listelerinden Vault gizleme, export PIN-korumalı. Mobil: `/vault` ekranı, `expo-local-authentication` (biyometrik/cihaz doğrulaması) + PIN fallback, arka plana geçince kilit, fikir detayında taşı/çıkar. Web e2e (PIN oluşturma, yanlış/doğru PIN, taşıma, liste/arama gizleme, kilitli sayfada başlık/içerik sızmaması, export redirect/zip, kasadan çıkarma) ve SM-A276B cihaz e2e (eski dev build PIN fallback + Expo Go; arka plan kilidi) PASSED; kayıtlı parmak iziyle **biyometrik sensör kabulü PASSED** (Expo Go, `Parmak izinizi tarayın.` prompt → vault açıldı, fingerprint accept 1→2); mevcut EAS dev build eski olduğu için native modül için yeniden build gerekir. Toplam **510 Vitest + 44 node:test**, pgTAP **235 assertion / 19 dosya**.
+> **FR-SEC-02 Gizli Kasa uygulama durumu (2026-12-15):** PR #150 ile `b0e76fe` olarak merge edildi; `profiles.vault_pin_hash` istemci kolon yetkilerinden çıkarıldı; bcrypt PIN belirleme/doğrulama RPC'leri (5 hatalı denemede 5 dk kilit) + `is_vault=true` iken `allow_ai_processing=false` zorlayan trigger eklendi (`vault_pin_test.sql`: 14 assertion). Web: `/vault` PIN oluşturma/unlock/kilit, imzalı HttpOnly çerez (15 dk), fikir detayında “Gizli Kasa'ya taşı / Kasadan çıkar”, kilitli fikir/sürüm/merge/okuyucu ekranları, varsayılan liste/arama/serendipity/medya-okuyucu listelerinden Vault gizleme, export PIN-korumalı. Mobil: `/vault` ekranı, `expo-local-authentication` (biyometrik/cihaz doğrulaması) + PIN fallback, arka plana geçince kilit, fikir detayında taşı/çıkar. Web e2e (PIN oluşturma, yanlış/doğru PIN, taşıma, liste/arama gizleme, kilitli sayfada başlık/içerik sızmaması, export redirect/zip, kasadan çıkarma) ve SM-A276B cihaz e2e (eski dev build PIN fallback + Expo Go; arka plan kilidi) PASSED; kayıtlı parmak iziyle **biyometrik sensör kabulü PASSED** (Expo Go, `Parmak izinizi tarayın.` prompt → vault açıldı, fingerprint accept 1→2); mevcut EAS dev build eski olduğu için native modül için yeniden build gerekir.
 >
-> **FR-MED-06 medya katalog kartları uygulama durumu (2026-12-15):** Medya odasında film/dizi/kitap adı araması: `MEDIA_CATALOG_PROVIDER=auto|stub|live`; TMDB (`TMDB_API_KEY` varsa canlı, yoksa auto stub; yönetmen/yaratıcı, afiş, yıl, özet, puan, TR platformları), Google Books (`GOOGLE_BOOKS_API_KEY` opsiyonel) → hata/boş sonuçta OpenLibrary yedeği (kapak, yazar, yıl, açıklama, puan). `media_items.summary` kolonu + katalog arama indeksi (`media_catalog_test.sql`: 5 assertion). `MediaCatalogSearch` bileşeni + `searchMediaCatalogAction`/`addCatalogMediaAction`, kütüphane kartları medya odasında afiş/kapak, tür, yönetmen/yazar, yıl, puan, özet ve platformlarla listelenir. Stub e2e (film+kitap ekleme, yenilemede kalıcılık), canlı OpenLibrary e2e (Google Books 429 → OpenLibrary yedeği, Victor Hugo kartı) PASSED; TMDB canlı çağrısı `NOT_RUN` (anahtar yok), Google Books canlı çağrısı bu ortamda 429 döndü. 10 birim test.
+> **FR-MED-06 medya katalog kartları uygulama durumu (2026-12-15):** PR #152 ile `12a986e` olarak merge edildi. Medya odasında film/dizi/kitap adı araması: `MEDIA_CATALOG_PROVIDER=auto|stub|live`; TMDB (`TMDB_API_KEY` varsa canlı, yoksa auto stub; yönetmen/yaratıcı, afiş, yıl, özet, puan, TR platformları), Google Books (`GOOGLE_BOOKS_API_KEY` opsiyonel) → hata/boş sonuçta OpenLibrary yedeği (kapak, yazar, yıl, açıklama, puan). `media_items.summary` kolonu + katalog arama indeksi (`media_catalog_test.sql`: 5 assertion). `MediaCatalogSearch` bileşeni + `searchMediaCatalogAction`/`addCatalogMediaAction`, kütüphane kartları medya odasında afiş/kapak, tür, yönetmen/yazar, yıl, puan, özet ve platformlarla listelenir. Stub e2e (film+kitap ekleme, yenilemede kalıcılık), canlı OpenLibrary e2e (Google Books 429 → OpenLibrary yedeği, Victor Hugo kartı) PASSED; TMDB canlı çağrısı `NOT_RUN` (anahtar yok), Google Books canlı çağrısı bu ortamda 429 döndü. 10 birim test. Toplam **520 Vitest + 44 node:test**, pgTAP **240 assertion / 20 dosya**.
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
