@@ -43,7 +43,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** FR-SEC-02 Vault biyometrik kilidi; ardından FAZ 5 dilimleri ve erişim gelince FAZ 4 bulut deploy'u. LibreOffice `.doc`/`.xls` dönüştürme tamamlandı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** FAZ 5 dilimleri ve erişim gelince FAZ 4 bulut deploy'u. FR-SEC-02 Gizli Kasa biyometrik/PIN kilidi ve LibreOffice `.doc`/`.xls` dönüştürme tamamlandı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
@@ -155,6 +155,7 @@ EMBEDDING_MODEL=gemini-embedding-001
 GOOGLE_AI_API_KEY=               # Google AI Studio; asla commit edilmez
 OPENROUTER_API_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
+VAULT_UNLOCK_SECRET=             # opsiyonel: Gizli Kasa web kilidi HMAC anahtarı (boşsa service role key)
 ```
 
 `AI_PROVIDER=stub`, `MEDIA_PROVIDER=stub` ve `EMBEDDING_PROVIDER=local` anahtarsız çalışır.

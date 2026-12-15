@@ -26,6 +26,12 @@
       "expo-secure-store",
       "expo-audio",
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "MindLoom uses Face ID to unlock your Secret Vault."
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "MindLoom needs access to your photos to attach them to ideas.",

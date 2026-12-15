@@ -61,7 +61,7 @@ flowchart LR
     V3 -->|"K1+STT+OCR+embed+BYOK+Gemini canlı ✅; L2 ajanlar ⬜"| S3[" BEYİN: büyük ölçüde canlı "]
     V4 -->|"FR-MED-01..05 ✅; FR-MED-06 ⬜"| S4[" OLGUN "]
     V5 -->|"FR-REM-01/02 ✅ (FCM teslim 🔶); FR-REM-03 ⬜"| S5[" İLK ADIMLAR ATILDI "]
-    V6 -->|"RLS+opt-out+ZIP export ✅; biyometrik kilit ⬜"| S6[" YARIM→OLGUN "]
+    V6 -->|"RLS+opt-out+ZIP export ✅; biyometrik/PIN kilit ✅"| S6[" OLGUN "]
 ```
 
 | MVP Vaadi | Durum | Kanıt özeti |
@@ -71,7 +71,7 @@ flowchart LR
 | 3. YZ fikir laboratuvarı | ✅ | Katman-1 tam ✅ (canlı Gemini + BYOK + STT + OCR + embedding); FR-AI-02 Sokratik koç ✅ + FR-AI-03 pazar araştırması ✅ + FR-AI-04 danışma kurulu/SWOT/Lean Canvas ✅ + FR-AI-05 MVP çıkarıcı ✅ (web; canlı Gemini çağrıları kısmen `NOT_RUN`) |
 | 4. Medya merkezi | ✅ | FR-MED-01/02/03/04/05 ✅ (oynatıcı PR #88); FR-MED-06 ⬜ |
 | 5. Hatırlatma/Serendipity | 🔶 | FR-REM-01 ✅ (yerel bildirim + uzak push altyapısı; **FCM teslimi ✅**: `google-services.json` + EAS development build doğrulandı); FR-REM-02 ✅; FR-REM-03 ⬜ |
-| 6. Vault + taşınabilirlik | 🔶 | FR-SEC-01/03/04 ✅ (RLS, opt-out, ZIP export); FR-SEC-02 istemci biyometrik kilidi ⬜ |
+| 6. Vault + taşınabilirlik | ✅ | FR-SEC-01/03/04 ✅ (RLS, opt-out, ZIP export); **FR-SEC-02 ✅** web Kasa PIN kilidi + mobil biyometrik/PIN kilidi; Vault notları varsayılan liste/aramada gizli, export PIN korumalı; `profiles.vault_pin_hash` istemciye kapalı, 5 hatalı denemede 5 dk kilit |
 
 ---
 
@@ -150,7 +150,7 @@ flowchart TB
         OptOut["allow_ai_processing=false veri çıkış kilidi ✅ FR-SEC-03 (gateway + pgTAP)"]
         Exporter["Markdown+JSON ZIP export ✅ FR-SEC-04"]
         RepoSec["Repo: branch protection + secret scan/push protection + vuln alerts ✅"]
-        BioLock["Vault biyometrik/PIN istemci kilidi ⬜ FR-SEC-02"]
+        BioLock["Vault biyometrik/PIN istemci kilidi ✅ FR-SEC-02 (web PIN + mobil biyometrik/PIN; biyometrik sensör testi NOT_RUN)"]
         Prod["Production deploy + backup + monitoring + maliyet alarmı ❌ FAZ 4"]
         Pay["Plan/ödeme (Stripe/Iyzico) ⬜ production sonrası"]
     end
@@ -305,7 +305,7 @@ flowchart LR
 | Kod | Gereksinim | Durum |
 |---|---|---|
 | FR-SEC-01 | Çok kiracılı RLS izolasyonu | ✅ |
-| FR-SEC-02 | Vault biyometrik/PIN istemci kilidi | ⬜ FAZ 5 |
+| FR-SEC-02 | Vault biyometrik/PIN istemci kilidi | ✅ web Kasa PIN (HttpOnly imzalı çerez, 15 dk) + mobil biyometrik/cihaz doğrulaması veya PIN; Vault notları varsayılan liste/aramada ve okuyucu/medya listelerinde gizli; export PIN-korumalı; 5 hatalı PIN denemesinde 5 dk kilit; pgTAP 14 assertion; web + cihaz PIN e2e PASSED; biyometrik sensör testi `NOT_RUN` (cihazda kayıtlı biyometrik yok) |
 | FR-SEC-03 | `allow_ai_processing=false` veri çıkış kilidi | ✅ |
 | FR-SEC-04 | Markdown+JSON ZIP export | ✅ |
 | FR-SEC-05 | Asistan güvenlik sözleşmesi | ⛔ FAZ 6 ile birlikte (sözleşme `docs/08`'de hazır) |
@@ -359,7 +359,7 @@ flowchart TD
       F5d["F5d Mobil widget (FR-CAP-06)"]
       F5e["F5e WhatsApp Cloud API (hesap açılınca)"]
       F5f["F5f Video transkripti (ffmpeg+STT)"]
-      F5g["F5g Vault biyometrik/PIN (FR-SEC-02)"]
+      F5g["F5g ✅ Vault biyometrik/PIN kilidi (FR-SEC-02)"]
       F5h["F5h Ev süpürgesi: README durum tazeleme, @mindloom/db testi (LibreOffice .doc/.xls ✅ PR #148)"]
     end
     subgraph FAZ6["FAZ 6 — BLOKAJLI PARK"]
@@ -402,6 +402,8 @@ flowchart TD
 > **FAZ 4a/4b uygulama durumu (2026-12-15):** Production hazırlık dilimi PR #146 ile `69cfdfe` olarak merge edildi; `backup:db` + `verify:backup` (schema/data/roles + SHA-256 manifest), `verify:production` (11 kontrol; CI quality + handoff-close kapısı), `GET /api/health` (200/503, proxy muafiyeti), güvenlik başlıkları, 5 dakikalık `production-workers` workflow'u (3 kuyruk + reminder push) ve `docs/11-production-deploy-runbook.md` eklendi. Yerel yedek + SHA doğrulama + scratch DB restore tatbikatı (satır sayıları eşit, RLS eksikliği 0), production sunucu health/başlık duman testi ve tüm kalite kapıları PASSED. Supabase Cloud migration/RLS/yedekleme ve Vercel deploy adımları erişim anahtarları olmadığı için `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`.
 >
 > **LibreOffice `.doc`/`.xls` uygulama durumu (2026-12-15):** PR #148 ile `b649a49` olarak merge edildi; `resolveSofficeBinary` otomatik algılama (Windows/macOS/`LIBREOFFICE_PATH`), izole `UserInstallation` profili, `CONVERSION_FAILED` doğrulaması, gerçek LibreOffice 26.8.3.1 fixture'ları (`legacy-sample.doc`/`.xls`) ve test (14 test; yoksa canlı test `skipped`). Yerel makinede kullanıcı kapsamına kurulan LibreOffice ile web → upload → media worker → `extracted_text` (36/54 karakter) ve `document_extraction` kayıtları PASSED; arayüzde içerik göründü. Production runtime'da LibreOffice gereksinimi `docs/11` §5.3'te belgelendi.
+>
+> **FR-SEC-02 Gizli Kasa uygulama durumu (2026-12-15):** `profiles.vault_pin_hash` istemci kolon yetkilerinden çıkarıldı; bcrypt PIN belirleme/doğrulama RPC'leri (5 hatalı denemede 5 dk kilit) + `is_vault=true` iken `allow_ai_processing=false` zorlayan trigger eklendi (`vault_pin_test.sql`: 14 assertion). Web: `/vault` PIN oluşturma/unlock/kilit, imzalı HttpOnly çerez (15 dk), fikir detayında “Gizli Kasa'ya taşı / Kasadan çıkar”, kilitli fikir/sürüm/merge/okuyucu ekranları, varsayılan liste/arama/serendipity/medya-okuyucu listelerinden Vault gizleme, export PIN-korumalı. Mobil: `/vault` ekranı, `expo-local-authentication` (biyometrik/cihaz doğrulaması) + PIN fallback, arka plana geçince kilit, fikir detayında taşı/çıkar. Web e2e (PIN oluşturma, yanlış/doğru PIN, taşıma, liste/arama gizleme, kilitli sayfada başlık/içerik sızmaması, export redirect/zip, kasadan çıkarma) ve SM-A276B cihaz e2e (eski dev build PIN fallback + Expo Go; arka plan kilidi) PASSED; cihazda kayıtlı biyometrik olmadığı için gerçek biyometrik sensör doğrulaması `NOT_RUN`.
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
@@ -497,6 +499,7 @@ flowchart LR
 ## 12. Bilinen Sınırlar / Manuel İşler
 
 - LibreOffice `.doc`/`.xls` yerel Windows makinede ✅ (26.8.3, otomatik algılama + izole profil); production runtime'da LibreOffice kurulu değilse `CONVERTER_MISSING` döner.
+- Cihazda kayıtlı biyometrik/parmak izi olmadığı için FR-SEC-02 biyometrik sensör prompt kabulü `NOT_RUN`; Vault PIN fallback (web + mobil) ve arka plan kilidi PASSED. Yeni EAS development build `expo-local-authentication` native modülünü içerir (eski build PIN fallback'e düşer).
 - FCM teslimi ✅: `google-services.json` + EAS development build doğrulandı.
 - EAS development build mevcut; yeni native bağımlılıkta yeniden build gerekir; yeni imza SHA-1'i Google API kısıt listesine eklenmeli.
 - Siri/Apple Developer ve Gemini Connected Apps erişimi yok (FAZ 6).

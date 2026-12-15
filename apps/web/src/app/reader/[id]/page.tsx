@@ -5,9 +5,11 @@ import { getMessages, isLocale } from '@mindloom/shared';
 import { ArticleReader, type HighlightTarget } from '../../../components/article-reader';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { SignOutButton } from '../../../components/sign-out-button';
+import { VaultLockedView } from '../../../components/vault-locked-view';
 import { isUuid } from '../../../lib/ideas';
 import type { ArticleHighlight } from '../../../lib/highlight';
 import { countWords } from '../../../lib/reader';
+import { isVaultUnlocked } from '../../../lib/vault-server';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +22,7 @@ interface ArticleDetail {
   progress_percent: number;
   consumption_status: string;
   created_at: string;
-  mind_nodes: { title: string } | { title: string }[] | null;
+  mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
 }
 
 interface HighlightRow {
@@ -29,7 +31,7 @@ interface HighlightRow {
   user_annotation: string | null;
   linked_idea_node_id: string | null;
   created_at: string;
-  mind_nodes: { title: string } | { title: string }[] | null;
+  mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
 }
 
 interface IdeaOption {
@@ -40,6 +42,13 @@ interface IdeaOption {
 function relationTitle(relation: ArticleDetail['mind_nodes']): string {
   const node = Array.isArray(relation) ? relation[0] : relation;
   return node?.title?.trim() ?? '';
+}
+
+function relationIsVault(
+  relation: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null,
+): boolean {
+  const node = Array.isArray(relation) ? relation[0] : relation;
+  return node?.is_vault === true;
 }
 
 function sourceHost(sourceUrl: string | null): string {
@@ -88,7 +97,7 @@ export default async function ReaderDetailPage({
   const { data } = await supabase
     .from('media_items')
     .select(
-      'node_id, source_url, reader_clean_markdown, estimated_duration_minutes, progress_percent, consumption_status, created_at, mind_nodes!media_items_node_id_fkey(title)',
+      'node_id, source_url, reader_clean_markdown, estimated_duration_minutes, progress_percent, consumption_status, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
     )
     .eq('node_id', id)
     .maybeSingle();
@@ -98,6 +107,19 @@ export default async function ReaderDetailPage({
   }
 
   const article = data as ArticleDetail;
+  if (relationIsVault(article.mind_nodes) && !(await isVaultUnlocked(user.id))) {
+    const { data: hasPinData } = await supabase.rpc('has_vault_pin');
+    return (
+      <VaultLockedView
+        locale={locale}
+        messages={messages}
+        hasPin={hasPinData === true}
+        backHref="/reader"
+        backLabel={messages.readerBackToList}
+      />
+    );
+  }
+
   const title = relationTitle(article.mind_nodes) || messages.untitledIdea;
   const markdown = article.reader_clean_markdown ?? '';
   const host = sourceHost(article.source_url);
@@ -107,7 +129,7 @@ export default async function ReaderDetailPage({
     supabase
       .from('media_highlights')
       .select(
-        'id, quoted_text, user_annotation, linked_idea_node_id, created_at, mind_nodes!media_highlights_linked_idea_node_id_fkey(title)',
+        'id, quoted_text, user_annotation, linked_idea_node_id, created_at, mind_nodes!media_highlights_linked_idea_node_id_fkey(title, is_vault)',
       )
       .eq('media_node_id', id)
       .eq('highlight_kind', 'text_quote')
@@ -116,11 +138,14 @@ export default async function ReaderDetailPage({
       .from('mind_nodes')
       .select('id, title')
       .eq('created_by', user.id)
+      .eq('is_vault', false)
       .order('created_at', { ascending: false })
       .limit(20),
   ]);
 
-  const highlightRows = (highlightData ?? []) as HighlightRow[];
+  const highlightRows = ((highlightData ?? []) as HighlightRow[]).filter(
+    (row) => !relationIsVault(row.mind_nodes),
+  );
   const highlights: ArticleHighlight[] = highlightRows.map((row) => ({
     id: row.id,
     quotedText: row.quoted_text ?? '',

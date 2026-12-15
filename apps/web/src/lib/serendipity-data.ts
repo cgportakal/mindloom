@@ -75,6 +75,7 @@ export async function ensureWeeklyOffers(
     .from('mind_nodes')
     .select('id, title, current_content_md, workspace_id, stage, updated_at')
     .eq('created_by', userId)
+    .eq('is_vault', false)
     .eq('stage', 'seed')
     .lte('updated_at', staleCutoff(now).toISOString())
     .order('updated_at', { ascending: true })
@@ -155,19 +156,23 @@ async function hydrateOffers(
   const nodeIds = [...new Set(offers.map((offer) => offer.node_id))];
   const { data: nodeData } = await supabase
     .from('mind_nodes')
-    .select('id, title, updated_at')
+    .select('id, title, updated_at, is_vault')
     .in('id', nodeIds);
 
   const nodes = new Map(
-    ((nodeData ?? []) as Array<{ id: string; title: string; updated_at: string }>).map((node) => [
-      node.id,
-      node,
-    ]),
+    (
+      (nodeData ?? []) as Array<{
+        id: string;
+        title: string;
+        updated_at: string;
+        is_vault: boolean;
+      }>
+    ).map((node) => [node.id, node]),
   );
 
   return offers.flatMap((offer) => {
     const node = nodes.get(offer.node_id);
-    if (!node) {
+    if (!node || node.is_vault) {
       return [];
     }
 

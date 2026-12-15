@@ -2233,6 +2233,86 @@ textarea {
   flex-wrap: wrap;
 }
 
+.vault-shell {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.vault-panel {
+  width: min(760px, 100%);
+  display: grid;
+  gap: 16px;
+}
+
+.vault-locked-panel {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.vault-form {
+  display: grid;
+  gap: 12px;
+  max-width: 360px;
+}
+
+.vault-content {
+  display: grid;
+  gap: 14px;
+}
+
+.vault-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vault-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.vault-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  background: rgba(5, 10, 24, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vault-item-link {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.vault-item-link:hover {
+  text-decoration: underline;
+}
+
+.vault-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vault-lock-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
 @media (max-width: 1024px) {
   .workshop,
   .workshop.detail {

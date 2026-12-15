@@ -28,7 +28,7 @@ interface AttachmentRow {
   width_px: number | null;
   height_px: number | null;
   created_at: string;
-  mind_nodes: { title: string } | { title: string }[] | null;
+  mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
 }
 
 interface MediaEntry extends AttachmentRow {
@@ -42,7 +42,7 @@ interface AnchorRow {
   timestamp_seconds: number;
   note_md: string;
   linked_idea_node_id: string | null;
-  mind_nodes: { title: string } | { title: string }[] | null;
+  mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
 }
 
 interface MediaLinkRow {
@@ -51,7 +51,7 @@ interface MediaLinkRow {
   source_url: string | null;
   playable_stream_url: string | null;
   created_at: string;
-  mind_nodes: { title: string } | { title: string }[] | null;
+  mind_nodes: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null;
 }
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60;
@@ -63,10 +63,17 @@ function nodeTitle(row: AttachmentRow): string {
 }
 
 function relationTitle(
-  relation: { title: string } | { title: string }[] | null,
+  relation: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null,
 ): string {
   const node = Array.isArray(relation) ? relation[0] : relation;
   return node?.title?.trim() ?? '';
+}
+
+function relationIsVault(
+  relation: { title: string; is_vault?: boolean } | { title: string; is_vault?: boolean }[] | null,
+): boolean {
+  const node = Array.isArray(relation) ? relation[0] : relation;
+  return node?.is_vault === true;
 }
 
 function parseInitialSeek(raw: string | string[] | undefined): number | null {
@@ -107,13 +114,15 @@ export default async function MediaRoomPage({
   const { data } = await supabase
     .from('attachments')
     .select(
-      'id, node_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, width_px, height_px, created_at, mind_nodes!attachments_node_id_fkey(title)',
+      'id, node_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, width_px, height_px, created_at, mind_nodes!attachments_node_id_fkey(title, is_vault)',
     )
     .in('bucket_id', ['audio-notes', 'visual-captures'])
     .order('created_at', { ascending: false })
     .limit(60);
 
-  const rows = (data ?? []) as AttachmentRow[];
+  const rows = ((data ?? []) as AttachmentRow[]).filter(
+    (row) => !relationIsVault(row.mind_nodes),
+  );
 
   const entries: MediaEntry[] = await Promise.all(
     rows.map(async (row) => {
@@ -139,7 +148,7 @@ export default async function MediaRoomPage({
       ? await supabase
           .from('attachment_highlights')
           .select(
-            'id, attachment_id, timestamp_seconds, note_md, linked_idea_node_id, mind_nodes!attachment_highlights_linked_idea_node_id_fkey(title)',
+            'id, attachment_id, timestamp_seconds, note_md, linked_idea_node_id, mind_nodes!attachment_highlights_linked_idea_node_id_fkey(title, is_vault)',
           )
           .in('attachment_id', audioIds)
           .order('timestamp_seconds', { ascending: true })
@@ -149,21 +158,26 @@ export default async function MediaRoomPage({
     .from('mind_nodes')
     .select('id, title')
     .eq('created_by', user.id)
+    .eq('is_vault', false)
     .order('created_at', { ascending: false })
     .limit(20);
 
   const { data: linkData } = await supabase
     .from('media_items')
     .select(
-      'node_id, media_subtype, source_url, playable_stream_url, created_at, mind_nodes!media_items_node_id_fkey(title)',
+      'node_id, media_subtype, source_url, playable_stream_url, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
     )
     .in('media_subtype', ['video', 'music', 'podcast'])
     .order('created_at', { ascending: false })
     .limit(50);
 
-  const mediaLinks = (linkData ?? []) as MediaLinkRow[];
+  const mediaLinks = ((linkData ?? []) as MediaLinkRow[]).filter(
+    (row) => !relationIsVault(row.mind_nodes),
+  );
 
-  const anchorRows = (anchorData ?? []) as AnchorRow[];
+  const anchorRows = ((anchorData ?? []) as AnchorRow[]).filter(
+    (row) => !relationIsVault(row.mind_nodes),
+  );
   const targets: AnchorTarget[] = ((targetData ?? []) as MindNodeSummary[]).map((node) => ({
     id: node.id,
     title: node.title,

@@ -63,9 +63,14 @@ export default function IdeasScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.topbar}>
-        <Pressable onPress={() => router.push('/')}>
-          <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
-        </Pressable>
+        <View style={styles.topbarLinks}>
+          <Pressable onPress={() => router.push('/')}>
+            <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
+          </Pressable>
+          <Pressable onPress={() => router.push('/vault')}>
+            <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
+          </Pressable>
+        </View>
         <Text style={styles.muted}>{session.user.email}</Text>
       </View>
 
@@ -113,6 +118,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  topbarLinks: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
   title: {
     color: colors.text,
