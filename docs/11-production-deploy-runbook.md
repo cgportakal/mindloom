@@ -34,6 +34,9 @@
 | `OPENAI_API_KEY` | Vercel (server-only) | **Evet** | Yalnızca OpenAI embedding seçilirse. |
 | `MARKET_RESEARCH_PROVIDER` | Vercel | Hayır | `auto` / `live` / `stub`. |
 | `TAVILY_API_KEY` / `GOOGLE_PLACES_API_KEY` | Vercel (server-only) | **Evet** | Canlı pazar araştırması anahtarları. |
+| `MEDIA_CATALOG_PROVIDER` | Vercel | Hayır | Film/dizi/kitap kartları: `auto` / `live` / `stub`. |
+| `TMDB_API_KEY` | Vercel (server-only) | **Evet** | TMDB v3 API anahtarı; yoksa film/dizi auto modda stub. |
+| `GOOGLE_BOOKS_API_KEY` | Vercel (server-only) | **Evet** | Opsiyonel Google Books anahtarı; hata/boş sonuçta OpenLibrary yedeği. |
 | `AI_WORKER_SECRET` | Vercel (server-only), GitHub Actions secret | **Evet** | Worker uçlarının `x-mindloom-worker-secret` başlığı. |
 | `VAULT_UNLOCK_SECRET` | Vercel (server-only) | **Evet** | Gizli Kasa web kilit çerezi HMAC anahtarı (opsiyonel; boşsa service role key kullanılır; production'da ayrı rastgele değer önerilir). |
 | `TELEGRAM_BOT_TOKEN` / `CHANNEL_LINK_SECRET` | Vercel + Telegram bot işçisi (server-only) | **Evet** | Telegram yakalama kanalı. |
