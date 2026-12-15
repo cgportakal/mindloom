@@ -101,6 +101,7 @@ Projenin tüm mühendislik, ürün, veritabanı ve geliştirme yaşam döngüsü
 | **08** | [`docs/08-mobil-asistan-yakalama-mimarisi.md`](./docs/08-mobil-asistan-yakalama-mimarisi.md) | Siri/App Intents ve Gemini/AppFunctions ile offline-first, idempotent sesli asistan yakalama mimarisi. |
 | **09** | [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md) | Yeni bilgisayarda kurulum, Supabase, cihaz testi, doğrulama ve sorun giderme rehberi. |
 | **10** | [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md) | Master yol haritası: MVP konumu, 7 katmanlı durum haritası, FR matrisi, fazlar ve sıradaki atomik adımlar. |
+| **11** | [`docs/11-production-deploy-runbook.md`](./docs/11-production-deploy-runbook.md) | Production deploy, Supabase Cloud migration/RLS, yedekleme/geri yükleme, Vercel ve worker cron runbook'u. |
 | **HANDOFF** | [`HANDOFF.md`](./HANDOFF.md) | Ajanın tek açma/kapama playbook’u: otomasyon betikleri, cihaz akışı, karar matrisi ve yasaklar. |
 | **State** | [`PROJECT_STATE.md`](./PROJECT_STATE.md) | İki bilgisayar ve ajanlar arasındaki canlı devir kaydı. |
 

@@ -35,6 +35,7 @@ out/
 tmp/
 artifacts/
 exports/
+backups/
 
 # Local databases and generated test data
 *.db

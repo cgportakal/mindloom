@@ -90,6 +90,7 @@ try {
             & $pnpm --filter @mindloom/mobile export:android
         }
         Invoke-Gate -Name 'SQL policy' -Action { & $pnpm verify:sql }
+        Invoke-Gate -Name 'Production readiness' -Action { & $pnpm verify:production }
         Remove-Item -LiteralPath 'apps/mobile/dist-mobile-check' -Recurse -Force -ErrorAction SilentlyContinue
     }
 
