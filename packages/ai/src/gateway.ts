@@ -2,10 +2,12 @@ import { estimateCostUsd } from './cost';
 import { Layer1EnrichmentSchema } from './enrichment-schema';
 import { assertAiAllowed } from './privacy';
 import {
+  ACTION_PLAN_SYSTEM_PROMPT,
   ADVISORY_BOARD_SYSTEM_PROMPT,
   DOCUMENT_SYNTHESIS_SYSTEM_PROMPT,
   MARKET_RESEARCH_SYSTEM_PROMPT,
   SOCRATIC_SYSTEM_PROMPT,
+  buildActionPlanPrompt,
   buildAdvisoryBoardPrompt,
   buildDocumentSynthesisPrompt,
   buildMarketResearchPrompt,
@@ -15,6 +17,7 @@ import {
   AdvisoryBoardReportSchema,
   type AdvisoryBoardReport,
 } from './advisory-board-schema';
+import { ActionPlanSchema, type ActionPlan } from './action-plan-schema';
 import {
   MarketResearchReportSchema,
   type MarketPlaceEvidence,
@@ -555,6 +558,113 @@ export async function runAdvisoryBoard(
 
   return {
     report: parsed.data,
+    provider: provider.id,
+    model: provider.model,
+    usage,
+    estimatedCostUsd: estimateCostUsd(provider.model, usage),
+    billingSource: provider.billingSource,
+  };
+}
+
+export interface ActionPlanInput {
+  title?: string;
+  contentMd: string;
+  timelineText: string;
+  researchContext?: string;
+  advisoryContext?: string;
+  currencyCode?: string;
+  locale: AiLocale;
+  privacy: {
+    allowAiProcessing: boolean;
+    isVault: boolean;
+  };
+}
+
+export interface ActionPlanGatewayResult {
+  plan: ActionPlan;
+  provider: string;
+  model: string;
+  usage: { promptTokens: number; completionTokens: number };
+  estimatedCostUsd: number | null;
+  billingSource: 'platform_credit' | 'user_byok';
+}
+
+export async function runActionPlanMvp(
+  input: ActionPlanInput,
+  provider: EnrichmentProvider,
+): Promise<ActionPlanGatewayResult> {
+  assertAiAllowed(input.privacy);
+
+  if (!provider.completeStructured) {
+    throw new AiGatewayError('AI_PROVIDER_UNSUPPORTED');
+  }
+
+  const baseUserPrompt = buildActionPlanPrompt({
+    locale: input.locale,
+    currencyCode: input.currencyCode,
+    title: input.title,
+    contentMd: input.contentMd,
+    timelineText: input.timelineText,
+    researchContext: input.researchContext,
+    advisoryContext: input.advisoryContext,
+  });
+  if (baseUserPrompt.length > MAX_AI_INPUT_LENGTH) {
+    throw new AiGatewayError('AI_INPUT_TOO_LONG');
+  }
+
+  const currencyCode =
+    input.currencyCode?.trim() || (input.locale === 'tr' ? 'TRY' : 'USD');
+  const planContext = {
+    title: input.title?.trim() ?? '',
+    contentMd: input.contentMd,
+    timelineText: input.timelineText,
+    researchContext: input.researchContext ?? '',
+    advisoryContext: input.advisoryContext ?? '',
+    currencyCode,
+  };
+
+  const completion = await provider.completeStructured({
+    system: ACTION_PLAN_SYSTEM_PROMPT,
+    user: baseUserPrompt,
+    locale: input.locale,
+    kind: 'action_plan',
+    actionPlan: planContext,
+  });
+
+  let parsed = ActionPlanSchema.safeParse(completion.raw);
+  let usage = completion.usage;
+
+  if (!parsed.success) {
+    const repairHint = repairHintFromIssues(parsed.error.issues);
+    const repaired = await provider.completeStructured({
+      system: ACTION_PLAN_SYSTEM_PROMPT,
+      user: buildActionPlanPrompt({
+        locale: input.locale,
+        currencyCode: input.currencyCode,
+        title: input.title,
+        contentMd: input.contentMd,
+        timelineText: input.timelineText,
+        researchContext: input.researchContext,
+        advisoryContext: input.advisoryContext,
+        repairHint,
+      }),
+      locale: input.locale,
+      kind: 'action_plan',
+      actionPlan: planContext,
+    });
+    usage = {
+      promptTokens: completion.usage.promptTokens + repaired.usage.promptTokens,
+      completionTokens: completion.usage.completionTokens + repaired.usage.completionTokens,
+    };
+    parsed = ActionPlanSchema.safeParse(repaired.raw);
+
+    if (!parsed.success) {
+      throw new AiGatewayError('AI_OUTPUT_INVALID', parsed.error.issues);
+    }
+  }
+
+  return {
+    plan: parsed.data,
     provider: provider.id,
     model: provider.model,
     usage,

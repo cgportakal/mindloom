@@ -4,6 +4,7 @@ export * from './socratic-schema';
 export * from './synthesis-schema';
 export * from './market-research-schema';
 export * from './advisory-board-schema';
+export * from './action-plan-schema';
 export * from './cost';
 export * from './provider-types';
 export * from './media-types';

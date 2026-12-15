@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
+import { ActionPlanPanel } from '../../../components/action-plan-panel';
 import { AdvisoryBoardPanel } from '../../../components/advisory-board-panel';
 import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
 import { DocumentSynthesisPanel } from '../../../components/document-synthesis-panel';
@@ -13,6 +14,7 @@ import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { NoteComposer } from '../../../components/note-composer';
+import { ProjectTaskList, type ProjectTaskItem } from '../../../components/project-task-list';
 import { SocraticCoachPanel } from '../../../components/socratic-coach-panel';
 import { TimelineRevisionEditor } from '../../../components/timeline-revision-editor';
 import { ReminderPanel, type ReminderItem } from '../../../components/reminder-panel';
@@ -20,6 +22,7 @@ import { SignOutButton } from '../../../components/sign-out-button';
 import { StageSwitcher } from '../../../components/stage-switcher';
 import { VersionPanel, type VersionItem } from '../../../components/version-panel';
 import { BranchPanel, type BranchItem } from '../../../components/branch-panel';
+import { parseStoredActionPlanRow } from '../../../lib/action-plan';
 import {
   parseStoredAdvisoryBoardRow,
 } from '../../../lib/advisory-board';
@@ -164,7 +167,7 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: attachmentData }, { data: marketResearchData }, { data: advisoryBoardData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
+  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: attachmentData }, { data: marketResearchData }, { data: advisoryBoardData }, { data: actionPlanData }, { data: projectTasksData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
     await Promise.all([
       supabase
         .from('timeline_entries')
@@ -214,6 +217,23 @@ export default async function IdeaDetailPage({
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle(),
+      supabase
+        .from('ai_analyses')
+        .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
+        .eq('node_id', idea.id)
+        .eq('analysis_type', 'action_plan_mvp')
+        .eq('status', 'completed')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('project_tasks')
+        .select(
+          'id, title, description_md, status, priority, estimated_cost_amount, due_date, sort_order',
+        )
+        .eq('node_id', idea.id)
+        .order('sort_order', { ascending: true })
+        .limit(80),
       supabase
         .from('mind_nodes')
         .select('id, title, current_content_md, stage, created_at')
@@ -295,6 +315,15 @@ export default async function IdeaDetailPage({
     groupAttachmentsByTimelineEntry(signedAttachments);
   const marketResearchReport = parseStoredMarketResearchRow(marketResearchData);
   const advisoryBoardReport = parseStoredAdvisoryBoardRow(advisoryBoardData);
+  const actionPlanReport = parseStoredActionPlanRow(actionPlanData);
+  const projectTasks = (projectTasksData ?? []) as ProjectTaskItem[];
+  const actionPlanImported = actionPlanReport
+    ? projectTasks.some(
+        (task) =>
+          typeof task.description_md === 'string' &&
+          task.description_md.includes(`[plan:${actionPlanReport.id}]`),
+      )
+    : false;
   const latestRevisionByEntry = new Map<string, string>();
   for (const revision of (revisionData ?? []) as Array<{
     timeline_entry_id: string;
@@ -445,6 +474,24 @@ export default async function IdeaDetailPage({
             allowAiProcessing={idea.allow_ai_processing}
             isVault={idea.is_vault}
             initialReport={advisoryBoardReport}
+            messages={messages}
+          />
+
+          <ActionPlanPanel
+            ideaId={idea.id}
+            locale={locale}
+            allowAiProcessing={idea.allow_ai_processing}
+            isVault={idea.is_vault}
+            initialPlan={actionPlanReport}
+            initialImported={actionPlanImported}
+            messages={messages}
+          />
+
+          <ProjectTaskList
+            tasks={projectTasks}
+            locale={locale}
+            dateLocale={dateLocale}
+            currencyCode={actionPlanReport?.plan.currency ?? 'TRY'}
             messages={messages}
           />
 
