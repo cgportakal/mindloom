@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durum işaretleri yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz e2e, `PROJECT_STATE.md`). Uydurma yok; çalıştırılmayan kontrol `NOT_RUN` olarak yazılır.
 >
-> **Kanıt anı:** 2026-12-15 · `main` = `69cfdfe` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#146 · repo **public** · CI 4 workflow · **495 Vitest + 44 node:test · 221 pgTAP assertion / 18 dosya**.
+> **Kanıt anı:** 2026-12-15 · `main` = `b649a49` (`origin/main` doğrulandı) · son kapanış PR'leri #124–#148 · repo **public** · CI 4 workflow · **499 Vitest + 44 node:test · 221 pgTAP assertion / 18 dosya**.
 >
 > **Bu dosya şunların yerini alır (superseder):** `mindloom-mvp-ve-gelecek-plani.md`, `mindloom-yol-haritasi.md`, `mindloom-birlesik-rota.md`, `mindloom-ozet-rapor.md` (hepsi bu klasörde arşiv olarak kalır).
 >
@@ -26,10 +26,10 @@
 | Alan | Durum | Kanıt/Not |
 |---|---|---|
 | Repo | `cgportakal/mindloom` — **public** | Lisans yok → all rights reserved (`LICENSE`) |
-| `main` | `69cfdfe`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`), `faz3c-market-research` (`b3fe392`), `faz3d-advisory-board` (`e57d8dc`), `faz3e-action-plan` (`2f869ae`), `faz4a-production-readiness` (`69cfdfe`) |
+| `main` | `b649a49`, temiz | Son tag'ler: `handoff/final-2026-12-14` (`ab6095b`), `public-ci-closeout` (`a951bad`), `public-ci-final-state` (`71a878c`), `public-ci-final` (`21294fd`), `faz1-mobile-idea-detail` (`bf2c64e`), `dev-auto-login` (`8aeda97`), `faz2-timeline-revisions` (`87c614a`), `faz3a-socratic-coach` (`0fd73a9`), `faz3b-living-document-synthesis` (`0a4f99f`), `idea-detail-media-viewer` (`b8f3bd4`), `faz3c-market-research` (`b3fe392`), `faz3d-advisory-board` (`e57d8dc`), `faz3e-action-plan` (`2f869ae`), `faz4a-production-readiness` (`69cfdfe`), `libreoffice-legacy-documents` (`b649a49`) |
 | Branch protection | ✅ | `main` required check: **"Quality, policy and secret scan"**; force push/deletion kapalı; admin bypass kapalı |
 | CI | ✅ 4 path-filtreli workflow | `ci-quality` (Markdown, SQL policy, whitespace, gitleaks) · `ci-web` · `ci-mobile` · `ci-db` (pgTAP) |
-| Testler | ✅ | **495 Vitest + 44 node:test · 221 pgTAP assertion / 18 dosya** + schema smoke |
+| Testler | ✅ | **499 Vitest + 44 node:test · 221 pgTAP assertion / 18 dosya** + schema smoke |
 | Repo güvenliği | ✅ | Secret scanning + **push protection** açık; vulnerability alerts açık; dış fork PR onayı `all_external_contributors`; Dependabot otomatik PR kapalı |
 | Google API kısıtı | ✅ | Android app restriction doğrulandı: package `com.mindloomzihinos.app` + doğru EAS SHA-1 → Firebase Installation 200; sahte SHA-1 → 403. Yeni imza (yerel debug/Play) eklenirse SHA-1 listeye girilmeli |
 | Servisler (kapanış) | ✅ | Supabase (`handoff-close.ps1 --no-backup`), Metro ve web dev kapalı; `adb` ters port yönlendirmeleri temizlendi; "MindLoom Workers" görevi Disabled; cihaz bağlantısı güvenle kesilebilir |
@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = 69cfdfe (2026-12-15)"])
+    PUB --> HERE(["📍 BURADAYIZ — main = b649a49 (2026-12-15)"])
 ```
 
 ### Kanıt defteri
@@ -360,7 +360,7 @@ flowchart TD
       F5e["F5e WhatsApp Cloud API (hesap açılınca)"]
       F5f["F5f Video transkripti (ffmpeg+STT)"]
       F5g["F5g Vault biyometrik/PIN (FR-SEC-02)"]
-      F5h["F5h Ev süpürgesi: README durum tazeleme, @mindloom/db testi, LibreOffice ile .doc/.xls"]
+      F5h["F5h Ev süpürgesi: README durum tazeleme, @mindloom/db testi (LibreOffice .doc/.xls ✅ PR #148)"]
     end
     subgraph FAZ6["FAZ 6 — BLOKAJLI PARK"]
       F6a["F6a M05 Gemini asistan ⛔ Connected Apps erişimi"]
@@ -400,6 +400,8 @@ flowchart TD
 > **FAZ 3e uygulama durumu (2026-12-15):** Projeye dönüştürücü / MVP çıkarıcı (FR-AI-05) PR #144 ile `2f869ae` olarak merge edildi; `ActionPlanSchema` + `runActionPlanMvp` gateway + prompt, fikir detayı paneli + server action, `action_plan_mvp` defter kaydı + 6 pgTAP assertion, idempotent `project_tasks` aktarımı ve `stage_change` timeline kaydı. Web e2e (stub LLM) ve SM-A276B native smoke PASSED; canlı Gemini çağrısı `NOT_RUN`. FAZ 3 tamamlandı.
 >
 > **FAZ 4a/4b uygulama durumu (2026-12-15):** Production hazırlık dilimi PR #146 ile `69cfdfe` olarak merge edildi; `backup:db` + `verify:backup` (schema/data/roles + SHA-256 manifest), `verify:production` (11 kontrol; CI quality + handoff-close kapısı), `GET /api/health` (200/503, proxy muafiyeti), güvenlik başlıkları, 5 dakikalık `production-workers` workflow'u (3 kuyruk + reminder push) ve `docs/11-production-deploy-runbook.md` eklendi. Yerel yedek + SHA doğrulama + scratch DB restore tatbikatı (satır sayıları eşit, RLS eksikliği 0), production sunucu health/başlık duman testi ve tüm kalite kapıları PASSED. Supabase Cloud migration/RLS/yedekleme ve Vercel deploy adımları erişim anahtarları olmadığı için `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`.
+>
+> **LibreOffice `.doc`/`.xls` uygulama durumu (2026-12-15):** PR #148 ile `b649a49` olarak merge edildi; `resolveSofficeBinary` otomatik algılama (Windows/macOS/`LIBREOFFICE_PATH`), izole `UserInstallation` profili, `CONVERSION_FAILED` doğrulaması, gerçek LibreOffice 26.8.3.1 fixture'ları (`legacy-sample.doc`/`.xls`) ve test (14 test; yoksa canlı test `skipped`). Yerel makinede kullanıcı kapsamına kurulan LibreOffice ile web → upload → media worker → `extracted_text` (36/54 karakter) ve `document_extraction` kayıtları PASSED; arayüzde içerik göründü. Production runtime'da LibreOffice gereksinimi `docs/11` §5.3'te belgelendi.
 
 ### FAZ 2 — mimari karar (öneri kesinleşti)
 
