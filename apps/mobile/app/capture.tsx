@@ -5,8 +5,10 @@ import CaptureScreen, {
   type WidgetCaptureIntent,
 } from '../src/screens/capture-screen';
 import {
+  isDuplicateWidgetIntent,
   parseWidgetCaptureMode,
   type WidgetCaptureMode,
+  type WidgetIntentStamp,
 } from '../src/widgets/capture-intent';
 
 export default function WidgetCaptureRoute() {
@@ -14,12 +16,19 @@ export default function WidgetCaptureRoute() {
   const [widgetIntent, setWidgetIntent] = useState<WidgetCaptureIntent | null>(null);
   const [focused, setFocused] = useState(true);
   const nextId = useRef(0);
+  const lastQueuedRef = useRef<WidgetIntentStamp | null>(null);
 
   const queueWidgetIntent = useCallback((rawMode: string | string[] | null | undefined) => {
     const mode: WidgetCaptureMode | null = parseWidgetCaptureMode(rawMode);
     if (!mode) {
       return;
     }
+
+    const now = Date.now();
+    if (isDuplicateWidgetIntent(lastQueuedRef.current, mode, now)) {
+      return;
+    }
+    lastQueuedRef.current = { mode, at: now };
 
     nextId.current += 1;
     setWidgetIntent({ mode, id: nextId.current });
