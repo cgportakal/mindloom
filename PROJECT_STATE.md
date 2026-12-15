@@ -7,12 +7,12 @@
 ## 1. Aktif durum
 
 - Durum: `READY_FOR_NEXT_SESSION`
-- Aktif milestone: **Fikir detayı medya ekleri görüntüleme tamamlandı; sırada FAZ 3c pazar araştırmacısı**
+- Aktif milestone: **FAZ 3c Web & bölge/pazar araştırmacısı (FR-AI-03) tamamlandı**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **Fikir detayı medya ekleri görüntüleme (PR #137): web + mobilde görsel, ses, video ve belge önizleme/oynatma**
-- Son doğrulanmış kod commit’i: `b8f3bd4` (`main`, PR #137)
+- Son tamamlanan: **FAZ 3c (PR #140): Bölge ve pazar araştırması — Tavily/Google Places araçları, kaynaklı rapor, `ai_analyses` defteri**
+- Son doğrulanmış kod commit’i: `b3fe392` (`main`, PR #140)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**
 - Handoff etiketleri (history rewrite sonrası güncel hash’ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
@@ -29,6 +29,7 @@
   - `handoff/faz3a-socratic-coach` → `0fd73a9` (FAZ 3a kod teslimi)
   - `handoff/faz3b-living-document-synthesis` → `0a4f99f` (FAZ 3b kod teslimi)
   - `handoff/idea-detail-media-viewer` → `b8f3bd4` (fikir detayı medya ekleri görüntüleme)
+  - `handoff/faz3c-market-research` → `b3fe392` (FAZ 3c pazar araştırmacısı)
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash'ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
@@ -474,16 +475,28 @@
 - Web e2e: “Mflrlld” fikrinde görsel `3060×4080` yüklendi; geçici ses `readyState=4`, PDF kartı + `iframe` doğrulandı (geçici ekler/storage temizlendi). Mobil cihaz e2e (SM-A276B): görsel, ses `Oynat` → `0:01 / 0:01`, PDF `Aç` kartı doğrulandı.
 - PR #137 ile `b8f3bd4` olarak `main`e alındı; kapsam kayması gerekçesi `docs/10` Bölüm 10’a işlendi.
 
+### FAZ 3c — Web & bölge/pazar araştırmacısı (FR-AI-03)
+
+- `packages/ai`: `MarketResearchReportSchema` (yönetici özeti + rekabet skoru 1–10, rakip yoğunluğu, rakipler, tam 3 fırsat boşluğu, talep trendleri, tahmini sermaye kalemleri, mevzuat/operasyon notları, doğrulanabilir URL'li kaynaklar); `runMarketResearch` gateway (gizlilik kapısı, girdi sınırı, tek onarımlı Zod doğrulama, token/maliyet, kaynak URL temizliği); `MARKET_RESEARCH_SYSTEM_PROMPT`; stub TR/EN rapor.
+- Web araçları `market-research-tools.ts`: `MARKET_RESEARCH_PROVIDER=auto|stub|live`; Tavily Search API (`TAVILY_API_KEY`) ve Google Places API New (`GOOGLE_PLACES_API_KEY`) canlı istemcileri; `auto` iki anahtar yoksa stub demo verisi (UI'da "yerel stub — demo araştırma verisi" etiketi).
+- Web action `runMarketResearchAction`: oturum/sahiplik + Vault/opt-out kapısı, workspace para birimi, kanıt toplama, LLM sentezi, `ai_analyses` `location_market_research` kaydı (`result_structured`, `citations`, token/maliyet, tool sağlayıcı); son rapor sayfa yenilemede geri yüklenir.
+- Fikir detayında `MarketResearchPanel`: konum, iş kategorisi, yarıçap; rapor görünümünde rekabet skoru/yoğunluk, rakipler, fırsat boşlukları, trendler, sermaye aralığı, mevzuat notları ve tıklanabilir kaynaklar.
+- DB: yeni migration gerekmedi (`location_market_research` analiz türü mevcut constraint'te); `supabase/tests/market_research_test.sql`: 5 pgTAP assertion (defter, citations, RLS izolasyonu).
+- `.env.example`: araştırma sağlayıcı/anahtar değişkenleri eklendi. Yeni metinler `tr` + `en`.
+- Yerel web e2e (stub araç + stub LLM): panel doldurma → rapor (skor 6/10, 3 rakip, 3 fırsat, sermaye aralığı, 3 kaynak) → sayfa yenilemede geri yükleme → `ai_analyses` `location_market_research` satırı (`citations=3`, token 959/681) PASSED. Tavily/Google Places canlı çağrı `NOT_RUN` (anahtarlar yok; istemciler mock testlerle doğrulandı); canlı Gemini araştırma sentezi `NOT_RUN`; cihaz e2e `NOT_RUN` (panel web'de).
+- PR #140 ile `b3fe392` olarak `main`e alındı.
+
 ## 3. Mevcut çalışma durumu
 
-- `main` son doğrulanmış kod commit: `b8f3bd4` (PR #137, fikir detayı medya görüntüleme); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
-- PR #124, #125, #126, #128, #130, #131, #133, #135 ve #137 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`.
+- `main` son doğrulanmış kod commit: `b3fe392` (PR #140, FAZ 3c); medya görüntüleme `b8f3bd4` (PR #137); FAZ 3b `0a4f99f` (PR #135); FAZ 3a `0fd73a9` (PR #133); FAZ 2 `87c614a` (PR #131); FAZ 1 `bf2c64e` (PR #128); dev auto-login `8aeda97` (PR #130).
+- PR #124, #125, #126, #128, #130, #131, #133, #135, #137 ve #140 merge edildi; `handoff/final-2026-12-14` → `ab6095b`, `handoff/public-ci-closeout` → `a951bad`, `handoff/public-ci-final-state` → `71a878c`, `handoff/faz1-mobile-idea-detail` → `bf2c64e`, `handoff/dev-auto-login` → `8aeda97`, `handoff/faz2-timeline-revisions` → `87c614a`, `handoff/faz3a-socratic-coach` → `0fd73a9`, `handoff/faz3b-living-document-synthesis` → `0a4f99f`, `handoff/idea-detail-media-viewer` → `b8f3bd4`, `handoff/faz3c-market-research` → `b3fe392`.
 - FAZ 1 kodlandı ve PR #128 ile merge edildi (`bf2c64e`): mobil fikir detayı, ana doküman/başlık düzenleme (`commit_node_version`), timeline/transkript/OCR/belge read-only görünümü, “Kuyruktan kaldır” ve onaylı “Fikri sil”; cihaz e2e `NOT_RUN`.
 - Geliştirme otomatik girişi eklendi (`feat/dev-auto-login`, PR #130): `EXPO_PUBLIC_DEV_AUTH_*` / `NEXT_PUBLIC_DEV_AUTH_*` env varsa uygulama açılışta yerel test hesabıyla otomatik giriş yapar; production’da kapalıdır. Test hesabı yalnızca yerel Supabase’de oluşturuldu; parola repoda yok.
 - FAZ 2 kodlandı ve PR #131 ile merge edildi (`87c614a`): `timeline_entry_revisions` tablosu + RLS + append-only trigger + pgTAP; mobil ve web transkript/OCR/belge metni düzeltme UI; AI/embedding worker en son revizyonu kullanır.
 - FAZ 3a kodlandı ve PR #133 ile merge edildi (`0fd73a9`): Sokratik 5N1K koçu web’de etkileşimli oturum, `ai_sessions`, `socratic_qa` timeline, ana doküman sürümü ve `ai_analyses` maliyet kaydı; mobil timeline’da soru/yanıt görünümü.
 - FAZ 3b kodlandı ve PR #135 ile merge edildi (`0a4f99f`): canlı ana doküman sentezi; timeline kaynak toplama, AI önizleme + satır bazlı diff + onay, defter doğrulamalı `ai_synthesis` sürüm commit’i.
 - Fikir detayı medya ekleri görüntüleme PR #137 ile merge edildi (`b8f3bd4`): web + mobilde görsel, ses, video, belge önizleme/oynatma; kullanıcı geri bildirimi sonrası FAZ 3c öncesi tamamlayıcı UX dilimi.
+- FAZ 3c kodlandı ve PR #140 ile merge edildi (`b3fe392`): bölge/pazar araştırma ajanı; Tavily + Google Places araç soyutlaması, stub demo modu, kaynak URL doğrulamalı rapor, fikir detayı paneli ve `location_market_research` defter kaydı.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -620,7 +633,10 @@
 | Master yol haritası | `PASSED` | `docs/10-master-yol-haritasi.md` + README harita satırı; markdownlint PASSED |
 | Final handoff PR #124 CI | `PASSED` | `ci-quality` 21 sn; docs/workflow değişiminde ağır job çalışmadı |
 | Public CI ağır iş akışları | `PASSED` | `ci-web`, `ci-mobile`, `ci-db` workflow_dispatch ile 3/3 success |
-| `@mindloom/ai` gateway | `PASSED` | 85 test: gizlilik, şema, stub, OpenRouter, Google, maliyet, gateway, Sokratik koç, doküman sentezi |
+| `@mindloom/ai` gateway | `PASSED` | 95 test: gizlilik, şema, stub, OpenRouter, Google, maliyet, gateway, Sokratik koç, doküman sentezi, pazar araştırması |
+| FAZ 3c pazar araştırmacısı | `PASSED` | Web e2e (stub araç + stub LLM): rapor üretimi, sayfa yenilemede geri yükleme, `ai_analyses` `location_market_research` (`citations=3`); araç istemcileri mock testlerle doğrulandı |
+| FAZ 3c canlı araç çağrıları | `NOT_RUN` | `TAVILY_API_KEY` / `GOOGLE_PLACES_API_KEY` yok; stub varsayılan |
+| FAZ 3c cihaz e2e | `NOT_RUN` | Panel web'de |
 | Fikir detayı medya ekleri (web + mobil) | `PASSED` | Paylaşılan tür/ad/uzantı yardımcıları + web `attachments.test.ts` (2) + mobil `attachments.test.ts` (4); web ve SM-A276B cihaz e2e (görsel, ses oynatma, PDF kartı) |
 | `ai_analyses` eşleme/tags | `PASSED` | 11 web testi: satır üretimi, etiket doğrulama, sağlayıcı seçimi |
 | OpenRouter gerçek çağrı | `NOT_RUN` | Sunucu anahtarı yok; stub varsayılan |
@@ -628,8 +644,8 @@
 | `pnpm build` | `PASSED` | Next.js production build; `/ideas/[id]` rotası |
 | Route smoke | `PASSED` | `/login` 200, `/` 200, geçersiz fikir 404, geçersiz capture JSON 400 |
 | `pnpm --filter @mindloom/mobile export:android` | `PASSED` | Metro Android bundle üretildi |
-| `pnpm verify:sql` | `PASSED` | 15 pgTAP dosyası, 32 SECURITY DEFINER |
-| Supabase yerel pgTAP | `PASSED` | 204 assertion (15 dosya) + 1/1 schema smoke |
+| `pnpm verify:sql` | `PASSED` | 16 pgTAP dosyası, 32 SECURITY DEFINER |
+| Supabase yerel pgTAP | `PASSED` | 209 assertion (16 dosya) + 1/1 schema smoke |
 | FAZ 3a Sokratik koç | `PASSED` | Yerel web e2e (stub): oturum + `socratic_qa` timeline + doküman v3 + `ai_analyses` ledger; canlı Google Gemini structured çıktı smoke PASSED |
 | FAZ 3a cihaz e2e | `NOT_RUN` | Koç başlatma web’de; mobil timeline görünümü hazır |
 | FAZ 3b doküman sentezi | `PASSED` | Yerel web e2e (stub): `NO_NEW_ENTRIES` → not → diff önizleme v3→v4 → onay → `v4` `ai_synthesis` + `version_snapshot` + `ai_analyses` `document_synthesis` |
@@ -645,7 +661,7 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md).
 
-1. FAZ 3c — Web & bölge/pazar araştırmacısı (FR-AI-03): Tavily/Google Places/rakip analizi, `ai_analyses` raporu ve kaynaklar.
+1. FAZ 3d — Sanal danışma kurulu / Şeytanın Avukatı / SWOT + Lean Canvas (FR-AI-04): 4 persona, `ai_analyses` raporu, JSON/UI kartları ve pivot önerileri.
 2. FAZ 1/2 cihaz kabulü: mobil fikir detayı + ana doküman düzenleme + transkript/OCR revizyonu; cihaz e2e.
 3. LibreOffice `.doc`/`.xls` doğrulaması ve FR-SEC-02 Vault biyometrik kilidi.
 
@@ -714,11 +730,11 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 
 - Kapanış (2026-12-15): `handoff-close.ps1` kapıları çalıştırıldı ve Supabase `--no-backup` ile durduruldu; Metro, web dev, `adb` ters portları ve arka plan süreçleri kapatıldı. Cihazdaki EAS development build (`com.mindloomzihinos.app`) SM-A276B üzerinde FAZ 1/2 detay, Sokratik koç, canlı doküman sentezi ve medya ekleri ekranlarıyla test edildi; cihaz bağlantısı kesilebilir.
 
-- `main` son doğrulanmış kod commit: `b8f3bd4` (PR #137, fikir detayı medya görüntüleme); FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
-- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`.
+- `main` son doğrulanmış kod commit: `b3fe392` (PR #140, FAZ 3c); medya görüntüleme `b8f3bd4`; FAZ 3b `0a4f99f`; FAZ 3a `0fd73a9`; FAZ 2 `87c614a`; FAZ 1 `bf2c64e`; dev auto-login `8aeda97`; `main` son commit bu state PR’ının merge commit’i.
+- `handoff/final-2026-12-14` → `ab6095b`; `handoff/public-ci-closeout` → `a951bad`; `handoff/public-ci-final-state` → `71a878c`; `handoff/faz1-mobile-idea-detail` → `bf2c64e`; `handoff/dev-auto-login` → `8aeda97`; `handoff/faz2-timeline-revisions` → `87c614a`; `handoff/faz3a-socratic-coach` → `0fd73a9`; `handoff/faz3b-living-document-synthesis` → `0a4f99f`; `handoff/idea-detail-media-viewer` → `b8f3bd4`; `handoff/faz3c-market-research` → `b3fe392`.
 - D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; history rewrite sonrası hash’ler değişti.
 - Repo public; `filter-repo` ile yazar adı/e-posta, Telegram kullanıcı adı ve kısmi push token tüm geçmişten temizlendi. Eski Actions run/artifact/cache kayıtları silindi; eski GitHub PR sayfaları/cache kopyaları tamamen silinemez.
-- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **438 Vitest + 27 node:test**, pgTAP **204 assertion** (15 dosya) + schema smoke.
+- `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED**. Toplam **462 Vitest + 27 node:test**, pgTAP **209 assertion** (16 dosya) + schema smoke.
 - Yeni CI: `ci-quality` (Markdown, SQL policy, whitespace, gitleaks), `ci-web` (path filtreli), `ci-mobile` (path filtreli), `ci-db` (yalnızca Supabase/DB değişiminde pgTAP).
 - Güvenlik: secret scanning + push protection açık; vulnerability alerts açık; dış fork PR’ları için onay politikası `all_external_contributors`; Dependabot otomatik PR’ları kapalı.
 - Bu oturumda D1 (PDF/DOCX/XLSX + Telegram + mobil kuyruk) ve D2 (web yükleme + taranmış PDF OCR) tamamlandı.
