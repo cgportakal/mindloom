@@ -6,15 +6,15 @@
 
 ## 1. Aktif durum
 
-- Durum: `READY_FOR_NEXT_SESSION` (FAZ 4a/4b bulut uygulaması `BLOCKED_CREDENTIALS_REQUIRED`)
-- Aktif milestone: **FAZ 5 — F5a/F5b/F5c/F5d/F5f/F5g/F5h tamamlandı; yalnızca F5e WhatsApp (hesap yok) kaldı; FAZ 4 bulut erişimi bekliyor**
+- Durum: `READY_FOR_NEXT_SESSION` (FAZ 4a Supabase Cloud şeması uygulandı/doğrulandı; Vercel/GitHub secret'ları ve bulut yedekleme planı `BLOCKED_CREDENTIALS_REQUIRED`)
+- Aktif milestone: **FAZ 5 — F5a/F5b/F5c/F5d/F5f/F5g/F5h tamamlandı; yalnızca F5e WhatsApp (hesap yok) kaldı; FAZ 4 bulut erişimi ve yedekleme planı bekliyor**
 - Aktif branch: `main`
 - Aktif issue: Yok
 - Aktif PR: Yok
-- Son tamamlanan: **F5f canlı Gemini video STT smoke (PR #165): 12 sn Zira TTS konuşma videosu (`konusma-testi.mp4`, 47.630 bayt) `/api/videos` → `/api/media/worker` (`MEDIA_PROVIDER=google`) → `gemini-3.5-flash-lite` transkripti “Mindloom video transcription test. The quick brown fox jumps over the lazy dog.” + `media_transcription` ledgersi (`source_mime_type=video/mp4`, `video_byte_length=47630`, `audio_mime_type=audio/mp4`); fikir detayında `TRANSKRİPT` görüldü; FAZ 1/2 cihaz kabulü `NOT_RUN` (`adb` cihaz bağlı değil)**
-- Son doğrulanmış kod commit’i: `80f084f` (`main`, PR #162)
+- Son tamamlanan: **Production Supabase Cloud şema yakalama (2026-12-17): 14 eksik migration Supabase MCP ile uygulandı, `20261216000100 video_captures` dahil 35 migration satırı; 6 private bucket, eksik RLS/security_invoker 0, 87 politika; veri tabloları boş; Supabase Free planında otomatik yedek/PITR yok**
+- Son doğrulanmış kod commit'i: `80f084f` (`main`, PR #162); `main` HEAD `764f291` (docs PR #165)
 - `main` CI: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db` **PASSED** (F5f PR #162 4/4)
-- Handoff etiketleri (history rewrite sonrası güncel hash’ler):
+- Handoff etiketleri (history rewrite sonrası güncel hash'ler):
   - `handoff/documents-intake-v1` → `4f6e8d1`
   - `handoff/documents-acceptance-v1` → `1d005b4`
   - `handoff/mobile-documents-acceptance-v1` → `c802b29`
@@ -44,7 +44,7 @@
   - Daha eski etiketler `git tag` ile listelenebilir; history rewrite nedeniyle eski hash'ler değişti.
 - Devir rehberi: [`docs/09-yeni-bilgisayar-devir-rehberi.md`](./docs/09-yeni-bilgisayar-devir-rehberi.md)
 - Yol haritası: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md)
-- Son güncelleme: `2026-12-16`
+- Son güncelleme: `2026-12-17`
 - Başlangıç baseline commit'i: `69456b8`
 - Baseline etiketi: `baseline/antigravity`
 
@@ -635,6 +635,7 @@
 - FR-CAP-06 cihaz düzeltmeleri PR #158 ile merge edildi (`d2349e4`): çift widget niyeti tekilleştirildi, ses modunda klavye kapatıldı, eski geri bildirim temizlendi, Share Sheet bridge `isExpoGoClient()` ile düzeltildi; EAS development APK cihazda doğrulandı.
 - F5h ev süpürgesi PR #160 ile merge edildi (`98ccab9`): README durum/teknoloji tazeleme, `@mindloom/db` testleri (5 Vitest, migration çapraz kontrolü); toplam 536 Vitest + 44 node:test.
 - F5f video yükleme + transkript PR #162 ile merge edildi (`80f084f`): `video-captures` bucket + `video_capture` timeline + storage politikaları (11 pgTAP), web `/api/videos` + `VideoUpload`, mobil `Video` seçici/kuyruk/sync, `video-transcription.ts` ffmpeg ses çıkarma + worker STT/ledger entegrasyonu; 13 yeni Vitest (toplam 549 Vitest + 44 node:test), pgTAP 256 assertion / 22 dosya; web + SM-A276B cihaz e2e PASSED; canlı Gemini video STT smoke `NOT_RUN` (stub); CI 4/4.
+- Production Supabase Cloud şema yakalama (2026-12-17): eksik 14 migration Supabase MCP ile uygulandı ve sürüm adları yerel migration dosyalarıyla eşitlendi (`20261216000100 video_captures` dahil 35 satır). Doğrulama: 6 private bucket (`video-captures` 50 MiB dahil), eksik RLS/security_invoker 0, 87 politika, `timeline_entry_revisions` + `user_ai_credentials` mevcut; veri tabloları 0 satır. Supabase Free planında bulut yedek/PITR yok; Vercel deploy ve GitHub Actions secret'ları henüz tanımlanmadı.
 - Repo **public**; açık kaynak lisansı yok, tüm haklar saklı (`LICENSE`).
 - Git geçmişi `filter-repo` ile yeniden yazıldı: commit yazar adı/e-postası `MindLoom <noreply@mindloom.local>`, Telegram kullanıcı adı ve kısmi push token temizlendi.
 - CI path filtreli dört iş akışına bölündü: `ci-quality`, `ci-web`, `ci-mobile`, `ci-db`; docs-only PR’lar ağır job çalıştırmaz.
@@ -783,8 +784,9 @@
 | FAZ 3e canlı Gemini | `NOT_RUN` | Stub LLM ile e2e; canlı çağrı yapılmadı |
 | FAZ 3e cihaz smoke | `PASSED` | SM-A276B native build: otomatik giriş, fikir detayı, `stage_change` timeline kaydı görüntülendi |
 | FAZ 4a/4b production hazırlığı | `PASSED` | `verify:production` 11/11; `backup:db:local` + `verify:backup` (3 dosya, 284.963 bayt, SHA-256) + scratch DB restore (satır sayıları eşit, RLS eksikliği 0); production sunucu `/api/health` 200 + güvenlik başlıkları, `x-powered-by` yok; 495 Vitest + 44 node:test |
-| FAZ 4a Supabase Cloud apply | `NOT_RUN` | `BLOCKED_CREDENTIALS_REQUIRED`: Supabase erişim token'ı/DB şifresi yok; `supabase db push`, Cloud yedek/PITR ve uzak `backup:db` çalıştırılmadı |
-| FAZ 4b Vercel deploy + cron | `NOT_RUN` | `BLOCKED_CREDENTIALS_REQUIRED`: Vercel hesabı/CLI token'ı ve GitHub Actions production değişken/secret'ları yok; workflow ilk tetiklemesi yapılmadı |
+| FAZ 4a Supabase Cloud schema apply | `PASSED` | Supabase MCP ile 14 eksik migration uygulandı; `supabase_migrations.schema_migrations` 35 satır, en son `20261216000100 video_captures`; 6 private bucket, eksik RLS/security_invoker 0, 87 politika; veri tabloları 0 satır (canlı doğrulama) |
+| FAZ 4a Cloud backup/PITR | `NOT_RUN` | Supabase project FREE plan ve `LAST BACKUP: No backups`; PITR/günlük yedek yok, uzak `backup:db` çalıştırılmadı (`BLOCKED_CREDENTIALS_REQUIRED`: plan yükseltme veya yazılı risk kabulü gerekli) |
+| FAZ 4b Vercel deploy + cron | `NOT_RUN` | `BLOCKED_CREDENTIALS_REQUIRED`: Vercel CLI hesabı (`vercel whoami` logged out) ve GitHub Actions production değişken/secret'ları yok; workflow ilk tetiklemesi yapılmadı; worker runtime'ında ffmpeg yok |
 | FR-SEC-02 Vault PIN/DB | `PASSED` | `vault_pin_test.sql` 14 assertion: kolon yetkileri, bcrypt PIN belirleme/doğrulama, mevcut PIN zorunluluğu, 5 hatalı denemede 5 dk kilit, Vault insert/update `allow_ai_processing=false` |
 | FR-SEC-02 web e2e | `PASSED` | Web: PIN oluşturma/kilit, Vault taşıma, ana liste/aramada gizli, kilitli sayfada başlık/içerik yok, yanlış/doğru PIN, kilitliyken `/api/export` → `/vault?next=/api/export`, açıkken ZIP 200 (`application/zip`, 4241 bayt), kasadan çıkarma; DB `is_vault=true, allow_ai_processing=false` |
 | FR-SEC-02 cihaz e2e | `PASSED` | SM-A276B: Expo Go + mevcut EAS dev build; listede Vault gizli, `/vault` PIN ile açıldı, kilitli detay + satır içi PIN, taşıma/çıkarma, arka plan kilidi; eski dev build biyometrik butonda LogBox açmadan PIN fallback |
@@ -835,7 +837,7 @@
 
 > Sıra ve sapma kontrolü: [`docs/10-master-yol-haritasi.md`](./docs/10-master-yol-haritasi.md).
 
-1. FAZ 4a/4b bulut uygulaması: `docs/11-production-deploy-runbook.md` adımlarını çalıştır (gerekli erişimler: Supabase erişim token'ı + DB şifresi, Vercel proje bağlantısı, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`). Yerel hazırlık PR #146 ile tamamlandı; production worker runtime'ında ffmpeg gereksinimi `docs/11` §5.4.
+1. FAZ 4a/4b bulut uygulaması: Supabase Cloud şeması uygulandı/doğrulandı (35 migration satırı, `20261216000100 video_captures`, 6 private bucket). Kalan adımlar: Supabase bulut yedekleme/PITR planı (Free plan; Pro yükseltme veya yazılı risk kabulü), Vercel hesapla giriş + production deploy, GitHub repo değişkenleri `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL` ve secret'ları `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`; `production-workers` ilk tetiklemesi; worker runtime'ında ffmpeg gereksinimi `docs/11` §5.4. Ayrıntı: `docs/11-production-deploy-runbook.md`.
 2. F5e WhatsApp Cloud API: WhatsApp Business hesabı/erişimi açılınca Cloud API webhook yakalama dilimi (`docs/09` / `docs/10`); hesap yoksa `NOT_RUN`/blokajı sürdür.
 3. FAZ 1/2 cihaz kabulü: cihaz bağlandığında (`adb devices`) mobil fikir detayı + ana doküman düzenleme + transkript/OCR revizyonu kabulünü tamamla (bu oturumda cihaz bağlı değildi: `NOT_RUN`).
 
@@ -856,6 +858,7 @@
 - Video transkripti (F5f): worker çalışma zamanında `ffmpeg` gerekir (`PATH` / `FFMPEG_PATH`; Windows kullanıcı kurulumu otomatik algılanır). Yerel makinede `ffmpeg 9.1` kullanıcı kapsamına kuruldu; standart Vercel serverless runtime'da ffmpeg yoktur, bu durumda video işleri `FFMPEG_MISSING` terminal hatasıyla arşivlenir; production'da ffmpeg kurulu container/VM gerekir (`docs/11` §5.4).
 - F5f mobil video akışı yeni native modül gerektirmez (`expo-image-picker` mevcut EAS development build'de zaten var); JS değişiklikleri Metro üzerinden mevcut APK ile çalışır, yeniden EAS build gerekmez.
 - İşçi zamanlaması: yerel CLI + Task Scheduler hazır; production için `.github/workflows/production-workers.yml` (5 dk cron) hazır ancak GitHub repo değişken/secret'ları (`MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL`, `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`) tanımlanmadan çalışmaz (`BLOCKED_CREDENTIALS_REQUIRED`).
+- Production Supabase Cloud projesi **FREE plan**: `LAST BACKUP: No backups`; otomatik günlük yedek/PITR yok ve hareketsizlikte duraklatma riski var. `docs/11` yedekleme adımlarını (PITR, uzak `backup:db`, restore tatbikatı) tamamlamak için Pro plana yükseltme veya riskin yazılı olarak kabulü gerekir. Vercel CLI/hesabı bu makinede oturumsuz; Vercel production env + worker deploy'u ve GitHub repo değişken/secret'ları tanımlanmadı.
 - FR-MED-03 sesli okuma tarayıcı/OS seslerine bağlı; sunucu tarafı ses dosyası ve işitsel otomatik test yok.
 - FR-MED-06: `TMDB_API_KEY` yok → TMDB canlı film/dizi kartları `NOT_RUN` (auto modda stub); Google Books canlı çağrısı bu ortamda 429, OpenLibrary yedeği canlı doğrulandı. Bazı OpenLibrary çalışmalarında açıklama/puan boş olabilir.
 - Uzak push: Firebase `mindloomzihin` + `com.mindloomzihinos.app` paketi, `google-services.json`, EAS FCM V1 servis hesabı anahtarı ve development build tamam; cihazda teslim doğrulandı. Production cron workflow'u (`production-workers.yml`) reminder adımını içerir; GitHub repo değişken/secret'ları tanımlanınca production'a bağlanır (`BLOCKED_CREDENTIALS_REQUIRED`).
@@ -897,7 +900,7 @@
 4. `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1` (cihaz varsa `-Device`)
 5. `HANDOFF.md`, `AGENTS.md`, `README.md`, bu dosya ve docs/09 rehberini oku.
 6. D1 (#117), D2 (#118), mobil düzeltme (#121) ve kabul kayıtları (#120/#122/#123) merge edildi; yeni iş için `main` üzerinden kısa ömürlü feature branch aç.
-7. Sonraki dilim: FAZ 4a/4b bulut uygulaması erişim gelince `docs/11` runbook'u; erişim yoksa hesap açılırsa F5e WhatsApp Cloud API veya cihaz bağlanınca FAZ 1/2 cihaz kabulü. Sıra `docs/10`.
+7. Sonraki dilim: Supabase Cloud şeması uygulandı; kalan FAZ 4 adımları Vercel deploy + GitHub repo değişken/secret'ları, bulut yedek/PITR planı ve ffmpeg'li worker runtime'ı. Erişim yoksa hesap açılırsa F5e WhatsApp Cloud API veya cihaz bağlanınca FAZ 1/2 cihaz kabulü. Sıra `docs/10`.
 8. M05 için Android 16+ cihaz ve Gemini erişim durumunu kontrol et; yoksa blokajı raporla.
 9. Oturum sonunda `HANDOFF.md` kapanış akışını uygula, `scripts/handoff-close.ps1` ve `scripts/verify-handoff.ps1` çalıştır, bu dosyayı güncelle.
 
@@ -932,6 +935,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - F5f video yükleme + transkript (PR #162, `80f084f`, `handoff/f5f-video-transcription`): `ffmpeg 9.1` kullanıcı kapsamına kuruldu (`%LOCALAPPDATA%\Programs\ffmpeg\bin\ffmpeg.exe`, otomatik algılama); web `/api/videos` + fikir detayı `VideoUpload` tarayıcı e2e; SM-A276B EAS development build + Metro cihaz e2e (video seç/kaydet/eşitle, worker transkripti); yerel Supabase reset + 22 dosya pgTAP 256 assertion + schema smoke; **549 Vitest + 44 node:test**; CI 4/4 PASSED; Metro/web dev/Supabase kapatıldı, `adb reverse` temizlendi, cihazdaki test videosu silindi.
 - F5f kapanış protokolü (2026-12-16): tam kapı seti ve `verify-handoff.ps1` `scripts/handoff-close.ps1` ile PASSED; Supabase `--no-backup` durduruldu; Metro/web/`adb reverse` kapalı; açık PR/Issue yok; `main` temiz ve `origin/main` ile eşit.
 - F5f canlı Gemini video STT smoke (2026-12-16, PR #165): `MEDIA_PROVIDER=google` ile 12 sn Zira TTS konuşma videosu fikir detayında `Video yükle` → `/api/videos` → `/api/media/worker` → `gemini-3.5-flash-lite` → `transcript_text` + `media_transcription` (`source_mime_type=video/mp4`, `video_byte_length=47630`, `audio_mime_type=audio/mp4`) PASSED; sayfa yenilemede `TRANSKRİPT` görüldü. FAZ 1/2 cihaz kabulü `NOT_RUN` (`adb devices` boş). Web dev durduruldu, Supabase `--no-backup` durduruldu, geçici `apps/web/public/speech-video.mp4` silindi, tarayıcı sekmesi kapatıldı.
+- Production Supabase Cloud şema yakalama (2026-12-17): Supabase MCP ile 14 eksik migration uygulandı (`byok_credentials` … `video_captures`); otomatik UTC sürümleri yerel dosya sürümlerine güncellendi (`20261216000100` en son, toplam 35 satır). Doğrulama: 6 private bucket doğru boyut/MIME, eksik RLS/security_invoker 0, 87 politika, private fonksiyonlarda `search_path=''`, veri tabloları 0 satır. Repo değişikliği yapılmadı; bu kayıt docs PR'ı ile eklendi. Kalan bloker: Supabase Free planında yedek/PITR yok, Vercel CLI oturumsuz, GitHub repo variable/secret'ları tanımlanmadı, production worker için ffmpeg'li runtime gerekli. Yerel web/Metro/Supabase kapalı, `adb reverse` boş, zamanlanmış görev `Disabled`.
 - Kapatma: Metro ve web dev durduruldu; `adb` sunucusu kapatıldı ve ters port yönlendirmeleri temizlendi; “MindLoom Workers” görevi `Disabled` yapıldı; yerel Supabase `handoff-close.ps1` ile `--no-backup` durduruldu.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development APK** (`777094e3-214c-44fd-adaa-6d197191a5fa`, `com.mindloomzihinos.app`, `expo-widgets` dahil) kurulu. Development build JS paketini Metro'dan alır; cihazda kullanmak için `handoff-open.ps1 -Device` veya `expo start --dev-client` + `adb reverse tcp:8081 tcp:8081` gerekir. Widget galeriye eklendi ve cihazda bırakıldı; cihaz bağlantısı güvenle kesilebilir.
 - PR #124, #125 ve #126 merge edildi; etiketler `ab6095b`, `a951bad`, `71a878c` üzerinde. Açık PR/Issue yok.
