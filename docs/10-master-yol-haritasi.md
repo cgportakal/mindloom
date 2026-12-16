@@ -151,7 +151,7 @@ flowchart TB
         Exporter["Markdown+JSON ZIP export ✅ FR-SEC-04"]
         RepoSec["Repo: branch protection + secret scan/push protection + vuln alerts ✅"]
         BioLock["Vault biyometrik/PIN istemci kilidi ✅ FR-SEC-02 (web PIN + mobil biyometrik/PIN; parmak izi prompt kabulü ✅ Expo Go)"]
-        Prod["Production deploy + backup + monitoring + maliyet alarmı ❌ FAZ 4"]
+        Prod["Production deploy + backup + monitoring + maliyet alarmı 🔶 FAZ 4 (Supabase Cloud şeması ✅; Vercel/yedek/secrets ⬜)"]
         Pay["Plan/ödeme (Stripe/Iyzico) ⬜ production sonrası"]
     end
 
@@ -174,7 +174,7 @@ flowchart TB
 | L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; append-only timeline düzeltme modeli `timeline_entry_revisions` ✅ (FAZ 2). |
 | L5 YZ | Canlı, tam ajan seti | Katman-1 nöronları ateşlendi (Gemini+BYOK+STT+OCR+embed); Sokratik 5N1K koçu ✅ + canlı doküman sentezi ✅ + pazar araştırması ✅ + danışma kurulu/SWOT/Lean Canvas ✅ + MVP çıkarıcı/proje görevleri ✅ (web). |
 | L6 Medya/Hatırlatma | Olgun | 6/6 medya FR ✅ (TMDB/Google Books/OpenLibrary katalog kartları ✅ FR-MED-06); hatırlatma+Serendipity+boş zaman/mod asistanı ✅ (FR-REM-03); FCM teslimi ✅. |
-| L7 Güvenlik/SaaS | Kod-olgun, production hazırlığı yerel tam | DB/repo güvenliği güçlü; health ucu + güvenlik başlıkları + yedek/doğrulama + worker cron + runbook hazır (PR #146); **bulut deploy/backup uygulaması `BLOCKED_CREDENTIALS_REQUIRED`** - FAZ 4. |
+| L7 Güvenlik/SaaS | Kod-olgun, production şeması bulutta | DB/repo güvenliği güçlü; health ucu + güvenlik başlıkları + yedek/doğrulama + worker cron + runbook hazır (PR #146); **Supabase Cloud şeması 2026-12-17'de uygulandı/doğrulandı (35 migration, 6 private bucket, eksik RLS 0)**; Vercel deploy, GitHub secrets ve bulut yedek/PITR (Free plan) `BLOCKED_CREDENTIALS_REQUIRED` - FAZ 4. |
 
 ---
 
@@ -309,7 +309,7 @@ flowchart LR
 | FR-SEC-03 | `allow_ai_processing=false` veri çıkış kilidi | ✅ |
 | FR-SEC-04 | Markdown+JSON ZIP export | ✅ |
 | FR-SEC-05 | Asistan güvenlik sözleşmesi | ⛔ FAZ 6 ile birlikte (sözleşme `docs/08`'de hazır) |
-| — | Production deploy/backup/monitoring | 🔶 FAZ 4a/4b yerel hazırlık ✅ (PR #146: yedek + restore tatbikatı, `/api/health`, güvenlik başlıkları, worker cron, `verify:production`, runbook); bulut uygulama `BLOCKED_CREDENTIALS_REQUIRED` |
+| — | Production deploy/backup/monitoring | 🔶 FAZ 4a/4b yerel hazırlık ✅ (PR #146: yedek + restore tatbikatı, `/api/health`, güvenlik başlıkları, worker cron, `verify:production`, runbook); **Supabase Cloud şeması ✅ uygulandı/doğrulandı**; Vercel deploy, GitHub secrets, ffmpeg'li worker runtime ve bulut yedek/PITR `BLOCKED_CREDENTIALS_REQUIRED` |
 | — | Plan/ödeme | ⬜ FAZ 4 sonrası |
 
 ### 6.7 UX borcu (kullanıcı gözlemi, 2026-12-14)
@@ -347,7 +347,7 @@ flowchart TD
       F3e["F3e ✅ FR-AI-05 MVP çıkarıcı → project_tasks (PR #144)"]
     end
     subgraph FAZ4["FAZ 4 - CANLIYA ÇIKIŞ (production)"]
-      F4a["F4a Supabase Cloud: migration/RLS uygulama + yedekleme (yerel hazırlık ✅ PR #146; bulut BLOCKED_CREDENTIALS_REQUIRED)"]
+      F4a["F4a Supabase Cloud: migration/RLS uygulama ✅ (2026-12-17, 35 migration, 6 private bucket); yedekleme/PITR BLOCKED_CREDENTIALS_REQUIRED (Free plan)"]
       F4b["F4b Web deploy (Vercel) + worker scheduler (cron) (workflow + health ✅ PR #146; Vercel deploy BLOCKED_CREDENTIALS_REQUIRED)"]
       F4c["F4c Secrets, observability, maliyet alarmları (güvenlik başlıkları + health ✅; Sentry/maliyet kesintisi ⬜)"]
       F4d["F4d Plan/ödeme akışı (production sonrası)"]
@@ -399,7 +399,7 @@ flowchart TD
 >
 > **FAZ 3e uygulama durumu (2026-12-15):** Projeye dönüştürücü / MVP çıkarıcı (FR-AI-05) PR #144 ile `2f869ae` olarak merge edildi; `ActionPlanSchema` + `runActionPlanMvp` gateway + prompt, fikir detayı paneli + server action, `action_plan_mvp` defter kaydı + 6 pgTAP assertion, idempotent `project_tasks` aktarımı ve `stage_change` timeline kaydı. Web e2e (stub LLM) ve SM-A276B native smoke PASSED; canlı Gemini çağrısı `NOT_RUN`. FAZ 3 tamamlandı.
 >
-> **FAZ 4a/4b uygulama durumu (2026-12-15):** Production hazırlık dilimi PR #146 ile `69cfdfe` olarak merge edildi; `backup:db` + `verify:backup` (schema/data/roles + SHA-256 manifest), `verify:production` (11 kontrol; CI quality + handoff-close kapısı), `GET /api/health` (200/503, proxy muafiyeti), güvenlik başlıkları, 5 dakikalık `production-workers` workflow'u (3 kuyruk + reminder push) ve `docs/11-production-deploy-runbook.md` eklendi. Yerel yedek + SHA doğrulama + scratch DB restore tatbikatı (satır sayıları eşit, RLS eksikliği 0), production sunucu health/başlık duman testi ve tüm kalite kapıları PASSED. Supabase Cloud migration/RLS/yedekleme ve Vercel deploy adımları erişim anahtarları olmadığı için `BLOCKED_CREDENTIALS_REQUIRED` / `NOT_RUN`.
+> **FAZ 4a/4b uygulama durumu (2026-12-15, güncelleme 2026-12-17):** Production hazırlık dilimi PR #146 ile `69cfdfe` olarak merge edildi; `backup:db` + `verify:backup` (schema/data/roles + SHA-256 manifest), `verify:production` (11 kontrol; CI quality + handoff-close kapısı), `GET /api/health` (200/503, proxy muafiyeti), güvenlik başlıkları, 5 dakikalık `production-workers` workflow'u (3 kuyruk + reminder push) ve `docs/11-production-deploy-runbook.md` eklendi. Yerel yedek + SHA doğrulama + scratch DB restore tatbikatı (satır sayıları eşit, RLS eksikliği 0), production sunucu health/başlık duman testi ve tüm kalite kapıları PASSED. 2026-12-17'de Supabase Cloud şeması Supabase MCP ile yakalandı: 14 eksik migration uygulandı, `supabase_migrations.schema_migrations` 35 satır (`20261216000100 video_captures` dahil), 6 private bucket, eksik RLS/security_invoker 0, 87 politika; veri tabloları 0 satır. Supabase Cloud projesi Free planında olduğu için bulut yedek/PITR, uzak `backup:db` ve restore tatbikatı `NOT_RUN`; Vercel deploy, GitHub repo variable/secret'ları ve ffmpeg'li production worker runtime'ı `BLOCKED_CREDENTIALS_REQUIRED`.
 >
 > **LibreOffice `.doc`/`.xls` uygulama durumu (2026-12-15):** PR #148 ile `b649a49` olarak merge edildi; `resolveSofficeBinary` otomatik algılama (Windows/macOS/`LIBREOFFICE_PATH`), izole `UserInstallation` profili, `CONVERSION_FAILED` doğrulaması, gerçek LibreOffice 26.8.3.1 fixture'ları (`legacy-sample.doc`/`.xls`) ve test (14 test; yoksa canlı test `skipped`). Yerel makinede kullanıcı kapsamına kurulan LibreOffice ile web → upload → media worker → `extracted_text` (36/54 karakter) ve `document_extraction` kayıtları PASSED; arayüzde içerik göründü. Production runtime'da LibreOffice gereksinimi `docs/11` §5.3'te belgelendi.
 >
