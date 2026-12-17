@@ -242,6 +242,10 @@ async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount:
         : null;
     return { text: result.text ?? '', pageCount };
   } catch (error) {
+    console.error(
+      '[document-extraction] pdf_parse_failed',
+      error instanceof Error ? `${error.name}: ${error.message}` : 'unknown',
+    );
     if (looksPasswordProtected(error)) {
       throw new DocumentExtractionError('PASSWORD_PROTECTED');
     }
