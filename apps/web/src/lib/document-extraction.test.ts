@@ -136,6 +136,16 @@ describe('resolveSofficeBinary', () => {
       ),
     ).toBe('/Applications/LibreOffice.app/Contents/MacOS/soffice');
     expect(resolveSofficeBinary({}, () => false, 'linux')).toBe('soffice');
+    expect(
+      resolveSofficeBinary({}, (candidate) => candidate === '/usr/bin/soffice', 'linux'),
+    ).toBe('/usr/bin/soffice');
+    expect(
+      resolveSofficeBinary(
+        {},
+        (candidate) => candidate === '/usr/lib/libreoffice/program/soffice',
+        'linux',
+      ),
+    ).toBe('/usr/lib/libreoffice/program/soffice');
     expect(resolveSofficeBinary({}, () => false, 'win32')).toBe('soffice');
   });
 });
