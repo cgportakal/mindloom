@@ -7,9 +7,12 @@
 > (`ACCEPTED_RISK`, §10.1); uzak `backup:db`/restore `SUPABASE_DB_URL` olmadığı için `NOT_RUN`.
 > Vercel production `https://mindloom-sable.vercel.app` yayında (`GET /api/health` 200);
 > Vercel env'leri ve GitHub repo değişken/secret'ları (`MINDLOOM_WEB_URL`,
-> `MINDLOOM_SUPABASE_URL`, `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`) tanımlı;
-> `production-workers.yml` yeşil. Serverless runtime'da ffmpeg/LibreOffice yoktur (§5.3–5.4),
-> özel SMTP ve `EXPO_ACCESS_TOKEN` opsiyonel yapılandırılmadı (§10.2).
+> `MINDLOOM_SUPABASE_URL`, `MINDLOOM_SUPABASE_PUBLISHABLE_KEY`, `AI_WORKER_SECRET`,
+> `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_AI_API_KEY`) tanımlı; `production-workers.yml` yeşil.
+> Server medya kuyruğu (`ffmpeg` + LibreOffice) GitHub Actions `ubuntu-latest` runner'ında
+> apt ile kurulan araçlarla `media-worker-once.ts` üzerinden çalışır (PR #176, §10.3);
+> Vercel `/api/media/worker` serverless'ında bu ikili yoktur. Kalan manuel işler: özel SMTP,
+> uzak `backup:db`/restore (`SUPABASE_DB_URL`) ve opsiyonel `EXPO_ACCESS_TOKEN`.
 >
 > **Kural:** Production veritabanı hiçbir geliştirme/test verisiyle kirletilmez. Her migration
 > önce yerel `supabase db reset` + `pnpm supabase:test` ile doğrulanır, sonra `supabase db push
@@ -218,11 +221,13 @@ curl.exe -sI https://<domain>/login
 
 `.doc` ve `.xls` yüklemeleri `soffice` ile geçici `.docx`/`.xlsx` dosyalarına çevrilir.
 Standart Vercel serverless çalışma zamanında LibreOffice kurulu değildir; bu iki biçim
-`CONVERTER_MISSING` ile reddedilir (PDF/DOCX/XLSX etkilenmez). Eski Office belgelerini production'da
-desteklemek için `/api/media/worker` işini LibreOffice kurulu bir container/VM üzerinde çalıştırın
-(veya web uygulamasını böyle bir runtime'da barındırın) ve farklı konumdaysa `LIBREOFFICE_PATH`
-değişkenini tanımlayın. Windows/macOS'ta standart kurulum yolları otomatik algılanır. Dağıtım
-sonrası bir `.doc` ve `.xls` yüklemesiyle `extracted_text` oluştuğu doğrulanır.
+`CONVERTER_MISSING` ile reddedilir (PDF/DOCX/XLSX etkilenmez). Production'da medya kuyruğu
+GitHub Actions `production-workers.yml` (`ubuntu-latest`) üzerinde `libreoffice-writer` ve
+`libreoffice-calc` apt paketleriyle `apps/web/src/scripts/media-worker-once.ts` çalıştırılarak
+işlenir (PR #176; Linux otomatik algılama `/usr/bin/soffice` vb., override `LIBREOFFICE_PATH`).
+Farklı bir container/VM kullanılırsa `/api/media/worker` yerine aynı CLI çalıştırılır; Windows/macOS'ta
+standart kurulum yolları otomatik algılanır. Smoke: `.doc`/`.xls` yüklemeleri `extracted_text`
+üretti (`.doc` 36 karakter `legacy_doc`, `.xls` 54 karakter `legacy_xls`; §10.3).
 
 ### 5.4 Video Transkripti (FFmpeg)
 
@@ -232,24 +237,30 @@ sağlayıcısına (`MEDIA_PROVIDER`) gönderir; transkript `timeline_entries.tra
 ve maliyet defterine (`media_transcription`) yazılır. `ffmpeg` yerelde çalışır; gizlilik kilidi
 (`is_vault` / `allow_ai_processing=false`) sağlayıcı çağrısından önce uygulanır.
 
-Standart Vercel serverless çalışma zamanında ffmpeg kurulu değildir; bu durumda video işleri
-`FFMPEG_MISSING` ile başarısız arşivlenir (ses ve belge işleri etkilenmez). Production'da video
-transkriptini desteklemek için `/api/media/worker` işini ffmpeg kurulu bir container/VM üzerinde
-çalıştırın veya web uygulamasını böyle bir runtime'da barındırın; farklı konumdaysa `FFMPEG_PATH`
-tanımlayın. Dağıtım sonrası kısa bir test videosu yüklenip `transcript_text` oluştuğu doğrulanır.
+Standart Vercel serverless çalışma zamanında ffmpeg kurulu değildir; bu durumda Vercel
+`/api/media/worker` çağrısında video işleri `FFMPEG_MISSING` ile başarısız arşivlenir (ses ve belge
+işleri etkilenmez). Production'da medya kuyruğu GitHub Actions `production-workers.yml`
+(`ubuntu-latest`) üzerinde apt `ffmpeg` kurularak `apps/web/src/scripts/media-worker-once.ts` ile
+işlenir (PR #176); farklı bir container/VM kullanılırsa aynı CLI veya ffmpeg kurulu runtime ile
+`FFMPEG_PATH` tanımlanır. Smoke: `.mp4` yüklemesi `ffmpeg 8.0.1` → `gemini-3.5-flash-lite` →
+`transcript_text` + `media_transcription` kaydı üretti (§10.3).
 
 ## 6. Production Worker Zamanlayıcı (Cron)
 
 `.github/workflows/production-workers.yml` her 5 dakikada bir çalışır ve `workflow_dispatch` ile
 elle de tetiklenebilir. `MINDLOOM_WEB_URL` repository değişkeni boşsa iş atlanır (güvenli varsayılan);
-doluysa sırasıyla `/api/ai/worker`, `/api/media/worker`, `/api/embed/worker` uçlarını
-`x-mindloom-worker-secret: $AI_WORKER_SECRET` başlığıyla POST eder ve `scripts/reminder-push.mjs
---once` ile vadesi gelen hatırlatıcıları gönderir. Eşzamanlılık grubu (`production-workers`)
-çakışan turları engeller.
+doluysa sırasıyla `/api/ai/worker` ve `/api/embed/worker` uçlarını
+`x-mindloom-worker-secret: $AI_WORKER_SECRET` başlığıyla POST eder, medya kuyruğunu ise runner üzerinde
+`ffmpeg` + LibreOffice apt kurulumundan sonra `pnpm --filter @mindloom/web exec tsx
+src/scripts/media-worker-once.ts` ile boşaltır; son adımda `scripts/reminder-push.mjs --once` ile
+vadesi gelen hatırlatıcıları gönderir. Eşzamanlılık grubu (`production-workers`) çakışan turları
+engeller.
 
-- Gerekli GitHub ayarları: Bölüm 2'deki repository değişkenleri ve secret'ları.
-- İlk doğrulama: Actions > Production workers > Run workflow; üç uç ve reminder adımı yeşil
-  olmalıdır.
+- Gerekli GitHub ayarları: Bölüm 2'deki repository değişkenleri ve secret'ları (`MINDLOOM_WEB_URL`,
+  `MINDLOOM_SUPABASE_URL`, `MINDLOOM_SUPABASE_PUBLISHABLE_KEY`; `AI_WORKER_SECRET`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_AI_API_KEY`; opsiyonel `EXPO_ACCESS_TOKEN`).
+- İlk doğrulama: Actions > Production workers > Run workflow; AI/embed curl, medya CLI (`claimed`/
+  `completed` JSON logu) ve reminder adımı yeşil olmalıdır.
 - Telegram botu (`scripts/telegram-bot.mjs`) uzun ömürlü polling sürecidir; GitHub Actions cron
   yerine küçük ve sürekli bir konteyner/VM süreci olarak çalıştırılır veya webhook moduna
   taşınır. Bu adım FAZ 4b kapsamında ayrıca izlenir.
@@ -338,9 +349,11 @@ adımlar:
 - Supabase Cloud otomatik yedek/PITR etkinleştirme ve uzak `backup:db` + restore tatbikatı
   (Free plan + `SUPABASE_DB_URL` yok; risk yazılı kabul edildi, §10.1).
 - Özel SMTP yapılandırması (`Authentication > SMTP`); Supabase varsayılan e-posta servisi kullanılıyor.
-- Vercel serverless'ta ffmpeg/LibreOffice gerektiren video transkripti ve `.doc`/`.xls` dönüşümü
-  (`FFMPEG_MISSING`/`CONVERTER_MISSING`; container/VM runtime gerekir, §5.3–5.4).
 - `EXPO_ACCESS_TOKEN` (opsiyonel) tanımlanması.
+
+Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Actions runner'ında
+çalıştırılarak bu kısıt giderildi (PR #176, §10.3). Vercel `/api/media/worker` manuel çağrısı hâlâ
+`FFMPEG_MISSING`/`CONVERTER_MISSING` dönebilir; media kuyruğu cron tarafından runner'da boşaltılır.
 
 ### 10.1 Risk Kabul Kaydı — Supabase Cloud Yedekleme/PITR (2026-12-17)
 
@@ -392,6 +405,36 @@ adımlar:
   - Temizlik: geçici auth kullanıcısı ve workspace silindi, storage nesneleri kaldırıldı; `auth.users`,
     `profiles`, `workspaces`, `mind_nodes`, `timeline_entries`, `attachments`, `ai_analyses`,
     `storage.objects` 0 satır; yerel Supabase `--no-backup` durduruldu; geçici secret dosyaları silindi.
-- **Kalan manuel kısıtlar:** Vercel serverless'ta ffmpeg/LibreOffice yok (video `.doc/.xls`
-  `FFMPEG_MISSING`/`CONVERTER_MISSING`; container/VM veya `FFMPEG_PATH`/`LIBREOFFICE_PATH` runtime);
-  özel SMTP; `SUPABASE_DB_URL` ile uzak `backup:db`/restore; `EXPO_ACCESS_TOKEN` (opsiyonel).
+- **Kalan manuel kısıtlar:** özel SMTP; `SUPABASE_DB_URL` ile uzak `backup:db`/restore;
+  `EXPO_ACCESS_TOKEN` (opsiyonel). ffmpeg/LibreOffice gereksinimi server media runtime ile
+  giderildi (§10.3).
+
+### 10.3 Server Media Runtime Doğrulama Kaydı (2026-12-17, PR #176)
+
+- **Uygulama:** `production-workers.yml` medya kuyruğunu Vercel serverless yerine GitHub Actions
+  `ubuntu-latest` runner'ında işler: `apt-get install ffmpeg libreoffice-writer libreoffice-calc`
+  (önerilen paketler hariç), `pnpm install --frozen-lockfile --filter @mindloom/web...`, ardından
+  `pnpm --filter @mindloom/web exec tsx src/scripts/media-worker-once.ts` (JSON `media_worker_once`
+  logu; `failed>0`/`retried>0` ise exit 1). AI/embed kuyrukları Vercel uçlarında, reminder push
+  Node adımında kalır; aynı CLI herhangi bir container/VM'de de kullanılabilir.
+- **GitHub ayarları:** değişken `MINDLOOM_SUPABASE_PUBLISHABLE_KEY` ve secret `GOOGLE_AI_API_KEY`
+  eklendi (mevcut `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL`, `AI_WORKER_SECRET`,
+  `SUPABASE_SERVICE_ROLE_KEY` ile birlikte). Workflow ön kontrolü bu değerleri doğrular.
+- **Koşular:** İlk doğrulama koşusu `50142783892` PASSED (`ffmpeg 8.0.1-3ubuntu2`,
+  `LibreOffice 26.2.7.3`, medya CLI 0 claimed). Smoke koşusu `50143975052` PASSED
+  (`claimed=3, completed=3, failed=0, retried=0`).
+- **Production smoke (geçici kullanıcı, sonra temizlendi):**
+  - `legacy-sample.doc` (9216 B) → `document_extraction` completed, `kind=legacy_doc`,
+    `extracted_text="MindLoom eski belge dönüştürme testi"` (36 karakter).
+  - `legacy-sample.xls` (5632 B) → `document_extraction` completed, `kind=legacy_xls`,
+    `extracted_text="## Sayfa: Menü\n\nÜrün,Adet,Fiyat\nKahve,2,120\nTatlı,1,80"` (54 karakter, 1 sayfa).
+  - `server-ffmpeg-smoke.mp4` (33844 B) → `media_transcription` completed,
+    `provider_model=gemini-3.5-flash-lite`, `transcript_text="Mind Loom Production Server Fumbeg
+    transcription smoke test."`, `source_mime_type=video/mp4`, `video_byte_length=33844`,
+    `audio_mime_type=audio/mp4`, `byte_length=31761`, `language=tr`.
+  - Tier1 enrichment + semantic embedding canlı Gemini ile tamamlandı; smoke kullanıcısı, workspace'i
+    ve storage nesneleri silindi; DB tabloları 0 satır.
+- **Kalan kısıt:** Vercel `/api/media/worker` serverless runtime'ında ffmpeg/LibreOffice olmadığı için
+  manuel çağrıda video `.doc/.xls` `FFMPEG_MISSING`/`CONVERTER_MISSING` döner; production medya
+  kuyruğu GitHub Actions runner'ında boşalır. `EXPO_ACCESS_TOKEN` opsiyonel boş; yedek riski kabul
+  kaydı §10.1, özel SMTP `NOT_RUN`.
