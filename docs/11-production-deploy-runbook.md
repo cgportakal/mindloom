@@ -1,13 +1,15 @@
 # MindLoom Production Deploy, Yedekleme ve İzleme Runbook'u
 
-> **Durum (2026-12-17):** FAZ 4a/4b hazırlık dilimi. Bu depoda deploy, yedekleme, sağlık ucu ve
-> worker cron altyapısı hazırdır; repository tarafı `pnpm verify:production` ile doğrulanır.
-> Supabase Cloud şeması 2026-12-17'de uygulandı/doğrulandı (35 migration satırı, 6 private bucket,
-> eksik RLS/security_invoker 0). Supabase projesi Free planındadır; otomatik yedek/PITR yoktur ve
-> kullanıcı bu riski 2026-12-17'de yazılı olarak kabul etmiştir (`ACCEPTED_RISK`, §10.1). Uzak
-> `backup:db`/restore tatbikatı `SUPABASE_DB_URL` olmadığı için `NOT_RUN`dur. Vercel hesabı/CLI
-> token'ı ve GitHub repository değişken/secret'ları bu ortamda tanımlı olmadığı için Vercel deploy
-> ve cron tetiklemesi **`BLOCKED_CREDENTIALS_REQUIRED`** durumundadır.
+> **Durum (2026-12-17, akşam):** FAZ 4 production canlıda. Supabase Cloud şeması
+> uygulandı/doğrulandı (`20261217000100 production_table_grants` dahil 36 migration satırı,
+> 6 private bucket, eksik RLS/security_invoker 0, `health_ping()`); Supabase Free planında
+> otomatik yedek/PITR yoktur ve kullanıcı riski 2026-12-17'de yazılı kabul etmiştir
+> (`ACCEPTED_RISK`, §10.1); uzak `backup:db`/restore `SUPABASE_DB_URL` olmadığı için `NOT_RUN`.
+> Vercel production `https://mindloom-sable.vercel.app` yayında (`GET /api/health` 200);
+> Vercel env'leri ve GitHub repo değişken/secret'ları (`MINDLOOM_WEB_URL`,
+> `MINDLOOM_SUPABASE_URL`, `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`) tanımlı;
+> `production-workers.yml` yeşil. Serverless runtime'da ffmpeg/LibreOffice yoktur (§5.3–5.4),
+> özel SMTP ve `EXPO_ACCESS_TOKEN` opsiyonel yapılandırılmadı (§10.2).
 >
 > **Kural:** Production veritabanı hiçbir geliştirme/test verisiyle kirletilmez. Her migration
 > önce yerel `supabase db reset` + `pnpm supabase:test` ile doğrulanır, sonra `supabase db push
@@ -326,18 +328,19 @@ Bu ortamda çalıştırılan ve geçen kontroller:
   `pnpm build`; production sunucuda `/api/health` ve güvenlik başlığı duman testi.
 
 Güncelleme (2026-12-17): Supabase Cloud şeması Supabase MCP ile uygulandı/doğrulandı —
-`supabase_migrations.schema_migrations` 35 satır (`20261216000100 video_captures` dahil),
-6 private bucket (`video-captures` 50 MiB dahil), eksik RLS/`security_invoker` 0, 87 politika,
-veri tabloları 0 satır.
+`supabase_migrations.schema_migrations` 36 satır (`20261217000100 production_table_grants` en son),
+6 private bucket (`video-captures` 50 MiB dahil), eksik RLS/`security_invoker` 0,
+`health_ping()` ve tablo yetkileri doğrulandı; veri tabloları 0 satır.
 
-Bulut erişimi gerektiren ve **`NOT_RUN`** durumunda olan adımlar:
+Production canlı doğrulaması ve duman testi kaydı §10.2'dedir. Hâlâ **`NOT_RUN`** olan manuel
+adımlar:
 
-- `supabase link`, `supabase db push --dry-run`, `supabase db push --yes` (Supabase CLI token'ı yok;
-  şema Supabase MCP ile uygulandı).
 - Supabase Cloud otomatik yedek/PITR etkinleştirme ve uzak `backup:db` + restore tatbikatı
   (Free plan + `SUPABASE_DB_URL` yok; risk yazılı kabul edildi, §10.1).
-- Vercel proje oluşturma/deploy (Vercel hesabı/CLI token yok).
-- GitHub Actions production worker ilk tetiklemesi (production URL ve secret'lar yok).
+- Özel SMTP yapılandırması (`Authentication > SMTP`); Supabase varsayılan e-posta servisi kullanılıyor.
+- Vercel serverless'ta ffmpeg/LibreOffice gerektiren video transkripti ve `.doc`/`.xls` dönüşümü
+  (`FFMPEG_MISSING`/`CONVERTER_MISSING`; container/VM runtime gerekir, §5.3–5.4).
+- `EXPO_ACCESS_TOKEN` (opsiyonel) tanımlanması.
 
 ### 10.1 Risk Kabul Kaydı — Supabase Cloud Yedekleme/PITR (2026-12-17)
 
@@ -352,3 +355,43 @@ Bulut erişimi gerektiren ve **`NOT_RUN`** durumunda olan adımlar:
   §4.2 ve §4.3 adımları çalıştırılıp sonuç `PROJECT_STATE.md`'ye işlenmelidir.
 - **Hafifletme notu:** Production verisiyle geliştirme/test yapılmaz; kritik veri girmeden önce
   Pro plan değerlendirilir veya en az haftalık `backup:db` kopyası alınır.
+
+### 10.2 Production Canlı Doğrulama Kaydı (2026-12-17, PR #169–#173)
+
+- **Migration:** `20261217000100_production_table_grants.sql` Supabase MCP ile uygulandı;
+  `supabase_migrations.schema_migrations` 36 satır (`20261217000100 production_table_grants`);
+  `authenticated` yeni tablo DML'leri (`attachment_highlights`, `push_tokens`, `serendipity_offers`),
+  `service_role` tüm public tablo/sequence DML'i, `public.health_ping()` (security invoker,
+  PUBLIC revoked, anon/authenticated/service_role execute) ve default privileges hizalandı.
+- **Vercel:** Project `mindloom`, production `https://mindloom-sable.vercel.app`; env'ler
+  Supabase integration + `AI_PROVIDER=google`, `MEDIA_PROVIDER=google`, `EMBEDDING_PROVIDER=google`,
+  `MARKET_RESEARCH_PROVIDER=auto`, `MEDIA_CATALOG_PROVIDER=auto`, `GOOGLE_AI_API_KEY`,
+  `AI_WORKER_SECRET`, `VAULT_UNLOCK_SECRET` (secret değerler yalnızca Vercel'de). `GET /api/health`
+  200 `{"status":"ok","service":"mindloom-web","checks":{"database":"ok"}}`; `/` ve `/login` 200;
+  güvenlik başlıkları (`strict-transport-security`, `x-content-type-options`, `x-frame-options`,
+  `referrer-policy`, `permissions-policy`) mevcut, `x-powered-by` yok.
+- **Medya worker serverless düzeltmeleri:** `/api/media/worker` 500 `Failed to load external module
+  pdf-parse: DOMMatrix is not defined` ve ardından `Cannot find module pdf.worker.mjs` hataları
+  giderildi: `@napi-rs/canvas@0.1.80` + `pdfjs-dist@5.4.296` doğrudan bağımlılık/statik preload,
+  `outputFileTracingIncludes` (canvas + pdfjs worker) ve `document-extraction` `pdf_parse_failed`
+  sunucu logu. Üç worker ucu (`/api/ai/worker`, `/api/media/worker`, `/api/embed/worker`) worker
+  secret ile 200 döndü.
+- **GitHub Actions:** Repo vars `MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL`; secrets
+  `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`; `EXPO_ACCESS_TOKEN` opsiyonel boş.
+  `production-workers.yml` `workflow_dispatch` koşusu `50128008200` PASSED (3 kuyruk + reminder push).
+- **Auth:** Supabase Auth `anonymous_users=false`, email açık; kullanıcı Dashboard'da Site URL
+  `https://mindloom-sable.vercel.app` ve Redirect URL `https://mindloom-sable.vercel.app/**`
+  ayarladı (MCP API bu ayarı doğrudan okuyamaz; kullanıcı onayı). Özel SMTP `NOT_RUN`.
+- **Production smoke (geçici kullanıcı, sonra silindi):**
+  - Ctrl+K yakalama → `mind_nodes` + `timeline_entries` oluştu; canlı Gemini `tier1_enrichment`
+    (`gemini-3.5-flash-lite`, 232 prompt/220 completion token, `$0.000111`, `platform_credit`)
+    ve `semantic_embedding` (`gemini-embedding-001`, 1536 dim) tamamlandı; AI başlık/özet üretildi.
+  - `/api/documents` ile 598 bayt PDF yükleme 200; `/api/media/worker` `claimed=1, completed=1`;
+    `document_extraction` (`local-document-parser`) completed, `extracted_text="Production PDF smoke 42"`
+    (23 karakter, 1 sayfa); fikir detayında AI başlık, belge eki ve `BELGE` metni görüntülendi.
+  - Temizlik: geçici auth kullanıcısı ve workspace silindi, storage nesneleri kaldırıldı; `auth.users`,
+    `profiles`, `workspaces`, `mind_nodes`, `timeline_entries`, `attachments`, `ai_analyses`,
+    `storage.objects` 0 satır; yerel Supabase `--no-backup` durduruldu; geçici secret dosyaları silindi.
+- **Kalan manuel kısıtlar:** Vercel serverless'ta ffmpeg/LibreOffice yok (video `.doc/.xls`
+  `FFMPEG_MISSING`/`CONVERTER_MISSING`; container/VM veya `FFMPEG_PATH`/`LIBREOFFICE_PATH` runtime);
+  özel SMTP; `SUPABASE_DB_URL` ile uzak `backup:db`/restore; `EXPO_ACCESS_TOKEN` (opsiyonel).
