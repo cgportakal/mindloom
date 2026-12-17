@@ -26,6 +26,13 @@ const nextConfig: NextConfig = {
     '@mindloom/ui-tokens',
   ],
   serverExternalPackages: ['pdf-parse', 'pdfjs-dist', 'mammoth', 'xlsx'],
+  outputFileTracingIncludes: {
+    '/api/media/worker': [
+      '../../node_modules/.pnpm/@napi-rs+canvas@*/node_modules/@napi-rs/canvas/**/*',
+      '../../node_modules/.pnpm/@napi-rs+canvas-*/node_modules/@napi-rs/canvas-*/**/*',
+      '../../node_modules/.pnpm/pdfjs-dist@*/node_modules/pdfjs-dist/legacy/build/*.mjs',
+    ],
+  },
 };
 
 export default nextConfig;
