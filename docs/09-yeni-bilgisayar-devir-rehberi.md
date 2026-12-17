@@ -13,12 +13,12 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `b1b3ec9` (P2 kalıcılık merge) |
-| Aktif milestone (kilometre taşı) | **P2 — Katman-1 YZ zenginleştirme** (kalıcılık + web önizlemesi tamam) |
-| Aktif GitHub Issue | Yok — M04 Issue #19 kapandı |
+| Son doğrulanan ana commit | `3cc7f20` (`v0.2.0` sürüm dalı öncesi `main`; production live) |
+| Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
+| Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
-| Son tamamlanan | **D1/D2 belge alımı: PDF/DOCX/XLSX, web yükleme, taranmış PDF OCR, Expo Go + development build kabulü** |
-| Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durdurulacak, cihaz çıkarılabilir |
+| Son tamamlanan | **FAZ 4 canlı production + server media runtime (v0.2.0): Vercel `https://mindloom-sable.vercel.app` health 200, Supabase Cloud 36 migration, GitHub Actions worker + `ffmpeg`/LibreOffice `.doc/.xls`/video smoke PASSED; kalan manuel kısıtlar SMTP, uzak `backup:db`/restore, opsiyonel `EXPO_ACCESS_TOKEN`** |
+| Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, portlar boş, cihaz bağlantısı kesilebilir |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
 ### ✅ Tamamlanan ana aşamalar
@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** F5e WhatsApp Cloud API (hesap açılınca) ve erişim gelince FAZ 4 bulut deploy'u. FR-SEC-02 Gizli Kasa, LibreOffice `.doc`/`.xls`, F5a FR-MED-06 katalog kartları, F5b FR-REM-03 mod asistanı, F5d FR-CAP-06 ana ekran widget'ı, F5h ev süpürgesi ve F5f video yükleme + transkript tamamlandı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** F5e WhatsApp Cloud API (hesap açılınca) veya cihaz bağlanınca FAZ 1/2 cihaz kabulü. FAZ 4 canlı production (Vercel + Supabase Cloud + GitHub Actions `production-workers`) ve server media runtime (GitHub Actions `ubuntu-latest` üzerinde apt `ffmpeg` + LibreOffice, PR #176) tamamlandı; sürüm `0.2.0`. FR-SEC-02 Gizli Kasa, LibreOffice `.doc`/`.xls`, F5a FR-MED-06 katalog kartları, F5b FR-REM-03 mod asistanı, F5d FR-CAP-06 ana ekran widget'ı, F5f video yükleme + transkript ve F5h ev süpürgesi tamamlandı. Kalan manuel işler: özel SMTP, `SUPABASE_DB_URL` ile uzak `backup:db`/restore, opsiyonel `EXPO_ACCESS_TOKEN`. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
@@ -200,8 +200,7 @@ msiexec /a "$env:TEMP\LibreOffice_Win_x86-64.msi" /qn TARGETDIR="$env:LOCALAPPDA
 
 Doğrulama: `pnpm --filter @mindloom/web exec vitest run src/lib/document-extraction.test.ts`
 gerçek `.doc`/`.xls` fixture'larını dönüştürür; LibreOffice yoksa ilgili test `skipped` olur.
-Production çalışma zamanında LibreOffice yoksa yalnızca `.doc`/`.xls` girdileri `CONVERTER_MISSING`
-ile reddedilir; PDF/DOCX/XLSX etkilenmez (`docs/11`).
+Production medya worker'ı GitHub Actions `ubuntu-latest` runner'ında `libreoffice-writer libreoffice-calc` paketlerini apt ile kurarak çalışır (PR #176; smoke run `50143975052` PASSED); Vercel `/api/media/worker` serverless runtime'ında LibreOffice yoktur (`docs/11` §5.3).
 
 ### 4.2 FFmpeg (video transkripti)
 
@@ -227,8 +226,7 @@ Copy-Item -LiteralPath $exe.FullName -Destination (Join-Path $dest "ffmpeg.exe")
 ```
 
 Doğrulama: `pnpm --filter @mindloom/web exec vitest run src/lib/video-transcription.test.ts` (geçersiz
-`FFMPEG_PATH` ile `FFMPEG_MISSING` yolu da sınanır). Production çalışma zamanında ffmpeg gereksinimi
-`docs/11` §5.4'te belgelenmiştir; standart Vercel serverless runtime'da ffmpeg yoktur.
+`FFMPEG_PATH` ile `FFMPEG_MISSING` yolu da sınanır). Production medya kuyruğu GitHub Actions `ubuntu-latest` runner'ında `ffmpeg` apt ile kurularak `media-worker-once.ts` üzerinden çalışır (PR #176; video smoke run `50143975052` PASSED); Vercel `/api/media/worker` serverless runtime'ında ffmpeg yoktur (`docs/11` §5.4).
 
 ### Geliştirme otomatik girişi
 

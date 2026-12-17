@@ -1,6 +1,6 @@
 # MindLoom Production Deploy, Yedekleme ve İzleme Runbook'u
 
-> **Durum (2026-12-17, akşam):** FAZ 4 production canlıda. Supabase Cloud şeması
+> **Durum (2026-12-17, akşam, sürüm 0.2.0):** FAZ 4 production canlıda. Supabase Cloud şeması
 > uygulandı/doğrulandı (`20261217000100 production_table_grants` dahil 36 migration satırı,
 > 6 private bucket, eksik RLS/security_invoker 0, `health_ping()`); Supabase Free planında
 > otomatik yedek/PITR yoktur ve kullanıcı riski 2026-12-17'de yazılı kabul etmiştir
