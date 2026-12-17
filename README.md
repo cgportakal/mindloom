@@ -28,13 +28,13 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
 - Güvenlik açığı bildirimi: [`SECURITY.md`](./SECURITY.md)
 - Bilinen sınırlar:
   - Public repo olduğu için standart GitHub-hosted runner dakikaları ücretsizdir; self-hosted runner gerekmez.
-  - Bulut production adımları (Supabase Cloud migration/yedek, Vercel deploy, GitHub worker secret'ları) `BLOCKED_CREDENTIALS_REQUIRED`; yerel runbook [`docs/11`](./docs/11-production-deploy-runbook.md) hazır.
+  - Production canlıda: Vercel `https://mindloom-sable.vercel.app` (`GET /api/health` 200), Supabase Cloud şeması/yetkileri (36 migration), GitHub Actions `production-workers` cron'u ve server media worker (`ubuntu-latest` üzerinde apt `ffmpeg` + LibreOffice) çalışıyor; ayrıntı [`docs/11`](./docs/11-production-deploy-runbook.md). Bulut yedek/PITR Free plan riski yazılı kabul edildi (`ACCEPTED_RISK`); özel SMTP, uzak `backup:db`/restore (`SUPABASE_DB_URL`) ve opsiyonel `EXPO_ACCESS_TOKEN` manuel kalan işlerdir.
   - Fiziksel iPhone ve Apple Developer Program hesabı henüz yok; Siri ve iOS widget cihaz kabulü `BLOCKED_DEVICE_REQUIRED`. iOS SwiftUI widget layout'u hazırdır.
   - Gemini uçtan uca testi Google Play ve Connected Apps developer preview erişimi gerektirir; WhatsApp Cloud API hesabı henüz yoktur.
   - Expo Go özel `mindloom://` şemasını ve widget/Share Sheet gibi native modülleri desteklemez; development build gerekir. Development build JS paketini Metro'dan alır; bağımsız preview/production APK için EAS ortam değişkenleri ve bulut Supabase gerekir.
   - `TMDB_API_KEY` yoksa film/dizi kartları stub üretir; Google Books hata/limit durumunda OpenLibrary yedeği kullanılır.
-  - Eski `.doc`/`.xls` belge dönüştürme için LibreOffice gerekir (Windows/macOS standart kurulum otomatik algılanır, `LIBREOFFICE_PATH` ile geçersiz kılınabilir); kurulu değilse `CONVERTER_MISSING` döner. Production çalışma zamanında da LibreOffice kurulu olmalıdır; ayrıntı `docs/09` ve `docs/11`.
-  - Video transkripti için worker çalışma zamanında `ffmpeg` gerekir (`PATH` veya `FFMPEG_PATH`; Windows'ta yaygın kullanıcı kurulumları otomatik algılanır); yoksa video işleri `FFMPEG_MISSING` ile başarısız arşivlenir. Standart Vercel serverless runtime'da ffmpeg yoktur; video worker'ı ffmpeg kurulu container/VM üzerinde çalıştırılmalıdır; ayrıntı `docs/11`.
+  - Eski `.doc`/`.xls` belge dönüştürme yerelde LibreOffice gerektirir (Windows/macOS standart kurulum otomatik algılanır, `LIBREOFFICE_PATH` ile geçersiz kılınabilir); kurulu değilse `CONVERTER_MISSING` döner. Production medya worker'ı GitHub Actions `ubuntu-latest` runner'ında `libreoffice-writer libreoffice-calc` kurarak çalışır (PR #176; `.doc`/`.xls` smoke PASSED); Vercel `/api/media/worker` serverless'ta LibreOffice yoktur; ayrıntı `docs/11` §5.3.
+  - Video transkripti `ffmpeg` gerektirir (`PATH` veya `FFMPEG_PATH`; Windows'ta yaygın kullanıcı kurulumları otomatik algılanır); yoksa video işleri `FFMPEG_MISSING` ile başarısız arşivlenir. Production'da medya kuyruğu GitHub Actions `ubuntu-latest` runner'ında `ffmpeg` kurularak `media-worker-once.ts` ile işlenir (PR #176; video transkript smoke PASSED); Vercel serverless'ta ffmpeg yoktur; ayrıntı `docs/11` §5.4.
 
 ---
 
