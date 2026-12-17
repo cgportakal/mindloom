@@ -1,10 +1,13 @@
 # MindLoom Production Deploy, Yedekleme ve İzleme Runbook'u
 
-> **Durum (2026-12-15):** FAZ 4a/4b hazırlık dilimi. Bu depoda deploy, yedekleme, sağlık ucu ve
+> **Durum (2026-12-17):** FAZ 4a/4b hazırlık dilimi. Bu depoda deploy, yedekleme, sağlık ucu ve
 > worker cron altyapısı hazırdır; repository tarafı `pnpm verify:production` ile doğrulanır.
-> Supabase Cloud ve Vercel hesapları/anahtarları bu ortamda tanımlı olmadığı için bulut adımları
-> **`BLOCKED_CREDENTIALS_REQUIRED`** durumundadır. Gerekli erişimler: Supabase erişim token'ı ve
-> proje DB şifresi, Vercel hesabı/bağlantısı, GitHub repository değişken ve secret'ları.
+> Supabase Cloud şeması 2026-12-17'de uygulandı/doğrulandı (35 migration satırı, 6 private bucket,
+> eksik RLS/security_invoker 0). Supabase projesi Free planındadır; otomatik yedek/PITR yoktur ve
+> kullanıcı bu riski 2026-12-17'de yazılı olarak kabul etmiştir (`ACCEPTED_RISK`, §10.1). Uzak
+> `backup:db`/restore tatbikatı `SUPABASE_DB_URL` olmadığı için `NOT_RUN`dur. Vercel hesabı/CLI
+> token'ı ve GitHub repository değişken/secret'ları bu ortamda tanımlı olmadığı için Vercel deploy
+> ve cron tetiklemesi **`BLOCKED_CREDENTIALS_REQUIRED`** durumundadır.
 >
 > **Kural:** Production veritabanı hiçbir geliştirme/test verisiyle kirletilmez. Her migration
 > önce yerel `supabase db reset` + `pnpm supabase:test` ile doğrulanır, sonra `supabase db push
@@ -139,6 +142,10 @@ pnpm verify:backup backups/<YYYYMMDDTHHmmssZ>-manual-drill
 ### 4.2 Uzak (Production) Yedek
 
 - Supabase günlük otomatik yedeğine ek olarak haftalık çevrimdışı kopya alınır.
+- **Risk kabulü (2026-12-17):** Production Supabase projesi Free planındadır; otomatik günlük
+  yedek ve PITR yoktur (`LAST BACKUP: No backups`). Kullanıcı bu durumda devam riskini yazılı
+  kabul etmiştir (§10.1). `SUPABASE_DB_URL` sağlandığında bu bölümdeki haftalık uzak `backup:db`
+  ve restore tatbikatı yine çalıştırılmalıdır.
 - `SUPABASE_DB_URL` değeri Dashboard > Connect > Session pooler bağlantı adresidir
   (`sslmode=require`); yalnızca yedekleme kabuğunda geçici ortam değişkeni olarak tutulur.
 
@@ -282,7 +289,8 @@ group by 1;
 - [ ] Production RLS/şema sorguları 0 eksik döndü; 6 storage bucket `public=false` (`video-captures` dahil).
 - [ ] Auth Site URL / redirect URLs / SMTP / anonymous kapalı ayarları yapıldı.
 - [ ] Günlük yedek + PITR açık; uzak yedek alındı ve `verify:backup` ile doğrulandı; restore
-  tatbikatı Scratch projede geçti.
+  tatbikatı Scratch projede geçti. *(2026-12-17: Free plan/otomatik yedek yok, risk yazılı kabul
+  edildi — `ACCEPTED_RISK`; uzak yedek + restore tatbikatı `NOT_RUN`.)*
 - [ ] Vercel production deploy yeşil; env değişkenleri yalnızca gerekli kapsamlarda tanımlı;
   dev auth değişkenleri yok.
 - [ ] `/api/health` `200` + tüm güvenlik başlıkları doğrulandı.
@@ -317,9 +325,30 @@ Bu ortamda çalıştırılan ve geçen kontroller:
 - `pnpm test` (yeni script ve sağlık ucu birim testleri dahil), `pnpm lint`, `pnpm typecheck`,
   `pnpm build`; production sunucuda `/api/health` ve güvenlik başlığı duman testi.
 
+Güncelleme (2026-12-17): Supabase Cloud şeması Supabase MCP ile uygulandı/doğrulandı —
+`supabase_migrations.schema_migrations` 35 satır (`20261216000100 video_captures` dahil),
+6 private bucket (`video-captures` 50 MiB dahil), eksik RLS/`security_invoker` 0, 87 politika,
+veri tabloları 0 satır.
+
 Bulut erişimi gerektiren ve **`NOT_RUN`** durumunda olan adımlar:
 
-- `supabase link`, `supabase db push --dry-run`, `supabase db push --yes` (Supabase erişimi yok).
-- Supabase Cloud yedek/PITR etkinleştirme ve uzak `backup:db` (production DB erişimi yok).
+- `supabase link`, `supabase db push --dry-run`, `supabase db push --yes` (Supabase CLI token'ı yok;
+  şema Supabase MCP ile uygulandı).
+- Supabase Cloud otomatik yedek/PITR etkinleştirme ve uzak `backup:db` + restore tatbikatı
+  (Free plan + `SUPABASE_DB_URL` yok; risk yazılı kabul edildi, §10.1).
 - Vercel proje oluşturma/deploy (Vercel hesabı/CLI token yok).
 - GitHub Actions production worker ilk tetiklemesi (production URL ve secret'lar yok).
+
+### 10.1 Risk Kabul Kaydı — Supabase Cloud Yedekleme/PITR (2026-12-17)
+
+- **Kapsam:** Production Supabase projesi `MindLoomZihinOS` (`FREE` plan), otomatik günlük
+  yedek ve Point-in-Time Recovery (PITR) kapalı; dashboard `LAST BACKUP: No backups`.
+- **Karar:** Kullanıcı, projeyi Pro plana yükseltmek yerine Free plan/otomatik yedeksiz devam
+  riskini 2026-12-17'de yazılı olarak kabul etti (`ACCEPTED_RISK`).
+- **Kabul edilen risk:** Veri kaybı, hatalı migration/operasyon veya projenin hareketsizlik
+  nedeniyle duraklatılması durumunda otomatik yedek/PITR ile kurtarma yapılamaz.
+- **Açık kalan doğrulamalar:** Uzak `backup:db` (haftalık çevrimdışı kopya) ve Scratch projede
+  restore tatbikatı `SUPABASE_DB_URL` sağlanana kadar `NOT_RUN`dur. `SUPABASE_DB_URL` sağlandığında
+  §4.2 ve §4.3 adımları çalıştırılıp sonuç `PROJECT_STATE.md`'ye işlenmelidir.
+- **Hafifletme notu:** Production verisiyle geliştirme/test yapılmaz; kritik veri girmeden önce
+  Pro plan değerlendirilir veya en az haftalık `backup:db` kopyası alınır.
