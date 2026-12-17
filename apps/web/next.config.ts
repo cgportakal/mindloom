@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
     '@mindloom/ai',
     '@mindloom/ui-tokens',
   ],
-  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', 'mammoth', 'xlsx'],
+  serverExternalPackages: ['pdf-parse', 'pdfjs-dist', 'mammoth', 'xlsx', '@napi-rs/canvas'],
   outputFileTracingIncludes: {
     '/api/media/worker': [
       '../../node_modules/.pnpm/@napi-rs+canvas@*/node_modules/@napi-rs/canvas/**/*',
