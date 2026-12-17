@@ -110,7 +110,7 @@ results.push(
 results.push(
   runCheck(
     'worker_workflow',
-    'scheduled production worker workflow calls all HTTP queues and reminders',
+    'scheduled production worker workflow calls AI/embedding queues, drains media with FFmpeg and LibreOffice, and sends reminders',
     validateWorkerWorkflow(readText('.github/workflows/production-workers.yml')),
   ),
 );

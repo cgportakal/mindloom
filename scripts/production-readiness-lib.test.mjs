@@ -138,14 +138,19 @@ test('validateRunbook and validateWorkerWorkflow require operational markers', (
         'schedule:',
         'cron:',
         '/api/ai/worker',
-        '/api/media/worker',
         '/api/embed/worker',
         'x-mindloom-worker-secret',
         'scripts/reminder-push.mjs',
         'MINDLOOM_WEB_URL',
+        'MINDLOOM_SUPABASE_PUBLISHABLE_KEY',
+        'media-worker-once.ts',
+        'ffmpeg',
+        'libreoffice-writer',
+        'libreoffice-calc',
+        'GOOGLE_AI_API_KEY',
       ].join('\n'),
     ),
     [],
   );
-  assert.equal(validateWorkerWorkflow('empty').length, 8);
+  assert.equal(validateWorkerWorkflow('empty').length, 13);
 });

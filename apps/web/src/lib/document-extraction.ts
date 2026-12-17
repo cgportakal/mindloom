@@ -149,6 +149,16 @@ export function resolveSofficeBinary(
     if (exists(candidate)) {
       return candidate;
     }
+  } else if (platform === 'linux') {
+    for (const candidate of [
+      '/usr/bin/soffice',
+      '/usr/bin/libreoffice',
+      '/usr/lib/libreoffice/program/soffice',
+    ]) {
+      if (exists(candidate)) {
+        return candidate;
+      }
+    }
   }
 
   return 'soffice';
