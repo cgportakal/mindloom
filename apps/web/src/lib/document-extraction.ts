@@ -4,6 +4,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+// pdfjs-dist (pdf-parse) Node calisma zamaninda canvas/DOMMatrix icin bu paketi
+// dinamik olarak arar; statik import dosya izleme (nft) tarafindan sunucu
+// fonksiyonuna eklenmesini garanti eder.
+import '@napi-rs/canvas';
 import mammoth from 'mammoth';
 import { PDFParse } from 'pdf-parse';
 import * as XLSX from 'xlsx';
