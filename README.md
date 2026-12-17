@@ -12,8 +12,9 @@ Bu depo **public** ve kaynak-görünür (source-available) durumdadır; açık k
 
 - GitHub deposu: [`cgportakal/mindloom`](https://github.com/cgportakal/mindloom) — **public**
 - Özgün Antigravity başlangıcı: `baseline/antigravity`
+- Proje sürümü: `v0.2.0` (çalışma alanı, web, mobil ve ortak paketler; `apps/mobile/app.json` dahil).
 - Güncel ajan devir kaydı: [`PROJECT_STATE.md`](./PROJECT_STATE.md)
-- Güncel durum (2026-12-16): FAZ 1–5 ürün dilimleri tamamlandı (F5f video yükleme + transkript ve F5h ev süpürgesi dahil); bulut production deploy'u erişim/secret bekliyor (`BLOCKED_CREDENTIALS_REQUIRED`).
+- Güncel durum (2026-12-17): FAZ 1–5 ürün dilimleri tamamlandı (F5e WhatsApp hesap bekliyor); production canlıda — Vercel `https://mindloom-sable.vercel.app`, Supabase Cloud 36 migration, GitHub Actions `production-workers` cron'u ve sunucu medya runtime'ı (`ubuntu-latest` runner'da FFmpeg + LibreOffice, PR #176). Kalan manuel işler: özel SMTP, uzak `backup:db`/restore (`SUPABASE_DB_URL`), opsiyonel `EXPO_ACCESS_TOKEN`.
 - Veri katmanı paketi (`@mindloom/db`): `PUBLIC_TABLES` ve `MindNodeSummary` sözleşmeleri; Supabase migration tanımlarıyla çapraz kontrol yapan 5 Vitest testi.
 - Gizli Kasa (FR-SEC-02): web'de Kasa PIN'i, mobilde biyometrik/cihaz doğrulaması veya PIN; Vault notları varsayılan liste/aramada gizlenir ve AI işlemesine kapalıdır.
 - Medya katalog kartları (FR-MED-06): film/dizi için TMDB (anahtar varsa), kitaplar için Google Books → OpenLibrary canlı arama ve stub; medya odasında afiş/kapak, yönetmen/yazar, yıl, özet ve puanlı kartlar.
