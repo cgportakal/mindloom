@@ -8,6 +8,10 @@ import { pathToFileURL } from 'node:url';
 // dinamik olarak arar; statik import dosya izleme (nft) tarafindan sunucu
 // fonksiyonuna eklenmesini garanti eder.
 import '@napi-rs/canvas';
+// pdfjs-dist Node calisma zamaninda pdf.worker.mjs dosyasini pdf.mjs'e gore
+// dinamik olarak arar; statik import dosya izleme (nft) tarafindan worker
+// dosyasinin sunucu fonksiyonuna eklenmesini garanti eder.
+import 'pdfjs-dist/legacy/build/pdf.worker.mjs';
 import mammoth from 'mammoth';
 import { PDFParse } from 'pdf-parse';
 import * as XLSX from 'xlsx';
