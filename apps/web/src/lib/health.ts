@@ -28,7 +28,7 @@ async function probeDatabase(
 ): Promise<boolean> {
   try {
     const response = await fetchImpl(
-      `${url.replace(/\/+$/, '')}/rest/v1/workspaces?select=id&limit=1`,
+      `${url.replace(/\/+$/, '')}/rest/v1/rpc/health_ping`,
       {
         method: 'GET',
         headers: {
@@ -47,8 +47,9 @@ async function probeDatabase(
 
 /**
  * Uptime izleme ucu icin veritabani erisimini anonim (publishable) anahtarla
- * yoklar. Hicbir kullanici verisi veya secret dondurulmez; ortam eksikse veya
- * Supabase ulasilamazsa 503 + degraded doner.
+ * yoklar. Tablo okumasi gerektirmeyen public.health_ping() RPC'si kullanilir;
+ * hicbir kullanici verisi veya secret dondurulmez. Ortam eksikse veya Supabase
+ * ulasilamazsa 503 + degraded doner.
  */
 export async function checkHealth(options: HealthCheckOptions = {}): Promise<HealthResult> {
   const url = (options.url ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim();
