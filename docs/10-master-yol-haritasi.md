@@ -151,7 +151,7 @@ flowchart TB
         Exporter["Markdown+JSON ZIP export ✅ FR-SEC-04"]
         RepoSec["Repo: branch protection + secret scan/push protection + vuln alerts ✅"]
         BioLock["Vault biyometrik/PIN istemci kilidi ✅ FR-SEC-02 (web PIN + mobil biyometrik/PIN; parmak izi prompt kabulü ✅ Expo Go)"]
-        Prod["Production deploy + backup + monitoring + maliyet alarmı 🔶 FAZ 4 (Supabase Cloud şeması ✅; yedek riski yazılı kabul ✅; Vercel/secrets ⬜)"]
+        Prod["Production deploy + backup + monitoring + maliyet alarmı ✅ FAZ 4 (Vercel canlı ✅; Supabase Cloud ✅; cron ✅; yedek riski yazılı kabul ✅; ffmpeg/LibreOffice/SMTP manuel kısıt)"]
         Pay["Plan/ödeme (Stripe/Iyzico) ⬜ production sonrası"]
     end
 
@@ -174,7 +174,7 @@ flowchart TB
 | L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; append-only timeline düzeltme modeli `timeline_entry_revisions` ✅ (FAZ 2). |
 | L5 YZ | Canlı, tam ajan seti | Katman-1 nöronları ateşlendi (Gemini+BYOK+STT+OCR+embed); Sokratik 5N1K koçu ✅ + canlı doküman sentezi ✅ + pazar araştırması ✅ + danışma kurulu/SWOT/Lean Canvas ✅ + MVP çıkarıcı/proje görevleri ✅ (web). |
 | L6 Medya/Hatırlatma | Olgun | 6/6 medya FR ✅ (TMDB/Google Books/OpenLibrary katalog kartları ✅ FR-MED-06); hatırlatma+Serendipity+boş zaman/mod asistanı ✅ (FR-REM-03); FCM teslimi ✅. |
-| L7 Güvenlik/SaaS | Kod-olgun, production şeması bulutta | DB/repo güvenliği güçlü; health ucu + güvenlik başlıkları + yedek/doğrulama + worker cron + runbook hazır (PR #146); **Supabase Cloud şeması 2026-12-17'de uygulandı/doğrulandı (35 migration, 6 private bucket, eksik RLS 0)**; bulut yedek/PITR (Free plan) riski 2026-12-17'de yazılı kabul edildi (`ACCEPTED_RISK`); Vercel deploy ve GitHub secrets `BLOCKED_CREDENTIALS_REQUIRED` - FAZ 4. |
+| L7 Güvenlik/SaaS | Prod canlı | DB/repo güvenliği güçlü; health ucu + güvenlik başlıkları + yedek/doğrulama + worker cron + runbook hazır (PR #146); **Supabase Cloud şeması 2026-12-17'de uygulandı/doğrulandı (36 migration, 6 private bucket, eksik RLS 0, `health_ping()`, yetki düzeltmeleri PR #169)**; **Vercel production `https://mindloom-sable.vercel.app` + GitHub Actions cron yeşil, canlı Gemini enrichment/embedding + PDF worker duman testi PASSED**; bulut yedek/PITR riski yazılı kabul (`ACCEPTED_RISK`, Free plan); ffmpeg/LibreOffice runtime ve özel SMTP manuel kısıt - FAZ 4. |
 
 ---
 
@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = 1a95141 (2026-12-17)"])
+    PUB --> HERE(["📍 BURADAYIZ — main = 1cee3e7 (2026-12-17, FAZ 4 canlı)])
 ```
 
 ### Kanıt defteri
@@ -309,7 +309,7 @@ flowchart LR
 | FR-SEC-03 | `allow_ai_processing=false` veri çıkış kilidi | ✅ |
 | FR-SEC-04 | Markdown+JSON ZIP export | ✅ |
 | FR-SEC-05 | Asistan güvenlik sözleşmesi | ⛔ FAZ 6 ile birlikte (sözleşme `docs/08`'de hazır) |
-| — | Production deploy/backup/monitoring | 🔶 FAZ 4a/4b yerel hazırlık ✅ (PR #146: yedek + restore tatbikatı, `/api/health`, güvenlik başlıkları, worker cron, `verify:production`, runbook); **Supabase Cloud şeması ✅ uygulandı/doğrulandı**; bulut yedek/PITR riski yazılı kabul edildi (`ACCEPTED_RISK`, Free plan, 2026-12-17); Vercel deploy, GitHub secrets ve ffmpeg'li worker runtime `BLOCKED_CREDENTIALS_REQUIRED` |
+| — | Production deploy/backup/monitoring | ✅ FAZ 4 canlı: `https://mindloom-sable.vercel.app` health 200 + güvenlik başlıkları; Supabase Cloud 36 migration + `health_ping()` + yetki düzeltmeleri; Vercel env'leri; GitHub Actions `production-workers` yeşil; canlı Gemini enrichment/embedding + PDF `document_extraction` smoke PASSED; auth URL kullanıcı onaylı. Yedek riski yazılı kabul (`ACCEPTED_RISK`, Free plan); serverless ffmpeg/LibreOffice yok (video `.doc/.xls` `FFMPEG_MISSING`/`CONVERTER_MISSING`; container/VM gerekir), özel SMTP ve uzak `backup:db`/restore `NOT_RUN` |
 | — | Plan/ödeme | ⬜ FAZ 4 sonrası |
 
 ### 6.7 UX borcu (kullanıcı gözlemi, 2026-12-14)
@@ -347,9 +347,9 @@ flowchart TD
       F3e["F3e ✅ FR-AI-05 MVP çıkarıcı → project_tasks (PR #144)"]
     end
     subgraph FAZ4["FAZ 4 - CANLIYA ÇIKIŞ (production)"]
-      F4a["F4a Supabase Cloud: migration/RLS uygulama ✅ (2026-12-17, 35 migration, 6 private bucket); yedekleme/PITR riski yazılı kabul ✅ (Free plan, 2026-12-17; uzak yedek NOT_RUN)"]
-      F4b["F4b Web deploy (Vercel) + worker scheduler (cron) (workflow + health ✅ PR #146; Vercel deploy BLOCKED_CREDENTIALS_REQUIRED)"]
-      F4c["F4c Secrets, observability, maliyet alarmları (güvenlik başlıkları + health ✅; Sentry/maliyet kesintisi ⬜)"]
+      F4a["F4a Supabase Cloud: migration/RLS/yetkiler ✅ (2026-12-17, 36 migration, 6 private bucket, `health_ping()`); yedek/PITR riski yazılı kabul ✅ (Free plan; uzak yedek NOT_RUN)"]
+      F4b["F4b Web deploy (Vercel) ✅ `https://mindloom-sable.vercel.app` health 200; worker cron ✅ `production-workers.yml` yeşil; canlı Gemini enrichment/embedding + PDF smoke ✅; ffmpeg/LibreOffice serverless kısıtı ⬜"]
+      F4c["F4c Secrets, observability, maliyet alarmları (env/secret'lar ✅; güvenlik başlıkları + health ✅; Sentry/maliyet kesintisi ⬜)"]
       F4d["F4d Plan/ödeme akışı (production sonrası)"]
     end
     subgraph FAZ5["FAZ 5 — ÜRÜN BOŞLUKLARI"]
@@ -399,7 +399,7 @@ flowchart TD
 >
 > **FAZ 3e uygulama durumu (2026-12-15):** Projeye dönüştürücü / MVP çıkarıcı (FR-AI-05) PR #144 ile `2f869ae` olarak merge edildi; `ActionPlanSchema` + `runActionPlanMvp` gateway + prompt, fikir detayı paneli + server action, `action_plan_mvp` defter kaydı + 6 pgTAP assertion, idempotent `project_tasks` aktarımı ve `stage_change` timeline kaydı. Web e2e (stub LLM) ve SM-A276B native smoke PASSED; canlı Gemini çağrısı `NOT_RUN`. FAZ 3 tamamlandı.
 >
-> **FAZ 4a/4b uygulama durumu (2026-12-15, güncelleme 2026-12-17):** Production hazırlık dilimi PR #146 ile `69cfdfe` olarak merge edildi; `backup:db` + `verify:backup` (schema/data/roles + SHA-256 manifest), `verify:production` (11 kontrol; CI quality + handoff-close kapısı), `GET /api/health` (200/503, proxy muafiyeti), güvenlik başlıkları, 5 dakikalık `production-workers` workflow'u (3 kuyruk + reminder push) ve `docs/11-production-deploy-runbook.md` eklendi. Yerel yedek + SHA doğrulama + scratch DB restore tatbikatı (satır sayıları eşit, RLS eksikliği 0), production sunucu health/başlık duman testi ve tüm kalite kapıları PASSED. 2026-12-17'de Supabase Cloud şeması Supabase MCP ile yakalandı: 14 eksik migration uygulandı, `supabase_migrations.schema_migrations` 35 satır (`20261216000100 video_captures` dahil), 6 private bucket, eksik RLS/security_invoker 0, 87 politika; veri tabloları 0 satır. Supabase Cloud projesi Free planında olduğu için bulut yedek/PITR, uzak `backup:db` ve restore tatbikatı `NOT_RUN`; kullanıcı 2026-12-17'de Free plan/otomatik yedeksiz devam riskini yazılı kabul etti (`ACCEPTED_RISK`, `docs/11` §10.1). Vercel deploy, GitHub repo variable/secret'ları ve ffmpeg'li production worker runtime'ı `BLOCKED_CREDENTIALS_REQUIRED`.
+> **FAZ 4a/4b uygulama durumu (2026-12-15, güncelleme 2026-12-17):** Production hazırlık dilimi PR #146 ile `69cfdfe` olarak merge edildi; `backup:db` + `verify:backup` (schema/data/roles + SHA-256 manifest), `verify:production` (11 kontrol; CI quality + handoff-close kapısı), `GET /api/health` (200/503, proxy muafiyeti), güvenlik başlıkları, 5 dakikalık `production-workers` workflow'u (3 kuyruk + reminder push) ve `docs/11-production-deploy-runbook.md` eklendi. Yerel yedek + SHA doğrulama + scratch DB restore tatbikatı (satır sayıları eşit, RLS eksikliği 0), production sunucu health/başlık duman testi ve tüm kalite kapıları PASSED. 2026-12-17'de Supabase Cloud şeması Supabase MCP ile yakalandı: 14 eksik migration uygulandı, `supabase_migrations.schema_migrations` 35 satır (`20261216000100 video_captures` dahil), 6 private bucket, eksik RLS/security_invoker 0, 87 politika; veri tabloları 0 satır. Supabase Cloud projesi Free planında olduğu için bulut yedek/PITR, uzak `backup:db` ve restore tatbikatı `NOT_RUN`; kullanıcı 2026-12-17'de Free plan/otomatik yedeksiz devam riskini yazılı kabul etti (`ACCEPTED_RISK`, `docs/11` §10.1). Vercel deploy, GitHub repo variable/secret'ları ve ffmpeg'li production worker runtime'ı önceden blokeliydi. **2026-12-17 akşamı tamamlananlar (PR #169–#173, kod `1cee3e7`, `docs/11` §10.2):** `20261217000100_production_table_grants.sql` uygulandı (36 migration; `authenticated` DML, `service_role` DML/sequence, `public.health_ping()`); Vercel production `https://mindloom-sable.vercel.app` health 200 + güvenlik başlıkları; Vercel env (Supabase integration + `AI_PROVIDER=google`, `MEDIA_PROVIDER=google`, `EMBEDDING_PROVIDER=google`, `GOOGLE_AI_API_KEY`, `AI_WORKER_SECRET`, `VAULT_UNLOCK_SECRET`); GitHub Actions vars/secrets (`MINDLOOM_WEB_URL`, `MINDLOOM_SUPABASE_URL`, `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`; `EXPO_ACCESS_TOKEN` opsiyonel boş) ve `production-workers.yml` koşusu `50128008200` PASSED; medya worker serverless için `@napi-rs/canvas@0.1.80` + `pdfjs-dist@5.4.296` preload ve trace düzeltmesi; production smoke (geçici kullanıcı, sonra silindi): Ctrl+K yakalama → canlı Gemini `tier1_enrichment` (`gemini-3.5-flash-lite`, ~$0.000111) + `semantic_embedding` (1536 dim), `/api/documents` PDF → `/api/media/worker` `document_extraction` completed (“Production PDF smoke 42”); Auth URL Site URL/redirect kullanıcı onayıyla ayarlandı. Kalan manuel kısıtlar: Vercel serverless'ta ffmpeg/LibreOffice yok (video `.doc/.xls` `FFMPEG_MISSING`/`CONVERTER_MISSING`; container/VM gerekir), özel SMTP ve `SUPABASE_DB_URL` olmadan uzak `backup:db`/restore `NOT_RUN`.
 >
 > **LibreOffice `.doc`/`.xls` uygulama durumu (2026-12-15):** PR #148 ile `b649a49` olarak merge edildi; `resolveSofficeBinary` otomatik algılama (Windows/macOS/`LIBREOFFICE_PATH`), izole `UserInstallation` profili, `CONVERSION_FAILED` doğrulaması, gerçek LibreOffice 26.8.3.1 fixture'ları (`legacy-sample.doc`/`.xls`) ve test (14 test; yoksa canlı test `skipped`). Yerel makinede kullanıcı kapsamına kurulan LibreOffice ile web → upload → media worker → `extracted_text` (36/54 karakter) ve `document_extraction` kayıtları PASSED; arayüzde içerik göründü. Production runtime'da LibreOffice gereksinimi `docs/11` §5.3'te belgelendi.
 >
@@ -510,7 +510,8 @@ flowchart LR
 
 ## 12. Bilinen Sınırlar / Manuel İşler
 
-- LibreOffice `.doc`/`.xls` yerel Windows makinede ✅ (26.8.3, otomatik algılama + izole profil); production runtime'da LibreOffice kurulu değilse `CONVERTER_MISSING` döner.
+- LibreOffice `.doc`/`.xls` yerel Windows makinede ✅ (26.8.3, otomatik algılama + izole profil); production Vercel serverless runtime'da LibreOffice/ffmpeg olmadığı için `.doc`/`.xls` `CONVERTER_MISSING`, video transkripti `FFMPEG_MISSING` döner (ffmpeg/LibreOffice kurulu container/VM runtime gerekir; `docs/11` §5.3–5.4).
+- Production özel SMTP yapılandırılmadı (`NOT_RUN`); Supabase Cloud Free planında otomatik yedek/PITR yok (`ACCEPTED_RISK`, uzak `backup:db`/restore `NOT_RUN`); `EXPO_ACCESS_TOKEN` opsiyonel boş.
 - FR-SEC-02 biyometrik sensör prompt kabulü ✅ (Expo Go, kayıtlı parmak izi; `Parmak izinizi tarayın.` → vault açıldı). Mevcut EAS development build eski olduğu için `expo-local-authentication` native modülünü içermez (PIN fallback'e düşer); biyometrik için yeni EAS build gerekir.
 - TMDB canlı kart araması `NOT_RUN` (anahtar yok); Google Books canlı çağrısı bu ortamda 429 döndü, OpenLibrary yedeği canlı doğrulandı. Kitaplarda bazı OpenLibrary çalışmalarında açıklama/puan boş olabilir.
 - FCM teslimi ✅: `google-services.json` + EAS development build doğrulandı.
