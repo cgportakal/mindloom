@@ -3,7 +3,7 @@ import { checkHealth } from './health';
 
 describe('checkHealth', () => {
   it('returns 200 when the database probe succeeds', async () => {
-    const fetchImpl = vi.fn(async (_input: string, _init?: RequestInit) => new Response('[]', { status: 200 }));
+    const fetchImpl = vi.fn(async (_input: string, _init?: RequestInit) => new Response('1', { status: 200 }));
 
     const result = await checkHealth({
       url: 'https://example.supabase.co/',
@@ -21,7 +21,7 @@ describe('checkHealth', () => {
     });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(fetchImpl).toHaveBeenCalledWith(
-      'https://example.supabase.co/rest/v1/workspaces?select=id&limit=1',
+      'https://example.supabase.co/rest/v1/rpc/health_ping',
       expect.objectContaining({
         method: 'GET',
         headers: {
