@@ -438,3 +438,20 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   manuel çağrıda video `.doc/.xls` `FFMPEG_MISSING`/`CONVERTER_MISSING` döner; production medya
   kuyruğu GitHub Actions runner'ında boşalır. `EXPO_ACCESS_TOKEN` opsiyonel boş; yedek riski kabul
   kaydı §10.1, özel SMTP `NOT_RUN`.
+
+### 10.4 P0-1 Production Hardening Doğrulama Kaydı (2026-12-20, PR #184)
+
+- **Kod:** PR #184 squash merge `32a5d81`; `handoff/p0-1-production-hardening` etiketi.
+  Altı canlı P0 düzeltmesi: medya odası URL XSS guard (`isSafeHttpUrl`; kart bağlantısı,
+  iframe, audio, anchor), `/api/export` 1000 satırlık sayfalama + `EXPORT_QUERY_FAILED`,
+  TR `freeTimeReasonContinue` placeholder, Telegram `normalizeLinkCode` paylaşımı,
+  BYOK kaydet/sil typed hata kodu + i18n form mesajları, mobil console log temizliği.
+- **Production migration:** `20261220000100_media_source_url_scheme.sql` Supabase MCP ile
+  uygulandı; `public.media_items` üzerinde `media_items_source_url_scheme` check constraint'i
+  (`source_url is null or source_url ~ '^https?://'`) oluştu. `schema_migrations` toplam 37 satır.
+- **Kapılar:** `pnpm lint`, `pnpm typecheck`, `pnpm test` (560 Vitest + 45 node:test),
+  `pnpm build`, mobil `export:android`, `node scripts/verify_sql_policy.mjs` PASSED; yerel
+  Supabase reset + pgTAP (270 assertion / 24 dosya) + schema smoke PASSED; CI 4/4 PASSED.
+- **Canlı doğrulama:** `https://mindloom-sable.vercel.app/api/health` 200 `status=ok`;
+  yerel Supabase `--no-backup` durduruldu, portlar ve `adb reverse` temiz; `handoff-close.ps1`
+  güvenlik ağı nedeniyle `NOT_RUN`, `verify-handoff.ps1` PASSED.
