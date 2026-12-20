@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import {
   attachmentZipPath,
   exportZipName,
+  fetchAllExportRows,
   ideaFolderName,
   timelineEntryFileName,
 } from '../../../lib/export';
@@ -127,36 +128,75 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   const [nodesResult, versionsResult, timelineResult, linksResult, attachmentsResult, workspacesResult] =
     await Promise.all([
-      supabase
-        .from('mind_nodes')
-        .select(
-          'id, workspace_id, title, current_content_md, node_type, stage, capture_source, metadata, created_at, updated_at, allow_ai_processing, is_vault',
-        )
-        .order('created_at', { ascending: true }),
-      supabase
-        .from('node_versions')
-        .select(
-          'id, node_id, branch_id, version_number, author_kind, title_snapshot, content_md_snapshot, change_summary, created_at',
-        )
-        .order('version_number', { ascending: true }),
-      supabase
-        .from('timeline_entries')
-        .select(
-          'id, node_id, entry_type, body_md, transcript_text, ocr_text, structured_payload, created_at',
-        )
-        .order('created_at', { ascending: true }),
-      supabase
-        .from('node_links')
-        .select(
-          'workspace_id, source_node_id, target_node_id, link_type, similarity_score, context_note, created_at',
-        ),
-      supabase
-        .from('attachments')
-        .select(
-          'id, node_id, timeline_entry_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, created_at',
-        ),
-      supabase.from('workspaces').select('id, name, default_locale'),
+      fetchAllExportRows<NodeRow>((from, to) =>
+        supabase
+          .from('mind_nodes')
+          .select(
+            'id, workspace_id, title, current_content_md, node_type, stage, capture_source, metadata, created_at, updated_at, allow_ai_processing, is_vault',
+          )
+          .order('created_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllExportRows<VersionRow>((from, to) =>
+        supabase
+          .from('node_versions')
+          .select(
+            'id, node_id, branch_id, version_number, author_kind, title_snapshot, content_md_snapshot, change_summary, created_at',
+          )
+          .order('node_id', { ascending: true })
+          .order('version_number', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllExportRows<TimelineRow>((from, to) =>
+        supabase
+          .from('timeline_entries')
+          .select(
+            'id, node_id, entry_type, body_md, transcript_text, ocr_text, structured_payload, created_at',
+          )
+          .order('created_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllExportRows<LinkRow>((from, to) =>
+        supabase
+          .from('node_links')
+          .select(
+            'workspace_id, source_node_id, target_node_id, link_type, similarity_score, context_note, created_at',
+          )
+          .order('created_at', { ascending: true })
+          .order('source_node_id', { ascending: true })
+          .order('target_node_id', { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllExportRows<AttachmentRow>((from, to) =>
+        supabase
+          .from('attachments')
+          .select(
+            'id, node_id, timeline_entry_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, created_at',
+          )
+          .order('created_at', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to),
+      ),
+      fetchAllExportRows<{ id: string; name: string; default_locale: string }>((from, to) =>
+        supabase.from('workspaces').select('id, name, default_locale').order('id', { ascending: true }).range(from, to),
+      ),
     ]);
+
+  if (
+    [
+      nodesResult,
+      versionsResult,
+      timelineResult,
+      linksResult,
+      attachmentsResult,
+      workspacesResult,
+    ].some((result) => Boolean(result.error))
+  ) {
+    return NextResponse.json({ error: 'EXPORT_QUERY_FAILED' }, { status: 500 });
+  }
 
   const nodes = (nodesResult.data ?? []) as NodeRow[];
   const versions = (versionsResult.data ?? []) as VersionRow[];

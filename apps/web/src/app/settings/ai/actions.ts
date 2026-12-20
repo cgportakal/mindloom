@@ -1,11 +1,17 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { validateByokInput } from '../../../lib/ai-credentials';
+import {
+  BYOK_PROVIDERS,
+  mapAiCredentialRpcError,
+  validateByokInput,
+  type AiCredentialActionResult,
+  type ByokProvider,
+} from '../../../lib/ai-credentials';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
 /** BYOK anahtarını Vault'a yazar/günceller; düz metin istemciye dönmez. */
-export async function saveAiCredential(formData: FormData): Promise<void> {
+export async function saveAiCredential(formData: FormData): Promise<AiCredentialActionResult> {
   const validation = validateByokInput({
     provider: formData.get('provider'),
     apiKey: formData.get('apiKey'),
@@ -14,7 +20,7 @@ export async function saveAiCredential(formData: FormData): Promise<void> {
   });
 
   if (!validation.ok) {
-    return;
+    return { status: 'error', code: validation.code };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -23,23 +29,29 @@ export async function saveAiCredential(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return;
+    return { status: 'error', code: 'UNAUTHENTICATED' };
   }
 
-  await supabase.rpc('save_ai_credential', {
+  const { error } = await supabase.rpc('save_ai_credential', {
     p_provider: validation.provider,
     p_key: validation.apiKey,
     p_label: validation.label,
     p_model: validation.model,
   });
 
+  if (error) {
+    return { status: 'error', code: mapAiCredentialRpcError(error.message) };
+  }
+
   revalidatePath('/settings/ai');
+  return { status: 'success' };
 }
 
-export async function deleteAiCredential(formData: FormData): Promise<void> {
-  const provider = formData.get('provider');
-  if (typeof provider !== 'string' || provider.trim().length === 0) {
-    return;
+export async function deleteAiCredential(formData: FormData): Promise<AiCredentialActionResult> {
+  const rawProvider = formData.get('provider');
+  const provider = typeof rawProvider === 'string' ? rawProvider.trim().toLowerCase() : '';
+  if (!BYOK_PROVIDERS.includes(provider as ByokProvider)) {
+    return { status: 'error', code: 'INVALID_PROVIDER' };
   }
 
   const supabase = await createSupabaseServerClient();
@@ -48,9 +60,14 @@ export async function deleteAiCredential(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return;
+    return { status: 'error', code: 'UNAUTHENTICATED' };
   }
 
-  await supabase.rpc('delete_ai_credential', { p_provider: provider.trim().toLowerCase() });
+  const { error } = await supabase.rpc('delete_ai_credential', { p_provider: provider });
+  if (error) {
+    return { status: 'error', code: mapAiCredentialRpcError(error.message) };
+  }
+
   revalidatePath('/settings/ai');
+  return { status: 'success' };
 }

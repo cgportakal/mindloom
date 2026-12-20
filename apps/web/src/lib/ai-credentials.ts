@@ -80,3 +80,26 @@ export function maskApiKey(apiKey: string): string {
 
   return `****${trimmed.slice(-4)}`;
 }
+
+export type AiCredentialActionErrorCode =
+  | 'INVALID_PROVIDER'
+  | 'INVALID_KEY'
+  | 'INVALID_MODEL'
+  | 'INVALID_LABEL'
+  | 'UNAUTHENTICATED'
+  | 'FAILED';
+
+export type AiCredentialActionResult =
+  | { status: 'success' }
+  | { status: 'error'; code: AiCredentialActionErrorCode };
+
+export function mapAiCredentialRpcError(
+  message: string | null | undefined,
+): AiCredentialActionErrorCode {
+  const normalized = (message ?? '').toUpperCase();
+  if (normalized.includes('INVALID_PROVIDER')) return 'INVALID_PROVIDER';
+  if (normalized.includes('INVALID_KEY')) return 'INVALID_KEY';
+  if (normalized.includes('INVALID_MODEL')) return 'INVALID_MODEL';
+  if (normalized.includes('INVALID_LABEL')) return 'INVALID_LABEL';
+  return 'FAILED';
+}

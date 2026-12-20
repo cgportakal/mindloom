@@ -14,6 +14,7 @@ import {
   mediaKindForBucket,
   type MediaKind,
 } from '../../lib/media';
+import { isSafeHttpUrl } from '../../lib/url-safety';
 import { createSupabaseServerClient } from '../../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -326,7 +327,7 @@ export default async function MediaRoomPage({
                           {messages.mediaCatalogProviders}: {providers.join(', ')}
                         </span>
                       ) : null}
-                      {card.source_url ? (
+                      {card.source_url && isSafeHttpUrl(card.source_url) ? (
                         <a
                           className="media-download"
                           href={card.source_url}
@@ -361,6 +362,9 @@ export default async function MediaRoomPage({
                       ? messages.mediaSubtypeMusic
                       : messages.mediaSubtypePodcast;
 
+                const safeSourceUrl = isSafeHttpUrl(link.source_url) ? link.source_url : null;
+                const safeStreamUrl = isSafeHttpUrl(link.playable_stream_url) ? link.playable_stream_url : null;
+
                 return (
                   <li className="media-embed-card" key={link.node_id}>
                     <div className="media-meta">
@@ -370,12 +374,12 @@ export default async function MediaRoomPage({
                       <span className="status">{subtypeLabel}</span>
                     </div>
 
-                    {link.media_subtype === 'podcast' && link.playable_stream_url ? (
-                      <audio className="media-audio" controls preload="none" src={link.playable_stream_url} />
-                    ) : link.source_url ? (
+                    {link.media_subtype === 'podcast' && safeStreamUrl ? (
+                      <audio className="media-audio" controls preload="none" src={safeStreamUrl} />
+                    ) : safeSourceUrl ? (
                       <div className="media-embed-frame">
                         <iframe
-                          src={link.source_url}
+                          src={safeSourceUrl}
                           title={title}
                           loading="lazy"
                           allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -387,8 +391,8 @@ export default async function MediaRoomPage({
                       <span className="status status-error">{messages.mediaUnavailable}</span>
                     )}
 
-                    {link.source_url ? (
-                      <a className="media-download" href={link.source_url} target="_blank" rel="noopener noreferrer">
+                    {safeSourceUrl ? (
+                      <a className="media-download" href={safeSourceUrl} target="_blank" rel="noopener noreferrer">
                         {messages.mediaLinkOpen}
                       </a>
                     ) : null}
