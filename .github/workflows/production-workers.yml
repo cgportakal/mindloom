@@ -4,9 +4,12 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  repository_dispatch:
+    types: [worker-tick]
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: production-workers
@@ -96,3 +99,17 @@ jobs:
 
       - name: Send due reminder pushes
         run: node scripts/reminder-push.mjs --once
+
+      - name: Open a GitHub issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh issue list --repo "${{ github.repository }}" \
+            --state open --search "Production worker failure in:title" \
+            --json number --jq '.[0].number // empty')
+          if [ -z "$existing" ]; then
+            gh issue create --repo "${{ github.repository }}" \
+              --title "Production worker failure" \
+              --body "Production worker run failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
