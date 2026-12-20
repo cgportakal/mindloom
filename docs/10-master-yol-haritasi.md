@@ -220,7 +220,7 @@ flowchart LR
     TG --> PKG["ZihinOS paket kimliği com.mindloomzihinos.app (zihinos-package tag) ✅"]
     PKG --> DOC["D1/D2 belge alımı: PDF/DOCX/XLSX + taranmış PDF OCR (PR #123/#124) ✅"]
     DOC --> PUB["Public repo + branch protection + 4 workflow CI (PR #125/#126/#127) ✅"]
-    PUB --> HERE(["📍 BURADAYIZ — main = 139665c (2026-12-20, v0.2.0 + Zihinos simgesi)])
+    PUB --> HERE(["📍 BURADAYIZ — main = b579cee (2026-12-20, v0.2.0 + Zihinos simgesi + FAZ 1/2 cihaz kabulü)])
 ```
 
 ### Kanıt defteri
