@@ -141,12 +141,8 @@ async function syncReminderNotifications(): Promise<void> {
             date: item.date,
             channelId: CHANNEL_ID,
           },
-    }).catch((error) => {
-      console.warn('[reminders] schedule failed', error);
-    });
+    }).catch(() => undefined);
   }
-
-  console.log('[reminders] scheduled', planned.length);
 }
 
 export function ReminderNotificationsBridge() {
@@ -159,12 +155,10 @@ export function ReminderNotificationsBridge() {
         return;
       }
       lastSync.current = now;
-      void syncReminderNotifications().catch((error) => {
-        console.warn('[reminders] sync failed', error);
-      });
+      void syncReminderNotifications().catch(() => undefined);
       void registerPushToken()
-        .then((status) => console.log('[push] registration', status))
-        .catch((error) => console.warn('[push] registration failed', error));
+        .then(() => undefined)
+        .catch(() => undefined);
     };
 
     run();

@@ -6,6 +6,7 @@ import {
   classifyMessage,
   extensionForMime,
   nextOffset,
+  normalizeLinkCode,
   parseStartCommand,
   replyPreview,
 } from './telegram-bot-lib.mjs';
@@ -182,4 +183,11 @@ test('replyPreview collapses whitespace and truncates', () => {
   assert.equal(replyPreview('  bir   iki  '), 'bir iki');
   assert.equal(replyPreview('a'.repeat(70)).length, 60);
   assert.equal(captureMutationId(9, 5), 'tg:9:5');
+});
+
+
+test('normalizeLinkCode strips separators and uppercases', () => {
+  assert.equal(normalizeLinkCode('ab-cD 12'), 'ABCD12');
+  assert.equal(normalizeLinkCode(' mixed_Case-42 '), 'MIXEDCASE42');
+  assert.equal(normalizeLinkCode(null), '');
 });
