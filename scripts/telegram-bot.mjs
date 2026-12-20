@@ -6,6 +6,7 @@ import {
   buildCaptureRows,
   classifyMessage,
   nextOffset,
+  normalizeLinkCode,
   replyPreview,
 } from './telegram-bot-lib.mjs';
 
@@ -95,7 +96,7 @@ async function sendMessage(chatId, text) {
 }
 
 function linkCodeHash(code) {
-  return createHmac('sha256', linkSecret).update(code.toUpperCase()).digest('hex');
+  return createHmac('sha256', linkSecret).update(normalizeLinkCode(code)).digest('hex');
 }
 
 async function resolveIdentity(chatId) {

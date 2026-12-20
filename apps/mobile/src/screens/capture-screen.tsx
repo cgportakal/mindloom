@@ -309,8 +309,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         width: asset.width || null,
         height: asset.height || null,
       });
-    } catch (error) {
-      console.warn('[video] pick failed', error);
+    } catch {
       setMediaError(messages.mobileMediaError);
     } finally {
       setMediaBusy(false);
@@ -357,8 +356,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         width: null,
         height: null,
       });
-    } catch (error) {
-      console.warn('[document] pick failed', error);
+    } catch {
       setMediaError(messages.mobileMediaError);
     } finally {
       setMediaBusy(false);

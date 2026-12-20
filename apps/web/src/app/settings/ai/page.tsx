@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getMessages, isLocale } from '@mindloom/shared';
-import { deleteAiCredential, saveAiCredential } from './actions';
+import { AiCredentialForm, DeleteAiCredentialForm } from '../../../components/ai-credential-form';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -15,8 +15,6 @@ interface CredentialRow {
   is_active: boolean;
   updated_at: string;
 }
-
-const PROVIDERS = ['gemini', 'openai', 'openrouter'] as const;
 
 export default async function AiSettingsPage() {
   const cookieStore = await cookies();
@@ -81,54 +79,17 @@ export default async function AiSettingsPage() {
                       {credential.is_active ? '' : ' · pasif'}
                     </div>
                   </div>
-                  <form action={deleteAiCredential}>
-                    <input type="hidden" name="provider" value={credential.provider} />
-                    <button className="serendipity-button" type="submit">
-                      {messages.byokDelete}
-                    </button>
-                  </form>
+                  <DeleteAiCredentialForm
+                    provider={credential.provider}
+                    deleteLabel={messages.byokDelete}
+                    messages={messages}
+                  />
                 </li>
               ))}
             </ul>
           )}
 
-          <form action={saveAiCredential} className="byok-form">
-            <label className="byok-field">
-              <span className="status">{messages.byokProvider}</span>
-              <select name="provider" defaultValue="gemini">
-                {PROVIDERS.map((provider) => (
-                  <option key={provider} value={provider}>
-                    {provider}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="byok-field">
-              <span className="status">{messages.byokKey}</span>
-              <input
-                name="apiKey"
-                type="password"
-                autoComplete="off"
-                required
-                placeholder="sk-..."
-              />
-            </label>
-
-            <label className="byok-field">
-              <span className="status">{messages.byokModel}</span>
-              <input name="model" type="text" placeholder="gemini-3.5-flash-lite" />
-            </label>
-
-            <label className="byok-field">
-              <span className="status">{messages.byokLabel}</span>
-              <input name="label" type="text" placeholder={messages.byokLabelPlaceholder} />
-            </label>
-
-            <button className="serendipity-button primary" type="submit">
-              {messages.byokSave}
-            </button>
-          </form>
+          <AiCredentialForm messages={messages} />
 
           <p className="status">{messages.byokSecurityNote}</p>
         </article>

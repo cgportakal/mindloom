@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   attachmentZipPath,
   exportTimestamp,
   exportZipName,
+  fetchAllExportRows,
   ideaFolderName,
   safeEntryName,
   slugifyTitle,
@@ -57,5 +58,39 @@ describe('export naming', () => {
     expect(
       timelineEntryFileName('2026-12-13T18:05:00.123Z', 'voice_memo', '0190a3b4-5c6d-7e8f'),
     ).toBe('2026-12-13T18-05-00-123Z-voice_memo-0190a3b4.md');
+  });
+});
+
+
+describe('fetchAllExportRows', () => {
+  it('collects every page beyond the default page size', async () => {
+    const allRows = Array.from({ length: 1500 }, (_, index) => ({ id: index + 1 }));
+    const fetchPage = vi.fn(async (from: number, to: number) => ({
+      data: allRows.slice(from, to + 1),
+      error: null,
+    }));
+
+    const result = await fetchAllExportRows(fetchPage, 1000);
+
+    expect(result.error).toBeNull();
+    expect(result.data).toHaveLength(1500);
+    expect(fetchPage).toHaveBeenCalledTimes(2);
+    expect(fetchPage).toHaveBeenNthCalledWith(1, 0, 999);
+    expect(fetchPage).toHaveBeenNthCalledWith(2, 1000, 1999);
+  });
+
+  it('returns an empty list for an empty page', async () => {
+    const result = await fetchAllExportRows(async () => ({ data: [], error: null }), 1000);
+    expect(result).toEqual({ data: [], error: null });
+  });
+
+  it('stops and returns the error when a page fails', async () => {
+    const failure = new Error('query failed');
+    const fetchPage = vi.fn(async () => ({ data: null, error: failure }));
+
+    const result = await fetchAllExportRows(fetchPage, 1000);
+
+    expect(result).toEqual({ data: null, error: failure });
+    expect(fetchPage).toHaveBeenCalledTimes(1);
   });
 });

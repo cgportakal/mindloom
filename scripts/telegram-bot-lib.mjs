@@ -212,3 +212,9 @@ export function replyPreview(text, limit = 60) {
   }
   return trimmed.length > limit ? `${trimmed.slice(0, limit - 1)}…` : trimmed;
 }
+
+export function normalizeLinkCode(code) {
+  return String(code ?? '')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toUpperCase();
+}

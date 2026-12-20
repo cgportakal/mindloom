@@ -87,7 +87,7 @@ describe('recommendFreeTime', () => {
       locale: 'tr',
     });
     expect(result[0]?.node_id).toBe('unfinished');
-    expect(result[0]?.reason).toBe('Devam et: %42 tamamlandı.');
+    expect(result[0]?.reason).toBe('Devam et: 42% tamamlandı.');
 
     const english = recommendFreeTime({
       candidates,
