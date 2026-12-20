@@ -680,6 +680,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: spacing.lg,
     paddingTop: 64,
+    paddingBottom: 160,
     gap: spacing.md,
     backgroundColor: colors.background,
   },

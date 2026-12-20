@@ -169,7 +169,7 @@ flowchart TB
 | Katman | Olgunluk | Tek cümle |
 |---|---|---|
 | L1 Yakalama | Olgun | Fikrin cihazdan kaybolması pratikte imkansız; video yükleme + transkript ✅; kalan: WhatsApp, asistanlar (⛔). |
-| L2 İstemci | Olgun | Web işbaşında; mobil fikir detayı, doküman düzenleme, revizyon ve silme eklendi (FAZ 1/2); cihaz kabulünün bir kısmı `NOT_RUN`. |
+| L2 İstemci | Olgun | Web işbaşında; mobil fikir detayı, doküman düzenleme, revizyon ve silme eklendi (FAZ 1/2); cihaz kabulü SM-A276B Android 17'de tamamlandı (F1a/F1b/F2/F1c; silme düğmesi safe-area düzeltmesi PR #182). |
 | L3 Kuyruk/API | Olgun | pgmq + periyodik CLI işçisi + Telegram webhook çalışıyor; Realtime ⬜. |
 | L4 Veri | Olgun | RLS/DAG/embedding/storage tamam; append-only timeline düzeltme modeli `timeline_entry_revisions` ✅ (FAZ 2). |
 | L5 YZ | Canlı, tam ajan seti | Katman-1 nöronları ateşlendi (Gemini+BYOK+STT+OCR+embed); Sokratik 5N1K koçu ✅ + canlı doküman sentezi ✅ + pazar araştırması ✅ + danışma kurulu/SWOT/Lean Canvas ✅ + MVP çıkarıcı/proje görevleri ✅ (web). |
@@ -330,13 +330,13 @@ Sıralama ilkesi: **önce kullanılabilirlik açığı** (mobil), **sonra doğru
 ```mermaid
 flowchart TD
     subgraph FAZ1["FAZ 1 — MOBİL KULLANILABİLİRLİK (en kritik açık)"]
-      F1a["F1a 🔶 Mobil fikir detayı: başlık + ana doküman + timeline + transkript/OCR (read-only) — kod hazır, cihaz e2e NOT_RUN"]
-      F1b["F1b 🔶 Mobil başlık/doküman düzenleme (web updateIdeaDocument mantığı) — kod hazır"]
-      F1c["F1c 🔶 UX: 'Kaldır'→'Kuyruktan kaldır' + ayrı onaylı 'Fikri sil' — kod hazır"]
+      F1a["F1a ✅ Mobil fikir detayı: başlık + ana doküman + timeline + transkript/OCR (read-only) — SM-A276B cihaz kabulü PASSED"]
+      F1b["F1b ✅ Mobil başlık/doküman düzenleme (web updateIdeaDocument mantığı) — SM-A276B cihaz kabulü PASSED (v2 + web yansıması)"]
+      F1c["F1c ✅ UX: 'Kaldır'→'Kuyruktan kaldır' + ayrı onaylı 'Fikri sil' — SM-A276B cihaz kabulü PASSED (safe-area düzeltmesi PR #182)"]
     end
     subgraph FAZ2["FAZ 2 — DOĞRULUK: timeline düzeltme modeli"]
       F2a["F2a 🔶 timeline_entry_revisions migration + RLS + pgTAP — kod hazır"]
-      F2b["F2b 🔶 Web+mobil düzeltme UI (orijinal korunur, revizyon geçmişi görünür) — kod hazır"]
+      F2b["F2b ✅ Web+mobil düzeltme UI (orijinal korunur, revizyon geçmişi görünür) — SM-A276B cihaz kabulü PASSED"]
       F2c["F2c 🔶 Düzeltme sonrası AI/embedding yeniden kuyruk — trigger hazır"]
     end
     subgraph FAZ3["FAZ 3 — BEYİN DERİNLİĞİ: etkileşimli ajanlar"]
@@ -383,9 +383,9 @@ flowchart TD
 | F1c UX düzeltme | `apps/mobile/app/index.tsx`, `packages/shared/src/i18n/messages/tr.json` + `en.json` | "Kaldır" → "Kuyruktan kaldır" (fikri silmez); ayrı + onaylı "Fikri sil" aksiyonu; i18n çift dil |
 | Kapılar | - | `pnpm lint/typecheck/test` + `pnpm --filter @mindloom/mobile export:android` + cihaz e2e; `verify-handoff.ps1` |
 
-> **FAZ 1 uygulama durumu (2026-12-14):** F1a/F1b/F1c kodu tamamlanıp PR #128 ile `bf2c64e` olarak merge edildi; `lint`, `typecheck`, `test`, Android export ve CI web/mobile/quality PASSED. Cihaz e2e: açma/düzenleme PASSED, silme `NOT_RUN`.
+> **FAZ 1 uygulama durumu (2026-12-14):** F1a/F1b/F1c kodu tamamlanıp PR #128 ile `bf2c64e` olarak merge edildi; `lint`, `typecheck`, `test`, Android export ve CI web/mobile/quality PASSED. Cihaz e2e: SM-A276B Android 17'de F1a/F1b/F1c cihaz kabulü PASSED (detay, düzenleme + web yansıması, kuyruktan kaldırma, onaylı silme); 3 tuşlu navigasyon çubuğunda `Fikri sil` düğmesinin altında kalması `paddingBottom: 160` mobile safe-area düzeltmesiyle (PR #182) giderildi.
 >
-> **FAZ 2 uygulama durumu (2026-12-14):** `timeline_entry_revisions` migration + RLS + pgTAP (187 assertion) ve mobil/web düzeltme UI + worker revizyon önceliği PR #131 ile `87c614a` olarak merge edildi; CI web/mobile/quality/db PASSED; cihaz e2e `NOT_RUN`.
+> **FAZ 2 uygulama durumu (2026-12-14):** `timeline_entry_revisions` migration + RLS + pgTAP (187 assertion) ve mobil/web düzeltme UI + worker revizyon önceliği PR #131 ile `87c614a` olarak merge edildi; CI web/mobile/quality/db PASSED; SM-A276B cihaz kabulü (F2 revizyon UI: `Düzeltilmiş metin`, orijinal `ocr_text` korunur, `timeline_entry_revisions` satırı, yenilemede kalıcılık) PASSED.
 >
 > **FAZ 3a uygulama durumu (2026-12-14):** Sokratik 5N1K koçu (FR-AI-02) PR #133 ile `0fd73a9` olarak merge edildi; `packages/ai` şeması + gateway + sağlayıcılar, `socratic_coach` analiz türü + `ai_sessions` indeksi + 9 pgTAP assertion, web etkileşimli koç paneli + server action’ları, mobil timeline soru/yanıt görünümü. Yerel web e2e (stub) ve canlı Google Gemini structured çıktı smoke PASSED; cihaz e2e `NOT_RUN` (koç başlatma web’de).
 >
