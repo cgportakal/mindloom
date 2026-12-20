@@ -13,7 +13,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `20ca58a` (`v0.2.0` release) |
+| Son doğrulanan ana commit | `139665c` (`handoff/release-0.2.0`, Zihinos simgesi + v0.2.0) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
