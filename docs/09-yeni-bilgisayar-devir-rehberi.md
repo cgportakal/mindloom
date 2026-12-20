@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** P0-1 production hardening (PR #184), P0-2 harici zamanlayıcı repo tarafı (PR #186) ve P0-4 doküman senkronizasyonu tamamlandı; FAZ 4 canlı production (Vercel + Supabase Cloud 37 migration + GitHub Actions `production-workers`) ve server media runtime tamamlandı; sürüm `0.2.0`, FAZ 1/2 cihaz kabulü SM-A276B Android 17’de PASSED. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db`/restore tatbikatı, yoksa P1-1 güvenlik/sağlamlık paketi. P0-2 canlı 5 dk harici tetikleme kullanıcı cron-job.org + fine-grained PAT hesabına bağlı (`BLOCKED_EXTERNAL_ACCOUNT`, adımlar `docs/11` §6.1). Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** P0-1 production hardening (PR #184), P0-2 harici zamanlayıcı repo tarafı (PR #186) ve P0-4 doküman senkronizasyonu (PR #188, `00b8822`) tamamlandı; FAZ 4 canlı production (Vercel + Supabase Cloud 37 migration + GitHub Actions `production-workers`) ve server media runtime tamamlandı; sürüm `0.2.0`, FAZ 1/2 cihaz kabulü SM-A276B Android 17’de PASSED. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db`/restore tatbikatı, yoksa P1-1 güvenlik/sağlamlık paketi. P0-2 canlı 5 dk harici tetikleme kullanıcı cron-job.org hesabı açıldı; fine-grained PAT + job kurulumu ve 15 dk ölçümüne bağlı (`BLOCKED_EXTERNAL_ACCOUNT`, adımlar `docs/11` §6.1). Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
