@@ -1,20 +1,20 @@
 ---
 name: mindloom-roadmap
-description: MindLoom (ZihinOS) deposunda her türlü geliştirme, planlama veya devir işinde kullanılır — sıradaki dilimi seçmek, faz sırasına sadık kalmak, doğrulama kapılarını uygulamak ve katman durum haritasını güncellemek için. MindLoom, ZihinOS, fikir yakalama, roadmap, dilim, slice, handoff anahtar kelimelerinde yüklenmelidir.
+description: MindLoom (ZihinOS) deposunda her türlü geliştirme, planlama veya devir işinde kullanılır — sıradaki dilimi seçmek, P0→P3 öncelik sırasına sadık kalmak, doğrulama kapılarını uygulamak ve plan/state/skill durumunu güncellemek için. MindLoom, ZihinOS, fikir yakalama, roadmap, dilim, slice, handoff anahtar kelimelerinde yüklenmelidir.
 ---
 
-# MindLoom Roadmap — Oturum Protokolü
+# MindLoom Roadmap - Oturum Protokolü
 
 Bu skill, MindLoom'un **tek doğruluk kaynağı yol haritasına** sadık geliştirmeyi garanti eder.
 
 ## 1. Doğruluk kaynağı zinciri (bu sırayla oku)
 
-1. **Master yol haritası:** `docs/10-master-yol-haritasi.md`
-2. `AGENTS.md` — değiştirilemez mimari/güvenlik çerçevesi.
-3. `PROJECT_STATE.md` — canlı devir: aktif milestone, branch, PR, doğrulama tablosu.
-4. `HANDOFF.md` + `scripts/handoff-open.ps1` / `handoff-close.ps1` — açılış/kapanış prosedürü.
+1. **Master yol haritası:** `docs/10-master-yol-haritasi.md` (21 Aralık 2026 güncellemesi; P0–P3 öncelikli plan).
+2. `AGENTS.md` - değiştirilemez mimari/güvenlik çerçevesi.
+3. `PROJECT_STATE.md` - canlı devir: aktif milestone, branch, PR, doğrulama tablosu, test tabanı (tek kaynak).
+4. `HANDOFF.md` + `scripts/handoff-open.ps1` / `handoff-close.ps1` / `verify-handoff.ps1` - açılış/kapanış prosedürü.
 
-Çelişki görürsen (örn. harita FAZ 1 diyor, state başka söylüyor): **kodu yazmadan önce kullanıcıya rapor et**, hizala, sonra devam et.
+Çelişki görürsen (ör. harita P0-5 diyor, state başka söylüyor): **kodu yazmadan önce kullanıcıya rapor et**, hizala, sonra devam et.
 
 ## 2. Oturum açılışı
 
@@ -31,52 +31,44 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 
 ## 3. Dilim seçimi kuralı
 
-1. Master haritada **aktif FAZ'ın ilk işaretsiz maddesi** seçilir.
-2. 2026-12-16 itibarıyla aktif FAZ: **FAZ 5 (F5a/F5b/F5c/F5d/F5f/F5g/F5h tamamlandı; bağımsız kod dilimi kalmadı; F5e WhatsApp Cloud API hesap açılınca)**. FAZ 1, FAZ 2, FAZ 3 (3a-3e), FAZ 4a/4b yerel hazırlığı (PR #146), LibreOffice `.doc`/`.xls` (PR #148), FR-SEC-02 Gizli Kasa (PR #150), F5a medya katalog kartları (PR #152), F5b boş zaman/mod asistanı (PR #154), F5d ana ekran widget'ı (PR #156), FR-CAP-06 cihaz düzeltmeleri (PR #158), F5h ev süpürgesi (PR #160) ve F5f video yükleme + transkript tamamlandı. FAZ 4 bulut uygulaması erişim anahtarları bekliyor (`BLOCKED_CREDENTIALS_REQUIRED`); erişim yoksa kod uydurma; F5e hesap açılınca veya cihaz bağlanınca FAZ 1/2 cihaz kabulü ile devam et.
-3. Sıradaki FAZ maddesiyle eşleşmeyen bir iş istenirse: master haritanın **"Kapsam Kayması Mekanizması"** bölümüne (a) gerekçe, (b) ertelenen maddenin yeni FAZ'i yazılır — **yazılmadan PR merge edilmez**.
-4. Kapsam büyüyorsa kır → mini dilim. Her dilim kısa ömürlü feature branch'te.
+1. Master haritadaki **P0 → P1 → P2 → P3** sırasının ilk işaretsiz (`⬜` / açık) maddesi seçilir. Park (B-1..B-4) maddeleri dış bağımlılık çözülmeden açılmaz.
+2. 21 Aralık 2026 itibarıyla durum: **P0-1 ✅**, **P0-2 repo tarafı ✅** (canlı 5 dk harici kurulum kullanıcı cron-job.org + PAT hesabına bağlı → `BLOCKED_EXTERNAL_ACCOUNT`), **P0-3 ✅**, **P0-4 ✅**. Açık: **P0-5 ⛔** (`SUPABASE_DB_URL` yoksa açılmaz); **P1-1..P1-6 ⬜/🔶** (P1-5 kısmen), **P2-1..P2-6 ⬜**, **P3-1/P3-2 ⬜**, **Park B-1..B-4 ⛔**. Sıradaki kod dilimi: P0-5 erişimi yoksa **P1-1 güvenlik/sağlamlık paketi**.
+3. Sıradaki P0–P3 maddesiyle eşleşmeyen bir iş istenirse: master haritanın **"Kapsam Kayması Mekanizması"** bölümüne (a) gerekçe, (b) ertelenen maddenin hangi önceliğe/dilime kaydırıldığı yazılır — **yazılmadan PR merge edilmez**.
+4. Kapsam büyüyorsa kır → mini dilim. Her dilim kısa ömürlü feature branch'te; `main`'e doğrudan push yok.
 
 ## 4. Dilim yaşam döngüsü (değişmez kapılar)
 
 1. Uygulama: TypeScript `any` yok; i18n `tr`+`en` çift dil; DB değişikliğinde migration + RLS disiplini (UUIDv7 PK, her tabloda RLS, `(select auth.uid())` subquery, `USING`+`WITH CHECK`, FK indeksleri) + **pgTAP**.
-2. Doğrulama — hepsi **PASSED** ya da açıkça **NOT_RUN** (asla varsayılan PASSED yazma):
-   - `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build`
+2. Doğrulama - hepsi **PASSED** ya da açıkça **NOT_RUN** (asla varsayılan PASSED yazma):
+   - `pnpm lint` → `pnpm typecheck` → `pnpm test` → `pnpm build`
    - `node scripts/verify_sql_policy.mjs` (SQL/RLS değişince zorunlu)
-   - Docker varsa `pnpm supabase:reset` + `pnpm supabase:test` + smoke
+   - Docker varsa `pnpm supabase:reset` + `pnpm supabase:test` + `pnpm exec supabase test db supabase/checks/rls_and_schema_smoke_test.sql`
    - `npx markdownlint-cli` (docs değişince)
+   - `pnpm verify:production` (production/deploy dosyaları değişince)
+   - Mobil değişikliklerde `pnpm --filter @mindloom/mobile export:android`
 3. Kapanış:
-   - `PROJECT_STATE.md` + master haritadaki FR matrisi / katman haritası / zaman çizelgesi / FAZ işaretlerini güncelle.
-   - `verify-handoff.ps1` hatasız geçmeli; `git status --porcelain` boş olmalı.
+   - `PROJECT_STATE.md` + repo master haritadaki Bölüm 1/3/4 ve FR matrisi işaretleri güncelle; test tabanını yalnız `PROJECT_STATE.md` §1'deki tek satırda tazele.
+   - `scripts/verify-handoff.ps1` hatasız geçmeli; `git status --porcelain` boş olmalı. `scripts/handoff-close.ps1` güvenlik ağı tarafından engellenirse kapıları tek tek çalıştır, `verify-handoff.ps1` kullan ve `NOT_RUN` kaydet.
    - PR aç → **CI tamamen yeşil olmadan merge yok** → squash merge → branch sil → `main` çek → gerekirse `handoff/...` tag.
-   - Oturum biterse `handoff-close.ps1` (Supabase/Metro/web kapatılır).
+   - Oturum biterse Supabase/Metro/web süreçlerini kapat; portları ve `adb reverse` durumunu doğrula.
 
-## 5. Yasaklar (özet — tam liste `AGENTS.md`)
+## 5. Yasaklar (özet - tam liste `AGENTS.md`)
 
 - `main`'e doğrudan push; force push; `git reset --hard`; `git clean -fd`; onaysız `branch -D`.
-- Secret / service key / not içeriği → Git veya devir dosyalarına yazmak.
+- Secret / service key / env dosyası / not içeriği → Git, log veya devir dosyalarına yazmak. Repo **public**.
 - Uydurma ilerleme yüzdesi veya doğrulanmamış `PASSED`.
 - Production DB'yi herhangi bir geliştirme/test adımında kullanmak.
+- Kullanıcıya sorulacak tasarım/öncelik kararlarını seçenekli soru olarak sunmamak; belirsiz işi varsayımla büyütmek.
 
-## 6. Aktif dilim kabul kriterleri (FAZ 4a/4b bulut uygulaması)
+## 6. Güncel durum ve sıradaki dilim kabul kriterleri
 
-- FAZ 3a-3e tamamlandı (PR #133, #135, #140, #142, #144): Sokratik koç, canlı doküman sentezi, pazar araştırması, danışma kurulu/SWOT/Lean Canvas, MVP çıkarıcı + `project_tasks`.
-- FAZ 4a/4b yerel hazırlığı tamamlandı (PR #146, `69cfdfe`): `backup:db`/`verify:backup` + restore tatbikatı, `verify:production` (11/11), `/api/health`, güvenlik başlıkları, `production-workers` cron workflow'u ve `docs/11-production-deploy-runbook.md`.
-- LibreOffice `.doc`/`.xls` dönüştürme tamamlandı (PR #148, `b649a49`): otomatik `soffice` algılama + `LIBREOFFICE_PATH`, izole profil, gerçek fixture testi ve web → worker e2e; production runtime'da LibreOffice gereksinimi `docs/11` §5.3.
-- FR-SEC-02 Gizli Kasa tamamlandı (PR #150, `b0e76fe`): bcrypt PIN RPC'leri + 5 deneme kilidi, `is_vault` AI opt-out trigger'ı, web Kasa PIN/çerez/export koruması, mobil biyometrik/PIN kilidi ve arka plan kilidi; web + SM-A276B cihaz e2e PASSED; kayıtlı parmak iziyle biyometrik prompt kabulü PASSED (Expo Go; `Parmak izinizi tarayın.` → vault açıldı); mevcut EAS dev build eski olduğu için native modül için yeniden build gerekir.
-- F5a FR-MED-06 medya katalog kartları tamamlandı (PR #152, `12a986e`): `MEDIA_CATALOG_PROVIDER=auto|stub|live`; TMDB (anahtar varsa canlı, yoksa stub) + Google Books→OpenLibrary kitap arama; medya odasında kütüphane kartları; 10 birim test + 5 pgTAP; stub ve canlı OpenLibrary e2e PASSED; TMDB canlı çağrı `NOT_RUN` (`TMDB_API_KEY` yok).
-- F5b FR-REM-03 boş zaman / mod asistanı tamamlandı (PR #154, `8384f8c`): ana sayfa paneli, 10/30/45+ dk + modlar + Akşam Film Modu, `v_free_time_candidates` filtresi, 3 gerekçeli öneri; 5 birim test + 5 pgTAP; web e2e PASSED, cihaz e2e `NOT_RUN` (panel web'de).
-- F5d FR-CAP-06 ana ekran widget'ı tamamlandı (PR #156, `56539f5`): Android `MindLoomCaptureWidget` (4x2, Sesli Not / Hızlı Metin) tek dokunuşla ses kaydını başlatır veya metin alanına odaklanır; 6 birim test; Android cihaz e2e PASSED, iOS cihaz kabulü `BLOCKED_DEVICE_REQUIRED`.
-- FR-CAP-06 cihaz düzeltmeleri tamamlandı (PR #158, `d2349e4`): çift widget niyeti/`Medya eklenemedi.` hatası, ses modunda klavye kapanması, eski geri bildirim ve development build Share Sheet köprüsü düzeltildi; EAS development APK'sı SM-A276B'de doğrulandı (widget ses/metin + tekrar dokunuş, Share Sheet, push `registered`, hatırlatıcı `scheduled 1`).
-- F5h ev süpürgesi tamamlandı (PR #160, `98ccab9`): README durum/bilinen sınırlar/teknoloji yığını güncellendi; `@mindloom/db` test yer tutucusu migration çapraz kontrollü 5 Vitest testiyle değiştirildi; toplam 536 Vitest + 44 node:test.
-- F5f video yükleme + transkript tamamlandı (PR #162, `80f084f`): private `video-captures` bucket (50 MB, MP4/WebM/MOV/M4V), `video_capture` timeline + storage politikaları (11 pgTAP; toplam 256 assertion / 22 dosya), web `/api/videos` + `VideoUpload`, mobil `Video` seçici/kuyruk/sync, `video-transcription.ts` ffmpeg 16 kHz mono AAC çıkarma + `media-processing-worker` STT/ledger (`source_mime_type`, `video_byte_length`, `audio_mime_type`), eksik ffmpeg `FFMPEG_MISSING` terminal hatası; web + SM-A276B cihaz e2e, gerçek `ffmpeg 9.1` çıkarımı ve canlı Gemini video STT smoke (PR #165, `gemini-3.5-flash-lite`) PASSED; toplam 549 Vitest + 44 node:test. Production runtime'da ffmpeg gereksinimi `docs/11` §5.4, kurulum `docs/09` §4.2.
-- Sıradaki dilim: F5e WhatsApp Cloud API (hesap açılınca) veya cihaz bağlanınca FAZ 1/2 cihaz kabulü; bağımsız kod dilimi kalmadı, FAZ 4 bulut erişimi bekliyor.
-- Kalan bulut kabulü: production Supabase projesine migration/RLS (`supabase db push`), günlük yedek + PITR, uzak yedek doğrulaması, Vercel deploy, GitHub repo değişken/secret'ları ve `production-workers` ilk yeşil tetiklemesi; production DB hiçbir geliştirme/test verisiyle kirletilmez.
-- Cloud hesabı/anahtarı yoksa kod uydurma; blokajı ve gerekli erişimleri (Supabase token + DB şifresi, Vercel erişimi, GitHub vars/secrets) `PROJECT_STATE.md`'e yaz.
-- Cihaz e2e kaydı `PROJECT_STATE.md`'e işlenir (cihaz yoksa `NOT_RUN`).
+- **Kapandı:** FAZ 1–3, FAZ 4 canlı production (Vercel + Supabase Cloud 37 migration + server media runtime + worker'lar), v0.2.0 release/ikon, FAZ 1/2 cihaz kabulü (SM-A276B Android 17), P0-1 (PR #184, `32a5d81`), P0-2 repo tarafı (PR #186, `f18663d`; post-merge `workflow_dispatch` `50679566631` PASSED), P0-3, P0-4 (21 Aralık docs PR).
+- **Sıradaki dilim:** `SUPABASE_DB_URL` geldiyse **P0-5** (haftalık uzak `backup:db` + `verify:backup` + scratch restore tatbikatı); gelmediyse **P1-1 güvenlik/sağlamlık P1 paketi** (10 madde: `VAULT_UNLOCK_SECRET` fallback kaldırma, YZ kota/rate limit `QUOTA_EXCEEDED`, tekil `lib/worker-auth.ts` + timing-safe + prod zorunlu secret, CSP, OpenRouter 60 sn timeout, BYOK model regex + `encodeURIComponent`, reminder-push `is_vault=eq.false`, Telegram `consumeLinkChallenge` atomiklik + `TELEGRAM_POLL_TIMEOUT` + yükleme boyut ön kontrolü, BYOK `created_by` sahiplik migration + pgTAP, her madde test + rapor kapatma). Ayrıntı ve kabul kriterleri `docs/10` §4 ve §8'dedir.
+- **Blokajlar:** P0-2 canlı 5 dk harici tetikleme `BLOCKED_EXTERNAL_ACCOUNT` (kullanıcı cron-job.org + fine-grained PAT); F5e WhatsApp hesabı; fiziksel iPhone/Siri/iOS widget `BLOCKED_DEVICE_REQUIRED`; Gemini Connected Apps erişimi; P0-5 `SUPABASE_DB_URL`; özel SMTP; TMDB/Tavily/Google Places production anahtarları. Blokajlı işi kodla taklit etme; state'e `NOT_RUN`/`BLOCKED_*` yaz.
+- **Cihaz kabulü:** Cihazda yapılan kabul testi adım + sonuç + cihaz/OS bilgisiyle `PROJECT_STATE.md`'ye işlenir; cihaz yoksa `NOT_RUN`.
 
 ## 7. Dilim kapanışında bu skill'in güncellenmesi
 
-Master haritada FAZ maddesi ✅ olduğunda:
-- Bölüm 6 FR matrisi, Bölüm 3 katman haritası, Bölüm 5 zaman çizelgesi, Bölüm 7 FAZ işaretleri güncellenir.
-- Bu SKILL.md'nin "Dilim seçimi kuralı" bölümündeki **aktif FAZ işareti** yenisiyle değiştirilir.
-- Repo'ya taşındıysa değişiklikler PR üzerinden gider (diğer makine aynı kaynağı okur).
+- Master haritada ilgili P maddesi kapandığında Bölüm 1, 3, 4, 6 ve 7 güncellenir.
+- Bu `SKILL.md`'nin Bölüm 3 durum özeti ve Bölüm 6 sıradaki dilim satırı yeni duruma çekilir.
+- Repo tek doğruluk kaynağıdır; değişiklikler feature branch + PR + yeşil CI ile gider.
