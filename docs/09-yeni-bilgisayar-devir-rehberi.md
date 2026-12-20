@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** F5e WhatsApp Cloud API (hesap açılınca) veya cihaz bağlanınca FAZ 1/2 cihaz kabulü. FAZ 4 canlı production (Vercel + Supabase Cloud + GitHub Actions `production-workers`) ve server media runtime (GitHub Actions `ubuntu-latest` üzerinde apt `ffmpeg` + LibreOffice, PR #176) tamamlandı; sürüm `0.2.0`. FR-SEC-02 Gizli Kasa, LibreOffice `.doc`/`.xls`, F5a FR-MED-06 katalog kartları, F5b FR-REM-03 mod asistanı, F5d FR-CAP-06 ana ekran widget'ı, F5f video yükleme + transkript ve F5h ev süpürgesi tamamlandı. Kalan manuel işler: özel SMTP, `SUPABASE_DB_URL` ile uzak `backup:db`/restore, opsiyonel `EXPO_ACCESS_TOKEN`. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** P0-1 production hardening (PR #184), P0-2 harici zamanlayıcı repo tarafı (PR #186) ve P0-4 doküman senkronizasyonu tamamlandı; FAZ 4 canlı production (Vercel + Supabase Cloud 37 migration + GitHub Actions `production-workers`) ve server media runtime tamamlandı; sürüm `0.2.0`, FAZ 1/2 cihaz kabulü SM-A276B Android 17’de PASSED. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db`/restore tatbikatı, yoksa P1-1 güvenlik/sağlamlık paketi. P0-2 canlı 5 dk harici tetikleme kullanıcı cron-job.org + fine-grained PAT hesabına bağlı (`BLOCKED_EXTERNAL_ACCOUNT`, adımlar `docs/11` §6.1). Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
@@ -554,7 +554,7 @@ Kalan iş:
 
 1. Fiziksel cihaz kabul testi **tamamlandı** (2026-12-10, SM-G991B / Android 15).
 2. Web auth + DB e2e **tamamlandı**; sihirli bağlantı ve canlı liste doğrulandı.
-3. Reader View (FR-MED-01), metin alıntıları (FR-MED-02), sesli okuma (FR-MED-03), gömülü oynatıcı (FR-MED-04), FR-AI-01 dilim 1+2a, FR-REM-01 MVP, STT/OCR (FR-CAP-02/03), semantik bağlar (FR-VER-07) ve haftalık zihin özeti (FR-REM-02) tamamlandı. Sıradaki: gerçek sağlayıcı anahtarları veya yakalama kanalları - sıra `docs/10-birlesik-yol-haritasi.md`.
+3. Reader View (FR-MED-01), metin alıntıları (FR-MED-02), sesli okuma (FR-MED-03), gömülü oynatıcı (FR-MED-04), FR-AI-01 dilim 1+2a, FR-REM-01 MVP, STT/OCR (FR-CAP-02/03), semantik bağlar (FR-VER-07) ve haftalık zihin özeti (FR-REM-02) tamamlandı. Sıradaki: gerçek sağlayıcı anahtarları veya yakalama kanalları - sıra `docs/10-master-yol-haritasi.md`.
 
 ### P1 web fikir atölyesi
 
