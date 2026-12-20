@@ -167,6 +167,10 @@ export function validateWorkerWorkflow(text) {
     [
       'schedule:',
       'cron:',
+      'workflow_dispatch:',
+      'repository_dispatch:',
+      'worker-tick',
+      'Open a GitHub issue on failure',
       '/api/ai/worker',
       '/api/embed/worker',
       'x-mindloom-worker-secret',

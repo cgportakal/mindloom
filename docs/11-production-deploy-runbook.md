@@ -247,14 +247,43 @@ işlenir (PR #176); farklı bir container/VM kullanılırsa aynı CLI veya ffmpe
 
 ## 6. Production Worker Zamanlayıcı (Cron)
 
-`.github/workflows/production-workers.yml` her 5 dakikada bir çalışır ve `workflow_dispatch` ile
-elle de tetiklenebilir. `MINDLOOM_WEB_URL` repository değişkeni boşsa iş atlanır (güvenli varsayılan);
-doluysa sırasıyla `/api/ai/worker` ve `/api/embed/worker` uçlarını
-`x-mindloom-worker-secret: $AI_WORKER_SECRET` başlığıyla POST eder, medya kuyruğunu ise runner üzerinde
-`ffmpeg` + LibreOffice apt kurulumundan sonra `pnpm --filter @mindloom/web exec tsx
-src/scripts/media-worker-once.ts` ile boşaltır; son adımda `scripts/reminder-push.mjs --once` ile
-vadesi gelen hatırlatıcıları gönderir. Eşzamanlılık grubu (`production-workers`) çakışan turları
-engeller.
+`.github/workflows/production-workers.yml` `schedule` (`*/5`), `workflow_dispatch` ve
+`repository_dispatch` (`worker-tick`) tetikleyicilerini taşır. `MINDLOOM_WEB_URL` repository
+değişkeni boşsa iş atlanır (güvenli varsayılan); doluysa sırasıyla `/api/ai/worker` ve
+`/api/embed/worker` uçlarını `x-mindloom-worker-secret: $AI_WORKER_SECRET` başlığıyla POST eder,
+medya kuyruğunu runner üzerinde `ffmpeg` + LibreOffice apt kurulumundan sonra
+`pnpm --filter @mindloom/web exec tsx src/scripts/media-worker-once.ts` ile boşaltır; son adımda
+`scripts/reminder-push.mjs --once` ile vadesi gelen hatırlatıcıları gönderir. Eşzamanlılık grubu
+(`production-workers`) çakışan turları engeller.
+
+### 6.1 Harici 5 dakikalık zamanlayıcı (P0-2)
+
+GitHub Actions zamanlanmış koşuları 20 Aralık gözleminde ~2,5–6 saat arayla geliyordu; bu nedenle
+production'da 5 dakikalık hatırlatıcı/kuyruk kadansı için **harici zamanlayıcı** kullanılır. Mevcut
+`schedule` tetikleyicisi yedek olarak kalır; asıl tetikleme aşağıdaki gibidir:
+
+1. GitHub'da fine-grained personal access token oluştur: yalnız `cgportakal/mindloom` repo'su,
+   **Actions: Read and write** izni, kısa son kullanma tarihi. Token yalnız harici zamanlayıcıda
+   saklanır; repoya, `.env` dosyasına veya dokümana yazılmaz.
+2. Harici zamanlayıcıda (ör. cron-job.org) 5 dakikalık job oluştur:
+   - URL: `https://api.github.com/repos/cgportakal/mindloom/actions/workflows/production-workers.yml/dispatches`
+   - Yöntem: `POST`
+   - Başlıklar: `Authorization: Bearer <FINE_GRAINED_PAT>`, `Accept: application/vnd.github+json`,
+     `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`
+   - Gövde: `{"ref":"main"}`
+   - Başarısızlık bildirimi/e-posta uyarısı açık; zaman aşımı 30 sn.
+3. Alternatif `repository_dispatch` yolu: `POST
+   https://api.github.com/repos/cgportakal/mindloom/dispatches`, gövde
+   `{"event_type":"worker-tick"}`; fine-grained token'da **Contents: Write** gerekir.
+4. Actions çalıştırması başarısız olursa workflow son adımı açık bir `Production worker failure`
+   issue'su açar (aynı başlıkta açık issue varsa yenisi açılmaz); GitHub Actions başarısızlık
+   bildirimleri de açık kalır. Harici zamanlayıcı tarafında HTTP/2xx dışı yanıt veya çağrı
+   zaman aşımı için e-posta alarmı kurulur.
+5. Doğrulama: harness job'u bir kez elle çalıştır (`workflow_dispatch`) ve Actions geçmişinde
+   `workflow_dispatch` koşusunun yeşil olduğunu; ardından harici job'ın `202 Accepted` döndürdüğünü
+   ve 15 dakikalık pencerede en az 3 yeni `workflow_dispatch`/`repository_dispatch` koşusu
+   oluştuğunu doğrula. Harici hesap/PAT henüz tanımlı değilse bu adım `BLOCKED_EXTERNAL_ACCOUNT`
+   olarak işaretlenir ve `schedule` yedeği çalışmaya devam eder.
 
 - Gerekli GitHub ayarları: Bölüm 2'deki repository değişkenleri ve secret'ları (`MINDLOOM_WEB_URL`,
   `MINDLOOM_SUPABASE_URL`, `MINDLOOM_SUPABASE_PUBLISHABLE_KEY`; `AI_WORKER_SECRET`,
@@ -271,8 +300,9 @@ engeller.
 
 - **Uptime:** Harici izleme servisi `https://<domain>/api/health` adresini 1–5 dakikada bir
   yoklar; 2 ardışık `503` veya zaman aşımında alarm üretir.
-- **Actions:** `production-workers` başarısızlıkları GitHub bildirimleriyle izlenir; 3 ardışık
-  hatada sahip bilgilendirilir.
+- **Actions:** `production-workers` başarısızlıkları GitHub bildirimleriyle izlenir; ilk başarısız
+  koşuda workflow otomatik olarak `Production worker failure` issue'su açar (açık issue varsa
+  tekrar açmaz). Harici zamanlayıcıda HTTP hatası/zaman aşımı için e-posta alarmı açıktır.
 - **Vercel:** Başarısız deployment ve fonksiyon hata oranı bildirimleri açılır.
 - **Supabase:** DB boyutu, bağlantı sayısı, Storage kullanımı ve yedek durumu dashboard'dan
   haftalık kontrol edilir; kota uyarıları etkinleştirilir.
@@ -312,6 +342,8 @@ group by 1;
 - [ ] Video transkripti gerekiyorsa worker çalışma zamanında ffmpeg kurulu ve bir video yüklemesiyle
   `transcript_text` doğrulandı (yoksa `FFMPEG_MISSING` beklenir).
 - [ ] GitHub değişken/secret'ları tanımlı; `production-workers` manuel tetiklemesi yeşil.
+- [ ] Harici 5 dakikalık zamanlayıcı (`cron-job.org` vb.) GitHub workflow dispatch'i çağırıyor;
+  son 15 dakikada en az 3 tetikleme koşusu doğrulandı (hesap yoksa `BLOCKED_EXTERNAL_ACCOUNT`).
 - [ ] Uptime ve hata alarmları etkin; ilk maliyet/usage kontrolü yapıldı.
 - [ ] Mobil EAS production profili production Supabase URL/anahtarına yönlendirildi (ayrı dilim).
 
@@ -455,3 +487,13 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
 - **Canlı doğrulama:** `https://mindloom-sable.vercel.app/api/health` 200 `status=ok`;
   yerel Supabase `--no-backup` durduruldu, portlar ve `adb reverse` temiz; `handoff-close.ps1`
   güvenlik ağı nedeniyle `NOT_RUN`, `verify-handoff.ps1` PASSED.
+
+### 10.5 P0-2 Harici Zamanlayıcı Kaydı (2026-12-21)
+
+- Repo tarafı tamamlandı: `production-workers.yml` `workflow_dispatch` + `repository_dispatch`
+  (`worker-tick`) tetikleyicileri, başarısızlıkta otomatik GitHub issue adımı ve `issues: write`
+  izni; `production-readiness` doğrulayıcısı bu işaretleri zorunlu tutuyor; §6.1 cron-job.org /
+  GitHub API kurulum adımları eklendi.
+- Canlı ölçüm: harici zamanlayıcı hesabı ve fine-grained PAT kullanıcı tarafından tanımlanmadığı
+  için `BLOCKED_EXTERNAL_ACCOUNT`. Yanıltıcı biçimde `PASSED` yazılmaz; hesap kurulduktan sonra
+  §6.1 adım 5'teki 15 dakikalık doğrulama yapılır ve buraya ölçüm sonucu eklenir.

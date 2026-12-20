@@ -137,6 +137,10 @@ test('validateRunbook and validateWorkerWorkflow require operational markers', (
       [
         'schedule:',
         'cron:',
+        'workflow_dispatch:',
+        'repository_dispatch:',
+        'worker-tick',
+        'Open a GitHub issue on failure',
         '/api/ai/worker',
         '/api/embed/worker',
         'x-mindloom-worker-secret',
@@ -152,5 +156,5 @@ test('validateRunbook and validateWorkerWorkflow require operational markers', (
     ),
     [],
   );
-  assert.equal(validateWorkerWorkflow('empty').length, 13);
+  assert.equal(validateWorkerWorkflow('empty').length, 17);
 });
