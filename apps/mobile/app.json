@@ -5,6 +5,7 @@
     "scheme": "mindloom",
     "version": "0.2.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "sdkVersion": "58.0.0",
     "owner": "cgportakal",
@@ -15,7 +16,11 @@
     },
     "android": {
       "package": "com.mindloomzihinos.app",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0E0F14"
+      }
     },
     "ios": {
       "bundleIdentifier": "com.mindloomzihinos.app"
