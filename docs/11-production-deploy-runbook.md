@@ -282,8 +282,11 @@ production'da 5 dakikalık hatırlatıcı/kuyruk kadansı için **harici zamanla
 5. Doğrulama: harness job'u bir kez elle çalıştır (`workflow_dispatch`) ve Actions geçmişinde
    `workflow_dispatch` koşusunun yeşil olduğunu; ardından harici job'ın `202 Accepted` döndürdüğünü
    ve 15 dakikalık pencerede en az 3 yeni `workflow_dispatch`/`repository_dispatch` koşusu
-   oluştuğunu doğrula. Harici hesap/PAT henüz tanımlı değilse bu adım `BLOCKED_EXTERNAL_ACCOUNT`
-   olarak işaretlenir ve `schedule` yedeği çalışmaya devam eder.
+   oluştuğunu doğrula. **Doğrulandı (2026-12-21):** cron-job.org 5 dk job + fine-grained PAT ile
+   18:00:09–18:35:22 UTC arasında 8 ardışık `workflow_dispatch` koşusu success (`50864107760`,
+   `50865122860`, `50866098241`, `50867078563`, `50868021675`, `50868926597`, `50869937703`,
+   `50870818652`); 15 dakikalık pencerede 4 koşu (≥3) PASSED. `schedule` yedeği korunuyor.
+   Hesap/PAT yoksa bu adım `BLOCKED_EXTERNAL_ACCOUNT` olarak işaretlenir.
 
 - Gerekli GitHub ayarları: Bölüm 2'deki repository değişkenleri ve secret'ları (`MINDLOOM_WEB_URL`,
   `MINDLOOM_SUPABASE_URL`, `MINDLOOM_SUPABASE_PUBLISHABLE_KEY`; `AI_WORKER_SECRET`,
@@ -342,8 +345,9 @@ group by 1;
 - [ ] Video transkripti gerekiyorsa worker çalışma zamanında ffmpeg kurulu ve bir video yüklemesiyle
   `transcript_text` doğrulandı (yoksa `FFMPEG_MISSING` beklenir).
 - [ ] GitHub değişken/secret'ları tanımlı; `production-workers` manuel tetiklemesi yeşil.
-- [ ] Harici 5 dakikalık zamanlayıcı (`cron-job.org` vb.) GitHub workflow dispatch'i çağırıyor;
-  son 15 dakikada en az 3 tetikleme koşusu doğrulandı (hesap yoksa `BLOCKED_EXTERNAL_ACCOUNT`).
+- [x] Harici 5 dakikalık zamanlayıcı (`cron-job.org` vb.) GitHub workflow dispatch'i çağırıyor;
+  son 15 dakikada en az 3 tetikleme koşusu doğrulandı (2026-12-21: 18:00–18:35 UTC 8 ardışık
+  `workflow_dispatch` success, 15 dk'da 4 koşu ≥3; `BLOCKED_EXTERNAL_ACCOUNT` kalktı).
 - [ ] Uptime ve hata alarmları etkin; ilk maliyet/usage kontrolü yapıldı.
 - [ ] Mobil EAS production profili production Supabase URL/anahtarına yönlendirildi (ayrı dilim).
 
@@ -494,6 +498,13 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   (`worker-tick`) tetikleyicileri, başarısızlıkta otomatik GitHub issue adımı ve `issues: write`
   izni; `production-readiness` doğrulayıcısı bu işaretleri zorunlu tutuyor; §6.1 cron-job.org /
   GitHub API kurulum adımları eklendi.
-- Canlı ölçüm: harici zamanlayıcı hesabı ve fine-grained PAT kullanıcı tarafından tanımlanmadığı
-  için `BLOCKED_EXTERNAL_ACCOUNT`. Yanıltıcı biçimde `PASSED` yazılmaz; hesap kurulduktan sonra
-  §6.1 adım 5'teki 15 dakikalık doğrulama yapılır ve buraya ölçüm sonucu eklenir.
+- Canlı ölçüm (2026-12-21): cron-job.org 5 dk job + fine-grained PAT ile 18:00:09–18:35:22 UTC
+  arasında 8 ardışık `workflow_dispatch` koşusu success (`50864107760`, `50865122860`,
+  `50866098241`, `50867078563`, `50868021675`, `50868926597`, `50869937703`, `50870818652`);
+  15 dakikalık pencerede 4 koşu (≥3) doğrulandı → `PASSED`; `schedule` yedeği korunuyor.
+- Web build uyarı temizliği (2026-12-21, PR #190, `ee0f469`): `apps/web/src/app/layout.tsx`
+  `themeColor` metadata'dan `viewport` export'una taşındı; `document-extraction.ts` ve
+  `video-transcription.ts` dinamik fs/spawn çağrılarına `turbopackIgnore` eklendi; `turbo.json`
+  `build.env` listesi Vercel/Supabase/AI ortam değişkenleriyle tamamlandı. Web build 0 Next/Turbopack
+  warning; simüle Vercel env ile `turbo run build --filter=@mindloom/web --force` PASSED; CI
+  Quality/Web/Mobile PASSED; Vercel production deploy success; health 200.
