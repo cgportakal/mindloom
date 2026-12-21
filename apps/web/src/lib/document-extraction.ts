@@ -136,7 +136,7 @@ export function resolveSofficeBinary(
       }
       for (const binary of ['soffice.com', 'soffice.exe']) {
         const candidate = path.win32.join(root, 'LibreOffice', 'program', binary);
-        if (exists(candidate)) {
+        if (exists(/*turbopackIgnore: true*/ candidate)) {
           return candidate;
         }
       }
@@ -146,7 +146,7 @@ export function resolveSofficeBinary(
 
   if (platform === 'darwin') {
     const candidate = '/Applications/LibreOffice.app/Contents/MacOS/soffice';
-    if (exists(candidate)) {
+    if (exists(/*turbopackIgnore: true*/ candidate)) {
       return candidate;
     }
   } else if (platform === 'linux') {
@@ -155,7 +155,7 @@ export function resolveSofficeBinary(
       '/usr/bin/libreoffice',
       '/usr/lib/libreoffice/program/soffice',
     ]) {
-      if (exists(candidate)) {
+      if (exists(/*turbopackIgnore: true*/ candidate)) {
         return candidate;
       }
     }
@@ -172,7 +172,7 @@ async function runConverter(inputPath: string, targetExtension: string): Promise
 
   return new Promise((resolve, reject) => {
     const child = spawn(
-      binary,
+      /*turbopackIgnore: true*/ binary,
       [
         '--headless',
         '--norestore',
@@ -208,8 +208,8 @@ async function runConverter(inputPath: string, targetExtension: string): Promise
       }
 
       const base = path.basename(inputPath, path.extname(inputPath));
-      const outputPath = path.join(outDir, `${base}.${targetExtension}`);
-      if (!existsSync(outputPath)) {
+      const outputPath = path.join(/*turbopackIgnore: true*/ outDir, `${base}.${targetExtension}`);
+      if (!existsSync(/*turbopackIgnore: true*/ outputPath)) {
         reject(new DocumentExtractionError('CONVERSION_FAILED'));
         return;
       }

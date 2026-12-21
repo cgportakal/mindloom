@@ -46,7 +46,7 @@ export function resolveFfmpegBinary(
         path.win32.join(localAppData, 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe'),
       ];
       for (const candidate of candidates) {
-        if (exists(candidate)) {
+        if (exists(/*turbopackIgnore: true*/ candidate)) {
           return candidate;
         }
       }
@@ -56,7 +56,7 @@ export function resolveFfmpegBinary(
 
   if (platform === 'darwin') {
     for (const candidate of ['/opt/homebrew/bin/ffmpeg', '/usr/local/bin/ffmpeg']) {
-      if (exists(candidate)) {
+      if (exists(/*turbopackIgnore: true*/ candidate)) {
         return candidate;
       }
     }
@@ -122,7 +122,7 @@ export async function extractAudioFromVideo(
 
     await new Promise<void>((resolve, reject) => {
       const child = spawn(
-        binary,
+        /*turbopackIgnore: true*/ binary,
         buildFfmpegAudioArgs(inputPath, outputPath),
         { windowsHide: true },
       );
