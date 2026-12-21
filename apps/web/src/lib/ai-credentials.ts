@@ -6,6 +6,7 @@ export const MIN_API_KEY_LENGTH = 16;
 export const MAX_API_KEY_LENGTH = 512;
 export const MAX_MODEL_LENGTH = 100;
 export const MAX_LABEL_LENGTH = 60;
+export const MODEL_NAME_PATTERN = /^[A-Za-z0-9._-]{1,100}$/;
 
 export interface ByokFormInput {
   provider: unknown;
@@ -58,7 +59,7 @@ export function validateByokInput(input: ByokFormInput): ByokValidation {
   }
 
   const rawModel = typeof input.model === 'string' ? input.model.trim() : '';
-  if (rawModel.length > MAX_MODEL_LENGTH) {
+  if (rawModel.length > MAX_MODEL_LENGTH || (rawModel.length > 0 && !MODEL_NAME_PATTERN.test(rawModel))) {
     return { ok: false, code: 'INVALID_MODEL' };
   }
 

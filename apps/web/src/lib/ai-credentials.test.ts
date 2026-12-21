@@ -55,6 +55,10 @@ describe('validateByokInput', () => {
       ok: false,
       code: 'INVALID_MODEL',
     });
+    expect(validateByokInput({ provider: 'gemini', apiKey: key, model: '../secret' })).toEqual({
+      ok: false,
+      code: 'INVALID_MODEL',
+    });
     expect(validateByokInput({ provider: 'gemini', apiKey: key, label: 'x'.repeat(61) })).toEqual({
       ok: false,
       code: 'INVALID_LABEL',

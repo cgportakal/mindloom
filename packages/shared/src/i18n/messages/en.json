@@ -590,6 +590,7 @@
   "vaultPinMismatch": "PINs do not match.",
   "vaultPinWrong": "PIN is wrong or temporarily locked.",
   "vaultPinFailed": "Vault verification failed.",
+  "vaultConfigMissing": "Vault configuration is missing: VAULT_UNLOCK_SECRET is not set.",
   "vaultListTitle": "Vault notes",
   "vaultEmpty": "No notes in the Secret Vault yet. Open an idea and use “Move to Secret Vault”.",
   "vaultUnlockedNote": "The Vault stays unlocked for 15 minutes. It locks automatically or when you lock it.",

@@ -218,3 +218,18 @@ export function normalizeLinkCode(code) {
     .replace(/[^a-zA-Z0-9]/g, '')
     .toUpperCase();
 }
+
+export const TELEGRAM_MAX_MEDIA_BYTES = 25 * 1024 * 1024;
+
+export function parseTelegramPollTimeout(value, fallback = 25) {
+  if (value === undefined || value === null || (typeof value === 'string' && value.trim() === '')) {
+    return fallback;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+export function isTelegramMediaTooLarge(fileInfo) {
+  const size = Number(fileInfo?.file_size);
+  return Number.isFinite(size) && size > TELEGRAM_MAX_MEDIA_BYTES;
+}

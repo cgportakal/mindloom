@@ -5,10 +5,13 @@ import {
   captureMutationId,
   classifyMessage,
   extensionForMime,
+  isTelegramMediaTooLarge,
   nextOffset,
   normalizeLinkCode,
   parseStartCommand,
+  parseTelegramPollTimeout,
   replyPreview,
+  TELEGRAM_MAX_MEDIA_BYTES,
 } from './telegram-bot-lib.mjs';
 
 test('parseStartCommand reads an optional code', () => {
@@ -190,4 +193,17 @@ test('normalizeLinkCode strips separators and uppercases', () => {
   assert.equal(normalizeLinkCode('ab-cD 12'), 'ABCD12');
   assert.equal(normalizeLinkCode(' mixed_Case-42 '), 'MIXEDCASE42');
   assert.equal(normalizeLinkCode(null), '');
+});
+
+test('parseTelegramPollTimeout falls back for non-finite values', () => {
+  assert.equal(parseTelegramPollTimeout(undefined), 25);
+  assert.equal(parseTelegramPollTimeout('abc'), 25);
+  assert.equal(parseTelegramPollTimeout('-1'), 25);
+  assert.equal(parseTelegramPollTimeout('10'), 10);
+});
+
+test('isTelegramMediaTooLarge rejects files over the 25 MB limit', () => {
+  assert.equal(isTelegramMediaTooLarge({ file_size: TELEGRAM_MAX_MEDIA_BYTES }), false);
+  assert.equal(isTelegramMediaTooLarge({ file_size: TELEGRAM_MAX_MEDIA_BYTES + 1 }), true);
+  assert.equal(isTelegramMediaTooLarge({}), false);
 });

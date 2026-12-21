@@ -5,7 +5,12 @@ import {
   parseWorkerArgs,
   shouldStopForStatus,
 } from './ai-worker-lib.mjs';
-import { buildPushMessages, chunkMessages, countTickets } from './reminder-push-lib.mjs';
+import {
+  buildNodeTitlesQuery,
+  buildPushMessages,
+  chunkMessages,
+  countTickets,
+} from './reminder-push-lib.mjs';
 
 const args = parseWorkerArgs(process.argv.slice(2));
 
@@ -84,7 +89,7 @@ async function pushTick() {
   const userIds = [...new Set(due.map((row) => row.user_id))];
 
   const [nodesResponse, tokensResponse] = await Promise.all([
-    rest(`mind_nodes?select=id,title&id=in.(${nodeIds.join(',')})`),
+    rest(buildNodeTitlesQuery(nodeIds)),
     rest(`push_tokens?select=user_id,expo_push_token&user_id=in.(${userIds.join(',')})`),
   ]);
 

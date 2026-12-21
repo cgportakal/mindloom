@@ -73,9 +73,9 @@ describe('vault unlock token', () => {
     ).toBe(false);
   });
 
-  it('uses an explicit VAULT_UNLOCK_SECRET or falls back to the service role key', () => {
+  it('requires an explicit VAULT_UNLOCK_SECRET without service-role fallback', () => {
     expect(getVaultUnlockSecret({ VAULT_UNLOCK_SECRET: ' a ', SUPABASE_SERVICE_ROLE_KEY: 'b' })).toBe('a');
-    expect(getVaultUnlockSecret({ SUPABASE_SERVICE_ROLE_KEY: ' b ' })).toBe('b');
+    expect(getVaultUnlockSecret({ SUPABASE_SERVICE_ROLE_KEY: ' b ' })).toBe('');
     expect(getVaultUnlockSecret({})).toBe('');
   });
 
@@ -89,6 +89,12 @@ describe('vault unlock token', () => {
     });
     expect(isVaultUnlockedCookie(token, userId, { env, nowMs })).toBe(true);
     expect(isVaultUnlockedCookie(token, userId, { env: {}, nowMs })).toBe(false);
+    expect(
+      isVaultUnlockedCookie(token, userId, {
+        env: { SUPABASE_SERVICE_ROLE_KEY: secret },
+        nowMs,
+      }),
+    ).toBe(false);
     expect(
       isVaultUnlockedCookie(token, userId, {
         env,

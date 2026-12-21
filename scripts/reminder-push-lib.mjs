@@ -29,6 +29,17 @@ export function buildPushMessages(reminders, tokensByUser, titlesByNode, body) {
   return messages;
 }
 
+/**
+ * Due-node lookup for reminder push; Vault nodes are excluded so their titles
+ * never reach a notification. Missing titles fall back to the generic app name.
+ * @param {string[]} nodeIds
+ * @returns {string}
+ */
+export function buildNodeTitlesQuery(nodeIds) {
+  const ids = nodeIds.map((id) => encodeURIComponent(String(id))).join(',');
+  return `mind_nodes?select=id,title&id=in.(${ids})&is_vault=eq.false`;
+}
+
 export function chunkMessages(messages, size = PUSH_BATCH_SIZE) {
   const chunks = [];
   const safeSize = Math.max(1, Math.floor(size));

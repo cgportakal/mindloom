@@ -206,11 +206,16 @@ try {
             throw 'Supabase durumu okunamadi (API_URL/PUBLISHABLE_KEY yok).'
         }
 
+        $vaultUnlockSecretBytes = New-Object byte[] 32
+        [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($vaultUnlockSecretBytes)
+        $vaultUnlockSecret = [Convert]::ToBase64String($vaultUnlockSecretBytes)
+
         Write-Step 'Uygulama env dosyalari hazirlaniyor'
         $envFiles += Write-EnvFile -Path 'apps/web/.env.local' -Lines @(
             "NEXT_PUBLIC_SUPABASE_URL=$($status.API_URL)",
             "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$($status.PUBLISHABLE_KEY)",
-            "SUPABASE_SERVICE_ROLE_KEY=$($status.SERVICE_ROLE_KEY)"
+            "SUPABASE_SERVICE_ROLE_KEY=$($status.SERVICE_ROLE_KEY)",
+            "VAULT_UNLOCK_SECRET=$vaultUnlockSecret"
         ) -Force:$ForceEnv
 
         $envFiles += Write-EnvFile -Path 'apps/mobile/.env.local' -Lines @(

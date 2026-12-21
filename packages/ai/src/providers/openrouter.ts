@@ -7,6 +7,8 @@ import type {
 import { LAYER1_SYSTEM_PROMPT, buildLayer1Prompt } from '../prompts';
 import { AiProviderError } from './provider-error';
 
+const DEFAULT_TIMEOUT_MS = 60_000;
+
 export interface OpenRouterOptions {
   apiKey: string;
   model?: string;
@@ -60,19 +62,25 @@ export function createOpenRouterProvider(options: OpenRouterOptions): Enrichment
     model,
     billingSource: options.billingSource ?? 'platform_credit',
     async complete(input: EnrichmentInput) {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          model,
-          temperature: 0.2,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: LAYER1_SYSTEM_PROMPT },
-            { role: 'user', content: buildLayer1Prompt(input) },
-          ],
-        }),
-      });
+      let response: Response;
+      try {
+        response = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            model,
+            temperature: 0.2,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: LAYER1_SYSTEM_PROMPT },
+              { role: 'user', content: buildLayer1Prompt(input) },
+            ],
+          }),
+          signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+        });
+      } catch {
+        throw new AiProviderError('OPENROUTER_NETWORK_ERROR');
+      }
 
       if (!response.ok) {
         throw new AiProviderError('OPENROUTER_HTTP_ERROR', response.status);
@@ -106,19 +114,25 @@ export function createOpenRouterProvider(options: OpenRouterOptions): Enrichment
       };
     },
     async completeStructured(input: StructuredPromptInput): Promise<ProviderCompletion> {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          model,
-          temperature: 0.3,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: input.system },
-            { role: 'user', content: input.user },
-          ],
-        }),
-      });
+      let response: Response;
+      try {
+        response = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            model,
+            temperature: 0.3,
+            response_format: { type: 'json_object' },
+            messages: [
+              { role: 'system', content: input.system },
+              { role: 'user', content: input.user },
+            ],
+          }),
+          signal: AbortSignal.timeout(DEFAULT_TIMEOUT_MS),
+        });
+      } catch {
+        throw new AiProviderError('OPENROUTER_NETWORK_ERROR');
+      }
 
       if (!response.ok) {
         throw new AiProviderError('OPENROUTER_HTTP_ERROR', response.status);

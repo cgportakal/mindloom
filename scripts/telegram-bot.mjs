@@ -5,8 +5,10 @@ import { isRetryableStatus, nextDelayMs, parseWorkerArgs } from './ai-worker-lib
 import {
   buildCaptureRows,
   classifyMessage,
+  isTelegramMediaTooLarge,
   nextOffset,
   normalizeLinkCode,
+  parseTelegramPollTimeout,
   replyPreview,
 } from './telegram-bot-lib.mjs';
 
@@ -51,7 +53,7 @@ const supabaseUrl = (
   'http://127.0.0.1:54321'
 ).replace(/\/$/, '');
 const apiBase = (process.env.TELEGRAM_API_BASE ?? 'https://api.telegram.org').replace(/\/$/, '');
-const pollTimeout = Math.max(0, Number(process.env.TELEGRAM_POLL_TIMEOUT ?? '25'));
+const pollTimeout = parseTelegramPollTimeout(process.env.TELEGRAM_POLL_TIMEOUT);
 
 if (!token || !linkSecret || !serviceKey) {
   console.error(
@@ -243,8 +245,7 @@ async function insertTimeline(rows, nodeId) {
   return Array.isArray(found) && found.length > 0 ? found[0].id : null;
 }
 
-async function uploadMedia(rows, nodeId, timelineId, media) {
-  const fileInfo = await telegram('getFile', { file_id: media.fileId });
+async function uploadMedia(rows, nodeId, timelineId, media, fileInfo) {
   const filePath = fileInfo?.file_path;
   if (!filePath) {
     throw new Error('TELEGRAM_FILE_PATH_MISSING');
@@ -379,11 +380,23 @@ async function processUpdate(update) {
     now: new Date(),
   });
 
+  let mediaFileInfo = null;
+  if (rows.media) {
+    mediaFileInfo = await telegram('getFile', { file_id: rows.media.fileId });
+    if (!mediaFileInfo?.file_path) {
+      throw new Error('TELEGRAM_FILE_PATH_MISSING');
+    }
+    if (isTelegramMediaTooLarge(mediaFileInfo)) {
+      await sendMessage(chatId, 'Medya 25 MB sınırını aşıyor; kaydedilmedi.');
+      return;
+    }
+  }
+
   const node = await insertNode(rows);
   const timelineId = await insertTimeline(rows, node.id);
 
   if (rows.media) {
-    await uploadMedia(rows, node.id, timelineId, rows.media);
+    await uploadMedia(rows, node.id, timelineId, rows.media, mediaFileInfo);
   }
 
   await rest('rpc/enqueue_node_processing', {

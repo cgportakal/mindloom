@@ -33,6 +33,8 @@ export function VaultUnlockForm({
         return messages.vaultPinMismatch;
       case 'INVALID_PIN':
         return messages.vaultPinWrong;
+      case 'CONFIG_MISSING':
+        return messages.vaultConfigMissing;
       default:
         return messages.vaultPinFailed;
     }

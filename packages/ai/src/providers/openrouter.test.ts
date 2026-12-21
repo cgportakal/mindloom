@@ -74,6 +74,19 @@ describe('createOpenRouterProvider', () => {
     await expect(provider.complete(input)).rejects.toBeInstanceOf(AiProviderError);
   });
 
+  it('maps network failures to a typed error with a timeout signal', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('network down'));
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = createOpenRouterProvider({ apiKey: 'test-key' });
+
+    await expect(provider.complete(input)).rejects.toMatchObject({
+      code: 'OPENROUTER_NETWORK_ERROR',
+    });
+
+    const call = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(call[1].signal).toBeInstanceOf(AbortSignal);
+  });
+
   it('rejects invalid JSON content', async () => {
     vi.stubGlobal(
       'fetch',
