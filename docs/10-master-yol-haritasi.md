@@ -1,10 +1,10 @@
-# MindLoom (ZihinOS) — Master Yol Haritası (21 Aralık 2026 Güncellemesi)
+# MindLoom (ZihinOS) — Master Yol Haritası (22 Aralık 2026 Güncellemesi)
 
 > **Bu dokümanın rolü:** MVP vaadinden 7 katmanlı mimariye, tamamlanan işlerden kalan öncelikli dilimlere kadar projenin **tek doğruluk kaynağı**dır. Her geliştirme dilimi bu sıraya sadık kalır; dilim sonunda bu dosya ile `PROJECT_STATE.md`, `README.md` ve `mindloom-roadmap` skill'i güncellenir.
 >
 > **Kanıt disiplini:** Durumlar yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz/API smoke, `PROJECT_STATE.md`, canlı health isteği). Uydurma ilerleme yüzdesi veya sapma oranı yazılmaz; çalıştırılmayan kontrol `NOT_RUN` kalır.
 >
-> **Kanıt anı:** 2026-12-21 · `main = ee0f469` (PR #190 web build warnings; önceki kod `f18663d` PR #186) · sürüm **`v0.2.0`** · repo **public** · canlı Vercel health isteği **200 `status=ok`** · `main` CI yeşil · post-merge `workflow_dispatch` koşusu `50679566631` **PASSED**; `production-workers` `schedule` koşuları ~2,5–6 saat arayla geliyor; 5 dk harici zamanlayıcı cron-job.org + fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED. P0-4 doküman senkronizasyonu PR #188 (`00b8822`) ve web build uyarı temizliği PR #190 (`ee0f469`) tamamlandı; doğrulama kayıtları `PROJECT_STATE.md` §4/§9'da tutulur.
+> **Kanıt anı:** 2026-12-22 · `main = 7ee34bd` (PR #196 P1-1d nonce'lu CSP; önceki kod `73a40ff` PR #194) · sürüm **`v0.2.0`** · repo **public** · canlı Vercel health isteği **200 `status=ok`** · `main` CI yeşil · post-merge `workflow_dispatch` koşusu `50679566631` **PASSED**; `production-workers` `schedule` koşuları ~2,5–6 saat arayla geliyor; 5 dk harici zamanlayıcı cron-job.org + fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED. P1-1 güvenlik/sağlamlık paketi P1-1a–d (PR #192–#196) tamamlandı; doğrulama kayıtları `PROJECT_STATE.md` §4/§9'da tutulur.
 >
 > **Bu dosya hakkında:** Bu dosya repodaki tek doğruluk kaynağı master yol haritasıdır ve **20–21 Aralık durumuna göre güncellenmiştir**. `PROJECT_STATE.md`, `README.md`, `docs/09` ve `.opencode/skills/mindloom-roadmap/SKILL.md` aynı PR ile hizalanmıştır; eski `docs/10-birlesik-yol-haritasi.md` kaldırılmıştır.
 >
