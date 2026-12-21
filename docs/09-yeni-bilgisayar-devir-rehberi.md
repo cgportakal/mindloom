@@ -13,11 +13,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `73a40ff` (PR #194 P1-1c AI kotası; P1-1d CSP PR #195 merge öncesi) |
+| Son doğrulanan ana commit | `73a40ff` (PR #194 P1-1c AI kotası; P1-1d CSP PR #196 merge öncesi) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4 ve P1-1 güvenlik paketi kapandı; sıradaki P0-5 veya P1-2; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
-| Açık PR (pull request) | PR #195 (P1-1d CSP) |
-| Son tamamlanan | **P1-1 güvenlik/sağlamlık paketi: P1-1a (PR #192), P1-1b (PR #193), P1-1c AI kotası (PR #194) ve P1-1d nonce'lu CSP (PR #195; `/media` iframe/audio + `/reader` yerel tarayıcıda CSP ihlali yok); production health 200** |
+| Açık PR (pull request) | PR #196 (P1-1d CSP) |
+| Son tamamlanan | **P1-1 güvenlik/sağlamlık paketi: P1-1a (PR #192), P1-1b (PR #193), P1-1c AI kotası (PR #194) ve P1-1d nonce'lu CSP (PR #196; `/media` iframe/audio + `/reader` yerel tarayıcıda CSP ihlali yok); production health 200** |
 | Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, portlar boş, cihaz bağlantısı kesilebilir |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** P1-1 güvenlik/sağlamlık paketi tamamlandı — P1-1a (PR #192), P1-1b (PR #193), P1-1c AI kullanıcı kotası (PR #194) ve P1-1d nonce'lu CSP (PR #195; `apps/web/src/lib/csp.ts` + `proxy.ts`). P1-1d kabulü: yerel tarayıcıda `/media` YouTube/Spotify iframe + podcast audio ve `/reader` makalesi CSP ihlali olmadan yüklendi; `pnpm test` 573 Vitest + 50 node:test, `verify:production` 12/12. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db`/restore tatbikatı, yoksa P1-2 canlı YZ/katalog kabul turları. Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** P1-1 güvenlik/sağlamlık paketi tamamlandı — P1-1a (PR #192), P1-1b (PR #193), P1-1c AI kullanıcı kotası (PR #194) ve P1-1d nonce'lu CSP (PR #196; `apps/web/src/lib/csp.ts` + `proxy.ts`). P1-1d kabulü: yerel tarayıcıda `/media` YouTube/Spotify iframe + podcast audio ve `/reader` makalesi CSP ihlali olmadan yüklendi; `pnpm test` 573 Vitest + 50 node:test, `verify:production` 12/12. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db`/restore tatbikatı, yoksa P1-2 canlı YZ/katalog kabul turları. Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
