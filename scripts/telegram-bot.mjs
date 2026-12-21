@@ -115,14 +115,18 @@ async function resolveIdentity(chatId) {
 }
 
 async function consumeLinkChallenge(code, message) {
-  const nowIso = new Date().toISOString();
-  const response = await rest(
-    `external_identity_link_challenges?channel=eq.telegram&challenge_code_hash=eq.${linkCodeHash(
-      code,
-    )}&consumed_at=is.null&expires_at=gt.${encodeURIComponent(
-      nowIso,
-    )}&select=id,workspace_id,user_id&limit=1`,
-  );
+  const chatId = message.chat?.id;
+  const username = message.from?.username ?? null;
+  const response = await rest('rpc/consume_link_challenge', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      p_channel: 'telegram',
+      p_challenge_code_hash: linkCodeHash(code),
+      p_external_user_id: String(chatId),
+      p_external_username: username,
+    }),
+  });
 
   if (!response.ok) {
     return null;
@@ -132,24 +136,8 @@ async function consumeLinkChallenge(code, message) {
   if (!Array.isArray(rows) || rows.length === 0) {
     return null;
   }
-
   const challenge = rows[0];
-  const chatId = message.chat?.id;
-  const username = message.from?.username ?? null;
-
-  const patch = await rest(`external_identity_link_challenges?id=eq.${challenge.id}`, {
-    method: 'PATCH',
-    headers: { 'content-type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({
-      consumed_at: nowIso,
-      external_user_id: String(chatId),
-      external_username: username,
-    }),
-  });
-
-  if (!patch.ok) {
-    return null;
-  }
+  const nowIso = new Date().toISOString();
 
   const identity = await rest('external_identities?on_conflict=channel,external_user_id', {
     method: 'POST',
