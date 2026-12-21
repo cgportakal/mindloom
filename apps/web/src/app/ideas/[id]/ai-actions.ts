@@ -5,6 +5,7 @@ import type { EnrichmentProvider } from '@mindloom/ai';
 import { revalidatePath } from 'next/cache';
 import type { AiPreviewState, ApplyEnrichmentState } from '../../../lib/ai-action-types';
 import { buildAiAnalysisRow, normalizeTags } from '../../../lib/ai-analysis';
+import { getAiQuotaError } from '../../../lib/ai-quota';
 import { resolveEnrichmentProvider } from '../../../lib/ai-provider';
 import { isUuid } from '../../../lib/ideas';
 import { createSupabaseAdminClient } from '../../../lib/supabase/admin';
@@ -52,6 +53,11 @@ export async function previewIdeaEnrichment(
   const node = nodeData as NodeRow;
   if (node.is_vault || !node.allow_ai_processing) {
     return { status: 'error', code: 'AI_BLOCKED' };
+  }
+
+  const quotaError = await getAiQuotaError(user.id);
+  if (quotaError) {
+    return { status: 'error', code: quotaError };
   }
 
   let provider: EnrichmentProvider;

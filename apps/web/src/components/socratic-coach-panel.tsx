@@ -57,6 +57,8 @@ export function SocraticCoachPanel({
         return messages.aiPrivacyBlocked;
       case 'AI_PROVIDER_NOT_CONFIGURED':
         return messages.aiProviderMissing;
+      case 'QUOTA_EXCEEDED':
+        return messages.aiQuotaExceeded;
       case 'EMPTY_CONTENT':
         return messages.aiEmptyContent;
       case 'CONTENT_TOO_LONG':

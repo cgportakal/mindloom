@@ -23,6 +23,7 @@ import type {
 } from '../../../lib/action-plan-action-types';
 import { resolveEnrichmentProvider } from '../../../lib/ai-provider';
 import { resolveEnrichmentProviderForUser } from '../../../lib/ai-provider-resolve';
+import { getAiQuotaError } from '../../../lib/ai-quota';
 import { isUuid } from '../../../lib/ideas';
 import {
   buildTimelineCoachText,
@@ -191,6 +192,11 @@ export async function runActionPlanAction(input: {
     loadLatestAnalysisContext(supabase, node.id, 'location_market_research'),
     loadLatestAnalysisContext(supabase, node.id, 'advisory_board_swot'),
   ]);
+
+  const quotaError = await getAiQuotaError(user.id);
+  if (quotaError) {
+    return { status: 'error', code: quotaError };
+  }
 
   const provider = await resolvePlanProvider(user.id);
   if (!provider) {

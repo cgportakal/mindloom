@@ -156,6 +156,7 @@ EMBEDDING_PROVIDER=local         # local | google | openai
 EMBEDDING_MODEL=gemini-embedding-001
 GOOGLE_AI_API_KEY=               # Google AI Studio; asla commit edilmez
 OPENROUTER_API_KEY=
+AI_DAILY_USER_LIMIT=50          # kullanıcı başına 24 saatlik YZ aksiyon kotası (varsayılan 50)
 SUPABASE_SERVICE_ROLE_KEY=
 VAULT_UNLOCK_SECRET=             # zorunlu: Gizli Kasa web kilidi HMAC anahtarı (rastgele 32 bayt; service role key kullanılmaz)
 MEDIA_CATALOG_PROVIDER=auto      # auto | stub | live

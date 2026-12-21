@@ -12,6 +12,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
 import { resolveEnrichmentProvider } from '../../../lib/ai-provider';
 import { resolveEnrichmentProviderForUser } from '../../../lib/ai-provider-resolve';
+import { getAiQuotaError } from '../../../lib/ai-quota';
 import { isUuid } from '../../../lib/ideas';
 import {
   buildMarketResearchAnalysisRow,
@@ -170,6 +171,11 @@ export async function runMarketResearchAction(
       : input.locale === 'tr'
         ? 'TRY'
         : 'USD';
+
+  const quotaError = await getAiQuotaError(user.id);
+  if (quotaError) {
+    return { status: 'error', code: quotaError };
+  }
 
   let tools: MarketResearchToolProvider;
   try {

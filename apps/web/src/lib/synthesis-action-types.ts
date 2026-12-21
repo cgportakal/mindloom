@@ -4,6 +4,7 @@ export type SynthesisErrorCode =
   | 'NOT_FOUND'
   | 'AI_BLOCKED'
   | 'AI_PROVIDER_NOT_CONFIGURED'
+  | 'QUOTA_EXCEEDED'
   | 'NO_NEW_ENTRIES'
   | 'EMPTY_CONTENT'
   | 'CONTENT_TOO_LONG'

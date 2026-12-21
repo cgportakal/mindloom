@@ -394,6 +394,7 @@
   "aiApplied": "Başlık ve etiketler uygulandı.",
   "aiPrivacyBlocked": "Bu not YZ işlemesine kapalı veya Gizli Kasa'da.",
   "aiProviderMissing": "YZ sağlayıcısı yapılandırılmadı.",
+  "aiQuotaExceeded": "Günlük Yapay Zeka kullanım limitine ulaştın. Lütfen daha sonra tekrar dene.",
   "aiPersistenceMissing": "Önizleme hazır ancak analiz kaydedilemedi.",
   "aiEnrichFailed": "YZ zenginleştirmesi başarısız.",
   "aiEmptyContent": "Not içeriği boş.",
