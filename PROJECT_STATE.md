@@ -886,6 +886,8 @@
 | P0-4 doküman senkronizasyonu (PR #188, `00b8822`, 2026-12-21) | `PASSED` | `docs/10-master-yol-haritasi.md`, `docs/09`, `PROJECT_STATE.md`, `.opencode/skills/mindloom-roadmap/SKILL.md` senkron; `markdownlint` + `git diff --check` + `pnpm lint/typecheck/test` (560 Vitest + 45 node:test) + `verify-handoff.ps1` PASSED; CI Quality/Vercel PASSED; eski `docs/10-birlesik-yol-haritasi.md` kaldırıldı |
 | P0-4 kapanış kaydı (kapanış PR, 2026-12-21) | `PASSED` | `pnpm lint`, `pnpm typecheck`, `pnpm test` (560 Vitest + 45 node:test), `pnpm build`, mobil `export:android`, `verify:sql`, `verify:production` (11/11), `markdownlint`, `git diff --check`, `verify-handoff.ps1` PASSED; canlı health 200; Supabase durduruldu, portlar ve `adb reverse` boş |
 | `handoff-close.ps1` (P0-4) | `NOT_RUN` | Güvenlik ağı (`Remove-Item`) komutu engelledi; kapılar tek tek çalıştırıldı, `verify-handoff.ps1` kullanıldı |
+| Kapanış protokolü (2026-12-22, P1-1d sonrası) | `PASSED` | `main` (`4a552c0`) üzerinde `pnpm lint`, `pnpm typecheck`, `pnpm test` (573 Vitest + 50 node:test), `pnpm build`, mobil `export:android`, `pnpm verify:sql` (25 pgTAP / 37 SECURITY DEFINER), `pnpm verify:production` (12/12), `markdownlint`, `git diff --check` tek tek PASSED; Supabase durdurulmuş, açık PR/Issue yok |
+| `handoff-close.ps1` (2026-12-22) | `NOT_RUN` | Güvenlik ağı (`Remove-Item`) komutu engelledi; kapılar tek tek çalıştırıldı, `verify-handoff.ps1` kapanış branch'inde PASSED |
 
 ## 5. Sıradaki atomik adımlar
 
@@ -1005,6 +1007,7 @@ Son devir kaydı güncellendi. Açma/kapama [`HANDOFF.md`](./HANDOFF.md) ve otom
 - P0-2 canlı doğrulama (2026-12-21): cron-job.org 5 dk harici job + fine-grained PAT; 18:00:09–18:35:22 UTC arasında 8 ardışık `workflow_dispatch` koşusu success (`50864107760`, `50865122860`, `50866098241`, `50867078563`, `50868021675`, `50868926597`, `50869937703`, `50870818652`); 15 dk penceresinde 4 koşu (≥3) PASSED; `schedule` yedeği korunuyor. Web build uyarı temizliği (PR #190, `ee0f469`, `handoff/web-build-warnings`): `themeColor` viewport export, Turbopack dinamik fs ignore, Turbo build env listesi; web build 0 warning, CI Quality/Web/Mobile PASSED, Vercel production deploy success, health 200. `handoff/p0-2-live-verification` etiketi merge commit'ine eklendi.
 - Cihaz: SM-A276B üzerinde Expo Go 58.0.6 ve **EAS development APK** (`777094e3-214c-44fd-adaa-6d197191a5fa`, `com.mindloomzihinos.app`, `expo-widgets` dahil) kurulu. Development build JS paketini Metro'dan alır; cihazda kullanmak için `handoff-open.ps1 -Device` veya `expo start --dev-client` + `adb reverse tcp:8081 tcp:8081` gerekir. Widget galeriye eklendi ve cihazda bırakıldı; cihaz bağlantısı güvenle kesilebilir.
 - PR #124, #125 ve #126 merge edildi; etiketler `ab6095b`, `a951bad`, `71a878c` üzerinde. Açık PR/Issue yok.
+- Kapanış protokolü (2026-12-22): P1-1d sonrası tüm kapılar tek tek çalıştırıldı — `pnpm lint`, `pnpm typecheck`, `pnpm test` (573 Vitest + 50 node:test), `pnpm build`, mobil `export:android`, `pnpm verify:sql`, `pnpm verify:production` (12/12), `markdownlint`, `git diff --check` PASSED; Supabase durduruldu, açık PR/Issue yok. `scripts/handoff-close.ps1` güvenlik ağı (`Remove-Item`) nedeniyle `NOT_RUN`; `verify-handoff.ps1` bu kapanış branch'inde PASSED.
 - Yerel Supabase test verisi bu makinede kaldı; diğer bilgisayarda `pnpm supabase:reset` ile temiz başlanmalı.
 - `.env.local` dosyaları Git’te yok; diğer bilgisayarda `handoff-open.ps1` yeniden oluşturur. Telegram/Gemini/EAS/FCM anahtarları yalnızca bu makinenin yerel env/EAS kimliklerinde; repoya eklenmedi.
 
@@ -1030,6 +1033,6 @@ Native dev build gerekiyorsa (Share Sheet): depoyu kısa ASCII bir kökte ayrıc
 
 ### Sıradaki iş
 
-1. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db` + restore tatbikatı; yoksa P1-1 güvenlik/sağlamlık P1 paketi (ayrıntı `docs/10` §4/§8).
-2. P0-2 canlı doğrulama tamamlandı: cron-job.org + fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED; `schedule` yedeği korunuyor.
+1. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db` + restore tatbikatı; yoksa P1-2 canlı YZ/katalog kabul turları (ayrıntı `docs/10` §4/§8).
+2. P1-1 güvenlik/sağlamlık paketi tamamlandı: P1-1a (PR #192), P1-1b (PR #193), P1-1c (PR #194) ve P1-1d CSP (PR #196); production deploy success (`7ee34bd`), health 200.
 3. Blokajlar: P0-5 `SUPABASE_DB_URL`, F5e WhatsApp hesabı, fiziksel iPhone/Siri (`BLOCKED_DEVICE_REQUIRED`), Gemini Connected Apps, özel SMTP, TMDB/Tavily/Google Places production anahtarları. Canlı site: `https://mindloom-sable.vercel.app`; ayrıntı `docs/11` §10.2–10.5.
