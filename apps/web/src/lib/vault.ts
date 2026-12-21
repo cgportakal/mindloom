@@ -21,11 +21,7 @@ export const VAULT_UNLOCK_TTL_SECONDS = 15 * 60;
 export function getVaultUnlockSecret(
   env: Record<string, string | undefined> = process.env,
 ): string {
-  return (
-    env.VAULT_UNLOCK_SECRET?.trim() ||
-    env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    ''
-  );
+  return env.VAULT_UNLOCK_SECRET?.trim() || '';
 }
 
 export function createVaultUnlockToken(params: {

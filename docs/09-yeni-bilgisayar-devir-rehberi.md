@@ -157,7 +157,7 @@ EMBEDDING_MODEL=gemini-embedding-001
 GOOGLE_AI_API_KEY=               # Google AI Studio; asla commit edilmez
 OPENROUTER_API_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-VAULT_UNLOCK_SECRET=             # opsiyonel: Gizli Kasa web kilidi HMAC anahtarı (boşsa service role key)
+VAULT_UNLOCK_SECRET=             # zorunlu: Gizli Kasa web kilidi HMAC anahtarı (rastgele 32 bayt; service role key kullanılmaz)
 MEDIA_CATALOG_PROVIDER=auto      # auto | stub | live
 TMDB_API_KEY=                    # opsiyonel: film/dizi canlı katalog
 GOOGLE_BOOKS_API_KEY=            # opsiyonel: kitaplar (boşsa/429'da OpenLibrary)
@@ -166,7 +166,7 @@ GOOGLE_BOOKS_API_KEY=            # opsiyonel: kitaplar (boşsa/429'da OpenLibrar
 `AI_PROVIDER=stub`, `MEDIA_PROVIDER=stub` ve `EMBEDDING_PROVIDER=local` anahtarsız çalışır.
 `google` için `GOOGLE_AI_API_KEY` gerekir; model varsayılanı `gemini-3.5-flash-lite` (2.5-flash yeni anahtarlara kapalı), embedding `gemini-embedding-001` (1536 boyut).
 `openrouter` için `OPENROUTER_API_KEY`; OpenAI embedding için `EMBEDDING_PROVIDER=openai` + `OPENAI_API_KEY` gerekir.
-`SUPABASE_SERVICE_ROLE_KEY` yalnızca web sunucusunda `ai_analyses` defterine yazmak için kullanılır; asla istemciye açılmaz. `handoff-open.ps1` yerel Supabase anahtarını `apps/web/.env.local` içine otomatik yazar.
+`SUPABASE_SERVICE_ROLE_KEY` yalnızca web sunucusunda `ai_analyses` defterine yazmak için kullanılır; asla istemciye açılmaz. `VAULT_UNLOCK_SECRET` Gizli Kasa web kilidi için zorunludur; boş bırakılırsa kilit açma çerezi oluşturulmaz ve `/vault` yapılandırma hatası gösterir. `handoff-open.ps1` yerel Supabase anahtarını ve rastgele `VAULT_UNLOCK_SECRET` değerini `apps/web/.env.local` içine otomatik yazar.
 
 Yerel Supabase sihirli bağlantı (magic link) akışı için `supabase/config.toml` içindeki `additional_redirect_urls` listesinde şu adresler bulunmalı:
 

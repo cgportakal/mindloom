@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { isUuid } from '../../lib/ideas';
 import {
+  getVaultUnlockSecret,
   validateVaultPinSetup,
   isValidVaultPin,
 } from '../../lib/vault';
@@ -51,6 +52,9 @@ export async function setupVaultPinAction(input: {
   if (!user) {
     return { status: 'error', code: 'UNAUTHENTICATED' };
   }
+  if (!getVaultUnlockSecret(process.env)) {
+    return { status: 'error', code: 'CONFIG_MISSING' };
+  }
 
   const { error } = await supabase.rpc('set_vault_pin', {
     p_pin: input.pin,
@@ -86,6 +90,9 @@ export async function unlockVaultAction(input: {
   } = await supabase.auth.getUser();
   if (!user) {
     return { status: 'error', code: 'UNAUTHENTICATED' };
+  }
+  if (!getVaultUnlockSecret(process.env)) {
+    return { status: 'error', code: 'CONFIG_MISSING' };
   }
 
   const { data, error } = await supabase.rpc('verify_vault_pin', {

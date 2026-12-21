@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PUSH_BATCH_SIZE,
+  buildNodeTitlesQuery,
   buildPushMessages,
   chunkMessages,
   countTickets,
@@ -23,6 +24,22 @@ test('buildPushMessages creates one message per device token', () => {
 test('buildPushMessages skips users without tokens', () => {
   const reminders = [{ id: 'r1', node_id: 'n1', user_id: 'u1' }];
   assert.deepEqual(buildPushMessages(reminders, new Map(), new Map(), 'x'), []);
+});
+
+test('buildPushMessages falls back to generic title for missing/vault nodes', () => {
+  const reminders = [{ id: 'r1', node_id: 'vault-node', user_id: 'u1' }];
+  const tokens = new Map([['u1', ['ExponentPushToken[a]']]]);
+
+  const messages = buildPushMessages(reminders, tokens, new Map(), 'Zamanı geldi');
+
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].title, 'MindLoom');
+});
+
+test('buildNodeTitlesQuery excludes vault nodes', () => {
+  const query = buildNodeTitlesQuery(['node/a', 'node-b']);
+  assert.match(query, /is_vault=eq\.false/);
+  assert.match(query, /id=in\.\(node%2Fa,node-b\)/);
 });
 
 test('chunkMessages respects the Expo batch limit', () => {

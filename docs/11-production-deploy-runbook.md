@@ -46,7 +46,7 @@
 | `TMDB_API_KEY` | Vercel (server-only) | **Evet** | TMDB v3 API anahtarı; yoksa film/dizi auto modda stub. |
 | `GOOGLE_BOOKS_API_KEY` | Vercel (server-only) | **Evet** | Opsiyonel Google Books anahtarı; hata/boş sonuçta OpenLibrary yedeği. |
 | `AI_WORKER_SECRET` | Vercel (server-only), GitHub Actions secret | **Evet** | Worker uçlarının `x-mindloom-worker-secret` başlığı. |
-| `VAULT_UNLOCK_SECRET` | Vercel (server-only) | **Evet** | Gizli Kasa web kilit çerezi HMAC anahtarı (opsiyonel; boşsa service role key kullanılır; production'da ayrı rastgele değer önerilir). |
+| `VAULT_UNLOCK_SECRET` | Vercel (server-only) | **Evet** | Gizli Kasa web kilit çerezi HMAC anahtarı (zorunlu; rastgele 32 bayt; service role key kullanılmaz). |
 | `TELEGRAM_BOT_TOKEN` / `CHANNEL_LINK_SECRET` | Vercel + Telegram bot işçisi (server-only) | **Evet** | Telegram yakalama kanalı. |
 | `EXPO_ACCESS_TOKEN` | GitHub Actions secret | **Evet** | Expo push güvenlik token'ı (opsiyonel). |
 | `LIBREOFFICE_PATH` | Web çalışma zamanı (server-only) | Hayır | Eski `.doc`/`.xls` dönüştürme için LibreOffice yolu (opsiyonel; standart yollar otomatik algılanır). |

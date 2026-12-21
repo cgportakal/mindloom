@@ -590,6 +590,7 @@
   "vaultPinMismatch": "PIN'ler eşleşmiyor.",
   "vaultPinWrong": "PIN yanlış veya geçici olarak kilitli.",
   "vaultPinFailed": "Kasa doğrulaması yapılamadı.",
+  "vaultConfigMissing": "Kasa yapılandırması eksik: VAULT_UNLOCK_SECRET tanımlı değil.",
   "vaultListTitle": "Kasadaki notlar",
   "vaultEmpty": "Gizli Kasa'da henüz not yok. Bir fikri açıp “Gizli Kasa'ya taşı” ile ekleyebilirsin.",
   "vaultUnlockedNote": "Kasa 15 dakika boyunca açık kalır; süre bitince veya kilitlediğinde PIN yeniden istenir.",

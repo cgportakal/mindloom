@@ -117,7 +117,7 @@ async function generateContent(
 
   let response: Response;
   try {
-    response = await fetchImpl(`${baseUrl}/models/${model}:generateContent`, {
+    response = await fetchImpl(`${baseUrl}/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -259,7 +259,7 @@ export function createGoogleEmbeddingProvider(options: GoogleOptions): Embedding
   async function embedOne(text: string): Promise<number[]> {
     let response: Response;
     try {
-      response = await fetchImpl(`${baseUrl}/models/${model}:embedContent`, {
+      response = await fetchImpl(`${baseUrl}/models/${encodeURIComponent(model)}:embedContent`, {
         method: 'POST',
         headers: {
           'content-type': 'application/json',

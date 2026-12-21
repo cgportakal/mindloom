@@ -4,6 +4,7 @@ export type VaultActionErrorCode =
   | 'PIN_FORMAT'
   | 'PIN_MISMATCH'
   | 'INVALID_PIN'
+  | 'CONFIG_MISSING'
   | 'FAILED';
 
 export type VaultActionResult =
