@@ -13,10 +13,10 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `73a40ff` (PR #194 P1-1c AI kotası; P1-1d CSP PR #196 merge öncesi) |
+| Son doğrulanan ana commit | `7ee34bd` (PR #196 P1-1d nonce'lu CSP; production deploy success, health 200) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4 ve P1-1 güvenlik paketi kapandı; sıradaki P0-5 veya P1-2; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
-| Açık PR (pull request) | PR #196 (P1-1d CSP) |
+| Açık PR (pull request) | Yok |
 | Son tamamlanan | **P1-1 güvenlik/sağlamlık paketi: P1-1a (PR #192), P1-1b (PR #193), P1-1c AI kotası (PR #194) ve P1-1d nonce'lu CSP (PR #196; `/media` iframe/audio + `/reader` yerel tarayıcıda CSP ihlali yok); production health 200** |
 | Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, portlar boş, cihaz bağlantısı kesilebilir |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
