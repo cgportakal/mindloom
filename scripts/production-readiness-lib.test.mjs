@@ -5,6 +5,7 @@ import {
   SECRET_ENV_KEYS,
   findTrackedEnvFiles,
   parseEnvFile,
+  validateCspImplementation,
   validateEnvExample,
   validateGitignore,
   validateMigrations,
@@ -113,6 +114,24 @@ test('validateNextConfig and proxy check security headers and health exclusion',
   assert.equal(problems.length, 6);
   assert.deepEqual(validateProxyHealthExclusion('api/health'), []);
   assert.deepEqual(validateProxyHealthExclusion('other'), ['PROXY_MISSING_HEALTH_EXCLUSION']);
+});
+
+test('validateCspImplementation requires nonce policy directives and media sources', () => {
+  const validProxy = "response.headers.set('Content-Security-Policy', buildContentSecurityPolicy())";
+  const validCsp = [
+    "default-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "'strict-dynamic'",
+    'frame-src',
+    'img-src',
+    'media-src',
+    'connect-src',
+  ].join('\n');
+  assert.deepEqual(validateCspImplementation(validProxy, validCsp), []);
+  const problems = validateCspImplementation('', '');
+  assert.equal(problems.length, 11);
 });
 
 test('validateRunbook and validateWorkerWorkflow require operational markers', () => {

@@ -339,7 +339,7 @@ group by 1;
   edildi — `ACCEPTED_RISK`; uzak yedek + restore tatbikatı `NOT_RUN`.)*
 - [ ] Vercel production deploy yeşil; env değişkenleri yalnızca gerekli kapsamlarda tanımlı;
   dev auth değişkenleri yok.
-- [ ] `/api/health` `200` + tüm güvenlik başlıkları doğrulandı.
+- [ ] `/api/health` `200` + tüm güvenlik başlıkları (nonce'lu `content-security-policy` dahil) doğrulandı.
 - [ ] Eski `.doc`/`.xls` desteği gerekiyorsa production çalışma zamanında LibreOffice kurulu ve bir
   yükleme ile `extracted_text` doğrulandı (yoksa `CONVERTER_MISSING` beklenir).
 - [ ] Video transkripti gerekiyorsa worker çalışma zamanında ffmpeg kurulu ve bir video yüklemesiyle
@@ -418,7 +418,7 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   `AI_WORKER_SECRET`, `VAULT_UNLOCK_SECRET` (secret değerler yalnızca Vercel'de). `GET /api/health`
   200 `{"status":"ok","service":"mindloom-web","checks":{"database":"ok"}}`; `/` ve `/login` 200;
   güvenlik başlıkları (`strict-transport-security`, `x-content-type-options`, `x-frame-options`,
-  `referrer-policy`, `permissions-policy`) mevcut, `x-powered-by` yok.
+  `referrer-policy`, `permissions-policy`, nonce'lu `content-security-policy`) mevcut, `x-powered-by` yok.
 - **Medya worker serverless düzeltmeleri:** `/api/media/worker` 500 `Failed to load external module
   pdf-parse: DOMMatrix is not defined` ve ardından `Cannot find module pdf.worker.mjs` hataları
   giderildi: `@napi-rs/canvas@0.1.80` + `pdfjs-dist@5.4.296` doğrudan bağımlılık/statik preload,

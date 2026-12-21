@@ -1,10 +1,20 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { buildContentSecurityPolicy, createCspNonce } from './lib/csp';
 import { getSupabasePublicEnv } from './lib/supabase-env';
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
   const { url, publishableKey } = getSupabasePublicEnv();
+  const nonce = createCspNonce();
+  const contentSecurityPolicy = buildContentSecurityPolicy({
+    nonce,
+    supabaseUrl: url,
+    isDev: process.env.NODE_ENV === 'development',
+  });
+  request.headers.set('x-nonce', nonce);
+  request.headers.set('Content-Security-Policy', contentSecurityPolicy);
+
+  let response = NextResponse.next({ request });
 
   const supabase = createServerClient(url, publishableKey, {
     cookies: {
@@ -30,6 +40,7 @@ export async function proxy(request: NextRequest) {
   // Verify and refresh the session once per request. Never trust getSession()
   // in server code; getClaims verifies the JWT signature.
   await supabase.auth.getClaims();
+  response.headers.set('Content-Security-Policy', contentSecurityPolicy);
 
   return response;
 }

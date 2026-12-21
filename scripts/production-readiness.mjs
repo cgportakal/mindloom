@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   findTrackedEnvFiles,
+  validateCspImplementation,
   validateEnvExample,
   validateGitignore,
   validateMigrations,
@@ -78,6 +79,7 @@ const requiredFiles = [
   'apps/web/src/lib/health.test.ts',
   'apps/web/next.config.ts',
   'apps/web/src/proxy.ts',
+  'apps/web/src/lib/csp.ts',
   '.github/workflows/production-workers.yml',
   'scripts/backup-db.mjs',
   'scripts/verify-backup.mjs',
@@ -104,6 +106,17 @@ results.push(
     'health_proxy_exclusion',
     '/api/health bypasses session refresh proxy',
     validateProxyHealthExclusion(readText('apps/web/src/proxy.ts')),
+  ),
+);
+
+results.push(
+  runCheck(
+    'csp_headers',
+    'nonce-based CSP protects pages and allows media embeds',
+    validateCspImplementation(
+      readText('apps/web/src/proxy.ts'),
+      readText('apps/web/src/lib/csp.ts'),
+    ),
   ),
 );
 
