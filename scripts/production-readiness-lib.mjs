@@ -215,6 +215,37 @@ export function validateProxyHealthExclusion(text) {
 }
 
 /**
+ * @param {string} proxyText
+ * @param {string} cspText
+ * @returns {string[]}
+ */
+export function validateCspImplementation(proxyText, cspText) {
+  const problems = [];
+  if (!proxyText.includes('Content-Security-Policy')) {
+    problems.push('CSP_MISSING_HEADER');
+  }
+  if (!proxyText.includes('buildContentSecurityPolicy')) {
+    problems.push('CSP_MISSING_POLICY_BUILDER');
+  }
+  for (const marker of [
+    "default-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "frame-ancestors 'none'",
+    "'strict-dynamic'",
+    'frame-src',
+    'img-src',
+    'media-src',
+    'connect-src',
+  ]) {
+    if (!cspText.includes(marker)) {
+      problems.push(`CSP_MISSING_DIRECTIVE: ${marker}`);
+    }
+  }
+  return problems;
+}
+
+/**
  * @param {string[]} trackedFiles
  * @returns {string[]}
  */
