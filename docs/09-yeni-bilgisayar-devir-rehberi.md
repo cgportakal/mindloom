@@ -13,11 +13,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `b579cee` (`handoff/faz1-2-device-acceptance`, FAZ 1/2 cihaz kabulü + v0.2.0) |
-| Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
+| Son doğrulanan ana commit | `ee0f469` (PR #190 web build uyarı temizliği) |
+| Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4 kapandı; sıradaki P0-5 veya P1-1; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
-| Son tamamlanan | **FAZ 4 canlı production + server media runtime (v0.2.0): Vercel `https://mindloom-sable.vercel.app` health 200, Supabase Cloud 36 migration, GitHub Actions worker + `ffmpeg`/LibreOffice `.doc/.xls`/video smoke PASSED; kalan manuel kısıtlar SMTP, uzak `backup:db`/restore, opsiyonel `EXPO_ACCESS_TOKEN`** |
+| Son tamamlanan | **P0-2 canlı 5 dk harici zamanlayıcı (8 ardışık `workflow_dispatch` success) + web build uyarı temizliği PR #190 (`ee0f469`); Vercel production health 200, Supabase Cloud 37 migration, GitHub Actions worker + `ffmpeg`/LibreOffice `.doc/.xls`/video smoke PASSED** |
 | Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, portlar boş, cihaz bağlantısı kesilebilir |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** P0-1 production hardening (PR #184), P0-2 harici zamanlayıcı repo tarafı (PR #186) ve P0-4 doküman senkronizasyonu (PR #188, `00b8822`) tamamlandı; FAZ 4 canlı production (Vercel + Supabase Cloud 37 migration + GitHub Actions `production-workers`) ve server media runtime tamamlandı; sürüm `0.2.0`, FAZ 1/2 cihaz kabulü SM-A276B Android 17’de PASSED. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db`/restore tatbikatı, yoksa P1-1 güvenlik/sağlamlık paketi. P0-2 canlı 5 dk harici tetikleme kullanıcı cron-job.org hesabı açıldı; fine-grained PAT + job kurulumu ve 15 dk ölçümüne bağlı (`BLOCKED_EXTERNAL_ACCOUNT`, adımlar `docs/11` §6.1). Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** P0-1 production hardening (PR #184), P0-2 canlı 5 dk harici zamanlayıcı (cron-job.org + fine-grained PAT; 2026-12-21 18:00–18:35 UTC 8 ardışık `workflow_dispatch` success) ve P0-4 doküman senkronizasyonu (PR #188, `00b8822`) tamamlandı; web build uyarı temizliği PR #190 (`ee0f469`) PASSED; FAZ 4 canlı production (Vercel + Supabase Cloud 37 migration + GitHub Actions `production-workers`) ve server media runtime tamamlandı; sürüm `0.2.0`, FAZ 1/2 cihaz kabulü SM-A276B Android 17’de PASSED. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db`/restore tatbikatı, yoksa P1-1 güvenlik/sağlamlık paketi. Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
