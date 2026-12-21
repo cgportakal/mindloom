@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
 import { resolveEnrichmentProvider } from '../../../lib/ai-provider';
 import { resolveEnrichmentProviderForUser } from '../../../lib/ai-provider-resolve';
+import { getAiQuotaError } from '../../../lib/ai-quota';
 import { isUuid } from '../../../lib/ideas';
 import {
   appendSocraticAnswerToDocument,
@@ -187,6 +188,11 @@ export async function startSocraticSession(
     return { status: 'error', code: 'EMPTY_CONTENT' };
   }
 
+  const quotaError = await getAiQuotaError(user.id);
+  if (quotaError) {
+    return { status: 'error', code: quotaError };
+  }
+
   const provider = await resolveCoachProvider(user.id);
   if (!provider) {
     return { status: 'error', code: 'AI_PROVIDER_NOT_CONFIGURED' };
@@ -354,6 +360,11 @@ export async function submitSocraticAnswer(
       return { status: 'error', code: 'CONTENT_TOO_LONG' };
     }
     nextDocumentContent = appended.content;
+  }
+
+  const quotaError = await getAiQuotaError(user.id);
+  if (quotaError) {
+    return { status: 'error', code: quotaError };
   }
 
   const provider = await resolveCoachProvider(user.id);

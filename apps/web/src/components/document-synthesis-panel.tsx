@@ -50,6 +50,8 @@ export function DocumentSynthesisPanel({
         return messages.aiPrivacyBlocked;
       case 'AI_PROVIDER_NOT_CONFIGURED':
         return messages.aiProviderMissing;
+      case 'QUOTA_EXCEEDED':
+        return messages.aiQuotaExceeded;
       case 'NO_NEW_ENTRIES':
         return messages.synthesisNoNewEntries;
       case 'EMPTY_CONTENT':

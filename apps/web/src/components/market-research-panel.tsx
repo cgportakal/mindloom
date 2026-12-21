@@ -83,6 +83,8 @@ export function MarketResearchPanel({
         return messages.aiPrivacyBlocked;
       case 'AI_PROVIDER_NOT_CONFIGURED':
         return messages.aiProviderMissing;
+      case 'QUOTA_EXCEEDED':
+        return messages.aiQuotaExceeded;
       case 'TOOL_NOT_CONFIGURED':
         return messages.researchToolNotConfigured;
       case 'TOOL_FAILED':

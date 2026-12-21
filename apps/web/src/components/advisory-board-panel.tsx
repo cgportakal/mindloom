@@ -75,6 +75,8 @@ export function AdvisoryBoardPanel({
         return messages.aiPrivacyBlocked;
       case 'AI_PROVIDER_NOT_CONFIGURED':
         return messages.aiProviderMissing;
+      case 'QUOTA_EXCEEDED':
+        return messages.aiQuotaExceeded;
       case 'CONTENT_TOO_LONG':
         return messages.documentTooLong;
       default:

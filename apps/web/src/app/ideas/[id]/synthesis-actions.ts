@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
 import { resolveEnrichmentProvider } from '../../../lib/ai-provider';
 import { resolveEnrichmentProviderForUser } from '../../../lib/ai-provider-resolve';
+import { getAiQuotaError } from '../../../lib/ai-quota';
 import { isUuid } from '../../../lib/ideas';
 import {
   buildSynthesisAnalysisRow,
@@ -200,6 +201,11 @@ export async function previewDocumentSynthesis(
   const entries = buildSynthesisSourceEntries(rows, revisions, head.created_at, dict);
   if (entries.length === 0) {
     return { status: 'error', code: 'NO_NEW_ENTRIES' };
+  }
+
+  const quotaError = await getAiQuotaError(user.id);
+  if (quotaError) {
+    return { status: 'error', code: quotaError };
   }
 
   const provider = await resolveSynthesisProvider(user.id);

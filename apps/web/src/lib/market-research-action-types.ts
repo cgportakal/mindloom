@@ -7,6 +7,7 @@ export type MarketResearchErrorCode =
   | 'NOT_FOUND'
   | 'AI_BLOCKED'
   | 'AI_PROVIDER_NOT_CONFIGURED'
+  | 'QUOTA_EXCEEDED'
   | 'TOOL_NOT_CONFIGURED'
   | 'TOOL_FAILED'
   | 'NO_EVIDENCE'

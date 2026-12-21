@@ -6,6 +6,7 @@ export type SocraticErrorCode =
   | 'NOT_FOUND'
   | 'AI_BLOCKED'
   | 'AI_PROVIDER_NOT_CONFIGURED'
+  | 'QUOTA_EXCEEDED'
   | 'EMPTY_CONTENT'
   | 'CONTENT_TOO_LONG'
   | 'AI_FAILED'

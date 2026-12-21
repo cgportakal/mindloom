@@ -6,6 +6,7 @@ export type AdvisoryBoardErrorCode =
   | 'NOT_FOUND'
   | 'AI_BLOCKED'
   | 'AI_PROVIDER_NOT_CONFIGURED'
+  | 'QUOTA_EXCEEDED'
   | 'CONTENT_TOO_LONG'
   | 'AI_FAILED'
   | 'SAVE_FAILED';

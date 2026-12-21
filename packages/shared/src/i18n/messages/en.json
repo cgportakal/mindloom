@@ -394,6 +394,7 @@
   "aiApplied": "Title and tags applied.",
   "aiPrivacyBlocked": "This note is opted out of AI processing or is in the Vault.",
   "aiProviderMissing": "AI provider is not configured.",
+  "aiQuotaExceeded": "Daily AI usage limit reached. Please try again later.",
   "aiPersistenceMissing": "Preview is ready but the analysis could not be saved.",
   "aiEnrichFailed": "AI enrichment failed.",
   "aiEmptyContent": "Note content is empty.",

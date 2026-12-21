@@ -10,6 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { revalidatePath } from 'next/cache';
 import { resolveEnrichmentProvider } from '../../../lib/ai-provider';
 import { resolveEnrichmentProviderForUser } from '../../../lib/ai-provider-resolve';
+import { getAiQuotaError } from '../../../lib/ai-quota';
 import {
   buildAdvisoryBoardAnalysisRow,
   parseStoredAdvisoryBoardRow,
@@ -179,6 +180,11 @@ export async function runAdvisoryBoardAction(input: {
     typeof (researchData as { result_markdown?: unknown }).result_markdown === 'string'
       ? (researchData as { result_markdown: string }).result_markdown
       : '';
+
+  const quotaError = await getAiQuotaError(user.id);
+  if (quotaError) {
+    return { status: 'error', code: quotaError };
+  }
 
   const provider = await resolveBoardProvider(user.id);
   if (!provider) {
