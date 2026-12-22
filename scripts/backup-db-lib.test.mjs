@@ -52,7 +52,26 @@ test('buildDumpArgs builds local and remote dump commands', () => {
   );
   assert.deepEqual(
     buildDumpArgs({ target: 'local', kind: 'data', filePath: 'data.sql' }),
-    ['db', 'dump', '--data-only', '--use-copy', '-f', 'data.sql'],
+    ['db', 'dump', '--data-only', '--use-copy', '--schema', 'public', '-f', 'data.sql'],
+  );
+  assert.deepEqual(
+    buildDumpArgs({
+      target: 'remote',
+      dbUrl: 'postgres://user:pass@host:5432/postgres',
+      kind: 'data',
+      filePath: 'data.sql',
+    }),
+    [
+      'db',
+      'dump',
+      '--data-only',
+      '--use-copy',
+      '--schema',
+      'public',
+      '--remote=postgres://user:pass@host:5432/postgres',
+      '-f',
+      'data.sql',
+    ],
   );
   assert.deepEqual(
     buildDumpArgs({

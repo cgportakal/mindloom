@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durumlar yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz/API smoke, `PROJECT_STATE.md`, canlı health isteği). Uydurma ilerleme yüzdesi veya sapma oranı yazılmaz; çalıştırılmayan kontrol `NOT_RUN` kalır.
 >
-> **Kanıt anı:** 2026-12-22 · `main = 8ad69a0` (P1-2 canlı kabul PR #199; önceki kapanış `688e0ca` PR #198; kod `7ee34bd` PR #196 P1-1d nonce'lu CSP, önceki kod `73a40ff` PR #194) · sürüm **`v0.2.0`** · repo **public** · canlı Vercel health isteği **200 `status=ok`** · `main` CI yeşil · post-merge `workflow_dispatch` koşusu `50679566631` **PASSED**; `production-workers` `schedule` koşuları ~2,5–6 saat arayla geliyor; 5 dk harici zamanlayıcı cron-job.org + fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED. P1-1 güvenlik/sağlamlık paketi P1-1a–d (PR #192–#196) ve P1-2 canlı YZ/katalog kabul turları (PR #199) tamamlandı; doğrulama kayıtları `PROJECT_STATE.md` §4/§9'da tutulur.
+> **Kanıt anı:** 2026-12-22 · `main = 1424ef8` (P1-2 kapanış PR #200; P1-2 canlı kabul PR #199 `8ad69a0`; P1-1d kapanış PR #198 `688e0ca`; kod `7ee34bd` PR #196 P1-1d nonce'lu CSP, önceki kod `73a40ff` PR #194) · sürüm **`v0.2.0`** · repo **public** · canlı Vercel health isteği **200 `status=ok`** · `main` CI yeşil · post-merge `workflow_dispatch` koşusu `50679566631` **PASSED**; `production-workers` `schedule` koşuları ~2,5–6 saat arayla geliyor; 5 dk harici zamanlayıcı cron-job.org + fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED. P1-1 güvenlik/sağlamlık paketi P1-1a–d (PR #192–#196), P1-2 canlı YZ/katalog kabul turları (PR #199–#200) ve P0-5 yedek/restore (PR #201) tamamlandı; doğrulama kayıtları `PROJECT_STATE.md` §4/§9'da tutulur.
 >
 > **Bu dosya hakkında:** Bu dosya repodaki tek doğruluk kaynağı master yol haritasıdır ve **20–21 Aralık durumuna göre güncellenmiştir**. `PROJECT_STATE.md`, `README.md`, `docs/09` ve `.opencode/skills/mindloom-roadmap/SKILL.md` aynı PR ile hizalanmıştır; eski `docs/10-birlesik-yol-haritasi.md` kaldırılmıştır.
 >
@@ -23,7 +23,7 @@
   - **P1-1 (kapandı, 21–22 Aralık):** 16 Aralık tarama raporundaki 10 P1 bulgusu P1-1a–P1-1d (PR #192–#196) ile kapatıldı; kalan P1 bulgusu yok. P1-1d `lib/csp.ts` + `proxy.ts` nonce'lu CSP; yerel tarayıcıda `/media` embed/audio ve `/reader` CSP ihlalsiz PASSED.
   - **P0-2 (kapandı, 21 Aralık):** PR #186 `f18663d` ile `workflow_dispatch` + `repository_dispatch` (`worker-tick`), başarısızlıkta GitHub issue ve `docs/11` §6.1 cron-job.org/fine-grained PAT runbook'u eklendi; post-merge `workflow_dispatch` koşusu `50679566631` PASSED. Canlı 5 dk harici zamanlayıcı cron-job.org + fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED; `schedule` yedeği ~2,5–6 saat kadansla sürüyor.
   - **P0-4 (kapandı, 21 Aralık):** Repo `docs/10-master-yol-haritasi.md` 20–21 Aralık P0–P3 planıyla senkronize edildi; köhnemiş 16 Aralık başlığı, `BURADAYIZ` ve §11/§13 kaldırıldı; `.opencode/skills/mindloom-roadmap/SKILL.md` dilim seçimini P0→P3 sırasına çevirdi; eski `docs/10-birlesik-yol-haritasi.md` kaldırıldı; `docs/09` referansları güncellendi; `PROJECT_STATE.md` test tabanı tek satırda.
-  - **P0-5 (açık):** Supabase Free planında otomatik yedek/PITR yok (kullanıcı 17 Aralık riskini yazılı kabul etti: `ACCEPTED_RISK`); `SUPABASE_DB_URL` olmadan uzak `backup:db`/restore `NOT_RUN`.
+  - **P0-5 (kapandı, 22 Aralık):** Supabase Free planında otomatik yedek/PITR yok (kullanıcı 17 Aralık riskini yazılı kabul etti: `ACCEPTED_RISK`); uzak `backup:db` + `verify:backup` + Scratch restore tatbikatı `SUPABASE_DB_URL` ile 2026-12-22'de PASSED (üç dosya manifest doğrulaması; Scratch'te 24 tablo, 0 RLS açığı, 83 politika ve kritik satır sayıları production ile eşit). **Kalan risk:** otomatik günlük yedek/PITR Free plan nedeniyle yok; haftalık çevrimdışı kopya operasyonu manuel sürdürülür.
 - **Ürün boşlukları:** WhatsApp Cloud API (hesap yok), Siri/Gemini sistem asistanları (FR-CAP-08/09/10, FR-SEC-05, FAZ 6 M05/M06 — cihaz/erişim yok), iOS cihaz doğrulaması (`BLOCKED_DEVICE_REQUIRED`), görsel Zihin Ağı (React Flow) UI'si, F4c gözlemlenebilirlik/maliyet alarmı, özel SMTP, F4d plan/ödeme.
 - **Canlı kabulü eksik kalanlar (2026-12-22):** FR-VER-04, FR-AI-03, FR-AI-04 ve FR-AI-05 yerel canlı Gemini + araç smoke'larıyla PASSED (FR-AI-03'te Tavily + Google Places live, `location_market_research` ledger $0.001042); production Vercel env'de araştırma anahtarları doğrulanmadı (yoksa `auto` stub). FR-MED-06 TMDB canlı `NOT_RUN` (`TMDB_API_KEY` yok; kullanıcı OpenLibrary/stub davranışını kabul etti); FR-MED-03 işitsel çıktı `NOT_RUN` (insan dinlemesi gerekir); FR-AI-02/FR-REM-03 gibi web paneli maddelerinin cihaz kapsamı ve nicel NFR ölçümleri açık.
 
@@ -107,7 +107,7 @@
 | **P0-2** | ✅ **KAPANDI (repo PR #186, `f18663d`; canlı doğrulama 2026-12-21)** | **Cron kadansı kararı/iyileştirmesi** — kullanıcı kararı **harici zamanlayıcı ile 5 dk hedef**; `production-workers.yml` `schedule` + `workflow_dispatch` + `repository_dispatch` (`worker-tick`) tetiklemeleriyle çalışır, başarısızlıkta tekilleştirilmiş `Production worker failure` GitHub issue açar; `docs/11` §6.1 cron-job.org + fine-grained PAT kurulumu, §7 alarm, §8 go-live, §10.5 kayıt | Hatırlatıcılar production'da saatler gecikebilir; workflow'un gerçek kadansı `*/5` iddiasıyla uyuşmuyor | Harici zamanlayıcı cron-job.org + yalnız `cgportakal/mindloom` Actions read/write fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED; başarısızlık bildirimi/alarm repo tarafında hazır; sonuç `PROJECT_STATE.md` + `docs/11`'e işlendi (repo doğrulaması `50679566631` PASSED) |
 | **P0-3** | ✅ **KAPANDI** | Server media runtime (Actions runner ffmpeg + LibreOffice) | Vercel serverless ffmpeg/LibreOffice yokluğu | Production smoke `50143975052` `claimed=3, completed=3` PASSED; kayıtlar #177–#178 |
 | **P0-4** | ✅ **KAPANDI (PR #188, `00b8822`)** | **Master plan & devir senkronizasyonu** — repo `docs/10-master-yol-haritasi.md` 20–21 Aralık P0–P3 planıyla yenilendi; köhnemiş 16 Aralık başlığı, `BURADAYIZ` ve §11/§13 kaldırıldı; `.opencode/skills/mindloom-roadmap/SKILL.md` P0→P3 sırasına çevrildi; eski `docs/10-birlesik-yol-haritasi.md` kaldırıldı; `docs/09` referansları güncellendi; `PROJECT_STATE.md` test tabanı tek satırda | Aktif plan/skill dosyaları 16 Aralık durumunu anlatıyordu; ajanlar yanlış sıradaki işi seçebilirdi | Doküman PR'ı CI yeşil + `markdownlint` + `verify-handoff` PASSED; repo'daki plan/state/skill satırları 21 Aralık `main` ile tutarlı |
-| **P0-5** | ⬜ **AÇIK** | **Production yedek/restore** — `SUPABASE_DB_URL` sağlanınca haftalık uzak `backup:db` + `verify:backup` + scratch restore tatbikatı; PITR/yedekli plan kararı (kullanıcı 17 Aralık Free plan riskini yazılı kabul etti: `ACCEPTED_RISK`) | Production'da otomatik yedek yok; tek kopya veri kaybı riski en yüksek operasyonel risklerden biri (kabul edilmiş olsa da teknik açık) | Uzak yedek klasörü + SHA-256 manifest doğrulaması + restore edilmiş scratch DB'de satır sayısı eşitliği; `docs/11` ve state'te `PASSED` kaydı; aksi halde riskin güncelliği açıkça yazılır |
+| **P0-5** | ✅ **KAPANDI (PR #201, 2026-12-22)** | **Production yedek/restore** — `SUPABASE_DB_URL` sağlanınca haftalık uzak `backup:db` + `verify:backup` + scratch restore tatbikatı; PITR/yedekli plan kararı (kullanıcı 17 Aralık Free plan riskini yazılı kabul etti: `ACCEPTED_RISK`) | Production'da otomatik yedek yok; tek kopya veri kaybı riski en yüksek operasyonel risklerden biri (kabul edilmiş olsa da teknik açık) | Uzak yedek klasörü + SHA-256 manifest doğrulaması + restore edilmiş scratch DB'de satır sayısı eşitliği; `docs/11` ve state'te `PASSED` kaydı; aksi halde riskin güncelliği açıkça yazılır. **Sonuç:** `SUPABASE_DB_URL` (Session pooler, `sslmode=require`) ile `20261222T192146Z-weekly` yedeği alındı; `verify:backup` 3 dosya/243832 bayt PASSED; Postgres 17.12 scratch restore `schema→data→roles` exit 0; 24 tablo, 0 RLS açığı, 0 security_invoker açığı, 83 politika ve kritik satır sayıları production ile eşit. `config.toml major_version=17` + `data.sql --schema public` düzeltmeleri PR #201'de |
 
 ### P1 — YÜKSEK (production sertleştirme, güvenlik, canlı kabul)
 
@@ -183,6 +183,7 @@
 - (2026-12-21) P1-1a (PR #192, `7452d51`) güvenlik paketi ve P1-1b (PR #193) SQL güvenlik migration'ı (`consume_link_challenge` atomik RPC + BYOK sahiplik sınırları); pgTAP 291 assertion / 25 dosya.
 - (2026-12-21) P1-1c (PR #194) AI kullanıcı kotası (`AI_DAILY_USER_LIMIT`, varsayılan 50; `QUOTA_EXCEEDED` provider/araç öncesi guard).
 - (2026-12-21/22) P1-1d (PR #196) nonce'lu CSP (`lib/csp.ts` + `proxy.ts`; `strict-dynamic`, Supabase connect, YouTube/Spotify/audio frame-media, `/reader`); P1-1 güvenlik paketi tamamlandı; kapanış PR #198 (`688e0ca`, `handoff/p1-1d-closeout`).
+- (2026-12-22) P0-5 uzak yedek/restore (PR #201): `SUPABASE_DB_URL` Session pooler ile `backup:db` + `verify:backup` PASSED; Postgres 17.12 Scratch restore `schema→data→roles` PASSED; 24 tablo/0 RLS açığı/83 politika ve kritik satır sayıları production ile eşit. `config.toml major_version=17` ve `data.sql --schema public` düzeltmeleri; `backups-prod/` gitignore.
 - (2026-12-22) P1-2 canlı YZ/katalog kabul turları (PR #199): FR-VER-04 Gemini sentezi, FR-AI-04/05 Gemini raporları ve FR-AI-03 Tavily + Google Places canlı araştırması yerel ledger ile PASSED; TMDB canlı ve işitsel çıktı kullanıcı kararıyla `NOT_RUN` (OpenLibrary/stub kabul).
 - (2026-12-20) PR #179–#183: v0.2.0 release, Zihinos ikonu, mobil safe-area düzeltmesi, FAZ 1/2 cihaz kabulü closeout. P1-5'teki FAZ 1/2 cihaz açığı kapandı; P0-1/P1-1/P1-2/P1-3/P1-4/P1-6 ve P0-5 açık.
 
@@ -196,7 +197,7 @@
 | 2 | Transkript revizyonu tablo mu RPC mi? | Çözüldü: append-only `timeline_entry_revisions` tablosu. |
 | 3 | Production deploy MVP'den önce mi sonra mı? | Çözüldü: FAZ 1–3 sonrası 17 Aralık'ta canlıya çıkıldı. |
 | 4 | P1-2 canlı ajan kabulünde dış API anahtarları (Tavily, Google Places, TMDB) sağlanacak mı? | Kısmen çözüldü (2026-12-22): Tavily + Google Places yerel `.env.local` ile sağlandı ve canlı FR-AI-03 + Gemini sentezi PASSED; production Vercel env kurulumu doğrulanmadı (`auto` stub). TMDB anahtarı sağlanmadı; kullanıcı OpenLibrary/stub davranışını kabul etti. |
-| 5 | P0-5 yedek/restore: Free plan kabul edilmişken ücretli plan/PITR mı, yalnız `SUPABASE_DB_URL` ile haftalık uzak `backup:db` mı? | Kullanıcı kararı beklenir; teknik olarak uzak `backup:db` + restore tatbikatı planlanan ilk adım. |
+| 5 | P0-5 yedek/restore: Free plan kabul edilmişken ücretli plan/PITR mı, yalnız `SUPABASE_DB_URL` ile haftalık uzak `backup:db` mı? | Çözüldü (2026-12-22): `SUPABASE_DB_URL` ile haftalık uzak `backup:db` + `verify:backup` + scratch restore tatbikatı PASSED; Free plan/PITR yokluğu riski kabul edilmiş durumda ve haftalık çevrimdışı kopya operasyonu manuel sürdürülür. |
 | 6 | P2-3 TTS: tarayıcı `speechSynthesis` (mevcut) yeterli mi, sunucu TTS'e geçilecek mi? | Açık; işitsel kabul ve maliyet karşılaştırması sonrası karar. |
 | 7 | `docs/06` §3'teki asistan fazlarından M04 AppFunctions ve M07 tam arka planın yol haritası takibi | Açık; FAZ 6 Park'ına ayrı maddeler olarak eklenmeli. |
 | 8 | P0-2 cron kadansı: 5 dakikalık hedef için harici zamanlayıcı/trigger mı, mevcut ~2,5–6 saatlik seyrek `schedule` mı ürün açısından kabul mü? | Çözüldü: kullanıcı kararı harici zamanlayıcı + 5 dk hedef. Repo tarafı (PR #186, `f18663d`) ve canlı cron-job.org 5 dk kurulumu 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success ile doğrulandı; `schedule` yedeği korunuyor. |
@@ -204,9 +205,9 @@
 
 ---
 
-## 8. Build-Ready Sıradaki Atomik Adım — P0-5 (blokeli) veya P1-3 Gözlemlenebilirlik + Maliyet Alarmı
+## 8. Build-Ready Sıradaki Atomik Adım — P1-3 Gözlemlenebilirlik + Maliyet Alarmı
 
-> **Başka oturumda build moduna geçince doğrudan bu bölümden başla.** P0-4, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198) ve P1-2 canlı YZ/katalog kabul turları (2026-12-22) kapandı. P0-5 `SUPABASE_DB_URL` ve restore hedefi gelene kadar açılamaz; erişim yoksa sıradaki ilk işaretsiz madde **P1-3 production gözlemlenebilirlik + maliyet alarmıdır**.
+> **Başka oturumda build moduna geçince doğrudan bu bölümden başla.** P0-4, P0-5 yedek/restore (PR #201), P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198) ve P1-2 canlı YZ/katalog kabul turları (PR #199) kapandı. Sıradaki ilk işaretsiz madde **P1-3 production gözlemlenebilirlik + maliyet alarmıdır**.
 
 ### Başlangıç komutları
 ```powershell
@@ -219,8 +220,7 @@ git switch -c fix/p1-3-observability
 ```
 
 ### Kaynak ve kapsam
-- **Kaynak:** 16 Aralık kod tarama raporundaki P1 bulguları ve P1-2 canlı kabul kayıtları (2026-12-22). P1-3 kapsamı: Sentry benzeri hata izleme, YZ harcaması/başarısızlık oranı eşik alarmı, worker koşu başarısızlıklarının görünür bildirimi; secret'lar repoya girmez, `.env.example`/runbook güncellenir.
-- **P0-5 ön koşulu:** `SUPABASE_DB_URL` yoksa P0-5 açılmaz; uzak `backup:db` + restore tatbikatı `NOT_RUN` kalır ve P1-3 ile ilerlenir.
+- **Kaynak:** 16 Aralık kod tarama raporundaki P1 bulguları, P1-2 canlı kabul kayıtları (2026-12-22) ve P0-5 yedek/restore kaydı (`docs/11` §10.6). P1-3 kapsamı: Sentry benzeri hata izleme, YZ harcaması/başarısızlık oranı eşik alarmı, worker koşu başarısızlıklarının görünür bildirimi; secret'lar repoya girmez, `.env.example`/runbook güncellenir.
 - **Kapsam dışı:** yeni özellik, P2/P3 refaktörü, `main`'e doğrudan push, production DB'de test.
 
 ### P1-1 yapılacaklar ve kabul kriterleri (tamamlandı — PR #192–#196)
@@ -260,7 +260,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1
 - **P1-2:** ✅ kapandı (2026-12-22) — canlı YZ/katalog kabul turları (FR-VER-04, FR-AI-03, FR-AI-04/05, FR-MED-06, FR-MED-03); ayrıntılar ve `NOT_RUN` gerekçeleri `PROJECT_STATE.md` §4.
 - **P1-3:** gözlemlenebilirlik + maliyet alarmı (sıradaki); **P1-4:** özel SMTP; **P1-5:** kalan cihaz kapsam notları; **P1-6:** NFR ölçümleri.
 - **P0-2 canlı kurulum:** 2026-12-21'de cron-job.org + fine-grained PAT ile 5 dk kadans doğrulandı (18:00–18:35 UTC 8 ardışık `workflow_dispatch` success, 15 dk'da 4 koşu ≥3); `schedule` yedeği korunuyor.
-- **P0-5:** `SUPABASE_DB_URL` sağlanınca haftalık uzak `backup:db` + restore tatbikatı.
+- **P0-5:** ✅ kapandı (2026-12-22, PR #201) — uzak `backup:db` + `verify:backup` + scratch restore PASSED (`docs/11` §10.6); haftalık çevrimdışı kopya operasyonu manuel sürdürülür.
 - **P1-1 güvenlik/sağlamlık paketi tamamlandı:** P1-1a (PR #192), P1-1b (PR #193), P1-1c (PR #194), P1-1d CSP (PR #196), kapanış PR #198. Sıradaki kod dilimi P1-3 gözlemlenebilirlik + maliyet alarmı.
 
 ---

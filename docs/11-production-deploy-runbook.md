@@ -1,18 +1,19 @@
 # MindLoom Production Deploy, Yedekleme ve İzleme Runbook'u
 
-> **Durum (2026-12-17, akşam, sürüm 0.2.0):** FAZ 4 production canlıda. Supabase Cloud şeması
+> **Durum (2026-12-22, sürüm 0.2.0):** FAZ 4 production canlıda. Supabase Cloud şeması
 > uygulandı/doğrulandı (`20261217000100 production_table_grants` dahil 36 migration satırı,
 > 6 private bucket, eksik RLS/security_invoker 0, `health_ping()`); Supabase Free planında
 > otomatik yedek/PITR yoktur ve kullanıcı riski 2026-12-17'de yazılı kabul etmiştir
-> (`ACCEPTED_RISK`, §10.1); uzak `backup:db`/restore `SUPABASE_DB_URL` olmadığı için `NOT_RUN`.
+> (`ACCEPTED_RISK`, §10.1). P0-5 kapsamında uzak `backup:db` + `verify:backup` + scratch restore
+> 2026-12-22'de PASSED (§10.6).
 > Vercel production `https://mindloom-sable.vercel.app` yayında (`GET /api/health` 200);
 > Vercel env'leri ve GitHub repo değişken/secret'ları (`MINDLOOM_WEB_URL`,
 > `MINDLOOM_SUPABASE_URL`, `MINDLOOM_SUPABASE_PUBLISHABLE_KEY`, `AI_WORKER_SECRET`,
 > `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_AI_API_KEY`) tanımlı; `production-workers.yml` yeşil.
 > Server medya kuyruğu (`ffmpeg` + LibreOffice) GitHub Actions `ubuntu-latest` runner'ında
 > apt ile kurulan araçlarla `media-worker-once.ts` üzerinden çalışır (PR #176, §10.3);
-> Vercel `/api/media/worker` serverless'ında bu ikili yoktur. Kalan manuel işler: özel SMTP,
-> uzak `backup:db`/restore (`SUPABASE_DB_URL`) ve opsiyonel `EXPO_ACCESS_TOKEN`.
+> Vercel `/api/media/worker` serverless'ında bu ikili yoktur. Kalan manuel işler: özel SMTP ve
+> opsiyonel `EXPO_ACCESS_TOKEN` (uzak `backup:db`/restore P0-5 ile tamamlandı).
 >
 > **Kural:** Production veritabanı hiçbir geliştirme/test verisiyle kirletilmez. Her migration
 > önce yerel `supabase db reset` + `pnpm supabase:test` ile doğrulanır, sonra `supabase db push
@@ -136,8 +137,12 @@ sınırları (`audio-notes` 50 MiB, `visual-captures` 20 MiB, `video-captures` 5
 ### 4.1 Yerel Yedek Alma ve Doğrulama
 
 `backup:db` komutu `supabase db dump` ile üç dosya üretir (`schema.sql`, `data.sql`, `roles.sql`)
-ve yanına boyut + SHA-256 içeren `manifest.json` yazar. Çıktılar `backups/` altında tutulur ve
-gitignore kapsamındadır; secret veya bağlantı URL'i manifest'e yazılmaz.
+ve yanına boyut + SHA-256 içeren `manifest.json` yazar. `data.sql` yalnızca uygulama şeması
+`public` satırlarını içerir (`--schema public`); Supabase'in yönettiği `auth`/`storage` servis
+şemaları platform tarafından yönetilir ve bu mantıksal dump'a dahil edilmez. Çıktılar `backups/`
+veya `backups-prod/` altında tutulur ve gitignore kapsamındadır; secret veya bağlantı URL'i
+manifest'e yazılmaz. Uzak dump için local `supabase/config.toml` PostgreSQL major sürümü
+production ile aynı olmalıdır (production 17; config `major_version = 17`).
 
 ```powershell
 pnpm backup:db:local -- --out-dir backups --label manual-drill
@@ -153,6 +158,8 @@ pnpm verify:backup backups/<YYYYMMDDTHHmmssZ>-manual-drill
   ve restore tatbikatı yine çalıştırılmalıdır.
 - `SUPABASE_DB_URL` değeri Dashboard > Connect > Session pooler bağlantı adresidir
   (`sslmode=require`); yalnızca yedekleme kabuğunda geçici ortam değişkeni olarak tutulur.
+  Git dışındaki yerel bir env dosyasından `node --env-file=... scripts/backup-db.mjs` ile de
+  okunabilir; değer loga veya repoya yazılmaz. `sslmode=require` yoksa bağlantı URL'ine eklenir.
 
 ```powershell
 $env:SUPABASE_DB_URL = '<SESSION_POOLER_URI>'
@@ -172,6 +179,8 @@ Remove-Item Env:\SUPABASE_DB_URL
 ### 4.3 Geri Yükleme Tatbikatı
 
 1. Boş bir Scratch Supabase projesi veya ayrı veritabanı oluştur (production'a dokunma).
+   Supabase Postgres imajında `postgres` rolü superuser değildir; restore için `supabase_admin`
+   kullan veya yetkili rolü seç.
 2. Şema, veri ve rol ayarlarını sırayla yükle; her adımda `ON_ERROR_STOP=1` kullan:
 
    ```powershell
@@ -181,7 +190,9 @@ Remove-Item Env:\SUPABASE_DB_URL
    ```
 
 3. RLS ve şema doğrulama sorgularını Scratch projesinde tekrarla; kritik tablo satır sayılarını
-   (`mind_nodes`, `timeline_entries`, `ai_analyses`, `project_tasks`) production ile karşılaştır.
+   (`workspaces`, `workspace_members`, `profiles`, `mind_nodes`, `timeline_entries`,
+   `ai_analyses`, `project_tasks` vb.) production ile karşılaştır. Public tablo sayısı, RLS
+   kapalı tablo (0), `security_invoker` olmayan view (0) ve politika sayısı da eşleşmelidir.
 4. Tatbikat tarihini/sonucunu `PROJECT_STATE.md` doğrulama tablosuna işle; başarısız adım varsa
    yedek formatını düzeltmeden production yedeği geçerli sayılmaz.
 
@@ -399,11 +410,11 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   riskini 2026-12-17'de yazılı olarak kabul etti (`ACCEPTED_RISK`).
 - **Kabul edilen risk:** Veri kaybı, hatalı migration/operasyon veya projenin hareketsizlik
   nedeniyle duraklatılması durumunda otomatik yedek/PITR ile kurtarma yapılamaz.
-- **Açık kalan doğrulamalar:** Uzak `backup:db` (haftalık çevrimdışı kopya) ve Scratch projede
-  restore tatbikatı `SUPABASE_DB_URL` sağlanana kadar `NOT_RUN`dur. `SUPABASE_DB_URL` sağlandığında
-  §4.2 ve §4.3 adımları çalıştırılıp sonuç `PROJECT_STATE.md`'ye işlenmelidir.
-- **Hafifletme notu:** Production verisiyle geliştirme/test yapılmaz; kritik veri girmeden önce
-  Pro plan değerlendirilir veya en az haftalık `backup:db` kopyası alınır.
+- **Doğrulama (2026-12-22):** Uzak `backup:db` + `verify:backup` + Scratch restore tatbikatı
+  `SUPABASE_DB_URL` ile PASSED; ayrıntılar §10.6. Otomatik günlük yedek/PITR Free plan nedeniyle
+  hâlâ yoktur; risk kabulü geçerlidir ve haftalık çevrimdışı kopya zorunludur. Production verisiyle
+  geliştirme/test yapılmaz; kritik veri girmeden önce Pro plan değerlendirilir veya en az haftalık
+  `backup:db` kopyası alınır.
 
 ### 10.2 Production Canlı Doğrulama Kaydı (2026-12-17, PR #169–#173)
 
@@ -441,9 +452,9 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   - Temizlik: geçici auth kullanıcısı ve workspace silindi, storage nesneleri kaldırıldı; `auth.users`,
     `profiles`, `workspaces`, `mind_nodes`, `timeline_entries`, `attachments`, `ai_analyses`,
     `storage.objects` 0 satır; yerel Supabase `--no-backup` durduruldu; geçici secret dosyaları silindi.
-- **Kalan manuel kısıtlar:** özel SMTP; `SUPABASE_DB_URL` ile uzak `backup:db`/restore;
-  `EXPO_ACCESS_TOKEN` (opsiyonel). ffmpeg/LibreOffice gereksinimi server media runtime ile
-  giderildi (§10.3).
+- **Kalan manuel kısıtlar:** özel SMTP; `EXPO_ACCESS_TOKEN` (opsiyonel). Uzak `backup:db`/restore
+  P0-5 ile 2026-12-22'de tamamlandı (§10.6). ffmpeg/LibreOffice gereksinimi server media runtime
+  ile giderildi (§10.3).
 
 ### 10.3 Server Media Runtime Doğrulama Kaydı (2026-12-17, PR #176)
 
@@ -508,3 +519,32 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   `build.env` listesi Vercel/Supabase/AI ortam değişkenleriyle tamamlandı. Web build 0 Next/Turbopack
   warning; simüle Vercel env ile `turbo run build --filter=@mindloom/web --force` PASSED; CI
   Quality/Web/Mobile PASSED; Vercel production deploy success; health 200.
+
+### 10.6 P0-5 Uzak Yedek ve Scratch Restore Kaydı (2026-12-22)
+
+- **Kod düzeltmeleri:** Production PostgreSQL 17.12 iken local `supabase/config.toml`
+  `major_version = 15` olduğu için `supabase db dump` pg_dump 15 ile "server version mismatch"
+  veriyordu; config `major_version = 17` yapıldı. `data.sql` dump'ı `--schema public` ile
+  uygulama verisiyle sınırlandı; böylece `schema.sql` ile tutarlı ve Scratch veritabanına
+  restore edilebilir hale geldi (Supabase-managed `auth`/`storage` servis şemaları platform
+  tarafından yönetilir). `backups-prod/` gitignore'a eklendi; birim testleri güncellendi.
+- **Uzak yedek:** Session pooler (`SUPABASE_DB_URL`, git dışı yerel env dosyasından okunarak,
+  `sslmode=require` eklenerek) ile `pnpm backup:db --out-dir <git-dışı-klasör> --label weekly`
+  çalıştırıldı. `20261222T192146Z-weekly`: `schema.sql` 234535 bayt, `data.sql` 9000 bayt,
+  `roles.sql` 297 bayt + `manifest.json`; `pnpm verify:backup <klasör>` PASSED
+  (`files=3 bytes=243832`). Secret değerleri loglara yazılmadı.
+- **Scratch restore:** Ayrı Geo/Scratch Postgres 17.12.0.006 container'ında (production'a
+  dokunulmadan), `supabase_admin` ile `schema.sql` → `data.sql` → `roles.sql` sırayla
+  `ON_ERROR_STOP=1` ile yüklendi; üç adım da exit 0 PASSED.
+- **Satır sayısı ve RLS doğrulaması:** Production ve Scratch eşleşti —
+  `table_count=24`, `rls_disabled=0`, `views_without_security_invoker=0`, `policy_count=83`;
+  `workspaces=1`, `workspace_members=1`, `profiles=1`; `mind_nodes`, `node_branches`,
+  `node_versions`, `timeline_entries`, `ai_analyses`, `project_tasks`, `attachments` ve
+  `media_items` 0/0. Yedek Git dışındaki `.mindloom/backups-prod/` altında (şifreli/erişim
+  kontrollü disk) tutulur; Scratch container'ı ve eski tam dump denemeleri temizlendi.
+- **Yerel doğrulama:** `supabase/config.toml major_version = 17` ile yerel Supabase `db reset`
+  PASSED; pgTAP 291 assertion / 25 dosya + schema smoke PASSED (geçici port eşlemesi sonrası
+  config geri yüklendi). `backup-db-lib.test.mjs` 9/9 PASSED.
+- **Sınırlama:** Storage dosya içerikleri ve Supabase-managed auth/storage şema verileri mantıksal
+  `public` dump'ının dışındadır; otomatik günlük yedek/PITR Free plan riski kabulü (§10.1) devam
+  eder. Haftalık uzak `backup:db` + `verify:backup` tekrarı operasyon görevidir.
