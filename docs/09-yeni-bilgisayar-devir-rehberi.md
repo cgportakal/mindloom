@@ -162,6 +162,9 @@ VAULT_UNLOCK_SECRET=             # zorunlu: Gizli Kasa web kilidi HMAC anahtarı
 MEDIA_CATALOG_PROVIDER=auto      # auto | stub | live
 TMDB_API_KEY=                    # opsiyonel: film/dizi canlı katalog
 GOOGLE_BOOKS_API_KEY=            # opsiyonel: kitaplar (boşsa/429'da OpenLibrary)
+MARKET_RESEARCH_PROVIDER=auto    # auto | stub | live
+TAVILY_API_KEY=                  # opsiyonel: pazar araştırması web araması (auto'da iki anahtar gerekir)
+GOOGLE_PLACES_API_KEY=           # opsiyonel: Google Places API (New) rakip araması
 ```
 
 `AI_PROVIDER=stub`, `MEDIA_PROVIDER=stub` ve `EMBEDDING_PROVIDER=local` anahtarsız çalışır.
