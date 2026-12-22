@@ -12,8 +12,9 @@
 > `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_AI_API_KEY`) tanımlı; `production-workers.yml` yeşil.
 > Server medya kuyruğu (`ffmpeg` + LibreOffice) GitHub Actions `ubuntu-latest` runner'ında
 > apt ile kurulan araçlarla `media-worker-once.ts` üzerinden çalışır (PR #176, §10.3);
-> Vercel `/api/media/worker` serverless'ında bu ikili yoktur. Kalan manuel işler: özel SMTP ve
-> opsiyonel `EXPO_ACCESS_TOKEN` (uzak `backup:db`/restore P0-5 ile tamamlandı).
+> Vercel `/api/media/worker` serverless'ında bu ikili yoktur. P1-3 gözlemlenebilirlik +
+> maliyet alarmı (PR #203) tamamlandı; kalan manuel işler: özel SMTP ve opsiyonel
+> `EXPO_ACCESS_TOKEN` (uzak `backup:db`/restore P0-5 ile tamamlandı).
 >
 > **Kural:** Production veritabanı hiçbir geliştirme/test verisiyle kirletilmez. Her migration
 > önce yerel `supabase db reset` + `pnpm supabase:test` ile doğrulanır, sonra `supabase db push
@@ -567,3 +568,24 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
 - **Sınırlama:** Storage dosya içerikleri ve Supabase-managed auth/storage şema verileri mantıksal
   `public` dump'ının dışındadır; otomatik günlük yedek/PITR Free plan riski kabulü (§10.1) devam
   eder. Haftalık uzak `backup:db` + `verify:backup` tekrarı operasyon görevidir.
+
+### 10.7 P1-3 Gözlemlenebilirlik ve Maliyet Alarmı Kaydı (2026-12-22, PR #203)
+
+- **Hata izleme:** `apps/web/src/instrumentation.ts` `onRequestError` → `observability.ts`
+  `reportServerError`; e-posta, `Bearer`, token/API anahtarı ve DB URL'leri redakte edilir, istek
+  header/cookie/not içeriği eklenmez. Varsayılan çıktı `[mindloom][observability]` JSON logudur;
+  `SENTRY_DSN` tanımlıysa aynı olay Sentry uyumlu envelope endpoint'ine POST edilir ve gönderim
+  hatası yutulur. Canlı Sentry DSN sağlanmadığı için dış Sentry gönderimi `NOT_RUN`, JSON log
+  fallback aktiftir.
+- **Maliyet/başarısızlık alarmı:** `scripts/cost-alarm.mjs` (`--github-alert`) + lib; son 24 saat
+  `ai_analyses` REST sayfalama (service role, Range header), toplam tahmini maliyet ve terminal
+  başarısızlık oranı; varsayılan eşikler 5 USD / %25 / 10 terminal çağrı (`AI_COST_ALERT_DAILY_USD`,
+  `AI_FAILURE_RATE_ALERT_PERCENT`, `AI_ALARM_MIN_SAMPLES`). Aşımda açık `Production AI alarm`
+  GitHub issue'su aranır; yoksa oluşturulur, varsa tekrar açılmaz; gövdeye koşu URL'si eklenir.
+  `production-workers.yml` her turda bu adımı çalıştırır; mevcut `Production worker failure`
+  failure issue otomasyonu korunur.
+- **Doğrulama:** `observability.test.ts` 6 Vitest; `cost-alarm-lib.test.mjs` 10 node:test;
+  `pnpm lint/typecheck/test` **579 Vitest + 61 node:test**, `build`, `verify:sql`,
+  `verify:production` **13/13**, `markdownlint`, `git diff --check` PASSED; CI Quality/Web/Vercel
+  PASSED. `.env.example`, `docs/09`, `docs/11` ve `production-readiness` güncellendi; secret
+  değerleri repoya/loga yazılmadı.

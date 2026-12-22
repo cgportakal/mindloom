@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** P0-5 uzak yedek/restore, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198) ve P1-2 canlı YZ/katalog kabul turları tamamlandı; sıradaki dilim P1-3 production gözlemlenebilirlik + maliyet alarmı (ayrıntı `docs/10` §4/§8). Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps; production Vercel'de Tavily/Google Places/TMDB anahtarları doğrulanmadı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** P0-5 uzak yedek/restore, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198), P1-2 canlı YZ/katalog kabul turları ve P1-3 gözlemlenebilirlik + maliyet alarmı (PR #203) tamamlandı; sıradaki dilim P1-4 özel SMTP (ayrıntı `docs/10` §4/§8). Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps; production Vercel'de Tavily/Google Places/TMDB anahtarları doğrulanmadı. `SENTRY_DSN` tanımlanırsa hata izleme Sentry'ye gider; yoksa JSON log fallback aktiftir. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
