@@ -586,6 +586,8 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   failure issue otomasyonu korunur.
 - **Doğrulama:** `observability.test.ts` 6 Vitest; `cost-alarm-lib.test.mjs` 10 node:test;
   `pnpm lint/typecheck/test` **579 Vitest + 61 node:test**, `build`, `verify:sql`,
-  `verify:production` **13/13**, `markdownlint`, `git diff --check` PASSED; CI Quality/Web/Vercel
-  PASSED. `.env.example`, `docs/09`, `docs/11` ve `production-readiness` güncellendi; secret
+  `verify:production` **13/13**, `markdownlint`, `git diff --check` PASSED; CI Quality/Web/
+  Supabase pgTAP/Mobile/Vercel PASSED. Production `workflow_dispatch` `51157892651` alarm adımı
+  success (`totalCalls=0, totalCostUsd=0`, thresholds 5/25/10, no issue); Vercel deploy success,
+  health 200. `.env.example`, `docs/09`, `docs/11` ve `production-readiness` güncellendi; secret
   değerleri repoya/loga yazılmadı.
