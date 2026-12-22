@@ -115,7 +115,7 @@ function dumpKindFlags(kind) {
     case 'schema':
       return [];
     case 'data':
-      return ['--data-only', '--use-copy'];
+      return ['--data-only', '--use-copy', '--schema', 'public'];
     case 'roles':
       return ['--role-only'];
     default:

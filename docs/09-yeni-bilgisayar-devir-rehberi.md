@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Sıradaki iş:** P1-1 güvenlik/sağlamlık paketi tamamlandı — P1-1a (PR #192), P1-1b (PR #193), P1-1c AI kullanıcı kotası (PR #194) ve P1-1d nonce'lu CSP (PR #196; `apps/web/src/lib/csp.ts` + `proxy.ts`). P1-1d kabulü: yerel tarayıcıda `/media` YouTube/Spotify iframe + podcast audio ve `/reader` makalesi CSP ihlali olmadan yüklendi; `pnpm test` 573 Vitest + 50 node:test, `verify:production` 12/12. Sıradaki dilim: `SUPABASE_DB_URL` sağlanırsa P0-5 uzak `backup:db`/restore tatbikatı, yoksa P1-2 canlı YZ/katalog kabul turları. Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps. Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Sıradaki iş:** P0-5 uzak yedek/restore, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198) ve P1-2 canlı YZ/katalog kabul turları tamamlandı; sıradaki dilim P1-3 production gözlemlenebilirlik + maliyet alarmı (ayrıntı `docs/10` §4/§8). Kalan manuel işler/blokajlar: özel SMTP, opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps; production Vercel'de Tavily/Google Places/TMDB anahtarları doğrulanmadı. Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
