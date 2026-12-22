@@ -157,6 +157,11 @@ EMBEDDING_MODEL=gemini-embedding-001
 GOOGLE_AI_API_KEY=               # Google AI Studio; asla commit edilmez
 OPENROUTER_API_KEY=
 AI_DAILY_USER_LIMIT=50          # kullanıcı başına 24 saatlik YZ aksiyon kotası (varsayılan 50)
+SENTRY_DSN=                     # opsiyonel: sunucu hata izleme DSN'i (server-only); yoksa JSON log
+SENTRY_ENVIRONMENT=             # opsiyonel: hata olayı ortam etiketi
+AI_COST_ALERT_DAILY_USD=5       # GitHub Actions 24 saatlik YZ maliyet alarm eşiği
+AI_FAILURE_RATE_ALERT_PERCENT=25 # terminal YZ başarısızlık oranı alarm eşiği
+AI_ALARM_MIN_SAMPLES=10         # başarısızlık oranı için en az terminal çağrı sayısı
 SUPABASE_SERVICE_ROLE_KEY=
 VAULT_UNLOCK_SECRET=             # zorunlu: Gizli Kasa web kilidi HMAC anahtarı (rastgele 32 bayt; service role key kullanılmaz)
 MEDIA_CATALOG_PROVIDER=auto      # auto | stub | live
@@ -169,7 +174,7 @@ GOOGLE_PLACES_API_KEY=           # opsiyonel: Google Places API (New) rakip aram
 
 `AI_PROVIDER=stub`, `MEDIA_PROVIDER=stub` ve `EMBEDDING_PROVIDER=local` anahtarsız çalışır.
 `google` için `GOOGLE_AI_API_KEY` gerekir; model varsayılanı `gemini-3.5-flash-lite` (2.5-flash yeni anahtarlara kapalı), embedding `gemini-embedding-001` (1536 boyut).
-`openrouter` için `OPENROUTER_API_KEY`; OpenAI embedding için `EMBEDDING_PROVIDER=openai` + `OPENAI_API_KEY` gerekir.
+`openrouter` için `OPENROUTER_API_KEY`; OpenAI embedding için `EMBEDDING_PROVIDER=openai` + `OPENAI_API_KEY` gerekir. `SENTRY_DSN` tanımlanırsa Next sunucu hataları Sentry uyumlu envelope ile gönderilir; yoksa `[mindloom][observability]` JSON logları kullanılır. Maliyet/başarısızlık alarm eşikleri GitHub repository variable'ları olarak da tanımlanabilir (`scripts/cost-alarm.mjs`).
 `SUPABASE_SERVICE_ROLE_KEY` yalnızca web sunucusunda `ai_analyses` defterine yazmak için kullanılır; asla istemciye açılmaz. `VAULT_UNLOCK_SECRET` Gizli Kasa web kilidi için zorunludur; boş bırakılırsa kilit açma çerezi oluşturulmaz ve `/vault` yapılandırma hatası gösterir. `handoff-open.ps1` yerel Supabase anahtarını ve rastgele `VAULT_UNLOCK_SECRET` değerini `apps/web/.env.local` içine otomatik yazar.
 
 Yerel Supabase sihirli bağlantı (magic link) akışı için `supabase/config.toml` içindeki `additional_redirect_urls` listesinde şu adresler bulunmalı:

@@ -10,6 +10,7 @@ import {
   validateGitignore,
   validateMigrations,
   validateNextConfig,
+  validateObservability,
   validatePackageScripts,
   validateProxyHealthExclusion,
   validateRunbook,
@@ -89,6 +90,7 @@ test('validateGitignore and validatePackageScripts require production helpers', 
       'backup:db:local': 'node scripts/backup-db.mjs --local',
       'verify:backup': 'node scripts/verify-backup.mjs',
       'verify:production': 'node scripts/production-readiness.mjs',
+      'cost:alarm': 'node scripts/cost-alarm.mjs',
     }),
     [],
   );
@@ -97,6 +99,7 @@ test('validateGitignore and validatePackageScripts require production helpers', 
     'PACKAGE_SCRIPT_MISSING: backup:db:local',
     'PACKAGE_SCRIPT_MISSING: verify:backup',
     'PACKAGE_SCRIPT_MISSING: verify:production',
+    'PACKAGE_SCRIPT_MISSING: cost:alarm',
   ]);
 });
 
@@ -145,11 +148,15 @@ test('validateRunbook and validateWorkerWorkflow require operational markers', (
         'backup:db',
         'verify:production',
         'x-mindloom-worker-secret',
+        'SENTRY_DSN',
+        'cost-alarm.mjs',
+        'AI_COST_ALERT_DAILY_USD',
+        'Production AI alarm',
       ].join('\n'),
     ),
     [],
   );
-  assert.equal(validateRunbook('empty').length, 7);
+  assert.equal(validateRunbook('empty').length, 11);
 
   assert.deepEqual(
     validateWorkerWorkflow(
@@ -171,9 +178,27 @@ test('validateRunbook and validateWorkerWorkflow require operational markers', (
         'libreoffice-writer',
         'libreoffice-calc',
         'GOOGLE_AI_API_KEY',
+        'Check AI cost and failure thresholds',
+        'scripts/cost-alarm.mjs',
+        '--github-alert',
+        'AI_COST_ALERT_DAILY_USD',
       ].join('\n'),
     ),
     [],
   );
-  assert.equal(validateWorkerWorkflow('empty').length, 17);
+  assert.equal(validateWorkerWorkflow('empty').length, 21);
+});
+
+test('validateObservability requires scrubbing, Sentry transport and Next request hook', () => {
+  const validObservability = [
+    'SENTRY_DSN',
+    'reportServerError',
+    'sanitizeObservabilityText',
+    'sendSentryEvent',
+    '[redacted-token]',
+    '[redacted-email]',
+  ].join('\n');
+  const validInstrumentation = 'export async function onRequestError() { await reportServerError(); }';
+  assert.deepEqual(validateObservability(validObservability, validInstrumentation), []);
+  assert.equal(validateObservability('', '').length, 8);
 });

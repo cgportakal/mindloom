@@ -50,12 +50,18 @@
 | `VAULT_UNLOCK_SECRET` | Vercel (server-only) | **Evet** | Gizli Kasa web kilit çerezi HMAC anahtarı (zorunlu; rastgele 32 bayt; service role key kullanılmaz). |
 | `TELEGRAM_BOT_TOKEN` / `CHANNEL_LINK_SECRET` | Vercel + Telegram bot işçisi (server-only) | **Evet** | Telegram yakalama kanalı. |
 | `EXPO_ACCESS_TOKEN` | GitHub Actions secret | **Evet** | Expo push güvenlik token'ı (opsiyonel). |
+| `SENTRY_DSN` | Vercel (server-only) | **Evet** | Opsiyonel Sentry uyumlu hata izleme DSN'i; yoksa sunucu hataları yalnızca redakte edilmiş JSON logu olarak yazılır. |
+| `SENTRY_ENVIRONMENT` | Vercel | Hayır | Opsiyonel hata olayı ortam etiketi (`production`, `preview`). |
+| `AI_COST_ALERT_DAILY_USD` | GitHub Actions repo variable (opsiyonel) | Hayır | 24 saatlik tahmini YZ maliyet alarm eşiği (varsayılan 5 USD). |
+| `AI_FAILURE_RATE_ALERT_PERCENT` | GitHub Actions repo variable (opsiyonel) | Hayır | Terminal YZ çağrılarında başarısızlık oranı alarm eşiği (varsayılan 25). |
+| `AI_ALARM_MIN_SAMPLES` | GitHub Actions repo variable (opsiyonel) | Hayır | Başarısızlık oranı alarmı için en az terminal çağrı sayısı (varsayılan 10). |
 | `LIBREOFFICE_PATH` | Web çalışma zamanı (server-only) | Hayır | Eski `.doc`/`.xls` dönüştürme için LibreOffice yolu (opsiyonel; standart yollar otomatik algılanır). |
 | `FFMPEG_PATH` | Web çalışma zamanı (server-only) | Hayır | Video transkripti için ffmpeg yolu (opsiyonel; `PATH` ve yaygın kurulum yolları otomatik denenir). |
 | `NEXT_PUBLIC_DEV_AUTH_*` / `EXPO_PUBLIC_DEV_AUTH_*` | Production'da **boş** | Hayır | Otomatik test girişi yalnızca yerel geliştirme içindir. |
 
 GitHub Actions repository değişkenleri: `MINDLOOM_WEB_URL` (`https://<domain>`),
-`MINDLOOM_SUPABASE_URL` (`https://<project-ref>.supabase.co`).
+`MINDLOOM_SUPABASE_URL` (`https://<project-ref>.supabase.co`); opsiyonel eşikler
+`AI_COST_ALERT_DAILY_USD`, `AI_FAILURE_RATE_ALERT_PERCENT`, `AI_ALARM_MIN_SAMPLES`.
 GitHub Actions secret'ları: `AI_WORKER_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `EXPO_ACCESS_TOKEN`.
 Secrets yalnızca platform secret deposunda tutulur; repoya, `.env.example` değerlerine veya
 loglara yazılmaz.
@@ -312,18 +318,31 @@ production'da 5 dakikalık hatırlatıcı/kuyruk kadansı için **harici zamanla
 
 ## 7. İzleme, Maliyet ve Alarmlar
 
+- **Hata izleme (P1-3):** Next.js sunucu istek hataları `apps/web/src/instrumentation.ts`
+  (`onRequestError`) üzerinden `apps/web/src/lib/observability.ts` (`reportServerError`) ile
+  işlenir. E-posta, Bearer/token, API anahtarı ve veritabanı URL'leri redakte edilir; istek
+  header/cookie'leri ve not içeriği olaya eklenmez. Her hata `[mindloom][observability]` JSON
+  logu olarak Vercel/Actions loglarına yazılır; `SENTRY_DSN` tanımlıysa aynı olay Sentry uyumlu
+  envelope endpoint'ine gönderilir. DSN yoksa canlı Sentry gönderimi `NOT_RUN` kalır, JSON log
+  yedeği aktiftir.
 - **Uptime:** Harici izleme servisi `https://<domain>/api/health` adresini 1–5 dakikada bir
   yoklar; 2 ardışık `503` veya zaman aşımında alarm üretir.
-- **Actions:** `production-workers` başarısızlıkları GitHub bildirimleriyle izlenir; ilk başarısız
-  koşuda workflow otomatik olarak `Production worker failure` issue'su açar (açık issue varsa
-  tekrar açmaz). Harici zamanlayıcıda HTTP hatası/zaman aşımı için e-posta alarmı açıktır.
+- **Actions / işçi hata bildirimi:** `production-workers` başarısızlıkları GitHub bildirimleriyle
+  izlenir; ilk başarısız koşuda workflow otomatik olarak `Production worker failure` issue'su açar
+  (açık issue varsa tekrar açmaz). Harici zamanlayıcıda HTTP hatası/zaman aşımı için e-posta alarmı
+  açıktır.
 - **Vercel:** Başarısız deployment ve fonksiyon hata oranı bildirimleri açılır.
 - **Supabase:** DB boyutu, bağlantı sayısı, Storage kullanımı ve yedek durumu dashboard'dan
   haftalık kontrol edilir; kota uyarıları etkinleştirilir.
-- **YZ maliyet defteri:** Her YZ çağrısı `ai_analyses` tablosuna token ve tahmini maliyet yazar.
-  `workspaces.monthly_ai_credit_limit_usd` alanı veri modelinde mevcuttur ancak gateway'de
-  otomatik bütçe kesintisi henüz uygulanmamıştır; aylık maliyet raporu ve eşik alarmı FAZ 4c'de
-  tamamlanır:
+- **YZ maliyet ve başarısızlık alarmı (P1-3):** `production-workers` her turda
+  `node scripts/cost-alarm.mjs --github-alert` çalıştırır; son 24 saatteki `ai_analyses`
+  satırlarını Supabase REST + service role ile okur ve şu eşikleri değerlendirir:
+  `AI_COST_ALERT_DAILY_USD` (varsayılan 5 USD), `AI_FAILURE_RATE_ALERT_PERCENT` (varsayılan 25)
+  ve `AI_ALARM_MIN_SAMPLES` (varsayılan 10 terminal çağrı). Aşımda açık bir `Production AI alarm`
+  GitHub issue'su açar; aynı başlıkta açık issue varsa tekrar açmaz. Gövdede token/maliyet,
+  başarısızlık oranı, eşikler ve Actions koşu linki bulunur. Manuel tazeleme:
+  `pnpm cost:alarm` (eşik aşımında exit 1; GitHub issue açmak için `--github-alert`).
+  Aylık boyut için manuel SQL:
 
 ```sql
 select date_trunc('month', created_at) as month,
@@ -335,7 +354,7 @@ group by 1;
 ```
 
 - **Repo kapısı:** Her PR'da `pnpm verify:production` ve CI quality işi production hazırlık
-  kontrolünü çalıştırır.
+  kontrolünü (gözlemlenebilirlik/uyarı işaretleri dahil) çalıştırır.
 
 ## 8. Go-Live Kontrol Listesi
 

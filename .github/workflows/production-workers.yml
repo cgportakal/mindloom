@@ -100,6 +100,15 @@ jobs:
       - name: Send due reminder pushes
         run: node scripts/reminder-push.mjs --once
 
+      - name: Check AI cost and failure thresholds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          AI_COST_ALERT_DAILY_USD: ${{ vars.AI_COST_ALERT_DAILY_USD }}
+          AI_FAILURE_RATE_ALERT_PERCENT: ${{ vars.AI_FAILURE_RATE_ALERT_PERCENT }}
+          AI_ALARM_MIN_SAMPLES: ${{ vars.AI_ALARM_MIN_SAMPLES }}
+        run: node scripts/cost-alarm.mjs --github-alert
+
       - name: Open a GitHub issue on failure
         if: failure()
         env:

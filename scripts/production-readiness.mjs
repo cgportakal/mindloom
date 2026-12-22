@@ -10,6 +10,7 @@ import {
   validateGitignore,
   validateMigrations,
   validateNextConfig,
+  validateObservability,
   validatePackageScripts,
   validateProxyHealthExclusion,
   validateRunbook,
@@ -80,9 +81,13 @@ const requiredFiles = [
   'apps/web/next.config.ts',
   'apps/web/src/proxy.ts',
   'apps/web/src/lib/csp.ts',
+  'apps/web/src/lib/observability.ts',
+  'apps/web/src/instrumentation.ts',
   '.github/workflows/production-workers.yml',
   'scripts/backup-db.mjs',
   'scripts/verify-backup.mjs',
+  'scripts/cost-alarm.mjs',
+  'scripts/cost-alarm-lib.mjs',
 ];
 const missingFiles = requiredFiles.filter((file) => !existsSync(path.join(repoRoot, file)));
 results.push(
@@ -116,6 +121,17 @@ results.push(
     validateCspImplementation(
       readText('apps/web/src/proxy.ts'),
       readText('apps/web/src/lib/csp.ts'),
+    ),
+  ),
+);
+
+results.push(
+  runCheck(
+    'observability',
+    'server errors are scrubbed and optionally sent to Sentry; request hook is wired',
+    validateObservability(
+      readText('apps/web/src/lib/observability.ts'),
+      readText('apps/web/src/instrumentation.ts'),
     ),
   ),
 );

@@ -25,6 +25,8 @@
         "TELEGRAM_BOT_TOKEN",
         "TELEGRAM_BOT_USERNAME",
         "CHANNEL_LINK_SECRET",
+        "SENTRY_DSN",
+        "SENTRY_ENVIRONMENT",
         "POSTGRES_*",
         "SUPABASE_*"
       ],

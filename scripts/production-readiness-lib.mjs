@@ -8,6 +8,11 @@ export const REQUIRED_ENV_KEYS = [
   'AI_PROVIDER',
   'AI_WORKER_SECRET',
   'MARKET_RESEARCH_PROVIDER',
+  'SENTRY_DSN',
+  'SENTRY_ENVIRONMENT',
+  'AI_COST_ALERT_DAILY_USD',
+  'AI_FAILURE_RATE_ALERT_PERCENT',
+  'AI_ALARM_MIN_SAMPLES',
 ];
 
 export const SECRET_ENV_KEYS = [
@@ -25,6 +30,7 @@ export const SECRET_ENV_KEYS = [
   'TELEGRAM_BOT_TOKEN',
   'CHANNEL_LINK_SECRET',
   'EXPO_ACCESS_TOKEN',
+  'SENTRY_DSN',
 ];
 
 const FORBIDDEN_PUBLIC_SECRET_NAMES = new Set(SECRET_ENV_KEYS);
@@ -152,6 +158,10 @@ export function validateRunbook(text) {
       'backup:db',
       'verify:production',
       'x-mindloom-worker-secret',
+      'SENTRY_DSN',
+      'cost-alarm.mjs',
+      'AI_COST_ALERT_DAILY_USD',
+      'Production AI alarm',
     ],
     'RUNBOOK',
   );
@@ -182,6 +192,10 @@ export function validateWorkerWorkflow(text) {
       'libreoffice-writer',
       'libreoffice-calc',
       'GOOGLE_AI_API_KEY',
+      'Check AI cost and failure thresholds',
+      'scripts/cost-alarm.mjs',
+      '--github-alert',
+      'AI_COST_ALERT_DAILY_USD',
     ],
     'WORKER_WORKFLOW',
   );
@@ -246,6 +260,33 @@ export function validateCspImplementation(proxyText, cspText) {
 }
 
 /**
+ * @param {string} observabilityText
+ * @param {string} instrumentationText
+ * @returns {string[]}
+ */
+export function validateObservability(observabilityText, instrumentationText) {
+  const problems = requireKeywords(
+    observabilityText,
+    [
+      'SENTRY_DSN',
+      'reportServerError',
+      'sanitizeObservabilityText',
+      'sendSentryEvent',
+      '[redacted-token]',
+      '[redacted-email]',
+    ],
+    'OBSERVABILITY',
+  );
+  if (!instrumentationText.includes('onRequestError')) {
+    problems.push('OBSERVABILITY_MISSING_REQUEST_ERROR_HOOK');
+  }
+  if (!instrumentationText.includes('reportServerError')) {
+    problems.push('OBSERVABILITY_MISSING_REPORT_CALL');
+  }
+  return problems;
+}
+
+/**
  * @param {string[]} trackedFiles
  * @returns {string[]}
  */
@@ -275,7 +316,13 @@ export function validateGitignore(text) {
  * @returns {string[]}
  */
 export function validatePackageScripts(scripts) {
-  const required = ['backup:db', 'backup:db:local', 'verify:backup', 'verify:production'];
+  const required = [
+    'backup:db',
+    'backup:db:local',
+    'verify:backup',
+    'verify:production',
+    'cost:alarm',
+  ];
   return required
     .filter((name) => typeof scripts[name] !== 'string' || !scripts[name].trim())
     .map((name) => `PACKAGE_SCRIPT_MISSING: ${name}`);
