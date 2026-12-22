@@ -4,7 +4,7 @@
 >
 > **Kanıt disiplini:** Durumlar yalnızca kanıtlanabilir gerçeklere dayanır (git geçmişi, PR, CI, pgTAP, cihaz/API smoke, `PROJECT_STATE.md`, canlı health isteği). Uydurma ilerleme yüzdesi veya sapma oranı yazılmaz; çalıştırılmayan kontrol `NOT_RUN` kalır.
 >
-> **Kanıt anı:** 2026-12-22 · `main = 7ee34bd` (PR #196 P1-1d nonce'lu CSP; önceki kod `73a40ff` PR #194) · sürüm **`v0.2.0`** · repo **public** · canlı Vercel health isteği **200 `status=ok`** · `main` CI yeşil · post-merge `workflow_dispatch` koşusu `50679566631` **PASSED**; `production-workers` `schedule` koşuları ~2,5–6 saat arayla geliyor; 5 dk harici zamanlayıcı cron-job.org + fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED. P1-1 güvenlik/sağlamlık paketi P1-1a–d (PR #192–#196) tamamlandı; doğrulama kayıtları `PROJECT_STATE.md` §4/§9'da tutulur.
+> **Kanıt anı:** 2026-12-22 · `main = 688e0ca` (P1-1d kapanış PR #198; kod `7ee34bd` PR #196 P1-1d nonce'lu CSP, önceki kod `73a40ff` PR #194) · sürüm **`v0.2.0`** · repo **public** · canlı Vercel health isteği **200 `status=ok`** · `main` CI yeşil · post-merge `workflow_dispatch` koşusu `50679566631` **PASSED**; `production-workers` `schedule` koşuları ~2,5–6 saat arayla geliyor; 5 dk harici zamanlayıcı cron-job.org + fine-grained PAT ile 21 Aralık 18:00–18:35 UTC arasında 8 ardışık `workflow_dispatch` success (15 dk'da 4 koşu ≥3) PASSED. P1-1 güvenlik/sağlamlık paketi P1-1a–d (PR #192–#196) ve P1-2 canlı YZ/katalog kabul turları tamamlandı; doğrulama kayıtları `PROJECT_STATE.md` §4/§9'da tutulur.
 >
 > **Bu dosya hakkında:** Bu dosya repodaki tek doğruluk kaynağı master yol haritasıdır ve **20–21 Aralık durumuna göre güncellenmiştir**. `PROJECT_STATE.md`, `README.md`, `docs/09` ve `.opencode/skills/mindloom-roadmap/SKILL.md` aynı PR ile hizalanmıştır; eski `docs/10-birlesik-yol-haritasi.md` kaldırılmıştır.
 >
@@ -12,10 +12,10 @@
 
 ---
 
-## 1. Tek Bakışta Güncel Durum (21 Aralık 2026)
+## 1. Tek Bakışta Güncel Durum (22 Aralık 2026)
 
 - **İlk hedef (değişmedi):** Sıfır sürtünmeli fikir yakalama + Git-DAG versiyonlama/zaman makinesi + iki katmanlı YZ laboratuvarı + medya okuma/dinleme merkezi + akıllı hatırlatma/Serendipity + Gizli Kasa/veri taşınabilirliği; ilk günden çok kiracılı SaaS ve i18n (`docs/01`, `docs/03`, `docs/06`).
-- **Tamamlanan ana omurga:** M00–M04, P1–P3, FR-MED-01..06, FR-AI-01..06 (kod), FR-REM-01..03, FR-SEC-01..04, FR-CAP-01..07, D1/D2 belge alımı, FAZ 1–3, FAZ 4 canlı production deploy, server media runtime (PR #176–#178), v0.2.0 release (PR #179), Zihinos uygulama ikonu (PR #180–#181), mobil safe-area düzeltmesi (PR #182), **FAZ 1/2 cihaz kabulü (PR #183, 20 Aralık)**, P0-1 production hardening (PR #184, `32a5d81`), P0-2 harici zamanlayıcı repo tarafı (PR #186, `f18663d`) ve P0-4 doküman senkronizasyonu (PR #188, `00b8822`), web build uyarı temizliği (PR #190, `ee0f469`), P0-2 canlı 5 dk harici zamanlayıcı (cron-job.org, 8 ardışık `workflow_dispatch`) ve **P1-1 güvenlik/sağlamlık paketi (P1-1a-d, PR #192–#196)**.
+- **Tamamlanan ana omurga:** M00–M04, P1–P3, FR-MED-01..06, FR-AI-01..06 (kod), FR-REM-01..03, FR-SEC-01..04, FR-CAP-01..07, D1/D2 belge alımı, FAZ 1–3, FAZ 4 canlı production deploy, server media runtime (PR #176–#178), v0.2.0 release (PR #179), Zihinos uygulama ikonu (PR #180–#181), mobil safe-area düzeltmesi (PR #182), **FAZ 1/2 cihaz kabulü (PR #183, 20 Aralık)**, P0-1 production hardening (PR #184, `32a5d81`), P0-2 harici zamanlayıcı repo tarafı (PR #186, `f18663d`) ve P0-4 doküman senkronizasyonu (PR #188, `00b8822`), web build uyarı temizliği (PR #190, `ee0f469`), P0-2 canlı 5 dk harici zamanlayıcı (cron-job.org, 8 ardışık `workflow_dispatch`), **P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#196)**, P1-1d kapanışı (PR #198, `688e0ca`) ve **P1-2 canlı YZ/katalog kabul turları (2026-12-22)**.
 - **Canlı production:** Vercel `https://mindloom-sable.vercel.app`; Supabase Cloud 38 migration (`20261217000100 production_table_grants` + `20261220000100 media_source_url_scheme` + `20261221000100 p1_sql_security`); canlı Gemini `tier1_enrichment` + `semantic_embedding` + PDF `document_extraction` + **server media runtime smoke** (`50143975052`: `claimed=3, completed=3` — `.doc` 36 karakter, `.xls` 54 karakter, video transkripti + `media_transcription` ledger'ı) PASSED. Production worker'ları GitHub Actions `ubuntu-latest` runner üzerinde ffmpeg + LibreOffice kurulu olarak çalışıyor.
 - **20 Aralık cihaz kabulü:** SM-A276B Android 17 (`R5GLB04QKFP`) üzerinde F1a mobil detay, F1b düzenleme + v2 + web yansıması, F2 OCR timeline revizyonu (orijinal korunur + revizyon satırı + kalıcılık), F1c `Kuyruktan kaldır` (yalnız yerel) ve onaylı `Fikri sil` PASSED; silme butonunun 3 tuşlu nav bar altında kalması PR #182 (`paddingBottom: 160`) ile düzeltildi; smoke verileri silindi (DB 0 satır). Böylece 17 Aralık raporundaki FAZ 1/2 cihaz kabulü `NOT_RUN` ↔ `PASSED` çelişkisi kapanmıştır.
 - **Test tabanı (tek kaynak):** [PROJECT_STATE.md](./PROJECT_STATE.md) §1'deki güncel satır — **573 Vitest + 50 node:test, 291 pgTAP assertion / 25 dosya + schema smoke** (PR #184/P1-1a–P1-1d).
@@ -25,7 +25,7 @@
   - **P0-4 (kapandı, 21 Aralık):** Repo `docs/10-master-yol-haritasi.md` 20–21 Aralık P0–P3 planıyla senkronize edildi; köhnemiş 16 Aralık başlığı, `BURADAYIZ` ve §11/§13 kaldırıldı; `.opencode/skills/mindloom-roadmap/SKILL.md` dilim seçimini P0→P3 sırasına çevirdi; eski `docs/10-birlesik-yol-haritasi.md` kaldırıldı; `docs/09` referansları güncellendi; `PROJECT_STATE.md` test tabanı tek satırda.
   - **P0-5 (açık):** Supabase Free planında otomatik yedek/PITR yok (kullanıcı 17 Aralık riskini yazılı kabul etti: `ACCEPTED_RISK`); `SUPABASE_DB_URL` olmadan uzak `backup:db`/restore `NOT_RUN`.
 - **Ürün boşlukları:** WhatsApp Cloud API (hesap yok), Siri/Gemini sistem asistanları (FR-CAP-08/09/10, FR-SEC-05, FAZ 6 M05/M06 — cihaz/erişim yok), iOS cihaz doğrulaması (`BLOCKED_DEVICE_REQUIRED`), görsel Zihin Ağı (React Flow) UI'si, F4c gözlemlenebilirlik/maliyet alarmı, özel SMTP, F4d plan/ödeme.
-- **Canlı kabulü eksik kalanlar:** FR-VER-04 canlı Gemini sentezi; FR-AI-03 canlı Tavily/Google Places araçları + canlı sentez (production env'de bu anahtarlar yok → auto stub demo); FR-AI-04 ve FR-AI-05 canlı Gemini; FR-MED-06 TMDB canlı; FR-MED-03 işitsel çıktı; FR-AI-02/FR-REM-03 gibi web paneli maddelerinin cihaz kabul kapsamı; nicel NFR ölçümleri.
+- **Canlı kabulü eksik kalanlar (2026-12-22):** FR-VER-04, FR-AI-03, FR-AI-04 ve FR-AI-05 yerel canlı Gemini + araç smoke'larıyla PASSED (FR-AI-03'te Tavily + Google Places live, `location_market_research` ledger $0.001042); production Vercel env'de araştırma anahtarları doğrulanmadı (yoksa `auto` stub). FR-MED-06 TMDB canlı `NOT_RUN` (`TMDB_API_KEY` yok; kullanıcı OpenLibrary/stub davranışını kabul etti); FR-MED-03 işitsel çıktı `NOT_RUN` (insan dinlemesi gerekir); FR-AI-02/FR-REM-03 gibi web paneli maddelerinin cihaz kapsamı ve nicel NFR ölçümleri açık.
 
 ---
 
@@ -61,14 +61,14 @@
 | FR-CAP-08/09/10 + FR-SEC-05 | ⛔ | Siri/Gemini asistanları + idempotency + güvenlik sözleşmesi başlanmadı |
 | Video / belge | ✅ | F5f video + D1/D2 + LibreOffice kodda; production server media runtime smoke `50143975052` PASSED (`claimed=3, completed=3`; .doc/.xls + video transkripti) |
 | FR-VER-01..03, 05..07 | ✅ | Git-DAG, timeline, diff/rollback/fork/merge, embedding/semantik bağlar |
-| FR-VER-04 | 🔶/🟡 | Sentez paneli + `ai_synthesis` sürümü stub e2e PASSED; canlı Gemini sentez smoke `NOT_RUN` |
+| FR-VER-04 | ✅ | Sentez paneli + `ai_synthesis` sürümü stub e2e PASSED; canlı Gemini sentezi `gemini-3.5-flash-lite` ile yerel e2e PASSED (`document_synthesis`, 850/650 token, $0.000345, v2 `ai_synthesis`, `sourceEntryCount=2`) |
 | FR-AI-01, FR-AI-06 | ✅ | pgmq + worker + canlı Gemini enrichment; BYOK şifreli Vault; OpenRouter canlı `NOT_RUN` |
 | FR-AI-02 | 🔶 | Web etkileşimli koç + canlı Gemini structured smoke PASSED; cihaz e2e kaydı `NOT_RUN` |
-| FR-AI-03 | 🔶/🟡 | Stub e2e PASSED; canlı Tavily/Google Places + canlı sentez `NOT_RUN` (production env'de anahtar yok → auto stub) |
-| FR-AI-04, FR-AI-05 | 🔶/🟡 | Web e2e (stub LLM) PASSED; canlı Gemini çağrıları `NOT_RUN`; web panelleri |
+| FR-AI-03 | ✅/🟡 | Stub e2e PASSED; canlı Tavily + Google Places + canlı Gemini sentezi yerel e2e PASSED (`location_market_research`, live tool provider, 4303/1530 token, $0.001042, 5 kaynak, 5 rakip, TRY); production Vercel env kurulumu `NOT_RUN` (anahtar yoksa auto stub) |
+| FR-AI-04, FR-AI-05 | ✅ | Web e2e (stub LLM) PASSED; canlı Gemini çağrıları yerel e2e PASSED (`advisory_board_swot` $0.001281, 4 persona; `action_plan_mvp` $0.000788, 7 görev/4 milestone/2 bütçe, TRY) |
 | FR-MED-01, 02, 04, 05 | ✅ | Reader View + güvenlik, alıntı, gömülü oynatıcı, zaman damgalı çapa |
-| FR-MED-03 | ✅/🟡 | Tarayıcı TTS çalışıyor; işitsel çıktı `NOT_RUN` |
-| FR-MED-06 | 🔶/🟡 | Stub + canlı OpenLibrary PASSED; TMDB canlı `NOT_RUN` (anahtar yok) |
+| FR-MED-03 | ✅/🟡 | Tarayıcı TTS çalışıyor; işitsel çıktı `NOT_RUN` (insan dinlemesi gerekir) |
+| FR-MED-06 | 🔶/🟡 | Stub + canlı OpenLibrary PASSED; TMDB canlı `NOT_RUN` (anahtar yok; kullanıcı OpenLibrary/stub davranışını kabul etti) |
 | FR-REM-01, 02 | ✅ | Doğal dil + snooze + yerel bildirim + FCM development build teslimi; Serendipity |
 | FR-REM-03 | ✅/🟡 | Web paneli PASSED; cihaz e2e `NOT_RUN` (panel web'de) |
 | FR-SEC-01..04 | ✅ | RLS, Vault PIN/biyometrik, AI opt-out, ZIP export (P0-1 export sayfalama + XSS/DB şema guard düzeltildi) |
@@ -84,7 +84,7 @@
 1. **Repo master planı güncel:** `docs/10-master-yol-haritasi.md` 20–21 Aralık durumuna çekildi; köhnemiş 16 Aralık başlığı (`98ccab9`, 536+44 test), `BURADAYIZ — b579cee` zaman çizelgesi ve eski §11/§13 kararları kaldırıldı; P0–P3 öncelikli plan repoda tek doğruluk kaynağıdır.
 2. **Skill senkronize:** `.opencode/skills/mindloom-roadmap/SKILL.md` dilim seçimini P0→P1→P2→P3 sırasına göre yapar; güncel durum, kapılar ve kapanış akışı bu dosyayla uyumludur.
 3. **Eski dosya kaldırıldı:** `docs/10-birlesik-yol-haritasi.md` repodan kaldırıldı; `docs/09-yeni-bilgisayar-devir-rehberi.md` referansları `docs/10-master-yol-haritasi.md` adresine güncellendi.
-4. **State tek kaynak:** `PROJECT_STATE.md` §1'de test tabanı tek satırda (`569 Vitest + 49 node:test; 291 pgTAP assertion / 25 dosya + schema smoke`) yer alır; bu dosya test toplamını oraya atıfla tekrar etmez.
+4. **State tek kaynak:** `PROJECT_STATE.md` §1'de test tabanı tek satırda (`573 Vitest + 50 node:test; 291 pgTAP assertion / 25 dosya + schema smoke`) yer alır; bu dosya test toplamını oraya atıfla tekrar etmez.
 
 ---
 
@@ -114,7 +114,7 @@
 | ID | Durum | Dilim / İş | Neden | Kabul kriteri |
 |---|---|---|---|---|
 | **P1-1** | ✅ **KAPANDI — P1-1a (PR #192) + P1-1b (PR #193) + P1-1c (PR #194) + P1-1d (PR #196)** | **Güvenlik/sağlamlık P1 paketi** — 16 Aralık tarama raporundaki 10 P1: `VAULT_UNLOCK_SECRET` fallback'inin kaldırılması; kullanıcı tetiklemeli YZ aksiyonlarına kota/rate limit (`QUOTA_EXCEEDED`); worker auth'un `lib/worker-auth.ts` altında tekilleştirilmesi + timing-safe karşılaştırma + prod'da zorunlu secret; CSP başlığı; OpenRouter `AbortSignal.timeout(60_000)`; BYOK model adı regex + `encodeURIComponent`; reminder-push `is_vault=eq.false` filtresi; Telegram `consumeLinkChallenge` atomikliği + `TELEGRAM_POLL_TIMEOUT` doğrulaması + yükleme boyut ön kontrolü; BYOK credentials `created_by` sahiplik sınırı migration + pgTAP | Canlı güvenlik açıkları, maliyet kötüye kullanımı, gizli içerik sızma riskleri ve yetki sınırı sorunları | P1-1a (PR #192): vault secret fallback kaldırıldı + `CONFIG_MISSING`, worker auth tekilleştirildi (timing-safe, prod'da secret zorunlu, session fallback yalnız dev), OpenRouter timeout/network error, BYOK model regex + `encodeURIComponent`, reminder-push `is_vault=false`, Telegram poll timeout guard + 25MB upload ön kontrolü PASSED. P1-1b (PR #193): `20261221000100_p1_sql_security` migration — `consume_link_challenge` atomik RPC, `user_ai_credentials` doğrudan DML revoked, BYOK update `created_by` sahipliği + delete workspace owner `(workspace_id, provider)`, pgTAP 291 assertion / 25 dosya PASSED. P1-1c (PR #194): `ai-quota.ts` 24 saatlik kullanıcı kotası (`AI_DAILY_USER_LIMIT`, varsayılan 50), altı aksiyonda provider/araç öncesi `QUOTA_EXCEEDED`, UI + tr/en i18n PASSED. P1-1d (PR #196): `lib/csp.ts` + `proxy.ts` nonce'lu `Content-Security-Policy` (`strict-dynamic`, Supabase connect, YouTube/Spotify/audio frame-media, `/reader`), CSP validator + 4 Vitest; yerel tarayıcıda `/media` iframe/audio + `/reader` konsol ihlali yok PASSED |
-| **P1-2** | ⬜ **AÇIK** | **Canlı YZ/katalog kabul turları** — FR-VER-04 canlı Gemini sentezi; FR-AI-03 için Tavily + Google Places anahtarları (ve production Vercel env) ile canlı araç + canlı sentez smoke; FR-AI-04 ve FR-AI-05 canlı Gemini çağrıları; FR-MED-06 TMDB canlı arama; FR-MED-03 işitsel kabul | Kod ve stub e2e var; canlı sağlayıcı kabulü olmayan ajanlar production'da sürpriz hata/veri riski taşır. Production'da araştırma anahtarı yoksa otomatik stub demo verisi kullanılır | Her madde için canlı smoke kaydı (model, token/maliyet ledger, çıktı özeti, hata durumu); anahtar sağlanamıyorsa ürün davranışı (stub demo etiketi) kullanıcı kararına bağlanır ve state'e `NOT_RUN` + gerekçe yazılır |
+| **P1-2** | ✅ **KAPANDI (PR #199, 2026-12-22)** | **Canlı YZ/katalog kabul turları** — FR-VER-04 canlı Gemini sentezi; FR-AI-03 canlı Tavily + Google Places araçları + canlı sentez; FR-AI-04/FR-AI-05 canlı Gemini; FR-MED-06 TMDB canlı arama; FR-MED-03 işitsel kabul | Kod ve stub e2e vardı; canlı sağlayıcı kabulü olmayan ajanlar production'da sürpriz hata/veri riski taşıyordu | Yerel canlı kabul PASSED (2026-12-22): FR-VER-04 `document_synthesis` 850/650 token $0.000345; FR-AI-04 `advisory_board_swot` 1354/2865 token $0.001281; FR-AI-05 `action_plan_mvp` 2278/1400 token $0.000788; FR-AI-03 `location_market_research` live (`web=tavily`, `places=google_places`) 4303/1530 token $0.001042, 5 kaynak/5 rakip, ilk istek geçici `AI_FAILED` sonrası tekrar PASSED. Kullanıcı kararı (2026-12-22): TMDB anahtarı yok → OpenLibrary/stub kabul, TMDB canlı `NOT_RUN`; FR-MED-03 insan dinlemesi `NOT_RUN`; production Vercel env anahtarları doğrulanmadı (`auto` stub davranışı korunur) |
 | **P1-3** | ⬜ **AÇIK** | **Production gözlemlenebilirlik + maliyet alarmı (F4c kalanı)** — Sentry benzeri hata izleme entegrasyonu; YZ harcaması/başarısızlık oranı için eşik alarmı; worker koşu başarısızlıklarının görünür bildirimi | Production canlı; cron sessiz hata, maliyet artışı ve hata yığılmaları şu an yalnız manuel GitHub/DB loglarıyla görülebilir | En az hata izleme + maliyet alarmı + worker hata bildirimi yapılandırılır; `.env.example`/runbook güncellenir, secret'lar repoya girmez |
 | **P1-4** | ⬜ **AÇIK** | **Özel SMTP** | Production auth/e-posta teslimi Supabase varsayılanına bağlı; özel SMTP `NOT_RUN` | Supabase Cloud SMTP yapılandırması + test e-postası doğrulaması; `docs/11` güncellemesi |
 | **P1-5** | 🔶 **KISMEN** | **Kalan cihaz kabul notları** — FAZ 1/2 cihaz kabulü 20 Aralık'ta kapandı; kalan: FR-AI-02 koç, FR-REM-03 gibi web paneli maddelerinin “cihaz e2e gerekli mi, panel web'de yeterli mi” kapsam kararı; cihaz bağlıyken kalan NOT_RUN kabul varsa tamamlamak; iOS akışları Park'ta | Kayıtlarda bazı maddeler “panel web'de” gerekçesiyle cihaz e2e'siz duruyor; kapsam netliği gerekli | Her kalan madde için açık kapsam/cihaz kabul kararı; cihazda yapılanlar test adımı + sonuçla `PROJECT_STATE.md`'ye işlenir; cihaz/OS bilgisiyle kayıt; erişim yoksa açıkça `NOT_RUN` |
@@ -145,7 +145,7 @@
 | **B-1** | F5e WhatsApp Cloud API yakalama | WhatsApp Business hesabı/erişimi yok; hesap açılınca bağımsız dilim (P1/P2 seviyesinde ele alınır) |
 | **B-2** | FAZ 6 sistem asistanları: FR-CAP-08 Siri, FR-CAP-09 Gemini/AppFunctions, FR-CAP-10 idempotency, FR-SEC-05 güvenlik sözleşmesi; ayrıca `docs/06` §3 M04/M07 asistan fazlarının yol haritasına ayrı maddeler olarak eklenmesi | iPhone/Apple Developer hesabı ve Android 16+ Gemini Connected Apps erişimi yok; sözleşme `docs/08`'de hazır |
 | **B-3** | iOS cihaz kabulü: iOS widget, Share Sheet, biyometrik/PIN, varsa push | Fiziksel iPhone/Apple Developer yok; `BLOCKED_DEVICE_REQUIRED` |
-| **B-4** | TMDB/Google Books/Tavily/Google Places gibi dış anahtarların production'a eklenmesi kararı | Anahtarlar sağlanınca P1-2 kabul turları; sağlanmazsa stub/OpenLibrary davranışı belgelenir |
+| **B-4** | TMDB production anahtarı (opsiyonel) | Kullanıcı 2026-12-22'de TMDB canlı kabulü yerine OpenLibrary/stub davranışını kabul etti; anahtar sonradan eklenirse FR-MED-06 canlı smoke açılır. Tavily/Google Places yerel canlı kabulü PASSED; production Vercel env kurulumu istenirse ayrı işletim adımı |
 
 ---
 
@@ -182,7 +182,8 @@
 - (2026-12-21) Web build uyarı temizliği (PR #190, `ee0f469`) ve P0-2 canlı 5 dk harici zamanlayıcı doğrulaması (cron-job.org + fine-grained PAT; 18:00–18:35 UTC 8 ardışık `workflow_dispatch` success, 15 dk'da 4 koşu).
 - (2026-12-21) P1-1a (PR #192, `7452d51`) güvenlik paketi ve P1-1b (PR #193) SQL güvenlik migration'ı (`consume_link_challenge` atomik RPC + BYOK sahiplik sınırları); pgTAP 291 assertion / 25 dosya.
 - (2026-12-21) P1-1c (PR #194) AI kullanıcı kotası (`AI_DAILY_USER_LIMIT`, varsayılan 50; `QUOTA_EXCEEDED` provider/araç öncesi guard).
-- (2026-12-21/22) P1-1d (PR #196) nonce'lu CSP (`lib/csp.ts` + `proxy.ts`; `strict-dynamic`, Supabase connect, YouTube/Spotify/audio frame-media, `/reader`); P1-1 güvenlik paketi tamamlandı.
+- (2026-12-21/22) P1-1d (PR #196) nonce'lu CSP (`lib/csp.ts` + `proxy.ts`; `strict-dynamic`, Supabase connect, YouTube/Spotify/audio frame-media, `/reader`); P1-1 güvenlik paketi tamamlandı; kapanış PR #198 (`688e0ca`, `handoff/p1-1d-closeout`).
+- (2026-12-22) P1-2 canlı YZ/katalog kabul turları (PR #199): FR-VER-04 Gemini sentezi, FR-AI-04/05 Gemini raporları ve FR-AI-03 Tavily + Google Places canlı araştırması yerel ledger ile PASSED; TMDB canlı ve işitsel çıktı kullanıcı kararıyla `NOT_RUN` (OpenLibrary/stub kabul).
 - (2026-12-20) PR #179–#183: v0.2.0 release, Zihinos ikonu, mobil safe-area düzeltmesi, FAZ 1/2 cihaz kabulü closeout. P1-5'teki FAZ 1/2 cihaz açığı kapandı; P0-1/P1-1/P1-2/P1-3/P1-4/P1-6 ve P0-5 açık.
 
 ---
@@ -194,7 +195,7 @@
 | 1 | Mobil transkript düzeltme hemen mi, FAZ 2'de mi? | Çözüldü: FAZ 2'de `timeline_entry_revisions` ile yapıldı (PR #131). |
 | 2 | Transkript revizyonu tablo mu RPC mi? | Çözüldü: append-only `timeline_entry_revisions` tablosu. |
 | 3 | Production deploy MVP'den önce mi sonra mı? | Çözüldü: FAZ 1–3 sonrası 17 Aralık'ta canlıya çıkıldı. |
-| 4 | P1-2 canlı ajan kabulünde dış API anahtarları (Tavily, Google Places, TMDB) sağlanacak mı? | Açık: sağlanırsa canlı araç smoke'ları ve tam ürün deneyimi; sağlanmazsa production'da stub/OpenLibrary etiketiyle kalır. Kullanıcı kararı beklenir. |
+| 4 | P1-2 canlı ajan kabulünde dış API anahtarları (Tavily, Google Places, TMDB) sağlanacak mı? | Kısmen çözüldü (2026-12-22): Tavily + Google Places yerel `.env.local` ile sağlandı ve canlı FR-AI-03 + Gemini sentezi PASSED; production Vercel env kurulumu doğrulanmadı (`auto` stub). TMDB anahtarı sağlanmadı; kullanıcı OpenLibrary/stub davranışını kabul etti. |
 | 5 | P0-5 yedek/restore: Free plan kabul edilmişken ücretli plan/PITR mı, yalnız `SUPABASE_DB_URL` ile haftalık uzak `backup:db` mı? | Kullanıcı kararı beklenir; teknik olarak uzak `backup:db` + restore tatbikatı planlanan ilk adım. |
 | 6 | P2-3 TTS: tarayıcı `speechSynthesis` (mevcut) yeterli mi, sunucu TTS'e geçilecek mi? | Açık; işitsel kabul ve maliyet karşılaştırması sonrası karar. |
 | 7 | `docs/06` §3'teki asistan fazlarından M04 AppFunctions ve M07 tam arka planın yol haritası takibi | Açık; FAZ 6 Park'ına ayrı maddeler olarak eklenmeli. |
@@ -203,9 +204,9 @@
 
 ---
 
-## 8. Build-Ready Sıradaki Atomik Adım — P0-5 (blokeli) veya P1-2 Canlı YZ/katalog Kabul Turları
+## 8. Build-Ready Sıradaki Atomik Adım — P0-5 (blokeli) veya P1-3 Gözlemlenebilirlik + Maliyet Alarmı
 
-> **Başka oturumda build moduna geçince doğrudan bu bölümden başla.** P0-4 ve P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#196) kapandı. P0-5 `SUPABASE_DB_URL` ve restore hedefi gelene kadar açılamaz; erişim yoksa sıradaki ilk işaretsiz madde **P1-2 canlı YZ/katalog kabul turlarıdır**.
+> **Başka oturumda build moduna geçince doğrudan bu bölümden başla.** P0-4, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198) ve P1-2 canlı YZ/katalog kabul turları (2026-12-22) kapandı. P0-5 `SUPABASE_DB_URL` ve restore hedefi gelene kadar açılamaz; erişim yoksa sıradaki ilk işaretsiz madde **P1-3 production gözlemlenebilirlik + maliyet alarmıdır**.
 
 ### Başlangıç komutları
 ```powershell
@@ -214,12 +215,12 @@ git switch main
 git pull --ff-only
 git status --short --branch
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1
-git switch -c fix/p1-security-hardening
+git switch -c fix/p1-3-observability
 ```
 
 ### Kaynak ve kapsam
-- **Kaynak:** 16 Aralık kod tarama raporundaki P1 bulguları (dosya/satır referansları raporda; satır numaraları değişmişse işlevsel tanıma göre bul) ve P0-2 canlı ölçümü (21 Aralık 2026: cron-job.org 8 ardışık `workflow_dispatch` success).
-- **P0-5 ön koşulu:** `SUPABASE_DB_URL` yoksa P0-5 açılmaz; uzak `backup:db` + restore tatbikatı `NOT_RUN` kalır ve P1-1 ile ilerlenir.
+- **Kaynak:** 16 Aralık kod tarama raporundaki P1 bulguları ve P1-2 canlı kabul kayıtları (2026-12-22). P1-3 kapsamı: Sentry benzeri hata izleme, YZ harcaması/başarısızlık oranı eşik alarmı, worker koşu başarısızlıklarının görünür bildirimi; secret'lar repoya girmez, `.env.example`/runbook güncellenir.
+- **P0-5 ön koşulu:** `SUPABASE_DB_URL` yoksa P0-5 açılmaz; uzak `backup:db` + restore tatbikatı `NOT_RUN` kalır ve P1-3 ile ilerlenir.
 - **Kapsam dışı:** yeni özellik, P2/P3 refaktörü, `main`'e doğrudan push, production DB'de test.
 
 ### P1-1 yapılacaklar ve kabul kriterleri (tamamlandı — PR #192–#196)
@@ -256,11 +257,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-handoff.ps1
 - `handoff-close.ps1` güvenlik ağıyla engellenirse kapılar tek tek çalıştırılır, `verify-handoff.ps1` kullanılır ve `NOT_RUN` kaydedilir. Tüm kapılar PASSED ya da açıkça NOT_RUN; CI 4/4 yeşil olmadan merge yok; squash merge sonrası branch sil + `main` çek + `handoff/...` etiketi.
 
 ### P1-1 sonrası sıradaki kısa sıra
-- **P1-2:** canlı YZ/katalog kabul turları (FR-VER-04, FR-AI-03, FR-AI-04/05, FR-MED-06, FR-MED-03).
-- **P1-3:** gözlemlenebilirlik + maliyet alarmı; **P1-4:** özel SMTP; **P1-5:** kalan cihaz kapsam notları; **P1-6:** NFR ölçümleri.
+- **P1-2:** ✅ kapandı (2026-12-22) — canlı YZ/katalog kabul turları (FR-VER-04, FR-AI-03, FR-AI-04/05, FR-MED-06, FR-MED-03); ayrıntılar ve `NOT_RUN` gerekçeleri `PROJECT_STATE.md` §4.
+- **P1-3:** gözlemlenebilirlik + maliyet alarmı (sıradaki); **P1-4:** özel SMTP; **P1-5:** kalan cihaz kapsam notları; **P1-6:** NFR ölçümleri.
 - **P0-2 canlı kurulum:** 2026-12-21'de cron-job.org + fine-grained PAT ile 5 dk kadans doğrulandı (18:00–18:35 UTC 8 ardışık `workflow_dispatch` success, 15 dk'da 4 koşu ≥3); `schedule` yedeği korunuyor.
 - **P0-5:** `SUPABASE_DB_URL` sağlanınca haftalık uzak `backup:db` + restore tatbikatı.
-- **P1-1 güvenlik/sağlamlık paketi tamamlandı:** P1-1a (PR #192), P1-1b (PR #193), P1-1c (PR #194), P1-1d CSP (PR #196). Sıradaki kod dilimi P1-2 canlı kabul turları (dış anahtarlar yoksa stub/OpenLibrary davranışı belgelenir).
+- **P1-1 güvenlik/sağlamlık paketi tamamlandı:** P1-1a (PR #192), P1-1b (PR #193), P1-1c (PR #194), P1-1d CSP (PR #196), kapanış PR #198. Sıradaki kod dilimi P1-3 gözlemlenebilirlik + maliyet alarmı.
 
 ---
 
