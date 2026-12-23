@@ -1,7 +1,7 @@
 # MindLoom Production Deploy, Yedekleme ve İzleme Runbook'u
 
-> **Durum (2026-12-22, sürüm 0.2.0):** FAZ 4 production canlıda. Supabase Cloud şeması
-> uygulandı/doğrulandı (`20261217000100 production_table_grants` dahil 36 migration satırı,
+> **Durum (2026-12-23, sürüm 0.2.0):** FAZ 4 production canlıda. Supabase Cloud şeması
+> uygulandı/doğrulandı (`20261221000100 p1_sql_security` dahil 38 migration satırı,
 > 6 private bucket, eksik RLS/security_invoker 0, `health_ping()`); Supabase Free planında
 > otomatik yedek/PITR yoktur ve kullanıcı riski 2026-12-17'de yazılı kabul etmiştir
 > (`ACCEPTED_RISK`, §10.1). P0-5 kapsamında uzak `backup:db` + `verify:backup` + scratch restore
@@ -408,6 +408,8 @@ group by 1;
 
 ## 10. Yerel Doğrulama Kaydı (Bulut Erişimi Olmadan)
 
+> **Not:** Bu bölümdeki alt başlıklar tarihli doğrulama kayıtlarıdır; o tarihteki durumu yansıtır. Güncel durum için §1, §7 ve §10.8'e bakın (özel SMTP 2026-12-23'te P1-4 ile kapatıldı).
+
 Bu ortamda çalıştırılan ve geçen kontroller:
 
 - `pnpm verify:production` (repository hazırlık matrisi).
@@ -483,7 +485,7 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   - Temizlik: geçici auth kullanıcısı ve workspace silindi, storage nesneleri kaldırıldı; `auth.users`,
     `profiles`, `workspaces`, `mind_nodes`, `timeline_entries`, `attachments`, `ai_analyses`,
     `storage.objects` 0 satır; yerel Supabase `--no-backup` durduruldu; geçici secret dosyaları silindi.
-- **Kalan manuel kısıtlar:** özel SMTP; `EXPO_ACCESS_TOKEN` (opsiyonel). Uzak `backup:db`/restore
+- **Kalan manuel kısıtlar (tarihsel; SMTP P1-4 ile §10.8'de kapatıldı):** `EXPO_ACCESS_TOKEN` (opsiyonel). Uzak `backup:db`/restore
   P0-5 ile 2026-12-22'de tamamlandı (§10.6). ffmpeg/LibreOffice gereksinimi server media runtime
   ile giderildi (§10.3).
 
@@ -515,7 +517,7 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
 - **Kalan kısıt:** Vercel `/api/media/worker` serverless runtime'ında ffmpeg/LibreOffice olmadığı için
   manuel çağrıda video `.doc/.xls` `FFMPEG_MISSING`/`CONVERTER_MISSING` döner; production medya
   kuyruğu GitHub Actions runner'ında boşalır. `EXPO_ACCESS_TOKEN` opsiyonel boş; yedek riski kabul
-  kaydı §10.1, özel SMTP `NOT_RUN`.
+  kaydı §10.1, özel SMTP o tarihte `NOT_RUN` (P1-4 ile §10.8'de kapatıldı).
 
 ### 10.4 P0-1 Production Hardening Doğrulama Kaydı (2026-12-20, PR #184)
 
