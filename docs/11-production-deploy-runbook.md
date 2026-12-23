@@ -13,8 +13,8 @@
 > Server medya kuyruğu (`ffmpeg` + LibreOffice) GitHub Actions `ubuntu-latest` runner'ında
 > apt ile kurulan araçlarla `media-worker-once.ts` üzerinden çalışır (PR #176, §10.3);
 > Vercel `/api/media/worker` serverless'ında bu ikili yoktur. P1-3 gözlemlenebilirlik +
-> maliyet alarmı (PR #203) tamamlandı; kalan manuel işler: özel SMTP ve opsiyonel
-> `EXPO_ACCESS_TOKEN` (uzak `backup:db`/restore P0-5 ile tamamlandı).
+> maliyet alarmı (PR #203) ve P1-4 özel SMTP (2026-12-23) tamamlandı; kalan manuel işler:
+> opsiyonel `EXPO_ACCESS_TOKEN` (uzak `backup:db`/restore P0-5 ile tamamlandı).
 >
 > **Kural:** Production veritabanı hiçbir geliştirme/test verisiyle kirletilmez. Her migration
 > önce yerel `supabase db reset` + `pnpm supabase:test` ile doğrulanır, sonra `supabase db push
@@ -56,6 +56,12 @@
 | `AI_COST_ALERT_DAILY_USD` | GitHub Actions repo variable (opsiyonel) | Hayır | 24 saatlik tahmini YZ maliyet alarm eşiği (varsayılan 5 USD). |
 | `AI_FAILURE_RATE_ALERT_PERCENT` | GitHub Actions repo variable (opsiyonel) | Hayır | Terminal YZ çağrılarında başarısızlık oranı alarm eşiği (varsayılan 25). |
 | `AI_ALARM_MIN_SAMPLES` | GitHub Actions repo variable (opsiyonel) | Hayır | Başarısızlık oranı alarmı için en az terminal çağrı sayısı (varsayılan 10). |
+| `SMTP_HOST` | Supabase Dashboard (Authentication → SMTP Settings) | Hayır | Özel SMTP sunucusu; Gmail/Workspace için `smtp.gmail.com`. |
+| `SMTP_PORT` | Supabase Dashboard | Hayır | Özel SMTP portu; Gmail için `587` (STARTTLS). |
+| `SMTP_USER` | Supabase Dashboard | Hayır | Gmail/Workspace tam e-posta adresi. |
+| `SMTP_PASS` | Supabase Dashboard (secret) | **Evet** | Google uygulama şifresi; yalnızca Supabase'de tutulur, repoya/Vercel'e yazılmaz. |
+| `SMTP_SENDER_EMAIL` | Supabase Dashboard | Hayır | Gönderici adresi (kullanıcı adıyla aynı veya doğrulanmış alias). |
+| `SMTP_SENDER_NAME` | Supabase Dashboard | Hayır | Gönderici görünen adı (`MindLoom`). |
 | `LIBREOFFICE_PATH` | Web çalışma zamanı (server-only) | Hayır | Eski `.doc`/`.xls` dönüştürme için LibreOffice yolu (opsiyonel; standart yollar otomatik algılanır). |
 | `FFMPEG_PATH` | Web çalışma zamanı (server-only) | Hayır | Video transkripti için ffmpeg yolu (opsiyonel; `PATH` ve yaygın kurulum yolları otomatik denenir). |
 | `NEXT_PUBLIC_DEV_AUTH_*` / `EXPO_PUBLIC_DEV_AUTH_*` | Production'da **boş** | Hayır | Otomatik test girişi yalnızca yerel geliştirme içindir. |
@@ -335,6 +341,11 @@ production'da 5 dakikalık hatırlatıcı/kuyruk kadansı için **harici zamanla
 - **Vercel:** Başarısız deployment ve fonksiyon hata oranı bildirimleri açılır.
 - **Supabase:** DB boyutu, bağlantı sayısı, Storage kullanımı ve yedek durumu dashboard'dan
   haftalık kontrol edilir; kota uyarıları etkinleştirilir.
+- **Auth e-posta (P1-4):** Production auth e-postası Supabase Dashboard → Authentication →
+  SMTP Settings altında Gmail/Google Workspace özel SMTP ile gönderilir: `smtp.gmail.com:587`,
+  Gmail adresi + 16 karakterlik Google uygulama şifresi, gönderici adı `MindLoom`. Parola yalnızca
+  Supabase'de saklanır; `.env.local`/Vercel/GitHub'a eklenmez. Gmail günlük limiti nedeniyle
+  ölçekte kendi alan adıyla Resend/Brevo/SES'e geçiş değerlendirilir.
 - **YZ maliyet ve başarısızlık alarmı (P1-3):** `production-workers` her turda
   `node scripts/cost-alarm.mjs --github-alert` çalıştırır; son 24 saatteki `ai_analyses`
   satırlarını Supabase REST + service role ile okur ve şu eşikleri değerlendirir:
@@ -591,3 +602,21 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   success (`totalCalls=0, totalCostUsd=0`, thresholds 5/25/10, no issue); Vercel deploy success,
   health 200. `.env.example`, `docs/09`, `docs/11` ve `production-readiness` güncellendi; secret
   değerleri repoya/loga yazılmadı.
+
+### 10.8 P1-4 Özel SMTP (Gmail / Google Workspace) Kaydı (2026-12-23)
+
+- **Yapılandırma:** Supabase Cloud projesinde Authentication → SMTP Settings altında **Enable
+  Custom SMTP** açıldı; sağlayıcı Gmail/Google Workspace SMTP (`smtp.gmail.com`, port `587`),
+  kullanıcı adı Gmail/Workspace adresi, parola olarak Google uygulama şifresi, gönderici adı
+  `MindLoom` kullanıldı. Gönderici e-posta adresi kullanıcının giriş adresiyle eşleşiyor. SMTP
+  parolası yalnızca Supabase Dashboard'da saklandı; repoya, `.env.example`'a, Vercel'e veya
+  GitHub'a eklenmedi.
+- **Canlı doğrulama (Supabase auth logları):** Auth yapılandırması `2026-12-23T20:01:06Z`'de
+  yeniden yüklendi (e-posta rate limiti 2/1h → 30, custom SMTP etkin). `20:01:42Z` `/otp` isteği
+  200 döndü; kullanıcı gelen kutusunda gönderici adresinin girdiği adres olduğunu doğruladı;
+  sihirli bağlantı `20:02:00Z` `/verify` 303 → `/token` 200 ile `magiclink` girişi yaptı.
+  Production `/api/health` 200 `status=ok`.
+- **Sınırlama / sonraki adım:** Gmail/Workspace SMTP günlük gönderim limiti ve uygulama şifresi
+  politikasına tabidir; Workspace yöneticisi uygulama şifrelerini kapatırsa auth e-postası
+  kesilir. Ölçeklenen üretimde kendi alan adı + SPF/DKIM ile Resend/Brevo/SES gibi özel SMTP
+  sağlayıcısına geçiş değerlendirilir; `EXPO_ACCESS_TOKEN` opsiyonel boş kalır.
