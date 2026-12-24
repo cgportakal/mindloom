@@ -627,7 +627,7 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   kesilir. Ölçeklenen üretimde kendi alan adı + SPF/DKIM ile Resend/Brevo/SES gibi özel SMTP
   sağlayıcısına geçiş değerlendirilir; `EXPO_ACCESS_TOKEN` opsiyonel boş kalır.
 
-### 10.9 Sentry Next.js SDK Entegrasyonu Kaydı (2026-12-24, PR #208, `737d6e6`)
+### 10.9 Sentry Next.js SDK Entegrasyonu Kaydı (2026-12-24, PR #208, `737d6e6` → merge `cd904d8`)
 
 - **Hatalı wizard çıktısı düzeltildi:** Wizard'ın kökte bıraktığı `next.config.js`,
   `instrumentation.js`, `instrumentation-client.js`, `sentry.server.config.js`,
@@ -644,5 +644,8 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   yalnızca Vercel/CI secret veya ignored `.env.sentry-build-plugin` dosyasındadır.
 - **Doğrulama:** `pnpm lint`, `pnpm typecheck`, `pnpm test` (**582 Vitest + 61 node:test**),
   `pnpm build` (0 uyarı), `verify:production` (13/13), `markdownlint`, `git diff --check` PASSED.
-  Güvenlik ağı `.env.sentry-build-plugin` dosyasının okunmasını engelledi; dosya ignored bırakıldı
-  ve içeriği repoya/loga yazılmadı.
+  CI Quality/Web/Supabase pgTAP/Mobile/Vercel Preview PASSED; PR #208 squash merge `cd904d8`;
+  Vercel production deploy success, `/api/health` 200 `status=ok`; `/login` 200 ve yanıt CSP
+  `connect-src` Sentry ingest origin içeriyor, HTML'de Sentry mevcut. `.env.sentry-build-plugin`
+  güvenlik ağı tarafından okunamadı; dosya ignored bırakıldı ve içeriği repoya/loga yazılmadı.
+  Sentry dashboard canlı event doğrulaması `NOT_RUN` (public DSN SDK'da etkin, auth token okunamadı).
