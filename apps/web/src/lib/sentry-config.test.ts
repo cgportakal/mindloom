@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { SENTRY_DSN, SENTRY_INGEST_ORIGIN, resolveSentryTracesSampleRate } from './sentry-config';
+import {
+  SENTRY_DSN,
+  SENTRY_INGEST_ORIGIN,
+  SENTRY_ORG,
+  SENTRY_PROJECT,
+  resolveSentryTracesSampleRate,
+} from './sentry-config';
 import { sanitizeSentryText, scrubSentryEvent } from './sentry-scrub';
 
 describe('sanitizeSentryText', () => {
@@ -66,5 +72,7 @@ describe('sentry-config', () => {
     expect(resolveSentryTracesSampleRate({ NODE_ENV: 'development' })).toBe(1);
     expect(SENTRY_DSN).toContain(SENTRY_INGEST_ORIGIN.replace('https://', '@'));
     expect(SENTRY_INGEST_ORIGIN).toBe('https://o4512657817796608.ingest.de.sentry.io');
+    expect(SENTRY_ORG).toBe('skymen-iu');
+    expect(SENTRY_PROJECT).toBe('mindloom');
   });
 });
