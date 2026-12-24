@@ -27,6 +27,8 @@
         "CHANNEL_LINK_SECRET",
         "SENTRY_DSN",
         "SENTRY_ENVIRONMENT",
+        "SENTRY_TRACES_SAMPLE_RATE",
+        "SENTRY_AUTH_TOKEN",
         "POSTGRES_*",
         "SUPABASE_*"
       ],

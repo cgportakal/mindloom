@@ -1,3 +1,5 @@
+import { SENTRY_INGEST_ORIGIN } from './sentry-config';
+
 export interface CspOptions {
   nonce: string;
   supabaseUrl?: string;
@@ -31,7 +33,14 @@ export function buildContentSecurityPolicy({
   isDev = false,
 }: CspOptions): string {
   const supabaseOrigin = safeHttpOrigin(supabaseUrl);
-  const connectSources = ["'self'", supabaseOrigin, isDev ? 'ws:' : null].filter(Boolean).join(' ');
+  const connectSources = [
+    "'self'",
+    SENTRY_INGEST_ORIGIN,
+    supabaseOrigin,
+    isDev ? 'ws:' : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
   const imageSources = ["'self'", 'https:', 'data:', 'blob:', supabaseOrigin].filter(Boolean).join(' ');
   const mediaSources = ["'self'", 'https:', 'blob:', supabaseOrigin].filter(Boolean).join(' ');
   const frameSources = ['https:', supabaseOrigin].filter(Boolean).join(' ');

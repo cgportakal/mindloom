@@ -111,10 +111,11 @@ test('validateNextConfig and proxy check security headers and health exclusion',
     "'Referrer-Policy'",
     "'Permissions-Policy'",
     "'Strict-Transport-Security'",
+    'withSentryConfig',
   ].join('\n');
   assert.deepEqual(validateNextConfig(validConfig), []);
   const problems = validateNextConfig('const config = {};');
-  assert.equal(problems.length, 6);
+  assert.equal(problems.length, 7);
   assert.deepEqual(validateProxyHealthExclusion('api/health'), []);
   assert.deepEqual(validateProxyHealthExclusion('other'), ['PROXY_MISSING_HEALTH_EXCLUSION']);
 });
@@ -191,14 +192,14 @@ test('validateRunbook and validateWorkerWorkflow require operational markers', (
 
 test('validateObservability requires scrubbing, Sentry transport and Next request hook', () => {
   const validObservability = [
-    'SENTRY_DSN',
     'reportServerError',
     'sanitizeObservabilityText',
     'sendSentryEvent',
     '[redacted-token]',
     '[redacted-email]',
   ].join('\n');
-  const validInstrumentation = 'export async function onRequestError() { await reportServerError(); }';
+  const validInstrumentation =
+    'export async function onRequestError() { Sentry.captureRequestError(); await reportServerError(); }';
   assert.deepEqual(validateObservability(validObservability, validInstrumentation), []);
   assert.equal(validateObservability('', '').length, 8);
 });

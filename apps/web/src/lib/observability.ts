@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 export interface ObservabilityContext {
   source?: string;
   action?: string;
@@ -31,7 +29,6 @@ export interface ObservabilityLogEvent {
 
 export interface ObservabilityOptions {
   env?: Record<string, string | undefined>;
-  fetchImpl?: typeof fetch;
   logger?: Pick<Console, 'error'>;
 }
 
@@ -139,7 +136,7 @@ export function buildObservabilityEvent(
   const release = safeField(env.SENTRY_RELEASE, 120) ?? safeField(env.VERCEL_GIT_COMMIT_SHA, 120);
 
   return {
-    event_id: randomUUID().replace(/-/g, ''),
+    event_id: globalThis.crypto.randomUUID().replace(/-/g, ''),
     timestamp: Math.floor(Date.now() / 1000),
     level: 'error',
     platform: 'node',
@@ -224,8 +221,8 @@ export async function sendSentryEvent(
 
 /**
  * Reports a server error without ever throwing. Structured JSON logs are the
- * baseline fallback; when SENTRY_DSN is configured the same scrubbed event is
- * sent to a Sentry-compatible envelope endpoint.
+ * baseline; Sentry's official Next.js SDK is initialized separately through
+ * src/instrumentation.ts and src/sentry.*.config.ts.
  */
 export async function reportServerError(
   error: unknown,
@@ -240,12 +237,6 @@ export async function reportServerError(
     logger.error(`[mindloom][observability] ${JSON.stringify(event)}`);
   } catch {
     // Logging must never break the original request/response flow.
-  }
-
-  try {
-    await sendSentryEvent(event, env.SENTRY_DSN, options.fetchImpl ?? fetch);
-  } catch {
-    // Best-effort error reporting only.
   }
 
   return event;

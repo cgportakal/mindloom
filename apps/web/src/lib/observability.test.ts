@@ -81,15 +81,16 @@ describe('parseSentryDsn', () => {
 });
 
 describe('reportServerError', () => {
-  it('logs structured JSON without sending when no Sentry DSN is configured', async () => {
+  it('logs structured JSON and does not make a network call without a Sentry transport', async () => {
     const logger = { error: vi.fn() };
     const fetchImpl = vi.fn();
+    vi.stubGlobal('fetch', fetchImpl);
 
     const event = await reportServerError(new Error('boom'), { route: '/api/test' }, {
-      env: { NODE_ENV: 'test' },
+      env: { NODE_ENV: 'test', SENTRY_DSN: 'https://key@o123.ingest.sentry.io/456' },
       logger,
-      fetchImpl: fetchImpl as unknown as typeof fetch,
     });
+    vi.unstubAllGlobals();
 
     expect(event.tags.route).toBe('/api/test');
     expect(logger.error).toHaveBeenCalledTimes(1);
@@ -97,16 +98,21 @@ describe('reportServerError', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it('sends a Sentry envelope when SENTRY_DSN is configured and never throws on failure', async () => {
+  it('sends a Sentry-compatible envelope when invoked explicitly and never throws on failure', async () => {
     const logger = { error: vi.fn() };
     const fetchImpl = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
 
     const event = await reportServerError(new Error('boom'), { action: 'capture' }, {
-      env: { SENTRY_DSN: 'https://key@o123.ingest.sentry.io/456', NODE_ENV: 'production' },
+      env: { NODE_ENV: 'production' },
       logger,
-      fetchImpl: fetchImpl as unknown as typeof fetch,
     });
 
+    const sent = await sendSentryEvent(
+      event,
+      'https://key@o123.ingest.sentry.io/456',
+      fetchImpl as unknown as typeof fetch,
+    );
+    expect(sent).toBe(true);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
     expect(url).toContain('/api/456/envelope/?sentry_key=key');
