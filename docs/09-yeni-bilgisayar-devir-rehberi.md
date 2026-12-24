@@ -13,11 +13,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `cd904d8` (PR #208 Sentry Next.js SDK entegrasyonu; production health 200) |
-| Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik ve P1-4 özel SMTP kapandı; sıradaki P1-5 kalan cihaz kapsam notları veya P1-6 NFR ölçümleri; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
+| Son doğrulanan ana commit | `7fbbd36` (PR #210 Sentry org slug; önceki `cd904d8` PR #208 Sentry SDK; production health 200) |
+| Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug ve P1-5 kapsam kararı + native smoke kapandı; sıradaki P1-6 NFR ölçümleri; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
-| Son tamamlanan | **P1-4 özel SMTP (2026-12-23): Gmail/Google Workspace SMTP Supabase Dashboard'da etkin; `/otp`→magiclink girişi ve kullanıcı e-posta teslimi PASSED; production health 200** |
+| Son tamamlanan | **P1-5 kapsam kararı + native smoke (2026-12-24, PR #211): web-only AI panelleri ayrı native UI yok; SM-A276B Android 17 native smoke'ta `socratic_qa` + `v2 YZ sentezi` görüntülendi; production health 200** |
 | Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, portlar boş, cihaz bağlantısı kesilebilir |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Son durum:** P0-5 uzak yedek/restore, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198), P1-2 canlı YZ/katalog kabul turları, P1-3 gözlemlenebilirlik + maliyet alarmı (PR #203) ve P1-4 özel SMTP (2026-12-23) tamamlandı. **Sıradaki iş:** P1-5 kalan cihaz kapsam notları veya P1-6 NFR ölçümleri (ayrıntı `docs/10` §4/§8). Kalan manuel işler/blokajlar: opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri, Gemini Connected Apps; production Vercel'de Tavily/Google Places/TMDB anahtarları doğrulanmadı. `SENTRY_DSN` tanımlanırsa hata izleme Sentry'ye gider; yoksa JSON log fallback aktiftir. Gmail/Workspace SMTP bilgileri Supabase Dashboard'da tutulur (`.env.local`/Vercel'e yazılmaz). Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Son durum:** P0-5 uzak yedek/restore, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198), P1-2 canlı YZ/katalog kabul turları, P1-3 gözlemlenebilirlik + maliyet alarmı (PR #203), P1-4 özel SMTP (PR #206) ve P1-5 kapsam kararı + native smoke (PR #211, 2026-12-24) tamamlandı. **Sıradaki iş:** P1-6 nicel NFR ölçümleri (yakalama açılış/kayıt süresi, hibrit arama P95, not başına Katman-1 maliyet; ayrıntı `docs/10` §4/§8). Kalan manuel işler/blokajlar: opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri (`BLOCKED_DEVICE_REQUIRED`), Gemini Connected Apps; production Vercel'de Tavily/Google Places/TMDB anahtarları doğrulanmadı (TMDB için OpenLibrary/stub kabul edildi). Sentry official SDK public DSN ile etkin; dashboard canlı event `NOT_RUN`. Gmail/Workspace SMTP bilgileri Supabase Dashboard'da tutulur (`.env.local`/Vercel'e yazılmaz). Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
