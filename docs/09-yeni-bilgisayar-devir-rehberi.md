@@ -13,7 +13,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `269b0ab` (P1-5 kapanış PR #212; P1-5 PR #211 `8a6979d`; önceki `7fbbd36` PR #210 Sentry org slug; önceki `cd904d8` PR #208 Sentry SDK; production health 200) |
+| Son doğrulanan ana commit | `7c78ad1` (P1-7 mobil AI planı PR #213; önceki `269b0ab` P1-5 kapanış PR #212; P1-5 PR #211 `8a6979d`; önceki `7fbbd36` PR #210 Sentry org slug; önceki `cd904d8` PR #208 Sentry SDK; production health 200) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug ve P1-5 kapsam kararı + native smoke kapandı; P1-7 mobil AI panelleri native UI planı `docs/12` hazır; sıradaki M-AI-1 Sokratik koç; P1-6 P1-7 sonrasına ertelendi; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
