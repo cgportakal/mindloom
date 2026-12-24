@@ -51,8 +51,10 @@
 | `VAULT_UNLOCK_SECRET` | Vercel (server-only) | **Evet** | Gizli Kasa web kilit çerezi HMAC anahtarı (zorunlu; rastgele 32 bayt; service role key kullanılmaz). |
 | `TELEGRAM_BOT_TOKEN` / `CHANNEL_LINK_SECRET` | Vercel + Telegram bot işçisi (server-only) | **Evet** | Telegram yakalama kanalı. |
 | `EXPO_ACCESS_TOKEN` | GitHub Actions secret | **Evet** | Expo push güvenlik token'ı (opsiyonel). |
-| `SENTRY_DSN` | Vercel (server-only) | **Evet** | Opsiyonel Sentry uyumlu hata izleme DSN'i; yoksa sunucu hataları yalnızca redakte edilmiş JSON logu olarak yazılır. |
+| `SENTRY_DSN` | Vercel (server-only) | **Evet** | Opsiyonel server/edge SDK DSN override'ı; varsayılan Sentry proje DSN'i `apps/web/src/lib/sentry-config.ts` içindedir (public client key, auth token değil). |
 | `SENTRY_ENVIRONMENT` | Vercel | Hayır | Opsiyonel hata olayı ortam etiketi (`production`, `preview`). |
+| `SENTRY_TRACES_SAMPLE_RATE` | Vercel | Hayır | Opsiyonel trace örnekleme oranı (`0`–`1`; varsayılan prod `0.1`, dev `1`). |
+| `SENTRY_AUTH_TOKEN` | Vercel/CI build secret | **Evet** | Yalnızca source map yüklemesi için; repoya yazılmaz. Yerelde ignored `.env.sentry-build-plugin` kullanılır. |
 | `AI_COST_ALERT_DAILY_USD` | GitHub Actions repo variable (opsiyonel) | Hayır | 24 saatlik tahmini YZ maliyet alarm eşiği (varsayılan 5 USD). |
 | `AI_FAILURE_RATE_ALERT_PERCENT` | GitHub Actions repo variable (opsiyonel) | Hayır | Terminal YZ çağrılarında başarısızlık oranı alarm eşiği (varsayılan 25). |
 | `AI_ALARM_MIN_SAMPLES` | GitHub Actions repo variable (opsiyonel) | Hayır | Başarısızlık oranı alarmı için en az terminal çağrı sayısı (varsayılan 10). |
@@ -325,13 +327,18 @@ production'da 5 dakikalık hatırlatıcı/kuyruk kadansı için **harici zamanla
 
 ## 7. İzleme, Maliyet ve Alarmlar
 
-- **Hata izleme (P1-3):** Next.js sunucu istek hataları `apps/web/src/instrumentation.ts`
-  (`onRequestError`) üzerinden `apps/web/src/lib/observability.ts` (`reportServerError`) ile
-  işlenir. E-posta, Bearer/token, API anahtarı ve veritabanı URL'leri redakte edilir; istek
-  header/cookie'leri ve not içeriği olaya eklenmez. Her hata `[mindloom][observability]` JSON
-  logu olarak Vercel/Actions loglarına yazılır; `SENTRY_DSN` tanımlıysa aynı olay Sentry uyumlu
-  envelope endpoint'ine gönderilir. DSN yoksa canlı Sentry gönderimi `NOT_RUN` kalır, JSON log
-  yedeği aktiftir.
+- **Hata izleme (P1-3 + Sentry Next.js SDK):** Resmi `@sentry/nextjs` SDK'sı
+  `apps/web/src/sentry.server.config.ts`, `sentry.edge.config.ts` ve `instrumentation-client.ts`
+  ile başlatılır; `instrumentation.ts` `register()` runtime'a göre server/edge config'ini yükler
+  ve `onRequestError` hem `Sentry.captureRequestError` hem `reportServerError` çağırır.
+  Sunucu hataları ayrıca `[mindloom][observability]` redakte JSON logu olarak yazılır. E-posta,
+  Bearer/token, API anahtarı ve DB URL'leri redakte edilir; istek header/cookie'leri, not içeriği
+  ve kullanıcı bilgisi toplanmaz (`dataCollection` kapalı; client replay `maskAllText` +
+  `blockAllMedia`, oturum replay örnekleme `0`, hata replay `1.0`). `beforeSend` kancası
+  `scrubSentryEvent` ile ek alanları temizler. Sentry proje DSN'i public client key'dir;
+  source map yüklemesi için `SENTRY_AUTH_TOKEN` yalnızca Vercel/CI secret'ında veya ignored
+  `.env.sentry-build-plugin` dosyasında tutulur, repoya yazılmaz. CSP `connect-src` Sentry
+  ingest origin'ini (`https://o4512657817796608.ingest.de.sentry.io`) içerir.
 - **Uptime:** Harici izleme servisi `https://<domain>/api/health` adresini 1–5 dakikada bir
   yoklar; 2 ardışık `503` veya zaman aşımında alarm üretir.
 - **Actions / işçi hata bildirimi:** `production-workers` başarısızlıkları GitHub bildirimleriyle
@@ -584,12 +591,9 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
 
 ### 10.7 P1-3 Gözlemlenebilirlik ve Maliyet Alarmı Kaydı (2026-12-22, PR #203)
 
-- **Hata izleme:** `apps/web/src/instrumentation.ts` `onRequestError` → `observability.ts`
-  `reportServerError`; e-posta, `Bearer`, token/API anahtarı ve DB URL'leri redakte edilir, istek
-  header/cookie/not içeriği eklenmez. Varsayılan çıktı `[mindloom][observability]` JSON logudur;
-  `SENTRY_DSN` tanımlıysa aynı olay Sentry uyumlu envelope endpoint'ine POST edilir ve gönderim
-  hatası yutulur. Canlı Sentry DSN sağlanmadığı için dış Sentry gönderimi `NOT_RUN`, JSON log
-  fallback aktiftir.
+- **Hata izleme:** `onRequestError` → `observability.ts` `reportServerError` redakte JSON logu
+  üretir; 2026-12-24'te resmi Sentry Next.js SDK'sı eklendi (§10.9). İstek header/cookie/not
+  içeriği gönderilmez.
 - **Maliyet/başarısızlık alarmı:** `scripts/cost-alarm.mjs` (`--github-alert`) + lib; son 24 saat
   `ai_analyses` REST sayfalama (service role, Range header), toplam tahmini maliyet ve terminal
   başarısızlık oranı; varsayılan eşikler 5 USD / %25 / 10 terminal çağrı (`AI_COST_ALERT_DAILY_USD`,
@@ -622,3 +626,23 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   politikasına tabidir; Workspace yöneticisi uygulama şifrelerini kapatırsa auth e-postası
   kesilir. Ölçeklenen üretimde kendi alan adı + SPF/DKIM ile Resend/Brevo/SES gibi özel SMTP
   sağlayıcısına geçiş değerlendirilir; `EXPO_ACCESS_TOKEN` opsiyonel boş kalır.
+
+### 10.9 Sentry Next.js SDK Entegrasyonu Kaydı (2026-12-24, PR #208, `737d6e6`)
+
+- **Hatalı wizard çıktısı düzeltildi:** Wizard'ın kökte bıraktığı `next.config.js`,
+  `instrumentation.js`, `instrumentation-client.js`, `sentry.server.config.js`,
+  `sentry.edge.config.js` ve `pages/` örnek dosyaları `apps/web` yapısına taşındı/entegre edildi;
+  örnek `pages/` dosyaları repoya alınmadı. `@sentry/nextjs` bağımlılığı kök `package.json`'dan
+  `apps/web/package.json`'a taşındı, lockfile güncellendi.
+- **Uygulama:** `apps/web/src/sentry.server.config.ts`, `sentry.edge.config.ts`,
+  `instrumentation-client.ts`; `instrumentation.ts` `register()` + `onRequestError`
+  (`Sentry.captureRequestError` + `reportServerError`); `next.config.ts`
+  `withSentryConfig(nextConfig, …)` (mevcut güvenlik başlıkları/ayarlar korunarak); CSP
+  `connect-src` Sentry ingest origin'ine açıldı. `dataCollection` ile userInfo/cookie/header/body/
+  query/DB/AI veri toplama kapatıldı; client replay `maskAllText` + `blockAllMedia`; `beforeSend`
+  `scrubSentryEvent` ile redaksiyon yapar. DSN public client key'dir; `SENTRY_AUTH_TOKEN`
+  yalnızca Vercel/CI secret veya ignored `.env.sentry-build-plugin` dosyasındadır.
+- **Doğrulama:** `pnpm lint`, `pnpm typecheck`, `pnpm test` (**582 Vitest + 61 node:test**),
+  `pnpm build` (0 uyarı), `verify:production` (13/13), `markdownlint`, `git diff --check` PASSED.
+  Güvenlik ağı `.env.sentry-build-plugin` dosyasının okunmasını engelledi; dosya ignored bırakıldı
+  ve içeriği repoya/loga yazılmadı.

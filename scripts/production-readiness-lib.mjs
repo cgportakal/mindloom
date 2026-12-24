@@ -10,6 +10,8 @@ export const REQUIRED_ENV_KEYS = [
   'MARKET_RESEARCH_PROVIDER',
   'SENTRY_DSN',
   'SENTRY_ENVIRONMENT',
+  'SENTRY_TRACES_SAMPLE_RATE',
+  'SENTRY_AUTH_TOKEN',
   'AI_COST_ALERT_DAILY_USD',
   'AI_FAILURE_RATE_ALERT_PERCENT',
   'AI_ALARM_MIN_SAMPLES',
@@ -31,6 +33,7 @@ export const SECRET_ENV_KEYS = [
   'CHANNEL_LINK_SECRET',
   'EXPO_ACCESS_TOKEN',
   'SENTRY_DSN',
+  'SENTRY_AUTH_TOKEN',
 ];
 
 const FORBIDDEN_PUBLIC_SECRET_NAMES = new Set(SECRET_ENV_KEYS);
@@ -215,6 +218,7 @@ export function validateNextConfig(text) {
       'Referrer-Policy',
       'Permissions-Policy',
       'Strict-Transport-Security',
+      'withSentryConfig',
     ],
     'NEXT_CONFIG',
   );
@@ -268,7 +272,6 @@ export function validateObservability(observabilityText, instrumentationText) {
   const problems = requireKeywords(
     observabilityText,
     [
-      'SENTRY_DSN',
       'reportServerError',
       'sanitizeObservabilityText',
       'sendSentryEvent',
@@ -282,6 +285,9 @@ export function validateObservability(observabilityText, instrumentationText) {
   }
   if (!instrumentationText.includes('reportServerError')) {
     problems.push('OBSERVABILITY_MISSING_REPORT_CALL');
+  }
+  if (!instrumentationText.includes('Sentry.captureRequestError')) {
+    problems.push('OBSERVABILITY_MISSING_SENTRY_REQUEST_CAPTURE');
   }
   return problems;
 }
