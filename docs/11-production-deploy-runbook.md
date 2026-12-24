@@ -627,7 +627,7 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   kesilir. Ölçeklenen üretimde kendi alan adı + SPF/DKIM ile Resend/Brevo/SES gibi özel SMTP
   sağlayıcısına geçiş değerlendirilir; `EXPO_ACCESS_TOKEN` opsiyonel boş kalır.
 
-### 10.9 Sentry Next.js SDK Entegrasyonu Kaydı (2026-12-24)
+### 10.9 Sentry Next.js SDK Entegrasyonu Kaydı (2026-12-24, PR #208, `737d6e6`)
 
 - **Hatalı wizard çıktısı düzeltildi:** Wizard'ın kökte bıraktığı `next.config.js`,
   `instrumentation.js`, `instrumentation-client.js`, `sentry.server.config.js`,
