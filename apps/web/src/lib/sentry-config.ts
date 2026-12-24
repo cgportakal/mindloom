@@ -9,7 +9,7 @@ export const SENTRY_DSN =
   'https://16755032a10d46c933ce9e584068bcff@o4512657817796608.ingest.de.sentry.io/4512657855152208';
 
 export const SENTRY_INGEST_ORIGIN = 'https://o4512657817796608.ingest.de.sentry.io';
-export const SENTRY_ORG = 'skymen';
+export const SENTRY_ORG = 'skymen-iu';
 export const SENTRY_PROJECT = 'mindloom';
 
 export function resolveSentryTracesSampleRate(
