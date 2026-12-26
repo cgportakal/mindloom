@@ -13,7 +13,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `5c80b7c` (Derin denetim A1 xlsx güvenlik PR #225; önceki `b0124db` P1-7 M-AI-5 closeout PR #224; önceki `3b1c9f1` P1-7 M-AI-5 Aksiyon planı PR #223; production health 200) |
+| Son doğrulanan ana commit | `b557b86` (Derin denetim A1 xlsx güvenlik PR #225; önceki `b0124db` P1-7 M-AI-5 closeout PR #224; önceki `3b1c9f1` P1-7 M-AI-5 Aksiyon planı PR #223; production health 200) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug ve P1-5 kapsam kararı + native smoke kapandı; P1-7 M-AI-1..5 native UI (Sokratik koç, belge sentezi, pazar araştırması, danışma kurulu, aksiyon planı) tamamlandı (PR #215/#217/#219/#221/#223); derin denetim A1 (SEC-1/PKG-01) xlsx güvenlik düzeltmesi tamamlandı (PR #225, 2026-12-27); sıradaki P1-6 nicel NFR ölçümleri; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
