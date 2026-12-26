@@ -25,6 +25,8 @@ export type MobileAiErrorCode =
   | 'NO_EVIDENCE'
   | 'PIVOT_INVALID'
   | 'CREATE_FAILED'
+  | 'IMPORT_FAILED'
+  | 'UPDATE_FAILED'
   | 'SAVE_FAILED'
   | 'AI_FAILED';
 
@@ -70,6 +72,8 @@ export function mobileAiErrorStatus(code: MobileAiErrorCode): number {
       return 503;
     case 'SAVE_FAILED':
     case 'CREATE_FAILED':
+    case 'IMPORT_FAILED':
+    case 'UPDATE_FAILED':
     case 'LEDGER_FAILED':
       return 500;
     case 'TOOL_FAILED':

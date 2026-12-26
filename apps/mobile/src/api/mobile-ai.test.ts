@@ -4,6 +4,7 @@ import {
   normalizeMobileAiError,
   postMobileAi,
   resolveMobileWebUrl,
+  type ActionPlanImportSuccess,
   type AdvisoryPivotSuccess,
   type MarketResearchSuccess,
   type SocraticStartSuccess,
@@ -241,5 +242,39 @@ describe('postMobileAi', () => {
     const [url, init] = advisoryFetch.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://mindloom.example/api/mobile/ai/advisory-board/pivot');
     expect(String(init.body)).toContain('"pivotIndex":1');
+  });
+
+  it('posts action plan import requests to the import endpoint', async () => {
+    const importFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          status: 'success',
+          taskCount: 15,
+          alreadyImported: false,
+          stageUpdated: true,
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+
+    const result = await postMobileAi<ActionPlanImportSuccess>(
+      '/api/mobile/ai/action-plan/import',
+      { ideaId: 'idea-1', analysisId: 'analysis-1' },
+      {
+        baseUrl: 'https://mindloom.example',
+        accessToken: 'token-123',
+        fetchImpl: importFetch as unknown as typeof fetch,
+      },
+    );
+
+    expect(result).toEqual({
+      status: 'success',
+      taskCount: 15,
+      alreadyImported: false,
+      stageUpdated: true,
+    });
+    const [url, init] = importFetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://mindloom.example/api/mobile/ai/action-plan/import');
+    expect(String(init.body)).toContain('"analysisId":"analysis-1"');
   });
 });

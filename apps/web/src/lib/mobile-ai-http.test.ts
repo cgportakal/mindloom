@@ -38,6 +38,8 @@ describe('mobileAiErrorStatus', () => {
     expect(mobileAiErrorStatus('CREATE_FAILED')).toBe(500);
     expect(mobileAiErrorStatus('TOOL_FAILED')).toBe(502);
     expect(mobileAiErrorStatus('TOOL_NOT_CONFIGURED')).toBe(503);
+    expect(mobileAiErrorStatus('IMPORT_FAILED')).toBe(500);
+    expect(mobileAiErrorStatus('UPDATE_FAILED')).toBe(500);
     expect(mobileAiErrorStatus('SAVE_FAILED')).toBe(500);
     expect(mobileAiErrorStatus('AI_FAILED')).toBe(502);
   });

@@ -191,6 +191,73 @@ export interface MarketResearchSuccess {
   usedStub: boolean;
 }
 
+export interface ActionPlanValidationTask {
+  day: number;
+  title: string;
+  description: string;
+  priority: number;
+  estimatedCostAmount: number | null;
+}
+
+export interface ActionPlanMilestone {
+  title: string;
+  successCriteria: string;
+  targetDay: number;
+}
+
+export interface ActionPlanBudgetItem {
+  category: string;
+  amount: number;
+  note: string;
+}
+
+export interface ActionPlan {
+  summary: string;
+  currency: string;
+  mvpScope: {
+    valueProposition: string;
+    targetCustomer: string;
+    coreFeatures: string[];
+    outOfScope: string[];
+  };
+  validationTasks: ActionPlanValidationTask[];
+  milestones: ActionPlanMilestone[];
+  budgetItems: ActionPlanBudgetItem[];
+}
+
+export interface ActionPlanView {
+  id: string;
+  plan: ActionPlan;
+  providerModel: string;
+  estimatedCostUsd: number | null;
+  usedStub: boolean;
+  researchAnalysisId: string | null;
+  advisoryAnalysisId: string | null;
+  locale: MobileAiLocale;
+  createdAt: string;
+}
+
+export interface ActionPlanSuccess {
+  status: 'success';
+  plan: ActionPlanView;
+  provider: string;
+  model: string;
+  estimatedCostUsd: number | null;
+  usedStub: boolean;
+}
+
+export interface ActionPlanImportInput {
+  ideaId: string;
+  analysisId: string;
+}
+
+export interface ActionPlanImportSuccess {
+  status: 'success';
+  taskCount: number;
+  alreadyImported: boolean;
+  stageUpdated: boolean;
+}
+
 export type MobileAiResult<T> = T | MobileAiClientError;
 
 export interface MobileAiRequestOptions {

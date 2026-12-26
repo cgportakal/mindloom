@@ -19,6 +19,7 @@ import { SocraticCoachPanel } from '../../src/components/ai/socratic-coach-panel
 import { DocumentSynthesisPanel } from '../../src/components/ai/document-synthesis-panel';
 import { MarketResearchPanel } from '../../src/components/ai/market-research-panel';
 import { AdvisoryBoardPanel } from '../../src/components/ai/advisory-board-panel';
+import { ActionPlanPanel } from '../../src/components/ai/action-plan-panel';
 import {
   addTimelineRevision,
   deleteIdea,
@@ -508,6 +509,17 @@ export default function IdeaDetailScreen() {
 
       {idea ? (
         <AdvisoryBoardPanel
+          ideaId={idea.id}
+          locale="tr"
+          allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
+          isVault={idea.is_vault}
+          messages={messages}
+          onChanged={() => void load()}
+        />
+      ) : null}
+
+      {idea ? (
+        <ActionPlanPanel
           ideaId={idea.id}
           locale="tr"
           allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
