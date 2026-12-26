@@ -68,17 +68,17 @@ async function runSync(): Promise<SyncResult> {
   }
 
   const workspaceId = workspaces[0].id;
-  const dueCaptures = await listDueCaptures();
+  const dueCaptures = await listDueCaptures(user.id);
 
   for (const capture of dueCaptures) {
-    const claimed = await markCaptureSyncing(capture.clientMutationId);
+    const claimed = await markCaptureSyncing(user.id, capture.clientMutationId, workspaceId);
     if (!claimed) {
       continue;
     }
 
     try {
       await syncCapture(supabase, workspaceId, user.id, capture);
-      await markCaptureSynced(capture.clientMutationId);
+      await markCaptureSynced(user.id, capture.clientMutationId);
       result.synced += 1;
     } catch (error) {
       const normalized = normalizeError(error);
@@ -86,6 +86,7 @@ async function runSync(): Promise<SyncResult> {
 
       if (normalized.kind === 'transient') {
         await markCaptureRetry(
+          user.id,
           capture.clientMutationId,
           attemptCount,
           Date.now() + retryDelayMs(attemptCount),
@@ -93,7 +94,7 @@ async function runSync(): Promise<SyncResult> {
         );
         result.retried += 1;
       } else {
-        await markCaptureFailed(capture.clientMutationId, normalized.code);
+        await markCaptureFailed(user.id, capture.clientMutationId, normalized.code);
         result.failed += 1;
       }
     }

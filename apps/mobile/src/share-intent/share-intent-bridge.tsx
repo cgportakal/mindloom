@@ -3,6 +3,7 @@ import { ShareIntentProvider, useShareIntentContext } from 'expo-share-intent';
 import * as Crypto from 'expo-crypto';
 import { enqueueCapture } from '../db/capture-queue';
 import { notifyCaptureQueued } from '../db/capture-events';
+import { getSupabaseClient } from '../lib/supabase';
 import { persistMediaFile } from '../media/media-files';
 import { planShareCaptures } from './share-plan';
 
@@ -17,12 +18,21 @@ function ShareIntentHandler() {
     let cancelled = false;
 
     async function handleShare() {
+      const {
+        data: { session },
+      } = await getSupabaseClient().auth.getSession();
+      const userId = session?.user.id;
+      if (!userId) {
+        return;
+      }
+
       const plan = planShareCaptures(shareIntent);
 
       if (plan.images.length === 0) {
         if (plan.text) {
           await enqueueCapture({
             clientMutationId: Crypto.randomUUID(),
+            userId,
             text: plan.text,
             locale: 'tr',
             captureSource: 'mobile_quick',
@@ -37,6 +47,7 @@ function ShareIntentHandler() {
 
         await enqueueCapture({
           clientMutationId: Crypto.randomUUID(),
+          userId,
           text: image.caption,
           locale: 'tr',
           captureSource: 'mobile_quick',

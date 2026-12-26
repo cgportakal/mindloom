@@ -5,6 +5,8 @@ import { buildMindNodeRow, buildTimelineEntryRow } from './capture-rows';
 function createCapture(overrides: Partial<QueuedCapture> = {}): QueuedCapture {
   return {
     clientMutationId: '11111111-1111-4111-8111-111111111111',
+    userId: 'user-1',
+    workspaceId: 'ws-1',
     text: 'Offline fikri',
     locale: 'tr',
     captureSource: 'mobile_quick',
