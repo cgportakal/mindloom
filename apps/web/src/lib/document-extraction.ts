@@ -258,7 +258,7 @@ async function extractPdf(bytes: Uint8Array): Promise<{ text: string; pageCount:
   } catch (error) {
     console.error(
       '[document-extraction] pdf_parse_failed',
-      error instanceof Error ? `${error.name}: ${error.message}` : 'unknown',
+      error instanceof Error ? error.name : 'unknown',
     );
     if (looksPasswordProtected(error)) {
       throw new DocumentExtractionError('PASSWORD_PROTECTED');
@@ -308,7 +308,21 @@ async function extractDocx(bytes: Uint8Array): Promise<{ text: string; pageCount
   }
 }
 
+function hasZipHeader(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    bytes[2] === 0x03 &&
+    bytes[3] === 0x04
+  );
+}
+
 function extractXlsx(bytes: Uint8Array): { text: string; pageCount: number | null } {
+  if (!hasZipHeader(bytes)) {
+    throw new DocumentExtractionError('PARSE_FAILED');
+  }
+
   try {
     const workbook = XLSX.read(Buffer.from(bytes), { type: 'buffer' });
     const parts: string[] = [];
