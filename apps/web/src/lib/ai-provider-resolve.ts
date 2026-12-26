@@ -13,6 +13,7 @@ import { byokProviderFor, type ByokProvider } from './ai-credentials';
 import { resolveEnrichmentProvider } from './ai-provider';
 import { resolveEmbeddingProvider } from './embedding-provider';
 import { resolveMediaProvider } from './media-provider';
+import { reportServerError } from './observability';
 
 interface CredentialRow {
   api_key: string;
@@ -92,7 +93,12 @@ export async function resolveEnrichmentProviderForUser(
 
   try {
     return resolveEnrichmentProvider();
-  } catch {
+  } catch (error) {
+    await reportServerError(error, {
+      source: 'ai_provider_resolve',
+      action: 'resolve_enrichment_provider',
+      code: 'AI_PROVIDER_NOT_CONFIGURED',
+    });
     return null;
   }
 }
@@ -121,7 +127,12 @@ export async function resolveMediaProviderForUser(
 
   try {
     return resolveMediaProvider();
-  } catch {
+  } catch (error) {
+    await reportServerError(error, {
+      source: 'ai_provider_resolve',
+      action: 'resolve_media_provider',
+      code: 'MEDIA_PROVIDER_NOT_CONFIGURED',
+    });
     return null;
   }
 }
@@ -167,7 +178,12 @@ export async function resolveEmbeddingProviderForUser(
 
   try {
     return resolveEmbeddingProvider();
-  } catch {
+  } catch (error) {
+    await reportServerError(error, {
+      source: 'ai_provider_resolve',
+      action: 'resolve_embedding_provider',
+      code: 'EMBEDDING_PROVIDER_NOT_CONFIGURED',
+    });
     return null;
   }
 }

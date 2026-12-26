@@ -467,12 +467,20 @@ export async function searchMediaCatalog(params: {
   const env = params.env ?? process.env;
   const fetchImpl: CatalogFetch = params.fetchImpl ?? ((input, init) => fetch(input, init));
   const mode = resolveCatalogMode(env);
+  const isProduction = (env.NODE_ENV ?? process.env.NODE_ENV) === 'production';
+  const tmdbKey = env.TMDB_API_KEY?.trim() ?? '';
 
   if (mode === 'stub') {
+    if (isProduction) {
+      throw new MediaCatalogError('NOT_CONFIGURED');
+    }
     return { candidates: buildStubCandidates(query), usedStub: true, mode };
   }
 
-  const tmdbKey = env.TMDB_API_KEY?.trim() ?? '';
+  if (isProduction && !tmdbKey) {
+    throw new MediaCatalogError('NOT_CONFIGURED');
+  }
+
   const candidates: MediaCatalogCandidate[] = [];
   let usedStub = false;
 
@@ -480,7 +488,7 @@ export async function searchMediaCatalog(params: {
     try {
       candidates.push(...(await searchTmdbLive(query, tmdbKey, fetchImpl)));
     } catch (error) {
-      if (mode === 'live') {
+      if (mode === 'live' || isProduction) {
         throw error instanceof MediaCatalogError ? error : new MediaCatalogError('FETCH_FAILED');
       }
       usedStub = true;
@@ -496,7 +504,7 @@ export async function searchMediaCatalog(params: {
   try {
     candidates.push(...(await searchBooksLive(query, env, fetchImpl)));
   } catch (error) {
-    if (mode === 'live') {
+    if (mode === 'live' || isProduction) {
       throw error instanceof MediaCatalogError ? error : new MediaCatalogError('FETCH_FAILED');
     }
     usedStub = true;
