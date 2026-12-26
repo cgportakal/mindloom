@@ -1,6 +1,6 @@
 # 12 — Mobil AI Panelleri Native UI Planı (M-AI-1..5)
 
-> **Durum (2026-12-24):** Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
+> **Durum (2026-12-26):** M-AI-1 Sokratik koç native UI tamamlandı ve cihazda PASSED (PR #215; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
 
 ## 1. Amaç ve kapsam
 
@@ -69,6 +69,7 @@ Her dilim ayrı feature branch + kısa ömürlü PR, yeşil CI, Android cihaz sm
 - **API:** `socratic/start` (`{ideaId, locale}`), `socratic/answer` (`{ideaId, sessionId, answer, applyToDocument, locale}`).
 - **Mobil:** native panel; başlat, ilerleme yüzdesi, bekleyen soru, öneri çipleri, cevap `TextInput`, dokümana uygula seçeneği, gönder; başarıda mesaj + timeline/sürüm yenileme.
 - **Test:** route servis testleri (auth, quota, vault/AI kilidi, doğrulama, sağlayıcı stub), mobil API client testi, cihaz smoke'ta gerçek `socratic_qa` kaydı ve `v2 YZ sentezi` görünümü.
+- **Uygulama sonucu (2026-12-26, PR #215):** PASSED — `socratic-service.ts` + `/api/mobile/ai/socratic/{start,answer}` Bearer API'leri, native `SocraticCoachPanel`, `EXPO_PUBLIC_WEB_URL`; SM-A276B Android 17 `R5GLB04QKFP` cihazda stub AI ile start→%75 soru, cevap→%88 + timeline `socratic_qa` + `v3 Kullanıcı` + doküman 5N1K güncellemesi doğrulandı. Testler: 592 Vitest + 61 node:test.
 
 ### M-AI-2 — Belge sentezi (FR-VER-04)
 - **API:** `synthesis/preview`, `synthesis/apply`.
