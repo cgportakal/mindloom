@@ -1,6 +1,6 @@
 # 12 — Mobil AI Panelleri Native UI Planı (M-AI-1..5)
 
-> **Durum (2026-12-26):** M-AI-1 Sokratik koç native UI tamamlandı ve cihazda PASSED (PR #215; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
+> **Durum (2026-12-26):** M-AI-1 Sokratik koç ve M-AI-2 belge sentezi native UI tamamlandı ve cihazda PASSED (PR #215/#217; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
 
 ## 1. Amaç ve kapsam
 
@@ -75,6 +75,7 @@ Her dilim ayrı feature branch + kısa ömürlü PR, yeşil CI, Android cihaz sm
 - **API:** `synthesis/preview`, `synthesis/apply`.
 - **Mobil:** önizleme kartı (özet, kaynak sayısı, mevcut sürüm), uygula; yeni `ai_synthesis` sürümü ve doküman güncellemesi.
 - **Test:** no-new-entries/save hataları, quota/privacy, apply sonrası sürüm; cihazda `ai_synthesis` sürüm etiketi.
+- **Uygulama sonucu (2026-12-26, PR #217):** PASSED — `synthesis-service.ts` + `/api/mobile/ai/synthesis/{preview,apply}` Bearer API'leri, native `DocumentSynthesisPanel`; SM-A276B Android 17 `R5GLB04QKFP` cihazda stub AI ile `v2 → v3` önizlemesi (`1` yeni timeline kaydı, değişiklik özeti) ve uygulama sonrası `v3 YZ sentezi` + timeline `Sürüm` + `document_synthesis` ledger kaydı doğrulandı. Testler: 592 Vitest + 61 node:test.
 
 ### M-AI-3 — Pazar araştırması (FR-AI-03)
 - **API:** `market-research`; mevcut araç sağlayıcı `auto|stub|live`, hata kodları korunur.
