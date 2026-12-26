@@ -1,6 +1,6 @@
 # 12 — Mobil AI Panelleri Native UI Planı (M-AI-1..5)
 
-> **Durum (2026-12-26):** M-AI-1 Sokratik koç, M-AI-2 belge sentezi, M-AI-3 pazar araştırması ve M-AI-4 danışma kurulu native UI tamamlandı ve cihazda PASSED (PR #215/#217/#219/#221; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
+> **Durum (2026-12-26):** M-AI-1 Sokratik koç, M-AI-2 belge sentezi, M-AI-3 pazar araştırması, M-AI-4 danışma kurulu ve M-AI-5 aksiyon planı native UI tamamlandı ve cihazda PASSED (PR #215/#217/#219/#221/#223; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
 
 ## 1. Amaç ve kapsam
 
@@ -93,6 +93,7 @@ Her dilim ayrı feature branch + kısa ömürlü PR, yeşil CI, Android cihaz sm
 - **API:** `action-plan`, `action-plan/import`.
 - **Mobil:** plan özeti/görev listesi; içe aktar ve aşama güncellemesi; yeniden içe aktarma idempotency.
 - **Test:** import hataları, kota/privacy, şema doğrulama; cihazda görev sayısı/aşama güncellemesi.
+- **Uygulama sonucu (2026-12-26, PR #223):** PASSED — `action-plan-service.ts` + Bearer `/api/mobile/ai/action-plan` ve `/action-plan/import` API'leri, native `ActionPlanPanel`; SM-A276B Android 17 `R5GLB04QKFP` cihazda stub plan ile özet, MVP kapsamı, 7 doğrulama görevi, kilometre taşları ve `₺500.000` toplam bütçe görüntülendi; `Görevlere aktar` sonrası 13 `project_tasks` (`[plan:...]` işaretli), `mind_nodes.stage='project'`, timeline `Aşama değişimi` ve `action_plan_mvp` ledger (`stub-deterministic`, 627/623 token, $0) doğrulandı. Testler: 595 Vitest + 61 node:test.
 
 ## 5. Her dilim için kabul kapıları
 
