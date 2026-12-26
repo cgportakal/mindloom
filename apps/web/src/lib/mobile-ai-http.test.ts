@@ -25,6 +25,10 @@ describe('mobileAiErrorStatus', () => {
     expect(mobileAiErrorStatus('NOT_FOUND')).toBe(404);
     expect(mobileAiErrorStatus('SESSION_COMPLETE')).toBe(409);
     expect(mobileAiErrorStatus('QUOTA_EXCEEDED')).toBe(429);
+    expect(mobileAiErrorStatus('NO_NEW_ENTRIES')).toBe(409);
+    expect(mobileAiErrorStatus('NO_CHANGES')).toBe(409);
+    expect(mobileAiErrorStatus('VERSION_CONFLICT')).toBe(409);
+    expect(mobileAiErrorStatus('LEDGER_FAILED')).toBe(500);
     expect(mobileAiErrorStatus('AI_PROVIDER_NOT_CONFIGURED')).toBe(503);
     expect(mobileAiErrorStatus('INVALID_REQUEST')).toBe(400);
     expect(mobileAiErrorStatus('ANSWER_TOO_LONG')).toBe(400);

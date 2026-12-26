@@ -29,6 +29,58 @@ async function postWithAccessToken<T>(
   return postMobileAi<T>(path, body, { ...options, accessToken: accessToken ?? undefined });
 }
 
+export interface SynthesisPreviewData {
+  analysisId: string;
+  synthesizedContent: string;
+  changeSummary: string;
+  currentContent: string;
+  currentVersionId: string;
+  currentVersionNumber: number;
+  sourceEntryCount: number;
+}
+
+export interface SynthesisPreviewSuccess {
+  status: 'success';
+  preview: SynthesisPreviewData;
+  provider: string;
+  model: string;
+  estimatedCostUsd: number | null;
+  usedStub: boolean;
+}
+
+export interface SynthesisApplyInput {
+  ideaId: string;
+  analysisId: string;
+}
+
+export interface SynthesisApplySuccess {
+  status: 'success';
+  versionId: string;
+}
+
+export function previewMobileSynthesis(
+  ideaId: string,
+  locale: MobileAiLocale = 'tr',
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<SynthesisPreviewSuccess>> {
+  return postWithAccessToken<SynthesisPreviewSuccess>(
+    '/api/mobile/ai/synthesis/preview',
+    { ideaId, locale },
+    options,
+  );
+}
+
+export function applyMobileSynthesis(
+  input: SynthesisApplyInput,
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<SynthesisApplySuccess>> {
+  return postWithAccessToken<SynthesisApplySuccess>(
+    '/api/mobile/ai/synthesis/apply',
+    input,
+    options,
+  );
+}
+
 export function startMobileSocraticSession(
   ideaId: string,
   locale: MobileAiLocale = 'tr',

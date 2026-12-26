@@ -15,6 +15,10 @@ export type MobileAiErrorCode =
   | 'ANSWER_TOO_LONG'
   | 'SESSION_NOT_FOUND'
   | 'SESSION_COMPLETE'
+  | 'NO_NEW_ENTRIES'
+  | 'NO_CHANGES'
+  | 'LEDGER_FAILED'
+  | 'VERSION_CONFLICT'
   | 'SAVE_FAILED'
   | 'AI_FAILED';
 
@@ -45,12 +49,16 @@ export function mobileAiErrorStatus(code: MobileAiErrorCode): number {
     case 'AI_BLOCKED':
       return 403;
     case 'SESSION_COMPLETE':
+    case 'NO_NEW_ENTRIES':
+    case 'NO_CHANGES':
+    case 'VERSION_CONFLICT':
       return 409;
     case 'QUOTA_EXCEEDED':
       return 429;
     case 'AI_PROVIDER_NOT_CONFIGURED':
       return 503;
     case 'SAVE_FAILED':
+    case 'LEDGER_FAILED':
       return 500;
     case 'AI_FAILED':
       return 502;
