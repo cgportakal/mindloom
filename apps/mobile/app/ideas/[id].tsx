@@ -16,6 +16,7 @@ import { MobileAttachmentView } from '../../src/components/mobile-attachment';
 import { MobileLogin } from '../../src/components/mobile-login';
 import { MobileVaultUnlock } from '../../src/components/mobile-vault-unlock';
 import { SocraticCoachPanel } from '../../src/components/ai/socratic-coach-panel';
+import { DocumentSynthesisPanel } from '../../src/components/ai/document-synthesis-panel';
 import {
   addTimelineRevision,
   deleteIdea,
@@ -473,6 +474,17 @@ export default function IdeaDetailScreen() {
 
       {idea ? (
         <SocraticCoachPanel
+          ideaId={idea.id}
+          locale="tr"
+          allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
+          isVault={idea.is_vault}
+          messages={messages}
+          onChanged={() => void load()}
+        />
+      ) : null}
+
+      {idea ? (
+        <DocumentSynthesisPanel
           ideaId={idea.id}
           locale="tr"
           allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
