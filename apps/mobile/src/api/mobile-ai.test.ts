@@ -4,6 +4,7 @@ import {
   normalizeMobileAiError,
   postMobileAi,
   resolveMobileWebUrl,
+  type AdvisoryPivotSuccess,
   type MarketResearchSuccess,
   type SocraticStartSuccess,
 } from './mobile-ai-client';
@@ -216,5 +217,29 @@ describe('postMobileAi', () => {
     const [url, init] = marketResearchFetch.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://mindloom.example/api/mobile/ai/market-research');
     expect(String(init.body)).toContain('"radiusMeters":1500');
+  });
+
+  it('posts advisory pivot branch requests to the pivot endpoint', async () => {
+    const advisoryFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ status: 'success', branchName: 'pivot-abcd1234' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      }),
+    );
+
+    const result = await postMobileAi<AdvisoryPivotSuccess>(
+      '/api/mobile/ai/advisory-board/pivot',
+      { ideaId: 'idea-1', pivotIndex: 1 },
+      {
+        baseUrl: 'https://mindloom.example',
+        accessToken: 'token-123',
+        fetchImpl: advisoryFetch as unknown as typeof fetch,
+      },
+    );
+
+    expect(result).toEqual({ status: 'success', branchName: 'pivot-abcd1234' });
+    const [url, init] = advisoryFetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://mindloom.example/api/mobile/ai/advisory-board/pivot');
+    expect(String(init.body)).toContain('"pivotIndex":1');
   });
 });
