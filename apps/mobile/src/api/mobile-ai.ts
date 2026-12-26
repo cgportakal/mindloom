@@ -1,6 +1,9 @@
 import { getSupabaseClient } from '../lib/supabase';
 import {
   postMobileAi,
+  type ActionPlanImportInput,
+  type ActionPlanImportSuccess,
+  type ActionPlanSuccess,
   type AdvisoryBoardSuccess,
   type AdvisoryPivotInput,
   type AdvisoryPivotSuccess,
@@ -115,6 +118,29 @@ export function createMobileAdvisoryPivotBranch(
 ): Promise<MobileAiResult<AdvisoryPivotSuccess>> {
   return postWithAccessToken<AdvisoryPivotSuccess>(
     '/api/mobile/ai/advisory-board/pivot',
+    input,
+    options,
+  );
+}
+
+export function runMobileActionPlan(
+  ideaId: string,
+  locale: MobileAiLocale = 'tr',
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<ActionPlanSuccess>> {
+  return postWithAccessToken<ActionPlanSuccess>(
+    '/api/mobile/ai/action-plan',
+    { ideaId, locale },
+    options,
+  );
+}
+
+export function importMobileActionPlan(
+  input: ActionPlanImportInput,
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<ActionPlanImportSuccess>> {
+  return postWithAccessToken<ActionPlanImportSuccess>(
+    '/api/mobile/ai/action-plan/import',
     input,
     options,
   );
