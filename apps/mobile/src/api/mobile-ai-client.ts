@@ -45,6 +45,79 @@ export interface MobileAiClientError {
   code: string;
 }
 
+export type MarketResearchDensity = 'low' | 'medium' | 'saturated';
+
+export interface MarketResearchCompetitor {
+  name: string;
+  rating: number | null;
+  reviewCount: number | null;
+  priceLevel: string | null;
+  note: string;
+}
+
+export interface MarketResearchCitation {
+  title: string;
+  url: string;
+}
+
+export interface MarketResearchReport {
+  executiveVerdict: {
+    summary: string;
+    competitionScore: number;
+  };
+  localCompetitionSummary: {
+    density: MarketResearchDensity;
+    competitors: MarketResearchCompetitor[];
+    opportunityGaps: string[];
+    demandTrends: string[];
+  };
+  estimatedCapitalBreakdown: {
+    minAmount: number;
+    maxAmount: number;
+    currency: string;
+    items: Array<{
+      category: string;
+      range: string;
+      note: string;
+    }>;
+  };
+  regulatoryAndOperationalNotes: string[];
+  citations: MarketResearchCitation[];
+}
+
+export interface MarketResearchView {
+  id: string;
+  report: MarketResearchReport;
+  query: {
+    location: string;
+    category: string;
+    radiusMeters: number;
+    currencyCode: string;
+  };
+  providerModel: string;
+  estimatedCostUsd: number | null;
+  usedStub: boolean;
+  toolMode: 'stub' | 'live' | null;
+  createdAt: string;
+}
+
+export interface MarketResearchInput {
+  ideaId: string;
+  location: string;
+  category: string;
+  radiusMeters: number;
+  locale: MobileAiLocale;
+}
+
+export interface MarketResearchSuccess {
+  status: 'success';
+  report: MarketResearchView;
+  provider: string;
+  model: string;
+  estimatedCostUsd: number | null;
+  usedStub: boolean;
+}
+
 export type MobileAiResult<T> = T | MobileAiClientError;
 
 export interface MobileAiRequestOptions {

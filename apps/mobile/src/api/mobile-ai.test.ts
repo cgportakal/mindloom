@@ -4,6 +4,7 @@ import {
   normalizeMobileAiError,
   postMobileAi,
   resolveMobileWebUrl,
+  type MarketResearchSuccess,
   type SocraticStartSuccess,
 } from './mobile-ai-client';
 
@@ -148,5 +149,72 @@ describe('postMobileAi', () => {
       baseUrl: '',
     });
     expect(missingUrl).toEqual({ status: 'error', code: 'WEB_URL_MISSING' });
+  });
+
+  it('posts market research payloads to the market-research endpoint', async () => {
+    const marketResearchFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          status: 'success',
+          report: {
+            id: 'analysis-1',
+            report: {
+              executiveVerdict: { summary: 'Fırsat var.', competitionScore: 6 },
+              localCompetitionSummary: {
+                density: 'medium',
+                competitors: [],
+                opportunityGaps: ['a', 'b', 'c'],
+                demandTrends: ['trend'],
+              },
+              estimatedCapitalBreakdown: {
+                minAmount: 1000,
+                maxAmount: 5000,
+                currency: 'TRY',
+                items: [{ category: 'Kira', range: '1000-5000', note: 'not' }],
+              },
+              regulatoryAndOperationalNotes: ['not'],
+              citations: [{ title: 'Kaynak', url: 'https://example.com' }],
+            },
+            query: {
+              location: 'Kadıköy, İstanbul',
+              category: 'kahve dükkanı',
+              radiusMeters: 1500,
+              currencyCode: 'TRY',
+            },
+            providerModel: 'stub',
+            estimatedCostUsd: 0,
+            usedStub: true,
+            toolMode: 'stub',
+            createdAt: '2026-12-26T00:00:00.000Z',
+          },
+          provider: 'stub',
+          model: 'stub',
+          estimatedCostUsd: 0,
+          usedStub: true,
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+
+    const result = await postMobileAi<MarketResearchSuccess>(
+      '/api/mobile/ai/market-research',
+      {
+        ideaId: 'idea-1',
+        location: 'Kadıköy, İstanbul',
+        category: 'kahve dükkanı',
+        radiusMeters: 1500,
+        locale: 'tr',
+      },
+      {
+        baseUrl: 'https://mindloom.example',
+        accessToken: 'token-123',
+        fetchImpl: marketResearchFetch as unknown as typeof fetch,
+      },
+    );
+
+    expect(result.status).toBe('success');
+    const [url, init] = marketResearchFetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://mindloom.example/api/mobile/ai/market-research');
+    expect(String(init.body)).toContain('"radiusMeters":1500');
   });
 });

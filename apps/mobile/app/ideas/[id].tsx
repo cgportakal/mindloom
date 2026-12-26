@@ -17,6 +17,7 @@ import { MobileLogin } from '../../src/components/mobile-login';
 import { MobileVaultUnlock } from '../../src/components/mobile-vault-unlock';
 import { SocraticCoachPanel } from '../../src/components/ai/socratic-coach-panel';
 import { DocumentSynthesisPanel } from '../../src/components/ai/document-synthesis-panel';
+import { MarketResearchPanel } from '../../src/components/ai/market-research-panel';
 import {
   addTimelineRevision,
   deleteIdea,
@@ -491,6 +492,16 @@ export default function IdeaDetailScreen() {
           isVault={idea.is_vault}
           messages={messages}
           onChanged={() => void load()}
+        />
+      ) : null}
+
+      {idea ? (
+        <MarketResearchPanel
+          ideaId={idea.id}
+          locale="tr"
+          allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
+          isVault={idea.is_vault}
+          messages={messages}
         />
       ) : null}
 

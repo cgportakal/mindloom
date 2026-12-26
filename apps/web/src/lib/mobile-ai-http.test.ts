@@ -31,7 +31,11 @@ describe('mobileAiErrorStatus', () => {
     expect(mobileAiErrorStatus('LEDGER_FAILED')).toBe(500);
     expect(mobileAiErrorStatus('AI_PROVIDER_NOT_CONFIGURED')).toBe(503);
     expect(mobileAiErrorStatus('INVALID_REQUEST')).toBe(400);
+    expect(mobileAiErrorStatus('INVALID_INPUT')).toBe(400);
     expect(mobileAiErrorStatus('ANSWER_TOO_LONG')).toBe(400);
+    expect(mobileAiErrorStatus('NO_EVIDENCE')).toBe(422);
+    expect(mobileAiErrorStatus('TOOL_FAILED')).toBe(502);
+    expect(mobileAiErrorStatus('TOOL_NOT_CONFIGURED')).toBe(503);
     expect(mobileAiErrorStatus('SAVE_FAILED')).toBe(500);
     expect(mobileAiErrorStatus('AI_FAILED')).toBe(502);
   });
