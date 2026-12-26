@@ -1,6 +1,9 @@
 import { getSupabaseClient } from '../lib/supabase';
 import {
   postMobileAi,
+  type AdvisoryBoardSuccess,
+  type AdvisoryPivotInput,
+  type AdvisoryPivotSuccess,
   type MobileAiLocale,
   type MarketResearchInput,
   type MarketResearchSuccess,
@@ -89,6 +92,29 @@ export function runMobileMarketResearch(
 ): Promise<MobileAiResult<MarketResearchSuccess>> {
   return postWithAccessToken<MarketResearchSuccess>(
     '/api/mobile/ai/market-research',
+    input,
+    options,
+  );
+}
+
+export function runMobileAdvisoryBoard(
+  ideaId: string,
+  locale: MobileAiLocale = 'tr',
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<AdvisoryBoardSuccess>> {
+  return postWithAccessToken<AdvisoryBoardSuccess>(
+    '/api/mobile/ai/advisory-board',
+    { ideaId, locale },
+    options,
+  );
+}
+
+export function createMobileAdvisoryPivotBranch(
+  input: AdvisoryPivotInput,
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<AdvisoryPivotSuccess>> {
+  return postWithAccessToken<AdvisoryPivotSuccess>(
+    '/api/mobile/ai/advisory-board/pivot',
     input,
     options,
   );

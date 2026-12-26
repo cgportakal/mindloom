@@ -1,6 +1,6 @@
 # 12 — Mobil AI Panelleri Native UI Planı (M-AI-1..5)
 
-> **Durum (2026-12-26):** M-AI-1 Sokratik koç, M-AI-2 belge sentezi ve M-AI-3 pazar araştırması native UI tamamlandı ve cihazda PASSED (PR #215/#217/#219; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
+> **Durum (2026-12-26):** M-AI-1 Sokratik koç, M-AI-2 belge sentezi, M-AI-3 pazar araştırması ve M-AI-4 danışma kurulu native UI tamamlandı ve cihazda PASSED (PR #215/#217/#219/#221; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
 
 ## 1. Amaç ve kapsam
 
@@ -87,6 +87,7 @@ Her dilim ayrı feature branch + kısa ömürlü PR, yeşil CI, Android cihaz sm
 - **API:** `advisory-board`, `advisory-board/pivot`.
 - **Mobil:** raporun SWOT/kurul/Lean Canvas/pivot özeti; pivot dalı oluşturma ve dal listesini yenileme.
 - **Test:** rapor/şema hataları, quota/privacy, pivot geçersiz/oluşturma hataları; cihazda rapor ve pivot dalı.
+- **Uygulama sonucu (2026-12-26, PR #221):** PASSED — `advisory-board-service.ts` + Bearer `/api/mobile/ai/advisory-board` ve `/advisory-board/pivot` API'leri, native `AdvisoryBoardPanel`; SM-A276B Android 17 `R5GLB04QKFP` cihazda stub kurulla rapor özeti, 4 persona, SWOT, 9 kutulu Lean Canvas ve 3 risk/pivot kartı görüntülendi; `Pivotu senaryo dalına dönüştür` sonrası `node_branches` `pivot-605f88c9` dalı, timeline `Senaryo dalı` ve `advisory_board_swot` ledger (`stub-deterministic`, 767/944 token, $0) doğrulandı. Testler: 594 Vitest + 61 node:test.
 
 ### M-AI-5 — Aksiyon planı (FR-AI-05)
 - **API:** `action-plan`, `action-plan/import`.

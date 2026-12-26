@@ -23,6 +23,8 @@ export type MobileAiErrorCode =
   | 'TOOL_NOT_CONFIGURED'
   | 'TOOL_FAILED'
   | 'NO_EVIDENCE'
+  | 'PIVOT_INVALID'
+  | 'CREATE_FAILED'
   | 'SAVE_FAILED'
   | 'AI_FAILED';
 
@@ -47,6 +49,7 @@ export function mobileAiErrorStatus(code: MobileAiErrorCode): number {
     case 'CONTENT_TOO_LONG':
     case 'EMPTY_ANSWER':
     case 'ANSWER_TOO_LONG':
+    case 'PIVOT_INVALID':
       return 400;
     case 'NOT_FOUND':
     case 'SESSION_NOT_FOUND':
@@ -66,6 +69,7 @@ export function mobileAiErrorStatus(code: MobileAiErrorCode): number {
     case 'AI_PROVIDER_NOT_CONFIGURED':
       return 503;
     case 'SAVE_FAILED':
+    case 'CREATE_FAILED':
     case 'LEDGER_FAILED':
       return 500;
     case 'TOOL_FAILED':

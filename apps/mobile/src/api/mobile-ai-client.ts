@@ -40,6 +40,79 @@ export interface SocraticAnswerSuccess {
   persisted: boolean;
 }
 
+export type AdvisoryPersona = 'finance' | 'marketing' | 'devil_advocate' | 'customer';
+
+export interface AdvisoryPersonaReview {
+  persona: AdvisoryPersona;
+  headline: string;
+  assessment: string;
+  keyQuestions: string[];
+  recommendations: string[];
+}
+
+export interface AdvisorySwot {
+  strengths: string[];
+  weaknesses: string[];
+  opportunities: string[];
+  threats: string[];
+}
+
+export interface AdvisoryLeanCanvas {
+  problem: string;
+  customerSegments: string;
+  uniqueValueProposition: string;
+  solution: string;
+  channels: string;
+  revenueStreams: string;
+  costStructure: string;
+  keyMetrics: string;
+  unfairAdvantage: string;
+}
+
+export interface AdvisoryRiskPivot {
+  risk: string;
+  mitigation: string;
+  pivot: string;
+}
+
+export interface AdvisoryBoardReport {
+  executiveSummary: string;
+  personaReviews: AdvisoryPersonaReview[];
+  swot: AdvisorySwot;
+  leanCanvas: AdvisoryLeanCanvas;
+  riskPivots: AdvisoryRiskPivot[];
+}
+
+export interface AdvisoryBoardView {
+  id: string;
+  report: AdvisoryBoardReport;
+  providerModel: string;
+  estimatedCostUsd: number | null;
+  usedStub: boolean;
+  researchAnalysisId: string | null;
+  currencyCode: string;
+  createdAt: string;
+}
+
+export interface AdvisoryBoardSuccess {
+  status: 'success';
+  report: AdvisoryBoardView;
+  provider: string;
+  model: string;
+  estimatedCostUsd: number | null;
+  usedStub: boolean;
+}
+
+export interface AdvisoryPivotInput {
+  ideaId: string;
+  pivotIndex: number;
+}
+
+export interface AdvisoryPivotSuccess {
+  status: 'success';
+  branchName: string;
+}
+
 export interface MobileAiClientError {
   status: 'error';
   code: string;
