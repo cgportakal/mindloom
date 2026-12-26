@@ -16,6 +16,7 @@ export interface MobileIdeaDetail extends MobileIdeaRow {
   workspace_id: string;
   active_branch_id: string | null;
   is_vault: boolean;
+  allow_ai_processing: boolean;
 }
 
 export interface MobileIdeaAccess {
@@ -115,7 +116,7 @@ export async function getIdea(
 ): Promise<MobileIdeaDetail | null> {
   const { data, error } = await supabase
     .from('mind_nodes')
-    .select(`${IDEA_COLUMNS}, workspace_id, active_branch_id, is_vault`)
+    .select(`${IDEA_COLUMNS}, workspace_id, active_branch_id, is_vault, allow_ai_processing`)
     .eq('id', ideaId)
     .maybeSingle();
 

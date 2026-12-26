@@ -1,0 +1,53 @@
+import { getSupabaseClient } from '../lib/supabase';
+import {
+  postMobileAi,
+  type MobileAiLocale,
+  type MobileAiRequestOptions,
+  type MobileAiResult,
+  type SocraticAnswerInput,
+  type SocraticAnswerSuccess,
+  type SocraticStartSuccess,
+} from './mobile-ai-client';
+
+export * from './mobile-ai-client';
+
+async function resolveAccessToken(): Promise<string | null> {
+  try {
+    const { data } = await getSupabaseClient().auth.getSession();
+    return data.session?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function postWithAccessToken<T>(
+  path: string,
+  body: unknown,
+  options: MobileAiRequestOptions = {},
+): Promise<MobileAiResult<T>> {
+  const accessToken = options.accessToken ?? (await resolveAccessToken());
+  return postMobileAi<T>(path, body, { ...options, accessToken: accessToken ?? undefined });
+}
+
+export function startMobileSocraticSession(
+  ideaId: string,
+  locale: MobileAiLocale = 'tr',
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<SocraticStartSuccess>> {
+  return postWithAccessToken<SocraticStartSuccess>(
+    '/api/mobile/ai/socratic/start',
+    { ideaId, locale },
+    options,
+  );
+}
+
+export function submitMobileSocraticAnswer(
+  input: SocraticAnswerInput,
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<SocraticAnswerSuccess>> {
+  return postWithAccessToken<SocraticAnswerSuccess>(
+    '/api/mobile/ai/socratic/answer',
+    input,
+    options,
+  );
+}
