@@ -1,11 +1,13 @@
 import * as SQLite from 'expo-sqlite';
 import type { CaptureSource, Locale } from '@mindloom/shared';
 
-export type QueueStatus = 'pending' | 'syncing' | 'synced' | 'retry_wait' | 'failed';
+export type QueueStatus = 'pending' | 'syncing' | 'synced' | 'retry_wait' | 'failed' | 'orphaned';
 export type CaptureKind = 'text' | 'voice' | 'image' | 'video' | 'document';
 
 export interface QueuedCapture {
   clientMutationId: string;
+  userId: string | null;
+  workspaceId: string | null;
   text: string;
   locale: Locale;
   captureSource: CaptureSource;
@@ -29,6 +31,8 @@ export interface QueuedCapture {
 
 export interface EnqueueCaptureInput {
   clientMutationId: string;
+  userId: string;
+  workspaceId?: string | null;
   text: string;
   locale: Locale;
   captureSource: CaptureSource;
@@ -53,6 +57,8 @@ export interface QueueSummary {
 
 interface CaptureQueueRow {
   client_mutation_id: string;
+  user_id: string | null;
+  workspace_id: string | null;
   text: string;
   locale: Locale;
   capture_source: CaptureSource;
@@ -80,12 +86,14 @@ interface CountRow {
 }
 
 const DATABASE_NAME = 'mindloom.db';
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 function mapRow(row: CaptureQueueRow): QueuedCapture {
   return {
     clientMutationId: row.client_mutation_id,
+    userId: row.user_id,
+    workspaceId: row.workspace_id,
     text: row.text,
     locale: row.locale,
     captureSource: row.capture_source,
@@ -119,6 +127,8 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS capture_queue (
         client_mutation_id TEXT PRIMARY KEY NOT NULL,
+        user_id TEXT,
+        workspace_id TEXT,
         text TEXT NOT NULL,
         locale TEXT NOT NULL,
         capture_source TEXT NOT NULL,
@@ -162,15 +172,29 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
     `);
   }
 
+  if (currentVersion >= 1 && currentVersion < 4) {
+    await db.execAsync(`
+      ALTER TABLE capture_queue ADD COLUMN user_id TEXT;
+      ALTER TABLE capture_queue ADD COLUMN workspace_id TEXT;
+    `);
+  }
+
   if (currentVersion < DATABASE_VERSION) {
     await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
   }
 
+  const now = Date.now();
   await db.runAsync(
     `UPDATE capture_queue
      SET status = 'retry_wait', next_retry_at = 0, updated_at = ?
      WHERE status = 'syncing'`,
-    Date.now(),
+    now,
+  );
+  await db.runAsync(
+    `UPDATE capture_queue
+     SET status = 'orphaned', updated_at = ?
+     WHERE user_id IS NULL AND status != 'orphaned'`,
+    now,
   );
 
   return db;
@@ -182,18 +206,25 @@ export function getQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
 }
 
 export async function enqueueCapture(input: EnqueueCaptureInput): Promise<QueuedCapture> {
+  const userId = input.userId.trim();
+  if (!userId) {
+    throw new Error('QUEUE_USER_REQUIRED');
+  }
+
   const db = await getQueueDatabase();
   const now = Date.now();
 
   await db.runAsync(
     `INSERT OR IGNORE INTO capture_queue (
-      client_mutation_id, text, locale, capture_source, captured_at,
+      client_mutation_id, user_id, workspace_id, text, locale, capture_source, captured_at,
       capture_kind, media_uri, media_mime_type, media_size_bytes, media_file_name,
       media_duration_ms, media_width, media_height,
       status, attempt_count, next_retry_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, 0, ?, ?)`,
     [
       input.clientMutationId,
+      userId,
+      input.workspaceId ?? null,
       input.text,
       input.locale,
       input.captureSource,
@@ -212,8 +243,9 @@ export async function enqueueCapture(input: EnqueueCaptureInput): Promise<Queued
   );
 
   const row = await db.getFirstAsync<CaptureQueueRow>(
-    'SELECT * FROM capture_queue WHERE client_mutation_id = ?',
+    'SELECT * FROM capture_queue WHERE client_mutation_id = ? AND user_id = ?',
     input.clientMutationId,
+    userId,
   );
 
   if (!row) {
@@ -223,60 +255,76 @@ export async function enqueueCapture(input: EnqueueCaptureInput): Promise<Queued
   return mapRow(row);
 }
 
-export async function hasDueCaptures(now = Date.now()): Promise<boolean> {
+export async function hasDueCaptures(userId: string, now = Date.now()): Promise<boolean> {
   const db = await getQueueDatabase();
   const row = await db.getFirstAsync<{ count: number }>(
     `SELECT COUNT(*) as count FROM capture_queue
-     WHERE status IN ('pending', 'retry_wait')
+     WHERE user_id = ?
+       AND status IN ('pending', 'retry_wait')
        AND next_retry_at <= ?`,
+    userId,
     now,
   );
 
   return (row?.count ?? 0) > 0;
 }
 
-export async function listDueCaptures(now = Date.now()): Promise<QueuedCapture[]> {
+export async function listDueCaptures(userId: string, now = Date.now()): Promise<QueuedCapture[]> {
   const db = await getQueueDatabase();
   const rows = await db.getAllAsync<CaptureQueueRow>(
     `SELECT * FROM capture_queue
-     WHERE status IN ('pending', 'retry_wait')
+     WHERE user_id = ?
+       AND status IN ('pending', 'retry_wait')
        AND next_retry_at <= ?
      ORDER BY created_at ASC
      LIMIT 20`,
+    userId,
     now,
   );
 
   return rows.map(mapRow);
 }
 
-export async function markCaptureSyncing(clientMutationId: string): Promise<boolean> {
+export async function markCaptureSyncing(
+  userId: string,
+  clientMutationId: string,
+  workspaceId?: string | null,
+): Promise<boolean> {
   const db = await getQueueDatabase();
   const result = await db.runAsync(
     `UPDATE capture_queue
-     SET status = 'syncing', updated_at = ?
+     SET status = 'syncing', updated_at = ?, workspace_id = COALESCE(workspace_id, ?)
      WHERE client_mutation_id = ?
+       AND user_id = ?
        AND status IN ('pending', 'retry_wait')`,
     Date.now(),
+    workspaceId ?? null,
     clientMutationId,
+    userId,
   );
 
   return result.changes > 0;
 }
 
-export async function markCaptureSynced(clientMutationId: string): Promise<void> {
+export async function markCaptureSynced(
+  userId: string,
+  clientMutationId: string,
+): Promise<void> {
   const db = await getQueueDatabase();
   const now = Date.now();
   await db.runAsync(
     `UPDATE capture_queue
      SET status = 'synced', synced_at = ?, updated_at = ?, last_error_code = NULL
-     WHERE client_mutation_id = ?`,
+     WHERE client_mutation_id = ? AND user_id = ?`,
     now,
     now,
     clientMutationId,
+    userId,
   );
 }
 
 export async function markCaptureRetry(
+  userId: string,
   clientMutationId: string,
   attemptCount: number,
   nextRetryAt: number,
@@ -287,16 +335,18 @@ export async function markCaptureRetry(
     `UPDATE capture_queue
      SET status = 'retry_wait', attempt_count = ?, next_retry_at = ?,
          last_error_code = ?, updated_at = ?
-     WHERE client_mutation_id = ?`,
+     WHERE client_mutation_id = ? AND user_id = ?`,
     attemptCount,
     nextRetryAt,
     errorCode,
     Date.now(),
     clientMutationId,
+    userId,
   );
 }
 
 export async function markCaptureFailed(
+  userId: string,
   clientMutationId: string,
   errorCode: string,
 ): Promise<void> {
@@ -304,48 +354,56 @@ export async function markCaptureFailed(
   await db.runAsync(
     `UPDATE capture_queue
      SET status = 'failed', last_error_code = ?, updated_at = ?
-     WHERE client_mutation_id = ?`,
+     WHERE client_mutation_id = ? AND user_id = ?`,
     errorCode,
     Date.now(),
     clientMutationId,
+    userId,
   );
 }
 
-export async function retryCapture(clientMutationId: string): Promise<boolean> {
+export async function retryCapture(userId: string, clientMutationId: string): Promise<boolean> {
   const db = await getQueueDatabase();
   const result = await db.runAsync(
     `UPDATE capture_queue
      SET status = 'pending', attempt_count = 0, next_retry_at = 0,
          last_error_code = NULL, updated_at = ?
      WHERE client_mutation_id = ?
+       AND user_id = ?
        AND status IN ('failed', 'retry_wait')`,
     Date.now(),
     clientMutationId,
+    userId,
   );
 
   return result.changes > 0;
 }
 
-export async function removeCapture(clientMutationId: string): Promise<boolean> {
+export async function removeCapture(userId: string, clientMutationId: string): Promise<boolean> {
   const db = await getQueueDatabase();
   const result = await db.runAsync(
-    'DELETE FROM capture_queue WHERE client_mutation_id = ?',
+    'DELETE FROM capture_queue WHERE client_mutation_id = ? AND user_id = ?',
     clientMutationId,
+    userId,
   );
 
   return result.changes > 0;
 }
 
-export async function clearSyncedCaptures(): Promise<number> {
+export async function clearSyncedCaptures(userId: string): Promise<number> {
   const db = await getQueueDatabase();
-  const result = await db.runAsync("DELETE FROM capture_queue WHERE status = 'synced'");
+  const result = await db.runAsync(
+    "DELETE FROM capture_queue WHERE user_id = ? AND status = 'synced'",
+    userId,
+  );
   return result.changes;
 }
 
-export async function getQueueSummary(): Promise<QueueSummary> {
+export async function getQueueSummary(userId: string): Promise<QueueSummary> {
   const db = await getQueueDatabase();
   const rows = await db.getAllAsync<CountRow>(
-    'SELECT status, COUNT(*) as count FROM capture_queue GROUP BY status',
+    'SELECT status, COUNT(*) as count FROM capture_queue WHERE user_id = ? GROUP BY status',
+    userId,
   );
 
   const summary: QueueSummary = {
@@ -367,10 +425,11 @@ export async function getQueueSummary(): Promise<QueueSummary> {
   return summary;
 }
 
-export async function listRecentCaptures(limit = 10): Promise<QueuedCapture[]> {
+export async function listRecentCaptures(userId: string, limit = 10): Promise<QueuedCapture[]> {
   const db = await getQueueDatabase();
   const rows = await db.getAllAsync<CaptureQueueRow>(
-    'SELECT * FROM capture_queue ORDER BY created_at DESC LIMIT ?',
+    'SELECT * FROM capture_queue WHERE user_id = ? ORDER BY created_at DESC LIMIT ?',
+    userId,
     limit,
   );
   return rows.map(mapRow);

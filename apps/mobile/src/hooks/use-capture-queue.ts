@@ -30,15 +30,25 @@ export function useCaptureQueue(sessionUserId?: string) {
   const networkState = useNetworkState();
 
   const refresh = useCallback(async () => {
+    if (!sessionUserId) {
+      setSummary(emptySummary);
+      setRecent([]);
+      return;
+    }
+
     const [nextSummary, nextRecent] = await Promise.all([
-      getQueueSummary(),
-      listRecentCaptures(5),
+      getQueueSummary(sessionUserId),
+      listRecentCaptures(sessionUserId, 5),
     ]);
     setSummary(nextSummary);
     setRecent(nextRecent);
-  }, []);
+  }, [sessionUserId]);
 
   const syncNow = useCallback(async (): Promise<SyncResult> => {
+    if (!sessionUserId) {
+      return { authRequired: true, synced: 0, retried: 0, failed: 0 };
+    }
+
     setSyncing(true);
     try {
       const result = await syncPendingCaptures();
@@ -48,35 +58,47 @@ export function useCaptureQueue(sessionUserId?: string) {
     } finally {
       setSyncing(false);
     }
-  }, [refresh]);
+  }, [refresh, sessionUserId]);
 
   const isOnline =
     networkState.isConnected !== false && networkState.isInternetReachable !== false;
 
   const retry = useCallback(
     async (clientMutationId: string) => {
-      const changed = await retryCaptureRow(clientMutationId);
+      if (!sessionUserId) {
+        return;
+      }
+
+      const changed = await retryCaptureRow(sessionUserId, clientMutationId);
       await refresh();
 
       if (changed && isOnline) {
         await syncNow();
       }
     },
-    [isOnline, refresh, syncNow],
+    [isOnline, refresh, sessionUserId, syncNow],
   );
 
   const remove = useCallback(
     async (clientMutationId: string) => {
-      await removeCaptureRow(clientMutationId);
+      if (!sessionUserId) {
+        return;
+      }
+
+      await removeCaptureRow(sessionUserId, clientMutationId);
       await refresh();
     },
-    [refresh],
+    [refresh, sessionUserId],
   );
 
   const clearSynced = useCallback(async () => {
-    await clearSyncedCaptures();
+    if (!sessionUserId) {
+      return;
+    }
+
+    await clearSyncedCaptures(sessionUserId);
     await refresh();
-  }, [refresh]);
+  }, [refresh, sessionUserId]);
 
   useEffect(() => {
     void refresh();
@@ -95,7 +117,7 @@ export function useCaptureQueue(sessionUserId?: string) {
 
       ticking = true;
       try {
-        if (await hasDueCaptures()) {
+        if (await hasDueCaptures(sessionUserId)) {
           await syncNow();
         }
       } finally {

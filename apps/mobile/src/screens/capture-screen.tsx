@@ -25,7 +25,7 @@ import {
 import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../components/mobile-login';
-import { enqueueCapture } from '../db/capture-queue';
+import { clearSyncedCaptures, enqueueCapture } from '../db/capture-queue';
 import { subscribeToCaptureQueue } from '../db/capture-events';
 import { useCaptureQueue } from '../hooks/use-capture-queue';
 import { useSession } from '../hooks/use-session';
@@ -374,12 +374,19 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
       return;
     }
 
+    const userId = session?.user.id;
+    if (!userId) {
+      setFeedback(messages.mobileAuthRequired);
+      return;
+    }
+
     setSaving(true);
     setFeedback(null);
 
     try {
       await enqueueCapture({
         clientMutationId: Crypto.randomUUID(),
+        userId,
         text: cleanText,
         locale: 'tr',
         captureSource: 'mobile_quick',
@@ -415,6 +422,10 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
   }
 
   async function signOut() {
+    const userId = session?.user.id;
+    if (userId) {
+      await clearSyncedCaptures(userId);
+    }
     await getSupabaseClient().auth.signOut();
   }
 
