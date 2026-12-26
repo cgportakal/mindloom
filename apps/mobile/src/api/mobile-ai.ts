@@ -2,6 +2,8 @@ import { getSupabaseClient } from '../lib/supabase';
 import {
   postMobileAi,
   type MobileAiLocale,
+  type MarketResearchInput,
+  type MarketResearchSuccess,
   type MobileAiRequestOptions,
   type MobileAiResult,
   type SocraticAnswerInput,
@@ -76,6 +78,17 @@ export function applyMobileSynthesis(
 ): Promise<MobileAiResult<SynthesisApplySuccess>> {
   return postWithAccessToken<SynthesisApplySuccess>(
     '/api/mobile/ai/synthesis/apply',
+    input,
+    options,
+  );
+}
+
+export function runMobileMarketResearch(
+  input: MarketResearchInput,
+  options?: MobileAiRequestOptions,
+): Promise<MobileAiResult<MarketResearchSuccess>> {
+  return postWithAccessToken<MarketResearchSuccess>(
+    '/api/mobile/ai/market-research',
     input,
     options,
   );

@@ -4,6 +4,7 @@ import { createSupabaseAccessTokenClient } from './supabase/server';
 
 export type MobileAiErrorCode =
   | 'INVALID_REQUEST'
+  | 'INVALID_INPUT'
   | 'UNAUTHENTICATED'
   | 'NOT_FOUND'
   | 'AI_BLOCKED'
@@ -19,6 +20,9 @@ export type MobileAiErrorCode =
   | 'NO_CHANGES'
   | 'LEDGER_FAILED'
   | 'VERSION_CONFLICT'
+  | 'TOOL_NOT_CONFIGURED'
+  | 'TOOL_FAILED'
+  | 'NO_EVIDENCE'
   | 'SAVE_FAILED'
   | 'AI_FAILED';
 
@@ -38,6 +42,7 @@ export function mobileAiErrorStatus(code: MobileAiErrorCode): number {
     case 'UNAUTHENTICATED':
       return 401;
     case 'INVALID_REQUEST':
+    case 'INVALID_INPUT':
     case 'EMPTY_CONTENT':
     case 'CONTENT_TOO_LONG':
     case 'EMPTY_ANSWER':
@@ -55,11 +60,15 @@ export function mobileAiErrorStatus(code: MobileAiErrorCode): number {
       return 409;
     case 'QUOTA_EXCEEDED':
       return 429;
+    case 'NO_EVIDENCE':
+      return 422;
+    case 'TOOL_NOT_CONFIGURED':
     case 'AI_PROVIDER_NOT_CONFIGURED':
       return 503;
     case 'SAVE_FAILED':
     case 'LEDGER_FAILED':
       return 500;
+    case 'TOOL_FAILED':
     case 'AI_FAILED':
       return 502;
   }
