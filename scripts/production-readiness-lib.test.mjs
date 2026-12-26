@@ -50,6 +50,20 @@ test('validateEnvExample rejects missing keys, filled secrets and public secret 
   assert.ok(problems.includes('ENV_EXAMPLE_SECRET_HAS_VALUE: SUPABASE_SERVICE_ROLE_KEY'));
 });
 
+test('validateEnvExample rejects stub or empty production providers', () => {
+  for (const key of [
+    'AI_PROVIDER',
+    'MEDIA_PROVIDER',
+    'MARKET_RESEARCH_PROVIDER',
+    'MEDIA_CATALOG_PROVIDER',
+  ]) {
+    const stubProblems = validateEnvExample(`${makeEnvExample()}\n${key}=stub`);
+    assert.ok(stubProblems.includes(`ENV_EXAMPLE_PROVIDER_NOT_CONFIGURED: ${key}`));
+    const emptyProblems = validateEnvExample(`${makeEnvExample()}\n${key}=`);
+    assert.ok(emptyProblems.includes(`ENV_EXAMPLE_PROVIDER_NOT_CONFIGURED: ${key}`));
+  }
+});
+
 test('validateMigrations enforces sortable 14-digit names and uniqueness', () => {
   assert.deepEqual(
     validateMigrations(['20261205000100_a.sql', '20261205000200_b.sql']),

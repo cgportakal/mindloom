@@ -4,6 +4,7 @@ export interface MarketResearchToolEnv {
   MARKET_RESEARCH_PROVIDER?: string;
   TAVILY_API_KEY?: string;
   GOOGLE_PLACES_API_KEY?: string;
+  NODE_ENV?: string;
 }
 
 export interface MarketSearchWebParams {
@@ -389,11 +390,16 @@ export function resolveMarketResearchToolProvider(
     MARKET_RESEARCH_PROVIDER: process.env.MARKET_RESEARCH_PROVIDER,
     TAVILY_API_KEY: process.env.TAVILY_API_KEY,
     GOOGLE_PLACES_API_KEY: process.env.GOOGLE_PLACES_API_KEY,
+    NODE_ENV: process.env.NODE_ENV,
   },
   fetchImpl: typeof fetch = fetch,
 ): MarketResearchToolProvider {
   const requested = (env.MARKET_RESEARCH_PROVIDER ?? 'auto').trim().toLowerCase();
+  const isProduction = (env.NODE_ENV ?? process.env.NODE_ENV) === 'production';
   if (requested === 'stub') {
+    if (isProduction) {
+      throw new MarketResearchToolError('MARKET_RESEARCH_NOT_CONFIGURED');
+    }
     return createStubMarketResearchTools();
   }
   if (requested !== '' && requested !== 'auto' && requested !== 'live') {
@@ -412,6 +418,10 @@ export function resolveMarketResearchToolProvider(
 
   if (requested === 'auto' && tavilyKey && placesKey) {
     return createLiveMarketResearchTools(tavilyKey, placesKey, fetchImpl);
+  }
+
+  if (isProduction) {
+    throw new MarketResearchToolError('MARKET_RESEARCH_NOT_CONFIGURED');
   }
 
   return createStubMarketResearchTools();

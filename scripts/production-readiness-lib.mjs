@@ -83,10 +83,35 @@ export function validateEnvExample(text) {
     }
   }
 
+  for (const key of ['AI_PROVIDER', 'MARKET_RESEARCH_PROVIDER']) {
+    if (!entries.has(key)) {
+      continue;
+    }
+    const normalized = (entries.get(key) ?? '').trim().toLowerCase();
+    if (normalized === '' || normalized === 'stub') {
+      problems.push(`ENV_EXAMPLE_PROVIDER_NOT_CONFIGURED: ${key}`);
+    }
+  }
+
   for (const key of SECRET_ENV_KEYS) {
     const value = entries.get(key);
     if (value !== undefined && value !== '') {
       problems.push(`ENV_EXAMPLE_SECRET_HAS_VALUE: ${key}`);
+    }
+  }
+
+  for (const key of [
+    'AI_PROVIDER',
+    'MEDIA_PROVIDER',
+    'MARKET_RESEARCH_PROVIDER',
+    'MEDIA_CATALOG_PROVIDER',
+  ]) {
+    if (!entries.has(key)) {
+      continue;
+    }
+    const normalized = (entries.get(key) ?? '').trim().toLowerCase();
+    if (normalized === '' || normalized === 'stub') {
+      problems.push(`ENV_EXAMPLE_PROVIDER_NOT_CONFIGURED: ${key}`);
     }
   }
 
