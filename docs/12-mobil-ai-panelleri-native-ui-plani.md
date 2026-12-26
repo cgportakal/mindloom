@@ -1,6 +1,6 @@
 # 12 — Mobil AI Panelleri Native UI Planı (M-AI-1..5)
 
-> **Durum (2026-12-26):** M-AI-1 Sokratik koç ve M-AI-2 belge sentezi native UI tamamlandı ve cihazda PASSED (PR #215/#217; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
+> **Durum (2026-12-26):** M-AI-1 Sokratik koç, M-AI-2 belge sentezi ve M-AI-3 pazar araştırması native UI tamamlandı ve cihazda PASSED (PR #215/#217/#219; SM-A276B Android 17, `R5GLB04QKFP`). Kullanıcı kararıyla, P1-5'te web-only kabul edilen beş AI paneli için mobil native UI planlanır. P1-5 kapsam kararı bu beş panel için geri alınmıştır; native smoke kanıtı (SM-A276B Android 17, `R5GLB04QKFP`) korunur. FR-REM-03 boş zaman/mod asistanı bu planın dışındadır (web-only kalır; ayrı kullanıcı kararı gerekir).
 
 ## 1. Amaç ve kapsam
 
@@ -81,6 +81,7 @@ Her dilim ayrı feature branch + kısa ömürlü PR, yeşil CI, Android cihaz sm
 - **API:** `market-research`; mevcut araç sağlayıcı `auto|stub|live`, hata kodları korunur.
 - **Mobil:** konum/kategori/yarıçap formu; rapor özeti, rakipler, boşluklar, trendler, sermaye, mevzuat, kaynaklar.
 - **Test:** araç hata eşlemeleri, `NO_EVIDENCE`, `TOOL_NOT_CONFIGURED`, kota/privacy; cihazda stub ve yerel canlı anahtar varsa canlı araştırma smoke'u.
+- **Uygulama sonucu (2026-12-26, PR #219):** PASSED — `market-research-service.ts` + `/api/mobile/ai/market-research` Bearer API'si, native `MarketResearchPanel`; SM-A276B Android 17 `R5GLB04QKFP` cihazda stub araçlarla `Kadikoy / kahve dukkani / 1500 m` formu gönderildi; rapor özeti, skor 6/10, 3 rakip, 3 fırsat boşluğu, 3 trend, `₺150.000 – ₺500.000` sermaye dökümü, 2 mevzuat notu ve 3 kaynak görüntülendi; `location_market_research` ledger (`stub-deterministic`, 982/644 token, $0, 3 citation) doğrulandı. Testler: 593 Vitest + 61 node:test.
 
 ### M-AI-4 — Danışma kurulu (FR-AI-04)
 - **API:** `advisory-board`, `advisory-board/pivot`.

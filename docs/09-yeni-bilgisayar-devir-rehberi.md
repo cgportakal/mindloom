@@ -13,11 +13,11 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `ad04be0` (P1-7 M-AI-2 Belge sentezi PR #217; önceki `698ce98` P1-7 M-AI-1 Sokratik koç PR #215; önceki `7c78ad1` P1-7 planı PR #213; production health 200) |
-| Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug ve P1-5 kapsam kararı + native smoke kapandı; P1-7 M-AI-1 Sokratik koç ve M-AI-2 belge sentezi native UI tamamlandı (PR #215/#217); sıradaki M-AI-3 pazar araştırması native UI; P1-6 P1-7 sonrasına ertelendi; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
+| Son doğrulanan ana commit | `3ca7799` (P1-7 M-AI-3 Pazar araştırması PR #219; önceki `59cf3ed` P1-7 M-AI-2 closeout PR #218; önceki `ad04be0` P1-7 M-AI-2 PR #217; production health 200) |
+| Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug ve P1-5 kapsam kararı + native smoke kapandı; P1-7 M-AI-1 Sokratik koç, M-AI-2 belge sentezi ve M-AI-3 pazar araştırması native UI tamamlandı (PR #215/#217/#219); sıradaki M-AI-4 danışma kurulu native UI; P1-6 P1-7 sonrasına ertelendi; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
-| Son tamamlanan | **P1-5 kapsam kararı + native smoke (2026-12-24, PR #211): web-only AI panelleri ayrı native UI yok; SM-A276B Android 17 native smoke'ta `socratic_qa` + `v2 YZ sentezi` görüntülendi; production health 200** |
+| Son tamamlanan | **P1-7 M-AI-3 pazar araştırması native UI (2026-12-26, PR #219): shared `market-research-service.ts` + Bearer `/api/mobile/ai/market-research` + native `MarketResearchPanel`; SM-A276B Android 17 (`R5GLB04QKFP`) stub araç smoke PASSED (skor 6/10, 3 rakip, 3 fırsat boşluğu, 3 trend, `₺150.000 – ₺500.000`, 2 mevzuat notu, 3 kaynak; `location_market_research` ledger 3 citation); 593 Vitest + 61 node:test** |
 | Makine durumu | Kapatma için hazırlandı; Supabase/Metro/web durduruldu, portlar boş, cihaz bağlantısı kesilebilir |
 | CI (sürekli entegrasyon) | GitHub Actions — tüm kapılar yeşil |
 
@@ -44,7 +44,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 
 ### ⏳ Sıradaki iş
 
-**Son durum:** P0-5 uzak yedek/restore, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198), P1-2 canlı YZ/katalog kabul turları, P1-3 gözlemlenebilirlik + maliyet alarmı (PR #203), P1-4 özel SMTP (PR #206) ve P1-5 kapsam kararı + native smoke (PR #211, 2026-12-24) tamamlandı. **Sıradaki iş:** P1-7 M-AI-3 pazar araştırması native UI (`docs/12`; M-AI-1/M-AI-2 PR #215/#217 ile tamamlandı) — kullanıcı kapsam kararıyla P1-6 nicel NFR ölçümleri P1-7 sonrasına ertelendi. Kalan manuel işler/blokajlar: opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri (`BLOCKED_DEVICE_REQUIRED`), Gemini Connected Apps; production Vercel'de Tavily/Google Places/TMDB anahtarları doğrulanmadı (TMDB için OpenLibrary/stub kabul edildi). Sentry official SDK public DSN ile etkin; dashboard canlı event `NOT_RUN`. Gmail/Workspace SMTP bilgileri Supabase Dashboard'da tutulur (`.env.local`/Vercel'e yazılmaz). Tüm sıra: `docs/10-master-yol-haritasi.md`.
+**Son durum:** P0-5 uzak yedek/restore, P1-1 güvenlik/sağlamlık paketi (P1-1a–d, PR #192–#198), P1-2 canlı YZ/katalog kabul turları, P1-3 gözlemlenebilirlik + maliyet alarmı (PR #203), P1-4 özel SMTP (PR #206) ve P1-5 kapsam kararı + native smoke (PR #211, 2026-12-24) tamamlandı. **Sıradaki iş:** P1-7 M-AI-4 danışma kurulu native UI (`docs/12`; M-AI-1/M-AI-2/M-AI-3 PR #215/#217/#219 ile tamamlandı) — kullanıcı kapsam kararıyla P1-6 nicel NFR ölçümleri P1-7 sonrasına ertelendi. Kalan manuel işler/blokajlar: opsiyonel `EXPO_ACCESS_TOKEN`, F5e WhatsApp hesabı, fiziksel iPhone/Siri (`BLOCKED_DEVICE_REQUIRED`), Gemini Connected Apps; production Vercel'de Tavily/Google Places/TMDB anahtarları doğrulanmadı (TMDB için OpenLibrary/stub kabul edildi). Sentry official SDK public DSN ile etkin; dashboard canlı event `NOT_RUN`. Gmail/Workspace SMTP bilgileri Supabase Dashboard'da tutulur (`.env.local`/Vercel'e yazılmaz). Tüm sıra: `docs/10-master-yol-haritasi.md`.
 
 ---
 
