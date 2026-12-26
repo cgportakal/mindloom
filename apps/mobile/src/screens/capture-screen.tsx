@@ -69,7 +69,7 @@ interface CaptureScreenProps {
 }
 
 export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProps) {
-  const { session, loading } = useSession();
+  const { session, loading, error: sessionError, retry: retrySession } = useSession();
   const router = useRouter();
   const { summary, recent, syncing, isOnline, syncNow, refresh, retry, remove, clearSynced } =
     useCaptureQueue(session?.user.id);
@@ -162,6 +162,17 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
     return (
       <View style={styles.loading}>
         <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+
+  if (sessionError) {
+    return (
+      <View style={styles.loading}>
+        <Text style={styles.sessionError}>{messages.mobileSessionLoadFailed}</Text>
+        <Pressable onPress={retrySession} style={styles.retryButton}>
+          <Text style={styles.link}>{messages.mobileRetry}</Text>
+        </Pressable>
       </View>
     );
   }
@@ -664,6 +675,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  sessionError: {
+    color: colors.danger,
+    fontSize: 14,
+    textAlign: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  retryButton: {
+    marginTop: spacing.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   container: {
     padding: spacing.lg,

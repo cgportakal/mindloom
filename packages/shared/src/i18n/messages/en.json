@@ -31,6 +31,7 @@
   "mobileSynced": "Synced.",
   "mobilePending": "Pending capture",
   "mobileAuthRequired": "Sign in to sync your captures.",
+  "mobileSessionLoadFailed": "Could not load your session.",
   "mobileSyncNow": "Sync now",
   "mobileQueue": "Local queue",
   "mobileSyncError": "Sync failed; it will retry.",

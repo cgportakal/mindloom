@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
+interface FakeDatabase {
+  execAsync: (sql: string) => Promise<void>;
+  runAsync: (sql: string, ...args: unknown[]) => Promise<{ changes: number }>;
+  getFirstAsync: (sql: string, ...args: unknown[]) => Promise<unknown>;
+  getAllAsync: (sql: string, ...args: unknown[]) => Promise<unknown[]>;
+  withExclusiveTransactionAsync: (task: (txn: FakeDatabase) => Promise<void>) => Promise<void>;
+}
+
 const h = vi.hoisted(() => {
   const row = {
     client_mutation_id: 'cap-a',
@@ -25,13 +33,36 @@ const h = vi.hoisted(() => {
     updated_at: 1,
     synced_at: null,
   };
+  const baseColumns = [
+    'client_mutation_id',
+    'text',
+    'locale',
+    'capture_source',
+    'captured_at',
+    'capture_kind',
+    'media_uri',
+    'media_mime_type',
+    'media_size_bytes',
+    'media_duration_ms',
+    'media_width',
+    'media_height',
+    'media_file_name',
+    'status',
+    'attempt_count',
+    'next_retry_at',
+    'last_error_code',
+    'created_at',
+    'updated_at',
+    'synced_at',
+  ];
   const calls = {
     exec: [] as string[],
     run: [] as Array<{ sql: string; args: unknown[] }>,
     getFirst: [] as Array<{ sql: string; args: unknown[] }>,
     getAll: [] as Array<{ sql: string; args: unknown[] }>,
+    transactions: 0,
   };
-  const db = {
+  const db: FakeDatabase = {
     execAsync: vi.fn(async (sql: string) => {
       calls.exec.push(sql);
     }),
@@ -55,10 +86,17 @@ const h = vi.hoisted(() => {
     }),
     getAllAsync: vi.fn(async (sql: string, ...args: unknown[]) => {
       calls.getAll.push({ sql, args });
+      if (sql.includes('PRAGMA table_info(capture_queue)')) {
+        return baseColumns.map((name) => ({ name }));
+      }
       if (sql.includes('GROUP BY status')) {
         return [{ status: 'pending', count: 1 }];
       }
       return [];
+    }),
+    withExclusiveTransactionAsync: vi.fn(async (task: (txn: FakeDatabase) => Promise<void>) => {
+      calls.transactions += 1;
+      await task(db);
     }),
   };
   const openDatabaseAsync = vi.fn(async () => db);
@@ -69,6 +107,7 @@ vi.mock('expo-sqlite', () => ({ openDatabaseAsync: h.openDatabaseAsync }));
 
 import {
   enqueueCapture,
+  getQueueDatabase,
   getQueueSummary,
   hasDueCaptures,
   listDueCaptures,
@@ -89,7 +128,17 @@ describe('capture queue account isolation', () => {
     expect(h.openDatabaseAsync).not.toHaveBeenCalled();
   });
 
-  it('migrates to v4 with owner columns and stores user_id', async () => {
+  it('retries opening the queue database after a rejected open promise', async () => {
+    h.openDatabaseAsync.mockRejectedValueOnce(new Error('OPEN_FAILED'));
+
+    await expect(getQueueDatabase()).rejects.toThrow('OPEN_FAILED');
+    const db = await getQueueDatabase();
+
+    expect(db).toBe(h.db);
+    expect(h.openDatabaseAsync).toHaveBeenCalledTimes(2);
+  });
+
+  it('migrates to v4 in a transaction with owner columns and stores user_id', async () => {
     await enqueueCapture({
       clientMutationId: 'cap-a',
       userId: 'user-a',
@@ -101,7 +150,15 @@ describe('capture queue account isolation', () => {
     const migrationSql = h.calls.exec.join('\n');
     expect(migrationSql).toContain('ADD COLUMN user_id TEXT');
     expect(migrationSql).toContain('ADD COLUMN workspace_id TEXT');
+    expect(migrationSql).not.toContain('ADD COLUMN media_file_name');
     expect(migrationSql).toContain('PRAGMA user_version = 4');
+
+    expect(h.calls.transactions).toBeGreaterThanOrEqual(1);
+    expect(
+      h.calls.getAll.some(
+        (call) => call.sql === 'PRAGMA table_info(capture_queue)',
+      ),
+    ).toBe(true);
 
     const orphanRun = h.calls.run.find((call) => call.sql.includes("status = 'orphaned'"));
     expect(orphanRun?.sql).toContain('WHERE user_id IS NULL');
