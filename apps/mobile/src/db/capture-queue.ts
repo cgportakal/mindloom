@@ -116,6 +116,19 @@ function mapRow(row: CaptureQueueRow): QueuedCapture {
   };
 }
 
+const CAPTURE_QUEUE_COLUMN_MIGRATIONS: Array<[string, string]> = [
+  ['capture_kind', "capture_kind TEXT NOT NULL DEFAULT 'text'"],
+  ['media_uri', 'media_uri TEXT'],
+  ['media_mime_type', 'media_mime_type TEXT'],
+  ['media_size_bytes', 'media_size_bytes INTEGER'],
+  ['media_duration_ms', 'media_duration_ms INTEGER'],
+  ['media_width', 'media_width INTEGER'],
+  ['media_height', 'media_height INTEGER'],
+  ['media_file_name', 'media_file_name TEXT'],
+  ['user_id', 'user_id TEXT'],
+  ['workspace_id', 'workspace_id TEXT'],
+];
+
 async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
   const db = await SQLite.openDatabaseAsync(DATABASE_NAME);
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
@@ -123,65 +136,55 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
   const versionRow = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   const currentVersion = versionRow?.user_version ?? 0;
 
-  if (currentVersion < 1) {
-    await db.execAsync(`
-      CREATE TABLE IF NOT EXISTS capture_queue (
-        client_mutation_id TEXT PRIMARY KEY NOT NULL,
-        user_id TEXT,
-        workspace_id TEXT,
-        text TEXT NOT NULL,
-        locale TEXT NOT NULL,
-        capture_source TEXT NOT NULL,
-        captured_at TEXT,
-        capture_kind TEXT NOT NULL DEFAULT 'text',
-        media_uri TEXT,
-        media_mime_type TEXT,
-        media_size_bytes INTEGER,
-        media_duration_ms INTEGER,
-        media_width INTEGER,
-        media_height INTEGER,
-        media_file_name TEXT,
-        status TEXT NOT NULL default 'pending',
-        attempt_count INTEGER NOT NULL default 0,
-        next_retry_at INTEGER NOT NULL default 0,
-        last_error_code TEXT,
-        created_at INTEGER NOT NULL,
-        updated_at INTEGER NOT NULL,
-        synced_at INTEGER
-      );
-      CREATE INDEX IF NOT EXISTS capture_queue_status_retry_idx
-        ON capture_queue (status, next_retry_at, created_at);
-    `);
-  }
+  await db.withExclusiveTransactionAsync(async (txn) => {
+    if (currentVersion < 1) {
+      await txn.execAsync(`
+        CREATE TABLE IF NOT EXISTS capture_queue (
+          client_mutation_id TEXT PRIMARY KEY NOT NULL,
+          user_id TEXT,
+          workspace_id TEXT,
+          text TEXT NOT NULL,
+          locale TEXT NOT NULL,
+          capture_source TEXT NOT NULL,
+          captured_at TEXT,
+          capture_kind TEXT NOT NULL DEFAULT 'text',
+          media_uri TEXT,
+          media_mime_type TEXT,
+          media_size_bytes INTEGER,
+          media_duration_ms INTEGER,
+          media_width INTEGER,
+          media_height INTEGER,
+          media_file_name TEXT,
+          status TEXT NOT NULL default 'pending',
+          attempt_count INTEGER NOT NULL default 0,
+          next_retry_at INTEGER NOT NULL default 0,
+          last_error_code TEXT,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          synced_at INTEGER
+        );
+        CREATE INDEX IF NOT EXISTS capture_queue_status_retry_idx
+          ON capture_queue (status, next_retry_at, created_at);
+      `);
+    }
 
-  if (currentVersion >= 1 && currentVersion < 2) {
-    await db.execAsync(`
-      ALTER TABLE capture_queue ADD COLUMN capture_kind TEXT NOT NULL DEFAULT 'text';
-      ALTER TABLE capture_queue ADD COLUMN media_uri TEXT;
-      ALTER TABLE capture_queue ADD COLUMN media_mime_type TEXT;
-      ALTER TABLE capture_queue ADD COLUMN media_size_bytes INTEGER;
-      ALTER TABLE capture_queue ADD COLUMN media_duration_ms INTEGER;
-      ALTER TABLE capture_queue ADD COLUMN media_width INTEGER;
-      ALTER TABLE capture_queue ADD COLUMN media_height INTEGER;
-    `);
-  }
+    const tableColumns = await txn.getAllAsync<{ name: string }>(
+      'PRAGMA table_info(capture_queue)',
+    );
+    const existingColumns = new Set(tableColumns.map((column) => column.name));
 
-  if (currentVersion >= 1 && currentVersion < 3) {
-    await db.execAsync(`
-      ALTER TABLE capture_queue ADD COLUMN media_file_name TEXT;
-    `);
-  }
+    if (existingColumns.size > 0) {
+      for (const [columnName, columnDefinition] of CAPTURE_QUEUE_COLUMN_MIGRATIONS) {
+        if (!existingColumns.has(columnName)) {
+          await txn.execAsync(
+            `ALTER TABLE capture_queue ADD COLUMN ${columnDefinition};`,
+          );
+        }
+      }
+    }
 
-  if (currentVersion >= 1 && currentVersion < 4) {
-    await db.execAsync(`
-      ALTER TABLE capture_queue ADD COLUMN user_id TEXT;
-      ALTER TABLE capture_queue ADD COLUMN workspace_id TEXT;
-    `);
-  }
-
-  if (currentVersion < DATABASE_VERSION) {
-    await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
-  }
+    await txn.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
+  });
 
   const now = Date.now();
   await db.runAsync(
@@ -201,7 +204,12 @@ async function openQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
 }
 
 export function getQueueDatabase(): Promise<SQLite.SQLiteDatabase> {
-  databasePromise ??= openQueueDatabase();
+  if (!databasePromise) {
+    databasePromise = openQueueDatabase().catch((error: unknown) => {
+      databasePromise = null;
+      throw error;
+    });
+  }
   return databasePromise;
 }
 

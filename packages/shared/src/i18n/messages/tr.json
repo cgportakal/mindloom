@@ -31,6 +31,7 @@
   "mobileSynced": "Eşitlendi.",
   "mobilePending": "Bekleyen kayıt",
   "mobileAuthRequired": "Eşitlemek için giriş yapman gerekiyor.",
+  "mobileSessionLoadFailed": "Oturum bilgisi yüklenemedi.",
   "mobileSyncNow": "Şimdi eşitle",
   "mobileQueue": "Yerel kuyruk",
   "mobileSyncError": "Eşitleme başarısız; tekrar denenecek.",
