@@ -34,6 +34,8 @@
   "mobileSyncNow": "Sync now",
   "mobileQueue": "Local queue",
   "mobileSyncError": "Sync failed; it will retry.",
+  "mobileShareIntentFailed": "Could not save the shared content. Try again or discard.",
+  "mobileShareIntentDiscard": "Discard",
   "mobileRetry": "Try again",
   "mobileRemove": "Remove from queue",
   "mobileClearSynced": "Clear synced",

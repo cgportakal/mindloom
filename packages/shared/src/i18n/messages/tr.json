@@ -34,6 +34,8 @@
   "mobileSyncNow": "Şimdi eşitle",
   "mobileQueue": "Yerel kuyruk",
   "mobileSyncError": "Eşitleme başarısız; tekrar denenecek.",
+  "mobileShareIntentFailed": "Paylaşılan içerik kaydedilemedi. Tekrar dene veya vazgeç.",
+  "mobileShareIntentDiscard": "Vazgeç",
   "mobileRetry": "Yeniden dene",
   "mobileRemove": "Kuyruktan kaldır",
   "mobileClearSynced": "Eşitlenenleri temizle",

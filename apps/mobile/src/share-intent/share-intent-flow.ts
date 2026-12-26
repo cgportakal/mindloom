@@ -1,0 +1,68 @@
+import type { EnqueueCaptureInput } from '../db/capture-queue';
+import type { ShareCapturePlan } from './share-plan';
+
+export type ShareFlowError = 'AUTH_REQUIRED' | 'SHARE_CAPTURE_FAILED';
+
+export type ShareFlowResult = { ok: true } | { ok: false; code: ShareFlowError };
+
+export interface ShareCaptureFlowDeps {
+  userId: string | null;
+  plan: ShareCapturePlan;
+  enqueueCapture: (input: EnqueueCaptureInput) => Promise<unknown>;
+  persistMediaFile: (
+    sourceUri: string,
+    fileId: string,
+  ) => Promise<{ uri: string; sizeBytes: number }>;
+  nextId: () => string;
+  nowIso?: () => string;
+}
+
+export async function saveSharedCaptureFlow(
+  deps: ShareCaptureFlowDeps,
+): Promise<ShareFlowResult> {
+  if (!deps.userId) {
+    return { ok: false, code: 'AUTH_REQUIRED' };
+  }
+
+  if (deps.plan.images.length === 0 && !deps.plan.text) {
+    return { ok: true };
+  }
+
+  const now = deps.nowIso ?? (() => new Date().toISOString());
+
+  try {
+    if (deps.plan.images.length === 0) {
+      await deps.enqueueCapture({
+        clientMutationId: deps.nextId(),
+        userId: deps.userId,
+        text: deps.plan.text ?? '',
+        locale: 'tr',
+        captureSource: 'mobile_quick',
+        capturedAt: now(),
+      });
+      return { ok: true };
+    }
+
+    for (const image of deps.plan.images) {
+      const media = await deps.persistMediaFile(image.path, deps.nextId());
+      await deps.enqueueCapture({
+        clientMutationId: deps.nextId(),
+        userId: deps.userId,
+        text: image.caption,
+        locale: 'tr',
+        captureSource: 'mobile_quick',
+        capturedAt: now(),
+        captureKind: 'image',
+        mediaUri: media.uri,
+        mediaMimeType: image.mimeType,
+        mediaSizeBytes: image.size ?? media.sizeBytes,
+        mediaWidth: image.width ?? undefined,
+        mediaHeight: image.height ?? undefined,
+      });
+    }
+
+    return { ok: true };
+  } catch {
+    return { ok: false, code: 'SHARE_CAPTURE_FAILED' };
+  }
+}
