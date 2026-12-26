@@ -210,6 +210,49 @@ describe('extractDocumentText', () => {
     expect(result.text).toContain('Kahve');
   });
 
+  it('rejects corrupt and oversized XLSX files', async () => {
+    const xlsxMime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+    await expect(
+      extractDocumentText(new Uint8Array([1, 2, 3, 4]), {
+        mimeType: xlsxMime,
+        fileName: 'bozuk.xlsx',
+      }),
+    ).rejects.toMatchObject({ code: 'PARSE_FAILED' });
+
+    await expect(
+      extractDocumentText(new Uint8Array(MAX_DOCUMENT_BYTES + 1), {
+        mimeType: xlsxMime,
+        fileName: 'buyuk.xlsx',
+      }),
+    ).rejects.toMatchObject({ code: 'DOCUMENT_TOO_LARGE' });
+  });
+
+  it('extracts a __proto__ sheet without polluting global prototypes', async () => {
+    const workbook = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([['Korunan', 'Güvenli']]);
+    Object.defineProperty(workbook.Sheets, '__proto__', {
+      value: sheet,
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+    workbook.SheetNames.push('__proto__');
+    const bytes = new Uint8Array(
+      XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }),
+    );
+
+    const result = await extractDocumentText(bytes, {
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      fileName: 'proto.xlsx',
+    });
+
+    expect(result.kind).toBe('xlsx');
+    expect(result.text).toContain('Güvenli');
+    expect(Object.prototype).not.toHaveProperty('A1');
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
   it('rejects empty, unsupported and oversized documents', async () => {
     await expect(
       extractDocumentText(new Uint8Array(), { mimeType: 'application/pdf' }),
