@@ -51,6 +51,7 @@ export async function POST(request: NextRequest) {
     .from('mind_nodes')
     .select('id, workspace_id')
     .eq('id', nodeId)
+    .eq('created_by', user.id)
     .maybeSingle();
 
   if (nodeError || !node) {
@@ -77,44 +78,31 @@ export async function POST(request: NextRequest) {
   const caption =
     typeof captionValue === 'string' ? captionValue.trim().slice(0, MAX_CAPTION_LENGTH) : '';
 
-  const { data: timeline, error: timelineError } = await supabase
-    .from('timeline_entries')
-    .insert({
-      workspace_id: node.workspace_id,
-      node_id: node.id,
-      created_by: user.id,
-      client_mutation_id: clientMutationId,
-      entry_type: 'video_capture',
-      body_md: caption,
-      structured_payload: { capture_kind: 'video' },
-    })
-    .select('id')
-    .single();
+  const { data: createdData, error: createError } = await supabase.rpc(
+    'create_attachment_capture',
+    {
+      p_workspace_id: node.workspace_id,
+      p_node_id: node.id,
+      p_client_mutation_id: clientMutationId,
+      p_kind: 'video',
+      p_body_md: caption,
+      p_storage_path: storagePath,
+      p_mime_type: validation.mimeType,
+      p_original_file_name: file.name || '',
+      p_file_size_bytes: bytes.length,
+    },
+  );
 
-  if (timelineError || !timeline) {
+  const created = createdData as {
+    timeline_entry_id?: string;
+    attachment_id?: string;
+  } | null;
+
+  if (createError || !created?.timeline_entry_id || !created?.attachment_id) {
     await supabase.storage.from('video-captures').remove([storagePath]);
-    return NextResponse.json({ error: 'TIMELINE_INSERT_FAILED' }, { status: 500 });
-  }
-
-  const { data: attachment, error: attachmentError } = await supabase
-    .from('attachments')
-    .insert({
-      workspace_id: node.workspace_id,
-      node_id: node.id,
-      timeline_entry_id: timeline.id,
-      uploaded_by: user.id,
-      bucket_id: 'video-captures',
-      storage_path: storagePath,
-      mime_type: validation.mimeType,
-      original_file_name: file.name || null,
-      file_size_bytes: bytes.length,
-    })
-    .select('id')
-    .single();
-
-  if (attachmentError || !attachment) {
-    await supabase.from('timeline_entries').delete().eq('id', timeline.id);
-    await supabase.storage.from('video-captures').remove([storagePath]);
+    if (createError?.message?.includes('NODE_NOT_FOUND')) {
+      return NextResponse.json({ error: 'NODE_NOT_FOUND' }, { status: 404 });
+    }
     return NextResponse.json({ error: 'ATTACHMENT_INSERT_FAILED' }, { status: 500 });
   }
 
@@ -122,7 +110,7 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     status: 'saved',
-    timelineEntryId: timeline.id,
-    attachmentId: attachment.id,
+    timelineEntryId: created.timeline_entry_id,
+    attachmentId: created.attachment_id,
   });
 }

@@ -46,7 +46,24 @@ export default async function AiSettingsPage() {
     },
   );
 
+  const workspaceRow = await unwrapSupabaseResult(
+    supabase
+      .from('workspaces')
+      .select('id')
+      .eq('owner_id', user.id)
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle(),
+    {
+      source: 'web',
+      action: 'settings.ai.workspace',
+      route: '/settings/ai',
+      routeType: 'page',
+    },
+  );
+
   const credentials = (data ?? []) as CredentialRow[];
+  const workspaceId = (workspaceRow as { id: string } | null)?.id ?? '';
 
   return (
     <main className="app-shell wide">
@@ -90,6 +107,7 @@ export default async function AiSettingsPage() {
                   </div>
                   <DeleteAiCredentialForm
                     provider={credential.provider}
+                    workspaceId={workspaceId}
                     deleteLabel={messages.byokDelete}
                     messages={messages}
                   />
@@ -98,7 +116,7 @@ export default async function AiSettingsPage() {
             </ul>
           )}
 
-          <AiCredentialForm messages={messages} />
+          <AiCredentialForm messages={messages} workspaceId={workspaceId} />
 
           <p className="status">{messages.byokSecurityNote}</p>
         </article>

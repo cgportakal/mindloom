@@ -5,7 +5,7 @@
 
 BEGIN;
 
-SELECT plan(11);
+SELECT plan(12);
 
 SELECT ok(
   has_table_privilege('authenticated', 'public.attachment_highlights', 'SELECT')
@@ -110,6 +110,20 @@ SELECT ok(
   AND NOT has_table_privilege('authenticated', 'public.timeline_entry_revisions', 'UPDATE')
   AND NOT has_table_privilege('authenticated', 'public.timeline_entry_revisions', 'DELETE'),
   'intentional authenticated restrictions remain in place'
+);
+
+SELECT is_empty(
+  $$
+  SELECT d.defaclobjtype::text || ':' || a.privilege_type
+  FROM pg_default_acl d
+  CROSS JOIN LATERAL aclexplode(d.defaclacl) AS a
+  WHERE d.defaclnamespace = 'public'::regnamespace
+    AND d.defaclrole = 'postgres'::regrole
+    AND d.defaclobjtype IN ('r', 'S')
+    AND a.grantee = 'authenticated'::regrole
+    AND a.privilege_type IN ('INSERT', 'UPDATE', 'DELETE', 'USAGE', 'SELECT')
+  $$,
+  'postgres default privileges grant no implicit table or sequence access to authenticated'
 );
 
 SELECT * FROM finish();

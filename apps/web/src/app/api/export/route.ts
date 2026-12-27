@@ -106,11 +106,38 @@ export async function GET(request: NextRequest): Promise<Response> {
     return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
   }
 
-  const { data: vaultNodeData } = await supabase
+  const { data: membershipRows, error: membershipError } = await supabase
+    .from('workspace_members')
+    .select('workspace_id')
+    .eq('user_id', user.id)
+    .order('workspace_id', { ascending: true });
+
+  if (membershipError) {
+    return NextResponse.json({ error: 'EXPORT_QUERY_FAILED' }, { status: 500 });
+  }
+
+  const workspaceIds = Array.from(
+    new Set(
+      ((membershipRows ?? []) as Array<{ workspace_id: string }>)
+        .map((row) => row.workspace_id)
+        .filter((id): id is string => typeof id === 'string' && id.length > 0),
+    ),
+  );
+
+  if (workspaceIds.length === 0) {
+    return NextResponse.json({ error: 'WORKSPACE_NOT_FOUND' }, { status: 403 });
+  }
+
+  const { data: vaultNodeData, error: vaultNodeError } = await supabase
     .from('mind_nodes')
     .select('id')
+    .in('workspace_id', workspaceIds)
     .eq('is_vault', true)
     .limit(1);
+
+  if (vaultNodeError) {
+    return NextResponse.json({ error: 'EXPORT_QUERY_FAILED' }, { status: 500 });
+  }
   const hasVaultNodes = Array.isArray(vaultNodeData) && vaultNodeData.length > 0;
 
   if (hasVaultNodes) {
@@ -134,6 +161,7 @@ export async function GET(request: NextRequest): Promise<Response> {
           .select(
             'id, workspace_id, title, current_content_md, node_type, stage, capture_source, metadata, created_at, updated_at, allow_ai_processing, is_vault',
           )
+          .in('workspace_id', workspaceIds)
           .order('created_at', { ascending: true })
           .order('id', { ascending: true })
           .range(from, to),
@@ -144,6 +172,7 @@ export async function GET(request: NextRequest): Promise<Response> {
           .select(
             'id, node_id, branch_id, version_number, author_kind, title_snapshot, content_md_snapshot, change_summary, created_at',
           )
+          .in('workspace_id', workspaceIds)
           .order('node_id', { ascending: true })
           .order('version_number', { ascending: true })
           .order('id', { ascending: true })
@@ -155,6 +184,7 @@ export async function GET(request: NextRequest): Promise<Response> {
           .select(
             'id, node_id, entry_type, body_md, transcript_text, ocr_text, structured_payload, created_at',
           )
+          .in('workspace_id', workspaceIds)
           .order('created_at', { ascending: true })
           .order('id', { ascending: true })
           .range(from, to),
@@ -165,6 +195,7 @@ export async function GET(request: NextRequest): Promise<Response> {
           .select(
             'workspace_id, source_node_id, target_node_id, link_type, similarity_score, context_note, created_at',
           )
+          .in('workspace_id', workspaceIds)
           .order('created_at', { ascending: true })
           .order('source_node_id', { ascending: true })
           .order('target_node_id', { ascending: true })
@@ -176,12 +207,18 @@ export async function GET(request: NextRequest): Promise<Response> {
           .select(
             'id, node_id, timeline_entry_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, created_at',
           )
+          .in('workspace_id', workspaceIds)
           .order('created_at', { ascending: true })
           .order('id', { ascending: true })
           .range(from, to),
       ),
       fetchAllExportRows<{ id: string; name: string; default_locale: string }>((from, to) =>
-        supabase.from('workspaces').select('id, name, default_locale').order('id', { ascending: true }).range(from, to),
+        supabase
+          .from('workspaces')
+          .select('id, name, default_locale')
+          .in('id', workspaceIds)
+          .order('id', { ascending: true })
+          .range(from, to),
       ),
     ]);
 

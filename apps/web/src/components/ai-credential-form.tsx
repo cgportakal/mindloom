@@ -29,10 +29,12 @@ function errorMessageFor(result: AiCredentialActionResult, messages: Messages): 
 
 export function DeleteAiCredentialForm({
   provider,
+  workspaceId,
   deleteLabel,
   messages,
 }: {
   provider: string;
+  workspaceId: string;
   deleteLabel: string;
   messages: Messages;
 }) {
@@ -49,6 +51,7 @@ export function DeleteAiCredentialForm({
   return (
     <form action={handleSubmit}>
       <input type="hidden" name="provider" value={provider} />
+      <input type="hidden" name="workspaceId" value={workspaceId} />
       <button className="serendipity-button" type="submit" disabled={pending}>
         {pending ? messages.mobileDeleting : deleteLabel}
       </button>
@@ -57,7 +60,13 @@ export function DeleteAiCredentialForm({
   );
 }
 
-export function AiCredentialForm({ messages }: { messages: Messages }) {
+export function AiCredentialForm({
+  messages,
+  workspaceId,
+}: {
+  messages: Messages;
+  workspaceId: string;
+}) {
   const [result, setResult] = useState<AiCredentialActionResult | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -71,6 +80,7 @@ export function AiCredentialForm({ messages }: { messages: Messages }) {
 
   return (
     <form action={handleSubmit} className="byok-form">
+      <input type="hidden" name="workspaceId" value={workspaceId} />
       <label className="byok-field">
         <span className="status">{messages.byokProvider}</span>
         <select name="provider" defaultValue="gemini">

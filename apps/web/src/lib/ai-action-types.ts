@@ -30,6 +30,7 @@ export type ApplyEnrichmentErrorCode =
   | 'INVALID_TAGS'
   | 'UNAUTHENTICATED'
   | 'NOT_FOUND'
+  | 'AI_BLOCKED'
   | 'UPDATE_FAILED';
 
 export type ApplyEnrichmentState =
