@@ -13,7 +13,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `b1871e9` (Derin denetim AUD-PKG-11 ARC-1+UI-3+UI-8 PR #249; önceki `1533bd8` AUD-PKG-10 PR #246; önceki `c95ed16` AUD-PKG-09 PR #244; önceki `98fe339` AUD-PKG-08 PR #242; önceki `d7629b1` AUD-PKG-07 PR #240; önceki `b9129c6` AUD-PKG-06 PR #237; production health 200) |
+| Son doğrulanan ana commit | `c1bb7ae` (Derin denetim AUD-PKG-11 ARC-1+UI-3+UI-8 PR #249; önceki `1533bd8` AUD-PKG-10 PR #246; önceki `c95ed16` AUD-PKG-09 PR #244; önceki `98fe339` AUD-PKG-08 PR #242; önceki `d7629b1` AUD-PKG-07 PR #240; önceki `b9129c6` AUD-PKG-06 PR #237; production health 200) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug, P1-5 kapsam kararı, P1-7 M-AI-1..5 native UI, P1-6 NFR ölçümleri, derin denetim A1 xlsx, AUD-PKG-02..AUD-PKG-11 kapandı; sıradaki AUD-PKG-12 (SEC-6+UI-7+UI-9+PERF-4+PERF-9+ARC-8) web sertleştirme ve UX ince ayar; AUD-PERF kuyrukta; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
