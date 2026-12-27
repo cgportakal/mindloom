@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration: 20261228000100_byok_rls_scope.sql
+-- Migration: 20261227193028_byok_rls_scope.sql
 -- Description: PKG-09 database/API security hardening:
 --   1. Person-scoped BYOK RLS, column grants (vault_secret_id hidden),
 --      per-user credential uniqueness and p_workspace_id membership checks.

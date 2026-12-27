@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration: 20261221000100_p1_sql_security.sql
+-- Migration: 20261221195947_p1_sql_security.sql
 -- Açıklama : P1-1b güvenlik düzeltmeleri —
 --            1. Telegram bağlama challenge tüketimini tek atomik UPDATE'e indirir.
 --            2. BYOK kimlik bilgisi güncelleme/silme sahiplik sınırlarını sıkılaştırır.

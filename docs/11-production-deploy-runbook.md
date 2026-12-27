@@ -1,7 +1,7 @@
 # MindLoom Production Deploy, Yedekleme ve İzleme Runbook'u
 
 > **Durum (2026-12-23, sürüm 0.2.0):** FAZ 4 production canlıda. Supabase Cloud şeması
-> uygulandı/doğrulandı (`20261221000100 p1_sql_security` dahil 38 migration satırı,
+> uygulandı/doğrulandı (`20261221195947 p1_sql_security` dahil 38 migration satırı,
 > 6 private bucket, eksik RLS/security_invoker 0, `health_ping()`); Supabase Free planında
 > otomatik yedek/PITR yoktur ve kullanıcı riski 2026-12-17'de yazılı kabul etmiştir
 > (`ACCEPTED_RISK`, §10.1). P0-5 kapsamında uzak `backup:db` + `verify:backup` + scratch restore
@@ -533,7 +533,7 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
   iframe, audio, anchor), `/api/export` 1000 satırlık sayfalama + `EXPORT_QUERY_FAILED`,
   TR `freeTimeReasonContinue` placeholder, Telegram `normalizeLinkCode` paylaşımı,
   BYOK kaydet/sil typed hata kodu + i18n form mesajları, mobil console log temizliği.
-- **Production migration:** `20261220000100_media_source_url_scheme.sql` Supabase MCP ile
+- **Production migration:** `20261220201250_media_source_url_scheme.sql` Supabase MCP ile
   uygulandı; `public.media_items` üzerinde `media_items_source_url_scheme` check constraint'i
   (`source_url is null or source_url ~ '^https?://'`) oluştu. `schema_migrations` toplam 37 satır.
 - **Kapılar:** `pnpm lint`, `pnpm typecheck`, `pnpm test` (560 Vitest + 45 node:test),
