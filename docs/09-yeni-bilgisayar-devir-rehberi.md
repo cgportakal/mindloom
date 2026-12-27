@@ -13,7 +13,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `2081c7a` (Derin denetim AUD-PKG-08 UI-2+RES-4+RES-7+RES-10 PR #242; önceki `d7629b1` AUD-PKG-07 UI-1 PR #240; önceki `b9129c6` AUD-PKG-06 RES-2+UX-1 PR #237; önceki `f2437a0` AUD-PKG-05 RES-3+6 PR #235; önceki `ea0ff34` AUD-PKG-04 RES-1 PR #233; production health 200) |
+| Son doğrulanan ana commit | `98fe339` (Derin denetim AUD-PKG-08 UI-2+RES-4+RES-7+RES-10 PR #242; önceki `d7629b1` AUD-PKG-07 UI-1 PR #240; önceki `b9129c6` AUD-PKG-06 RES-2+UX-1 PR #237; önceki `f2437a0` AUD-PKG-05 RES-3+6 PR #235; önceki `ea0ff34` AUD-PKG-04 RES-1 PR #233; production health 200) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug, P1-5 kapsam kararı, P1-7 M-AI-1..5 native UI, P1-6 NFR ölçümleri, derin denetim A1 xlsx, AUD-PKG-02..AUD-PKG-08 kapandı; sıradaki AUD-PKG-09 (SEC-4+SEC-11+SEC-5+SEC-12) veritabanı ve API güvenliği; AUD-PERF kuyrukta; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
