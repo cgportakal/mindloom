@@ -7,6 +7,7 @@ import {
   type SeedCandidate,
   type SerendipityOfferSnapshot,
 } from './serendipity';
+import { ensureSupabaseSuccess, unwrapSupabaseResult } from './supabase/query';
 
 export interface WeeklySeedItem {
   offerId: string;
@@ -55,14 +56,18 @@ export async function ensureWeeklyOffers(
 ): Promise<WeeklySeedItem[]> {
   const currentWeekStart = weekStart(now);
 
-  const { data: offerData, error: offerError } = await supabase
-    .from('serendipity_offers')
-    .select('id, node_id, status, week_start, snooze_until')
-    .eq('user_id', userId);
-
-  if (offerError) {
-    return [];
-  }
+  const offerData = await unwrapSupabaseResult(
+    supabase
+      .from('serendipity_offers')
+      .select('id, node_id, status, week_start, snooze_until')
+      .eq('user_id', userId),
+    {
+      source: 'web',
+      action: 'serendipity.offers.list',
+      route: '/',
+      routeType: 'page',
+    },
+  );
 
   const offers = (offerData ?? []) as OfferRow[];
   const currentWeekOffers = offers.filter((offer) => offer.week_start === currentWeekStart);
@@ -71,19 +76,23 @@ export async function ensureWeeklyOffers(
     return await hydrateOffers(supabase, currentWeekOffers.filter((offer) => offer.status === 'pending'));
   }
 
-  const { data: nodeData, error: nodeError } = await supabase
-    .from('mind_nodes')
-    .select('id, title, current_content_md, workspace_id, stage, updated_at')
-    .eq('created_by', userId)
-    .eq('is_vault', false)
-    .eq('stage', 'seed')
-    .lte('updated_at', staleCutoff(now).toISOString())
-    .order('updated_at', { ascending: true })
-    .limit(30);
-
-  if (nodeError) {
-    return [];
-  }
+  const nodeData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, title, current_content_md, workspace_id, stage, updated_at')
+      .eq('created_by', userId)
+      .eq('is_vault', false)
+      .eq('stage', 'seed')
+      .lte('updated_at', staleCutoff(now).toISOString())
+      .order('updated_at', { ascending: true })
+      .limit(30),
+    {
+      source: 'web',
+      action: 'serendipity.seeds.list',
+      route: '/',
+      routeType: 'page',
+    },
+  );
 
   const nodes = (nodeData ?? []) as SeedNodeRow[];
   const candidates: SeedCandidate[] = nodes.map((node) => ({
@@ -124,12 +133,35 @@ export async function ensureWeeklyOffers(
     .select('id, node_id, status, week_start, snooze_until');
 
   if (insertError || !inserted) {
+    const insertContext = {
+      source: 'web',
+      action: 'serendipity.offers.insert',
+      route: '/',
+      routeType: 'page',
+    };
+    const isUniqueRace =
+      insertError &&
+      typeof insertError === 'object' &&
+      'code' in insertError &&
+      (insertError as { code?: string }).code === '23505';
+    if (insertError && !isUniqueRace) {
+      await ensureSupabaseSuccess(Promise.resolve({ error: insertError }), insertContext);
+    }
+
     // Eşzamanlı iki istek unique kısıtına takılabilir; mevcut teklifleri oku.
-    const { data: retried } = await supabase
-      .from('serendipity_offers')
-      .select('id, node_id, status, week_start, snooze_until')
-      .eq('user_id', userId)
-      .eq('week_start', currentWeekStart);
+    const retried = await unwrapSupabaseResult(
+      supabase
+        .from('serendipity_offers')
+        .select('id, node_id, status, week_start, snooze_until')
+        .eq('user_id', userId)
+        .eq('week_start', currentWeekStart),
+      {
+        source: 'web',
+        action: 'serendipity.offers.retry',
+        route: '/',
+        routeType: 'page',
+      },
+    );
 
     return await hydrateOffers(supabase, (retried ?? []) as OfferRow[]);
   }
@@ -154,10 +186,18 @@ async function hydrateOffers(
   }
 
   const nodeIds = [...new Set(offers.map((offer) => offer.node_id))];
-  const { data: nodeData } = await supabase
-    .from('mind_nodes')
-    .select('id, title, updated_at, is_vault')
-    .in('id', nodeIds);
+  const nodeData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, title, updated_at, is_vault')
+      .in('id', nodeIds),
+    {
+      source: 'web',
+      action: 'serendipity.offers.hydrate',
+      route: '/',
+      routeType: 'page',
+    },
+  );
 
   const nodes = new Map(
     (

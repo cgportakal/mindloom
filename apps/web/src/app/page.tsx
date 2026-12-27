@@ -23,6 +23,7 @@ import {
   parseStageFilter,
 } from '../lib/ideas';
 import { ensureWeeklyOffers } from '../lib/serendipity-data';
+import { ensureSupabaseSuccess, unwrapSupabaseResult } from '../lib/supabase/query';
 import { createSupabaseServerClient } from '../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -77,24 +78,45 @@ export default async function HomePage({
     });
   }
 
-  const { data } = await request;
-  const ideas = (data ?? []) as MindNodeSummary[];
+  const ideasData = await unwrapSupabaseResult(request, {
+    source: 'web',
+    action: 'home.ideas.list',
+    route: '/',
+    routeType: 'page',
+  });
+  const ideas = (ideasData ?? []) as MindNodeSummary[];
 
   const nowIso = new Date().toISOString();
-  await supabase
-    .from('reminders')
-    .update({ status: 'sent', last_sent_at: nowIso })
-    .eq('user_id', user.id)
-    .eq('status', 'pending')
-    .lte('remind_at', nowIso);
+  await ensureSupabaseSuccess(
+    supabase
+      .from('reminders')
+      .update({ status: 'sent', last_sent_at: nowIso })
+      .eq('user_id', user.id)
+      .eq('status', 'pending')
+      .lte('remind_at', nowIso),
+    {
+      source: 'web',
+      action: 'home.reminders.markDue',
+      route: '/',
+      routeType: 'page',
+    },
+  );
 
-  const { data: dueData } = await supabase
-    .from('reminders')
-    .select('id, node_id, remind_at, mind_nodes!reminders_node_id_fkey(title, is_vault)')
-    .eq('user_id', user.id)
-    .eq('status', 'sent')
-    .order('remind_at', { ascending: true })
-    .limit(5);
+  const dueData = await unwrapSupabaseResult(
+    supabase
+      .from('reminders')
+      .select('id, node_id, remind_at, mind_nodes!reminders_node_id_fkey(title, is_vault)')
+      .eq('user_id', user.id)
+      .eq('status', 'sent')
+      .order('remind_at', { ascending: true })
+      .limit(5),
+    {
+      source: 'web',
+      action: 'home.reminders.due',
+      route: '/',
+      routeType: 'page',
+    },
+  );
 
   const dueReminders: DueReminderItem[] = ((dueData ?? []) as Array<{
     id: string;

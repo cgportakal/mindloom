@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { ChannelLinkPanel } from '../../../components/channel-link-panel';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../../lib/supabase/query';
 import { unlinkChannel } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -32,11 +33,19 @@ export default async function ChannelsSettingsPage() {
     redirect('/login');
   }
 
-  const { data } = await supabase
-    .from('external_identities')
-    .select('id, channel, external_user_id, external_username, is_verified, created_at')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: true });
+  const data = await unwrapSupabaseResult(
+    supabase
+      .from('external_identities')
+      .select('id, channel, external_user_id, external_username, is_verified, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: true }),
+    {
+      source: 'web',
+      action: 'settings.channels.identities.list',
+      route: '/settings/channels',
+      routeType: 'page',
+    },
+  );
 
   const identities = (data ?? []) as IdentityRow[];
   const botUsername = process.env.TELEGRAM_BOT_USERNAME?.trim() || null;

@@ -11,6 +11,7 @@ import type { ArticleHighlight } from '../../../lib/highlight';
 import { countWords } from '../../../lib/reader';
 import { isVaultUnlocked } from '../../../lib/vault-server';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../../lib/supabase/query';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,13 +95,21 @@ export default async function ReaderDetailPage({
     redirect('/login');
   }
 
-  const { data } = await supabase
-    .from('media_items')
-    .select(
-      'node_id, source_url, reader_clean_markdown, estimated_duration_minutes, progress_percent, consumption_status, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
-    )
-    .eq('node_id', id)
-    .maybeSingle();
+  const context = {
+    source: 'web',
+    route: `/reader/${id}`,
+    routeType: 'page',
+  } as const;
+  const data = await unwrapSupabaseResult(
+    supabase
+      .from('media_items')
+      .select(
+        'node_id, source_url, reader_clean_markdown, estimated_duration_minutes, progress_percent, consumption_status, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
+      )
+      .eq('node_id', id)
+      .maybeSingle(),
+    { ...context, action: 'reader.article.detail' },
+  );
 
   if (!data) {
     notFound();
@@ -108,7 +117,10 @@ export default async function ReaderDetailPage({
 
   const article = data as ArticleDetail;
   if (relationIsVault(article.mind_nodes) && !(await isVaultUnlocked(user.id))) {
-    const { data: hasPinData } = await supabase.rpc('has_vault_pin');
+    const hasPinData = await unwrapSupabaseResult(supabase.rpc('has_vault_pin'), {
+      ...context,
+      action: 'reader.article.vaultPin',
+    });
     return (
       <VaultLockedView
         locale={locale}
@@ -125,22 +137,28 @@ export default async function ReaderDetailPage({
   const host = sourceHost(article.source_url);
   const words = countWords(markdown);
 
-  const [{ data: highlightData }, { data: ideaData }] = await Promise.all([
-    supabase
-      .from('media_highlights')
-      .select(
-        'id, quoted_text, user_annotation, linked_idea_node_id, created_at, mind_nodes!media_highlights_linked_idea_node_id_fkey(title, is_vault)',
-      )
-      .eq('media_node_id', id)
-      .eq('highlight_kind', 'text_quote')
-      .order('created_at', { ascending: true }),
-    supabase
-      .from('mind_nodes')
-      .select('id, title')
-      .eq('created_by', user.id)
-      .eq('is_vault', false)
-      .order('created_at', { ascending: false })
-      .limit(20),
+  const [highlightData, ideaData] = await Promise.all([
+    unwrapSupabaseResult(
+      supabase
+        .from('media_highlights')
+        .select(
+          'id, quoted_text, user_annotation, linked_idea_node_id, created_at, mind_nodes!media_highlights_linked_idea_node_id_fkey(title, is_vault)',
+        )
+        .eq('media_node_id', id)
+        .eq('highlight_kind', 'text_quote')
+        .order('created_at', { ascending: true }),
+      { ...context, action: 'reader.article.highlights' },
+    ),
+    unwrapSupabaseResult(
+      supabase
+        .from('mind_nodes')
+        .select('id, title')
+        .eq('created_by', user.id)
+        .eq('is_vault', false)
+        .order('created_at', { ascending: false })
+        .limit(20),
+      { ...context, action: 'reader.article.targets' },
+    ),
   ]);
 
   const highlightRows = ((highlightData ?? []) as HighlightRow[]).filter(

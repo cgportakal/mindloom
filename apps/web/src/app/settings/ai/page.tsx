@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getMessages, isLocale } from '@mindloom/shared';
 import { AiCredentialForm, DeleteAiCredentialForm } from '../../../components/ai-credential-form';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../../lib/supabase/query';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,11 +32,19 @@ export default async function AiSettingsPage() {
     redirect('/login');
   }
 
-  const { data } = await supabase
-    .from('user_ai_credentials')
-    .select('provider, key_label, masked_hint, model, is_active, updated_at')
-    .eq('created_by', user.id)
-    .order('provider', { ascending: true });
+  const data = await unwrapSupabaseResult(
+    supabase
+      .from('user_ai_credentials')
+      .select('provider, key_label, masked_hint, model, is_active, updated_at')
+      .eq('created_by', user.id)
+      .order('provider', { ascending: true }),
+    {
+      source: 'web',
+      action: 'settings.ai.credentials.list',
+      route: '/settings/ai',
+      routeType: 'page',
+    },
+  );
 
   const credentials = (data ?? []) as CredentialRow[];
 

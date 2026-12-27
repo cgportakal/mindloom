@@ -10,6 +10,7 @@ import { isUuid } from '../../../../lib/ideas';
 import { mergeThreeWay } from '../../../../lib/merge';
 import { isVaultUnlocked } from '../../../../lib/vault-server';
 import { createSupabaseServerClient } from '../../../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../../../lib/supabase/query';
 import { versionLabel } from '../../../../lib/versioning';
 
 export const dynamic = 'force-dynamic';
@@ -50,19 +51,31 @@ export default async function MergeBranchPage({
     redirect('/login');
   }
 
-  const { data: accessData } = await supabase
-    .from('mind_nodes')
-    .select('id, is_vault')
-    .eq('id', id)
-    .eq('created_by', user.id)
-    .maybeSingle();
+  const context = {
+    source: 'web',
+    route: `/ideas/${id}/merge`,
+    routeType: 'page',
+  } as const;
+
+  const accessData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, is_vault')
+      .eq('id', id)
+      .eq('created_by', user.id)
+      .maybeSingle(),
+    { ...context, action: 'idea.merge.access' },
+  );
 
   if (!accessData) {
     notFound();
   }
 
   if ((accessData as { is_vault: boolean }).is_vault && !(await isVaultUnlocked(user.id))) {
-    const { data: hasPinData } = await supabase.rpc('has_vault_pin');
+    const hasPinData = await unwrapSupabaseResult(supabase.rpc('has_vault_pin'), {
+      ...context,
+      action: 'idea.merge.vaultPin',
+    });
     return (
       <VaultLockedView
         locale={locale}
@@ -73,12 +86,15 @@ export default async function MergeBranchPage({
     );
   }
 
-  const { data: ideaData } = await supabase
-    .from('mind_nodes')
-    .select('id, title, active_branch_id')
-    .eq('id', id)
-    .eq('created_by', user.id)
-    .maybeSingle();
+  const ideaData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, title, active_branch_id')
+      .eq('id', id)
+      .eq('created_by', user.id)
+      .maybeSingle(),
+    { ...context, action: 'idea.merge.detail' },
+  );
 
   if (!ideaData) {
     notFound();
@@ -86,14 +102,17 @@ export default async function MergeBranchPage({
 
   const idea = ideaData as { id: string; title: string; active_branch_id: string | null };
 
-  const { data: sourceData } = await supabase
-    .from('node_branches')
-    .select(
-      'id, node_id, status, display_title, forked_from_version_id, head_version_id',
-    )
-    .eq('id', sourceParam)
-    .eq('node_id', idea.id)
-    .maybeSingle();
+  const sourceData = await unwrapSupabaseResult(
+    supabase
+      .from('node_branches')
+      .select(
+        'id, node_id, status, display_title, forked_from_version_id, head_version_id',
+      )
+      .eq('id', sourceParam)
+      .eq('node_id', idea.id)
+      .maybeSingle(),
+    { ...context, action: 'idea.merge.sourceBranch' },
+  );
 
   if (!sourceData) {
     notFound();
@@ -112,11 +131,14 @@ export default async function MergeBranchPage({
     notFound();
   }
 
-  const { data: targetBranchData } = await supabase
-    .from('node_branches')
-    .select('head_version_id')
-    .eq('id', idea.active_branch_id)
-    .maybeSingle();
+  const targetBranchData = await unwrapSupabaseResult(
+    supabase
+      .from('node_branches')
+      .select('head_version_id')
+      .eq('id', idea.active_branch_id)
+      .maybeSingle(),
+    { ...context, action: 'idea.merge.targetBranch' },
+  );
 
   const targetHeadId = (targetBranchData?.head_version_id as string | null) ?? null;
 
@@ -124,10 +146,13 @@ export default async function MergeBranchPage({
     notFound();
   }
 
-  const { data: versionData } = await supabase
-    .from('node_versions')
-    .select('id, version_number, title_snapshot, content_md_snapshot')
-    .in('id', [source.forked_from_version_id, source.head_version_id, targetHeadId]);
+  const versionData = await unwrapSupabaseResult(
+    supabase
+      .from('node_versions')
+      .select('id, version_number, title_snapshot, content_md_snapshot')
+      .in('id', [source.forked_from_version_id, source.head_version_id, targetHeadId]),
+    { ...context, action: 'idea.merge.versions' },
+  );
 
   const versions = new Map(
     ((versionData ?? []) as VersionRow[]).map((version) => [version.id, version]),
