@@ -8,7 +8,7 @@
 
 BEGIN;
 
-SELECT plan(18);
+SELECT plan(19);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data)
 VALUES

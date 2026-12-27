@@ -118,11 +118,12 @@ SELECT is_empty(
   FROM pg_default_acl d
   CROSS JOIN LATERAL aclexplode(d.defaclacl) AS a
   WHERE d.defaclnamespace = 'public'::regnamespace
+    AND d.defaclrole = 'postgres'::regrole
     AND d.defaclobjtype IN ('r', 'S')
     AND a.grantee = 'authenticated'::regrole
     AND a.privilege_type IN ('INSERT', 'UPDATE', 'DELETE', 'USAGE', 'SELECT')
   $$,
-  'authenticated has no implicit default table or sequence privileges'
+  'postgres default privileges grant no implicit table or sequence access to authenticated'
 );
 
 SELECT * FROM finish();

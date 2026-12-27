@@ -433,3 +433,12 @@ alter default privileges for role postgres in schema public
 
 alter default privileges for role postgres in schema public
   revoke usage, select on sequences from authenticated;
+
+-- ALTER DEFAULT PRIVILEGES predictably strips only the named privileges; clear
+-- any remaining table/sequence privileges (e.g. sequence UPDATE, TRUNCATE)
+-- that platform bootstrap defaults may also have granted to authenticated.
+alter default privileges for role postgres in schema public
+  revoke all on tables from authenticated;
+
+alter default privileges for role postgres in schema public
+  revoke all on sequences from authenticated;
