@@ -48,6 +48,7 @@ import { formatDurationSeconds } from '../../../lib/media';
 import { parseStoredSocraticSession, toSocraticSessionView } from '../../../lib/socratic';
 import { isVaultUnlocked } from '../../../lib/vault-server';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../../lib/supabase/query';
 
 export const dynamic = 'force-dynamic';
 
@@ -160,12 +161,21 @@ export default async function IdeaDetailPage({
     redirect('/login');
   }
 
-  const { data: accessData } = await supabase
-    .from('mind_nodes')
-    .select('id, is_vault')
-    .eq('id', id)
-    .eq('created_by', user.id)
-    .maybeSingle();
+  const context = {
+    source: 'web',
+    route: `/ideas/${id}`,
+    routeType: 'page',
+  } as const;
+
+  const accessData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, is_vault')
+      .eq('id', id)
+      .eq('created_by', user.id)
+      .maybeSingle(),
+    { ...context, action: 'idea.access' },
+  );
 
   if (!accessData) {
     notFound();
@@ -175,7 +185,10 @@ export default async function IdeaDetailPage({
   const vaultLocked = access.is_vault && !(await isVaultUnlocked(user.id));
 
   if (vaultLocked) {
-    const { data: hasPinData } = await supabase.rpc('has_vault_pin');
+    const hasPinData = await unwrapSupabaseResult(supabase.rpc('has_vault_pin'), {
+      ...context,
+      action: 'idea.vault.pin',
+    });
     return (
       <VaultLockedView
         locale={locale}
@@ -185,12 +198,15 @@ export default async function IdeaDetailPage({
     );
   }
 
-  const { data: ideaData } = await supabase
-    .from('mind_nodes')
-    .select('id, title, current_content_md, stage, created_at, updated_at, allow_ai_processing, is_vault, active_branch_id')
-    .eq('id', id)
-    .eq('created_by', user.id)
-    .maybeSingle();
+  const ideaData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, title, current_content_md, stage, created_at, updated_at, allow_ai_processing, is_vault, active_branch_id')
+      .eq('id', id)
+      .eq('created_by', user.id)
+      .maybeSingle(),
+    { ...context, action: 'idea.detail' },
+  );
 
   if (!ideaData) {
     notFound();
@@ -198,131 +214,179 @@ export default async function IdeaDetailPage({
 
   const idea = ideaData as IdeaDetail;
 
-  const [{ data: timelineData }, { data: revisionData }, { data: sessionData }, { data: attachmentData }, { data: marketResearchData }, { data: advisoryBoardData }, { data: actionPlanData }, { data: projectTasksData }, { data: recentData }, { data: versionsData }, { data: branchesData }, { data: anchorData }, { data: quoteData }, { data: reminderData }, { data: outgoingLinks }, { data: incomingLinks }] =
+  const [timelineData, revisionData, sessionData, attachmentData, marketResearchData, advisoryBoardData, actionPlanData, projectTasksData, recentData, versionsData, branchesData, anchorData, quoteData, reminderData, outgoingLinks, incomingLinks] =
     await Promise.all([
-      supabase
-        .from('timeline_entries')
-        .select('id, entry_type, body_md, transcript_text, ocr_text, extracted_text, structured_payload, created_at')
-        .eq('node_id', idea.id)
-        .order('created_at', { ascending: true })
-        .limit(200),
-      supabase
-        .from('timeline_entry_revisions')
-        .select('timeline_entry_id, corrected_text, created_at')
-        .eq('node_id', idea.id)
-        .order('created_at', { ascending: false })
-        .limit(200),
-      supabase
-        .from('ai_sessions')
-        .select('id, messages, unanswered_questions, completeness_score, updated_at')
-        .eq('node_id', idea.id)
-        .eq('created_by', user.id)
-        .eq('session_mode', 'socratic_5w1h')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from('attachments')
-        .select(
-          'id, timeline_entry_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, width_px, height_px, original_file_name, page_count, created_at',
-        )
-        .eq('node_id', idea.id)
-        .in('bucket_id', [...TIMELINE_ATTACHMENT_BUCKETS])
-        .order('created_at', { ascending: true })
-        .limit(100),
-      supabase
-        .from('ai_analyses')
-        .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
-        .eq('node_id', idea.id)
-        .eq('analysis_type', 'location_market_research')
-        .eq('status', 'completed')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from('ai_analyses')
-        .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
-        .eq('node_id', idea.id)
-        .eq('analysis_type', 'advisory_board_swot')
-        .eq('status', 'completed')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from('ai_analyses')
-        .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
-        .eq('node_id', idea.id)
-        .eq('analysis_type', 'action_plan_mvp')
-        .eq('status', 'completed')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from('project_tasks')
-        .select(
-          'id, title, description_md, status, priority, estimated_cost_amount, due_date, sort_order',
-        )
-        .eq('node_id', idea.id)
-        .order('sort_order', { ascending: true })
-        .limit(80),
-      supabase
-        .from('mind_nodes')
-        .select('id, title, current_content_md, stage, created_at')
-        .eq('created_by', user.id)
-        .eq('is_vault', false)
-        .order('created_at', { ascending: false })
-        .limit(30),
-      supabase
-        .from('node_versions')
-        .select('id, version_number, author_kind, change_summary, created_at')
-        .eq('node_id', idea.id)
-        .order('created_at', { ascending: false })
-        .limit(50),
-      supabase
-        .from('node_branches')
-        .select('id, name, display_title, hypothesis_note, status, forked_from_version_id')
-        .eq('node_id', idea.id)
-        .order('created_at', { ascending: true }),
-      supabase
-        .from('attachment_highlights')
-        .select(
-          'id, attachment_id, timestamp_seconds, note_md, attachments!attachment_highlights_attachment_id_fkey(bucket_id, storage_path, duration_seconds, mind_nodes!attachments_node_id_fkey(title, is_vault))',
-        )
-        .eq('linked_idea_node_id', idea.id)
-        .order('timestamp_seconds', { ascending: true }),
-      supabase
-        .from('media_highlights')
-        .select(
-          'id, media_node_id, quoted_text, user_annotation, media_items!media_highlights_media_node_id_fkey(mind_nodes!media_items_node_id_fkey(title, is_vault))',
-        )
-        .eq('linked_idea_node_id', idea.id)
-        .eq('highlight_kind', 'text_quote')
-        .order('created_at', { ascending: true }),
-      supabase
-        .from('reminders')
-        .select('id, remind_at, status, natural_language_input, snooze_count')
-        .eq('node_id', idea.id)
-        .eq('user_id', user.id)
-        .order('remind_at', { ascending: true })
-        .limit(20),
-      supabase
-        .from('node_links')
-        .select(
-          'similarity_score, mind_nodes!node_links_target_node_id_fkey(id, title, is_vault)',
-        )
-        .eq('source_node_id', idea.id)
-        .eq('link_type', 'semantic_auto')
-        .order('similarity_score', { ascending: false })
-        .limit(5),
-      supabase
-        .from('node_links')
-        .select(
-          'similarity_score, mind_nodes!node_links_source_node_id_fkey(id, title, is_vault)',
-        )
-        .eq('target_node_id', idea.id)
-        .eq('link_type', 'semantic_auto')
-        .order('similarity_score', { ascending: false })
-        .limit(5),
+      unwrapSupabaseResult(
+        supabase
+          .from('timeline_entries')
+          .select('id, entry_type, body_md, transcript_text, ocr_text, extracted_text, structured_payload, created_at')
+          .eq('node_id', idea.id)
+          .order('created_at', { ascending: true })
+          .limit(200),
+        { ...context, action: 'idea.timeline.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('timeline_entry_revisions')
+          .select('timeline_entry_id, corrected_text, created_at')
+          .eq('node_id', idea.id)
+          .order('created_at', { ascending: false })
+          .limit(200),
+        { ...context, action: 'idea.revisions.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('ai_sessions')
+          .select('id, messages, unanswered_questions, completeness_score, updated_at')
+          .eq('node_id', idea.id)
+          .eq('created_by', user.id)
+          .eq('session_mode', 'socratic_5w1h')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        { ...context, action: 'idea.socratic.session' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('attachments')
+          .select(
+            'id, timeline_entry_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, width_px, height_px, original_file_name, page_count, created_at',
+          )
+          .eq('node_id', idea.id)
+          .in('bucket_id', [...TIMELINE_ATTACHMENT_BUCKETS])
+          .order('created_at', { ascending: true })
+          .limit(100),
+        { ...context, action: 'idea.attachments.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('ai_analyses')
+          .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
+          .eq('node_id', idea.id)
+          .eq('analysis_type', 'location_market_research')
+          .eq('status', 'completed')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        { ...context, action: 'idea.marketResearch.session' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('ai_analyses')
+          .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
+          .eq('node_id', idea.id)
+          .eq('analysis_type', 'advisory_board_swot')
+          .eq('status', 'completed')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        { ...context, action: 'idea.advisoryBoard.session' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('ai_analyses')
+          .select('id, provider_model, estimated_cost_usd, result_structured, created_at')
+          .eq('node_id', idea.id)
+          .eq('analysis_type', 'action_plan_mvp')
+          .eq('status', 'completed')
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        { ...context, action: 'idea.actionPlan.session' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('project_tasks')
+          .select(
+            'id, title, description_md, status, priority, estimated_cost_amount, due_date, sort_order',
+          )
+          .eq('node_id', idea.id)
+          .order('sort_order', { ascending: true })
+          .limit(80),
+        { ...context, action: 'idea.projectTasks.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('mind_nodes')
+          .select('id, title, current_content_md, stage, created_at')
+          .eq('created_by', user.id)
+          .eq('is_vault', false)
+          .order('created_at', { ascending: false })
+          .limit(30),
+        { ...context, action: 'idea.recentIdeas.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('node_versions')
+          .select('id, version_number, author_kind, change_summary, created_at')
+          .eq('node_id', idea.id)
+          .order('created_at', { ascending: false })
+          .limit(50),
+        { ...context, action: 'idea.versions.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('node_branches')
+          .select('id, name, display_title, hypothesis_note, status, forked_from_version_id')
+          .eq('node_id', idea.id)
+          .order('created_at', { ascending: true }),
+        { ...context, action: 'idea.branches.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('attachment_highlights')
+          .select(
+            'id, attachment_id, timestamp_seconds, note_md, attachments!attachment_highlights_attachment_id_fkey(bucket_id, storage_path, duration_seconds, mind_nodes!attachments_node_id_fkey(title, is_vault))',
+          )
+          .eq('linked_idea_node_id', idea.id)
+          .order('timestamp_seconds', { ascending: true }),
+        { ...context, action: 'idea.attachmentHighlights.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('media_highlights')
+          .select(
+            'id, media_node_id, quoted_text, user_annotation, media_items!media_highlights_media_node_id_fkey(mind_nodes!media_items_node_id_fkey(title, is_vault))',
+          )
+          .eq('linked_idea_node_id', idea.id)
+          .eq('highlight_kind', 'text_quote')
+          .order('created_at', { ascending: true }),
+        { ...context, action: 'idea.mediaHighlights.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('reminders')
+          .select('id, remind_at, status, natural_language_input, snooze_count')
+          .eq('node_id', idea.id)
+          .eq('user_id', user.id)
+          .order('remind_at', { ascending: true })
+          .limit(20),
+        { ...context, action: 'idea.reminders.list' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('node_links')
+          .select(
+            'similarity_score, mind_nodes!node_links_target_node_id_fkey(id, title, is_vault)',
+          )
+          .eq('source_node_id', idea.id)
+          .eq('link_type', 'semantic_auto')
+          .order('similarity_score', { ascending: false })
+          .limit(5),
+        { ...context, action: 'idea.links.outgoing' },
+      ),
+      unwrapSupabaseResult(
+        supabase
+          .from('node_links')
+          .select(
+            'similarity_score, mind_nodes!node_links_source_node_id_fkey(id, title, is_vault)',
+          )
+          .eq('target_node_id', idea.id)
+          .eq('link_type', 'semantic_auto')
+          .order('similarity_score', { ascending: false })
+          .limit(5),
+        { ...context, action: 'idea.links.incoming' },
+      ),
     ]);
 
   const entries = (timelineData ?? []) as TimelineEntry[];
@@ -333,9 +397,12 @@ export default async function IdeaDetailPage({
   const attachmentRows = (attachmentData ?? []) as IdeaAttachmentRow[];
   const signedAttachments = await Promise.all(
     attachmentRows.map(async (row) => {
-      const { data: signed } = await supabase.storage
-        .from(row.bucket_id)
-        .createSignedUrl(row.storage_path, ATTACHMENT_SIGNED_URL_TTL_SECONDS);
+      const signed = await unwrapSupabaseResult(
+        supabase.storage
+          .from(row.bucket_id)
+          .createSignedUrl(row.storage_path, ATTACHMENT_SIGNED_URL_TTL_SECONDS),
+        { ...context, action: 'idea.attachments.sign' },
+      );
       return buildIdeaAttachmentView(
         row,
         signed?.signedUrl ?? null,
@@ -409,11 +476,14 @@ export default async function IdeaDetailPage({
   let headVersionId: string | null = null;
 
   if (idea.active_branch_id) {
-    const { data: branchData } = await supabase
-      .from('node_branches')
-      .select('head_version_id')
-      .eq('id', idea.active_branch_id)
-      .maybeSingle();
+    const branchData = await unwrapSupabaseResult(
+      supabase
+        .from('node_branches')
+        .select('head_version_id')
+        .eq('id', idea.active_branch_id)
+        .maybeSingle(),
+      { ...context, action: 'idea.branch.head' },
+    );
 
     headVersionId = (branchData?.head_version_id as string | null) ?? null;
   }

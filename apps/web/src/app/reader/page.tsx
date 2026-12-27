@@ -6,6 +6,7 @@ import { ArticleLinkForm } from '../../components/article-link-form';
 import { LanguageToggle } from '../../components/language-toggle';
 import { SignOutButton } from '../../components/sign-out-button';
 import { createSupabaseServerClient } from '../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../lib/supabase/query';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,14 +58,22 @@ export default async function ReaderListPage() {
     redirect('/login');
   }
 
-  const { data } = await supabase
-    .from('media_items')
-    .select(
-      'node_id, source_url, estimated_duration_minutes, progress_percent, consumption_status, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
-    )
-    .eq('media_subtype', 'article')
-    .order('created_at', { ascending: false })
-    .limit(50);
+  const data = await unwrapSupabaseResult(
+    supabase
+      .from('media_items')
+      .select(
+        'node_id, source_url, estimated_duration_minutes, progress_percent, consumption_status, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
+      )
+      .eq('media_subtype', 'article')
+      .order('created_at', { ascending: false })
+      .limit(50),
+    {
+      source: 'web',
+      action: 'reader.articles.list',
+      route: '/reader',
+      routeType: 'page',
+    },
+  );
 
   const articles = ((data ?? []) as ArticleRow[]).filter(
     (article) => !relationIsVault(article.mind_nodes),

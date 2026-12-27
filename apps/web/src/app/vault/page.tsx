@@ -10,6 +10,7 @@ import { firstParam, getIdeaTitle, stageLabel } from '../../lib/ideas';
 import { sanitizeVaultNextPath } from '../../lib/vault-shared';
 import { isVaultUnlocked } from '../../lib/vault-server';
 import { createSupabaseServerClient } from '../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../lib/supabase/query';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,19 +45,30 @@ export default async function VaultPage({
     redirect('/login');
   }
 
+  const vaultContext = {
+    source: 'web',
+    route: '/vault',
+    routeType: 'page',
+  } as const;
   const unlocked = await isVaultUnlocked(user.id);
-  const { data: hasPinData } = await supabase.rpc('has_vault_pin');
+  const hasPinData = await unwrapSupabaseResult(supabase.rpc('has_vault_pin'), {
+    ...vaultContext,
+    action: 'vault.pin.status',
+  });
   const hasPin = hasPinData === true;
 
   let vaultIdeas: VaultIdeaRow[] = [];
   if (unlocked) {
-    const { data } = await supabase
-      .from('mind_nodes')
-      .select('id, title, current_content_md, stage, updated_at')
-      .eq('created_by', user.id)
-      .eq('is_vault', true)
-      .order('updated_at', { ascending: false })
-      .limit(100);
+    const data = await unwrapSupabaseResult(
+      supabase
+        .from('mind_nodes')
+        .select('id, title, current_content_md, stage, updated_at')
+        .eq('created_by', user.id)
+        .eq('is_vault', true)
+        .order('updated_at', { ascending: false })
+        .limit(100),
+      { ...vaultContext, action: 'vault.ideas.list' },
+    );
     vaultIdeas = (data ?? []) as VaultIdeaRow[];
   }
 

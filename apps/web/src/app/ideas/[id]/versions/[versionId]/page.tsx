@@ -9,6 +9,7 @@ import { diffLines } from '../../../../../lib/diff';
 import { isUuid } from '../../../../../lib/ideas';
 import { isVaultUnlocked } from '../../../../../lib/vault-server';
 import { createSupabaseServerClient } from '../../../../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../../../../lib/supabase/query';
 import { versionLabel } from '../../../../../lib/versioning';
 
 export const dynamic = 'force-dynamic';
@@ -51,19 +52,31 @@ export default async function VersionComparePage({
     redirect('/login');
   }
 
-  const { data: accessData } = await supabase
-    .from('mind_nodes')
-    .select('id, is_vault')
-    .eq('id', id)
-    .eq('created_by', user.id)
-    .maybeSingle();
+  const context = {
+    source: 'web',
+    route: `/ideas/${id}/versions/${versionId}`,
+    routeType: 'page',
+  } as const;
+
+  const accessData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, is_vault')
+      .eq('id', id)
+      .eq('created_by', user.id)
+      .maybeSingle(),
+    { ...context, action: 'idea.version.access' },
+  );
 
   if (!accessData) {
     notFound();
   }
 
   if ((accessData as { is_vault: boolean }).is_vault && !(await isVaultUnlocked(user.id))) {
-    const { data: hasPinData } = await supabase.rpc('has_vault_pin');
+    const hasPinData = await unwrapSupabaseResult(supabase.rpc('has_vault_pin'), {
+      ...context,
+      action: 'idea.version.vaultPin',
+    });
     return (
       <VaultLockedView
         locale={locale}
@@ -74,12 +87,15 @@ export default async function VersionComparePage({
     );
   }
 
-  const { data: ideaData } = await supabase
-    .from('mind_nodes')
-    .select('id, title, active_branch_id')
-    .eq('id', id)
-    .eq('created_by', user.id)
-    .maybeSingle();
+  const ideaData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, title, active_branch_id')
+      .eq('id', id)
+      .eq('created_by', user.id)
+      .maybeSingle(),
+    { ...context, action: 'idea.version.detail' },
+  );
 
   if (!ideaData) {
     notFound();
@@ -87,21 +103,27 @@ export default async function VersionComparePage({
 
   const idea = ideaData as { id: string; title: string; active_branch_id: string | null };
 
-  const [{ data: targetData }, { data: versionsData }] = await Promise.all([
-    supabase
-      .from('node_versions')
-      .select(
-        'id, version_number, author_kind, title_snapshot, content_md_snapshot, created_at',
-      )
-      .eq('id', versionId)
-      .eq('node_id', idea.id)
-      .maybeSingle(),
-    supabase
-      .from('node_versions')
-      .select('id, version_number, author_kind, created_at')
-      .eq('node_id', idea.id)
-      .order('created_at', { ascending: false })
-      .limit(100),
+  const [targetData, versionsData] = await Promise.all([
+    unwrapSupabaseResult(
+      supabase
+        .from('node_versions')
+        .select(
+          'id, version_number, author_kind, title_snapshot, content_md_snapshot, created_at',
+        )
+        .eq('id', versionId)
+        .eq('node_id', idea.id)
+        .maybeSingle(),
+      { ...context, action: 'idea.version.target' },
+    ),
+    unwrapSupabaseResult(
+      supabase
+        .from('node_versions')
+        .select('id, version_number, author_kind, created_at')
+        .eq('node_id', idea.id)
+        .order('created_at', { ascending: false })
+        .limit(100),
+      { ...context, action: 'idea.version.list' },
+    ),
   ]);
 
   if (!targetData) {
@@ -116,11 +138,14 @@ export default async function VersionComparePage({
   let headVersionId: string | null = null;
 
   if (idea.active_branch_id) {
-    const { data: branchData } = await supabase
-      .from('node_branches')
-      .select('head_version_id')
-      .eq('id', idea.active_branch_id)
-      .maybeSingle();
+    const branchData = await unwrapSupabaseResult(
+      supabase
+        .from('node_branches')
+        .select('head_version_id')
+        .eq('id', idea.active_branch_id)
+        .maybeSingle(),
+      { ...context, action: 'idea.version.branch' },
+    );
 
     headVersionId = (branchData?.head_version_id as string | null) ?? null;
   }
@@ -132,14 +157,17 @@ export default async function VersionComparePage({
   let base = target;
 
   if (againstId && againstId !== target.id) {
-    const { data: baseData } = await supabase
-      .from('node_versions')
-      .select(
-        'id, version_number, author_kind, title_snapshot, content_md_snapshot, created_at',
-      )
-      .eq('id', againstId)
-      .eq('node_id', idea.id)
-      .maybeSingle();
+    const baseData = await unwrapSupabaseResult(
+      supabase
+        .from('node_versions')
+        .select(
+          'id, version_number, author_kind, title_snapshot, content_md_snapshot, created_at',
+        )
+        .eq('id', againstId)
+        .eq('node_id', idea.id)
+        .maybeSingle(),
+      { ...context, action: 'idea.version.base' },
+    );
 
     if (baseData) {
       base = baseData as VersionRow;

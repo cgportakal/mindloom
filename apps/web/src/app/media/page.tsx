@@ -16,6 +16,7 @@ import {
 } from '../../lib/media';
 import { isSafeHttpUrl } from '../../lib/url-safety';
 import { createSupabaseServerClient } from '../../lib/supabase/server';
+import { unwrapSupabaseResult } from '../../lib/supabase/query';
 
 export const dynamic = 'force-dynamic';
 
@@ -150,14 +151,23 @@ export default async function MediaRoomPage({
     redirect('/login');
   }
 
-  const { data } = await supabase
-    .from('attachments')
-    .select(
-      'id, node_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, width_px, height_px, created_at, mind_nodes!attachments_node_id_fkey(title, is_vault)',
-    )
-    .in('bucket_id', ['audio-notes', 'visual-captures'])
-    .order('created_at', { ascending: false })
-    .limit(60);
+  const context = {
+    source: 'web',
+    route: '/media',
+    routeType: 'page',
+  } as const;
+
+  const data = await unwrapSupabaseResult(
+    supabase
+      .from('attachments')
+      .select(
+        'id, node_id, bucket_id, storage_path, mime_type, file_size_bytes, duration_seconds, width_px, height_px, created_at, mind_nodes!attachments_node_id_fkey(title, is_vault)',
+      )
+      .in('bucket_id', ['audio-notes', 'visual-captures'])
+      .order('created_at', { ascending: false })
+      .limit(60),
+    { ...context, action: 'media.attachments.list' },
+  );
 
   const rows = ((data ?? []) as AttachmentRow[]).filter(
     (row) => !relationIsVault(row.mind_nodes),
@@ -165,9 +175,12 @@ export default async function MediaRoomPage({
 
   const entries: MediaEntry[] = await Promise.all(
     rows.map(async (row) => {
-      const { data: signed } = await supabase.storage
-        .from(row.bucket_id)
-        .createSignedUrl(row.storage_path, SIGNED_URL_TTL_SECONDS);
+      const signed = await unwrapSupabaseResult(
+        supabase.storage
+          .from(row.bucket_id)
+          .createSignedUrl(row.storage_path, SIGNED_URL_TTL_SECONDS),
+        { ...context, action: 'media.attachments.sign' },
+      );
 
       return {
         ...row,
@@ -182,33 +195,42 @@ export default async function MediaRoomPage({
 
   const audioIds = audioEntries.map((entry) => entry.id);
 
-  const { data: anchorData } =
+  const anchorData =
     audioIds.length > 0
-      ? await supabase
-          .from('attachment_highlights')
-          .select(
-            'id, attachment_id, timestamp_seconds, note_md, linked_idea_node_id, mind_nodes!attachment_highlights_linked_idea_node_id_fkey(title, is_vault)',
-          )
-          .in('attachment_id', audioIds)
-          .order('timestamp_seconds', { ascending: true })
-      : { data: [] };
+      ? await unwrapSupabaseResult(
+          supabase
+            .from('attachment_highlights')
+            .select(
+              'id, attachment_id, timestamp_seconds, note_md, linked_idea_node_id, mind_nodes!attachment_highlights_linked_idea_node_id_fkey(title, is_vault)',
+            )
+            .in('attachment_id', audioIds)
+            .order('timestamp_seconds', { ascending: true }),
+          { ...context, action: 'media.attachments.highlights' },
+        )
+      : [];
 
-  const { data: targetData } = await supabase
-    .from('mind_nodes')
-    .select('id, title')
-    .eq('created_by', user.id)
-    .eq('is_vault', false)
-    .order('created_at', { ascending: false })
-    .limit(20);
+  const targetData = await unwrapSupabaseResult(
+    supabase
+      .from('mind_nodes')
+      .select('id, title')
+      .eq('created_by', user.id)
+      .eq('is_vault', false)
+      .order('created_at', { ascending: false })
+      .limit(20),
+    { ...context, action: 'media.targets.list' },
+  );
 
-  const { data: linkData } = await supabase
-    .from('media_items')
-    .select(
-      'node_id, media_subtype, source_url, playable_stream_url, creator_or_author, release_year, cover_image_url, external_rating, summary, external_catalog_source, watch_or_listen_providers, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
-    )
-    .in('media_subtype', ['video', 'music', 'podcast', 'movie', 'series', 'book'])
-    .order('created_at', { ascending: false })
-    .limit(50);
+  const linkData = await unwrapSupabaseResult(
+    supabase
+      .from('media_items')
+      .select(
+        'node_id, media_subtype, source_url, playable_stream_url, creator_or_author, release_year, cover_image_url, external_rating, summary, external_catalog_source, watch_or_listen_providers, created_at, mind_nodes!media_items_node_id_fkey(title, is_vault)',
+      )
+      .in('media_subtype', ['video', 'music', 'podcast', 'movie', 'series', 'book'])
+      .order('created_at', { ascending: false })
+      .limit(50),
+    { ...context, action: 'media.links.list' },
+  );
 
   const mediaLinks = ((linkData ?? []) as MediaLinkRow[]).filter(
     (row) => !relationIsVault(row.mind_nodes),
