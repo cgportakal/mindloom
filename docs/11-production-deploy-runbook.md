@@ -278,7 +278,7 @@ işlenir (PR #176); farklı bir container/VM kullanılırsa aynı CLI veya ffmpe
 değişkeni boşsa iş atlanır (güvenli varsayılan); doluysa sırasıyla `/api/ai/worker` ve
 `/api/embed/worker` uçlarını `x-mindloom-worker-secret: $AI_WORKER_SECRET` başlığıyla POST eder,
 medya kuyruğunu runner üzerinde `ffmpeg` + LibreOffice apt kurulumundan sonra
-`pnpm --filter @mindloom/web exec tsx src/scripts/media-worker-once.ts` ile boşaltır; son adımda
+`NODE_OPTIONS=--conditions=react-server pnpm --filter @mindloom/web exec tsx src/scripts/media-worker-once.ts` ile boşaltır (`server-only` koruması nedeniyle standalone CLI bu koşulu gerektirir); son adımda
 `scripts/reminder-push.mjs --once` ile vadesi gelen hatırlatıcıları gönderir. Eşzamanlılık grubu
 (`production-workers`) çakışan turları engeller.
 
@@ -501,7 +501,7 @@ Vercel serverless'ta ffmpeg/LibreOffice yoktur; server medya kuyruğu GitHub Act
 - **Uygulama:** `production-workers.yml` medya kuyruğunu Vercel serverless yerine GitHub Actions
   `ubuntu-latest` runner'ında işler: `apt-get install ffmpeg libreoffice-writer libreoffice-calc`
   (önerilen paketler hariç), `pnpm install --frozen-lockfile --filter @mindloom/web...`, ardından
-  `pnpm --filter @mindloom/web exec tsx src/scripts/media-worker-once.ts` (JSON `media_worker_once`
+  `NODE_OPTIONS=--conditions=react-server pnpm --filter @mindloom/web exec tsx src/scripts/media-worker-once.ts` (JSON `media_worker_once`
   logu; `failed>0`/`retried>0` ise exit 1). AI/embed kuyrukları Vercel uçlarında, reminder push
   Node adımında kalır; aynı CLI herhangi bir container/VM'de de kullanılabilir.
 - **GitHub ayarları:** değişken `MINDLOOM_SUPABASE_PUBLISHABLE_KEY` ve secret `GOOGLE_AI_API_KEY`

@@ -216,6 +216,7 @@ export function validateWorkerWorkflow(text) {
       'MINDLOOM_WEB_URL',
       'MINDLOOM_SUPABASE_PUBLISHABLE_KEY',
       'media-worker-once.ts',
+      'NODE_OPTIONS: --conditions=react-server',
       'ffmpeg',
       'libreoffice-writer',
       'libreoffice-calc',

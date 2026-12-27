@@ -95,6 +95,9 @@ jobs:
           done
 
       - name: Drain media queue with FFmpeg and LibreOffice
+        env:
+          # server-only throws outside Next's react-server condition; tsx CLI needs it explicitly.
+          NODE_OPTIONS: --conditions=react-server
         run: pnpm --filter @mindloom/web exec tsx src/scripts/media-worker-once.ts
 
       - name: Send due reminder pushes
