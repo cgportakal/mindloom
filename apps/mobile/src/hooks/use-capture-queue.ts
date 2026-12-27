@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNetworkState } from 'expo-network';
 import {
   clearSyncedCaptures,
+  getNextCaptureRetryAt,
   getQueueSummary,
   hasDueCaptures,
   listRecentCaptures,
@@ -10,9 +11,12 @@ import {
   type QueuedCapture,
   type QueueSummary,
 } from '../db/capture-queue';
-import { syncPendingCaptures, type SyncResult } from '../sync/sync-engine';
-
-const RETRY_POLL_MS = 30_000;
+import { nextSyncPollDelayMs, SYNC_IDLE_POLL_MS } from '../sync/backoff';
+import {
+  emptySyncResult,
+  syncPendingCaptures,
+  type SyncResult,
+} from '../sync/sync-engine';
 
 const emptySummary: QueueSummary = {
   pending: 0,
@@ -28,8 +32,20 @@ export function useCaptureQueue(sessionUserId?: string) {
   const [syncing, setSyncing] = useState(false);
   const [lastResult, setLastResult] = useState<SyncResult | null>(null);
   const networkState = useNetworkState();
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const refresh = useCallback(async () => {
+    if (!mountedRef.current) {
+      return;
+    }
+
     if (!sessionUserId) {
       setSummary(emptySummary);
       setRecent([]);
@@ -40,23 +56,35 @@ export function useCaptureQueue(sessionUserId?: string) {
       getQueueSummary(sessionUserId),
       listRecentCaptures(sessionUserId, 5),
     ]);
+
+    if (!mountedRef.current) {
+      return;
+    }
+
     setSummary(nextSummary);
     setRecent(nextRecent);
   }, [sessionUserId]);
 
   const syncNow = useCallback(async (): Promise<SyncResult> => {
     if (!sessionUserId) {
-      return { authRequired: true, synced: 0, retried: 0, failed: 0 };
+      return emptySyncResult({ authRequired: true });
     }
 
-    setSyncing(true);
+    if (mountedRef.current) {
+      setSyncing(true);
+    }
+
     try {
       const result = await syncPendingCaptures();
-      setLastResult(result);
+      if (mountedRef.current) {
+        setLastResult(result);
+      }
       await refresh();
       return result;
     } finally {
-      setSyncing(false);
+      if (mountedRef.current) {
+        setSyncing(false);
+      }
     }
   }, [refresh, sessionUserId]);
 
@@ -101,38 +129,78 @@ export function useCaptureQueue(sessionUserId?: string) {
   }, [refresh, sessionUserId]);
 
   useEffect(() => {
-    void refresh();
+    void refresh().catch(() => undefined);
 
     if (!isOnline || !sessionUserId) {
       return;
     }
 
     let cancelled = false;
-    let ticking = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let running = false;
 
-    const tick = async () => {
-      if (cancelled || ticking) {
+    function schedule(delayMs: number) {
+      if (cancelled) {
+        return;
+      }
+      if (timer !== null) {
+        clearTimeout(timer);
+      }
+      timer = setTimeout(() => {
+        timer = null;
+        void run().catch(() => {
+          schedule(SYNC_IDLE_POLL_MS);
+        });
+      }, Math.max(0, delayMs));
+    }
+
+    async function run(): Promise<void> {
+      if (cancelled || running || !sessionUserId) {
         return;
       }
 
-      ticking = true;
+      running = true;
       try {
-        if (await hasDueCaptures(sessionUserId)) {
-          await syncNow();
+        const due = await hasDueCaptures(sessionUserId);
+        if (cancelled) {
+          return;
         }
-      } finally {
-        ticking = false;
-      }
-    };
 
-    void tick();
-    const interval = setInterval(() => {
-      void tick();
-    }, RETRY_POLL_MS);
+        if (due) {
+          const result = await syncNow();
+          if (cancelled) {
+            return;
+          }
+          if (
+            result.workspaceError ||
+            result.workspaceErrorCode ||
+            result.error ||
+            result.errorCode
+          ) {
+            schedule(nextSyncPollDelayMs(null));
+            return;
+          }
+        }
+
+        const nextRetryAt = await getNextCaptureRetryAt(sessionUserId);
+        if (cancelled) {
+          return;
+        }
+        schedule(nextSyncPollDelayMs(nextRetryAt));
+      } finally {
+        running = false;
+      }
+    }
+
+    void run().catch(() => {
+      schedule(SYNC_IDLE_POLL_MS);
+    });
 
     return () => {
       cancelled = true;
-      clearInterval(interval);
+      if (timer !== null) {
+        clearTimeout(timer);
+      }
     };
   }, [isOnline, refresh, sessionUserId, syncNow]);
 

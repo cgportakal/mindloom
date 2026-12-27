@@ -263,6 +263,20 @@ export async function enqueueCapture(input: EnqueueCaptureInput): Promise<Queued
   return mapRow(row);
 }
 
+export async function getNextCaptureRetryAt(
+  userId: string,
+): Promise<number | null> {
+  const db = await getQueueDatabase();
+  const row = await db.getFirstAsync<{ next_retry_at: number | null }>(
+    `SELECT MIN(next_retry_at) as next_retry_at FROM capture_queue
+     WHERE user_id = ?
+       AND status IN ('pending', 'retry_wait')`,
+    userId,
+  );
+
+  return row?.next_retry_at ?? null;
+}
+
 export async function hasDueCaptures(userId: string, now = Date.now()): Promise<boolean> {
   const db = await getQueueDatabase();
   const row = await db.getFirstAsync<{ count: number }>(

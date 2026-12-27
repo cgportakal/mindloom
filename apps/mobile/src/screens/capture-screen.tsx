@@ -71,8 +71,18 @@ interface CaptureScreenProps {
 export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProps) {
   const { session, loading, error: sessionError, retry: retrySession } = useSession();
   const router = useRouter();
-  const { summary, recent, syncing, isOnline, syncNow, refresh, retry, remove, clearSynced } =
-    useCaptureQueue(session?.user.id);
+  const {
+    summary,
+    recent,
+    syncing,
+    lastResult,
+    isOnline,
+    syncNow,
+    refresh,
+    retry,
+    remove,
+    clearSynced,
+  } = useCaptureQueue(session?.user.id);
   const [text, setText] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -95,9 +105,17 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
   useEffect(() => {
     return subscribeToCaptureQueue(() => {
-      void refresh();
+      void refresh().catch(() => {
+        if (mountedRef.current) {
+          setFeedback(messages.mobileQueueActionFailed);
+        }
+      });
       if (session) {
-        void syncNow();
+        void syncNow().catch(() => {
+          if (mountedRef.current) {
+            setFeedback(messages.mobileSyncError);
+          }
+        });
       }
     });
   }, [refresh, session, syncNow]);
@@ -420,8 +438,12 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
       if (result.authRequired) {
         setFeedback(messages.mobileAuthRequired);
-      } else if (result.failed > 0) {
+      } else if (result.workspaceError || result.workspaceErrorCode) {
+        setFeedback(messages.mobileSyncWorkspaceFailed);
+      } else if (result.error || result.errorCode) {
         setFeedback(messages.mobileSyncError);
+      } else if (result.failed > 0) {
+        setFeedback(messages.mobileSyncFailedFinal);
       } else if (result.synced > 0) {
         setFeedback(messages.mobileSynced);
       }
@@ -433,11 +455,20 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
   }
 
   async function signOut() {
-    const userId = session?.user.id;
-    if (userId) {
-      await clearSyncedCaptures(userId);
+    try {
+      const userId = session?.user.id;
+      if (userId) {
+        await clearSyncedCaptures(userId);
+      }
+      const { error: signOutError } = await getSupabaseClient().auth.signOut();
+      if (signOutError) {
+        setFeedback(messages.mobileSignOutFailed);
+      }
+    } catch {
+      if (mountedRef.current) {
+        setFeedback(messages.mobileSignOutFailed);
+      }
     }
-    await getSupabaseClient().auth.signOut();
   }
 
   const pendingCount = summary.pending + summary.retryWait + summary.syncing;
@@ -459,7 +490,15 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
             <Pressable onPress={() => router.push('/ideas')}>
               <Text style={styles.link}>{messages.mobileIdeasTitle}</Text>
             </Pressable>
-            <Pressable onPress={() => void signOut()}>
+            <Pressable
+              onPress={() => {
+                void signOut().catch(() => {
+                  if (mountedRef.current) {
+                    setFeedback(messages.mobileSignOutFailed);
+                  }
+                });
+              }}
+            >
               <Text style={styles.link}>{messages.mobileSignOut}</Text>
             </Pressable>
           </View>
@@ -586,9 +625,23 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
             </Text>
           </View>
 
+          {lastResult?.workspaceError || lastResult?.workspaceErrorCode ? (
+            <Text style={styles.mediaError}>{messages.mobileSyncWorkspaceFailed}</Text>
+          ) : null}
+          {lastResult && !lastResult.workspaceError && !lastResult.workspaceErrorCode &&
+          (lastResult.error || lastResult.errorCode) ? (
+            <Text style={styles.mediaError}>{messages.mobileSyncError}</Text>
+          ) : null}
+
           <Pressable
             style={[styles.secondaryButton, (!isOnline || syncing) && styles.buttonDisabled]}
-            onPress={() => void syncNow()}
+            onPress={() => {
+              void syncNow().catch(() => {
+                if (mountedRef.current) {
+                  setFeedback(messages.mobileSyncError);
+                }
+              });
+            }}
             disabled={!isOnline || syncing}
           >
             <Text style={styles.secondaryButtonText}>
@@ -597,7 +650,16 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           </Pressable>
 
           {summary.synced > 0 ? (
-            <Pressable style={styles.clearButton} onPress={() => void clearSynced()}>
+            <Pressable
+              style={styles.clearButton}
+              onPress={() => {
+                void clearSynced().catch(() => {
+                  if (mountedRef.current) {
+                    setFeedback(messages.mobileQueueActionFailed);
+                  }
+                });
+              }}
+            >
               <Text style={styles.action}>{messages.mobileClearSynced}</Text>
             </Pressable>
           ) : null}
@@ -635,14 +697,18 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                       {capture.status === 'synced'
                         ? messages.mobileSynced
                         : capture.status === 'failed'
-                          ? `${messages.mobileSyncError}${
-                              capture.lastErrorCode ? ` · ${capture.lastErrorCode}` : ''
-                            }`
+                          ? messages.mobileSyncFailedFinal
                           : messages.mobileSavedLocal}
                     </Text>
                     {capture.status === 'failed' ? (
                       <Pressable
-                        onPress={() => void retry(capture.clientMutationId)}
+                        onPress={() => {
+                          void retry(capture.clientMutationId).catch(() => {
+                            if (mountedRef.current) {
+                              setFeedback(messages.mobileQueueActionFailed);
+                            }
+                          });
+                        }}
                         disabled={!isOnline || syncing}
                       >
                         <Text
@@ -653,7 +719,15 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                       </Pressable>
                     ) : null}
                     {capture.status === 'synced' ? (
-                      <Pressable onPress={() => void remove(capture.clientMutationId)}>
+                      <Pressable
+                        onPress={() => {
+                          void remove(capture.clientMutationId).catch(() => {
+                            if (mountedRef.current) {
+                              setFeedback(messages.mobileQueueActionFailed);
+                            }
+                          });
+                        }}
+                      >
                         <Text style={styles.action}>{messages.mobileRemove}</Text>
                       </Pressable>
                     ) : null}
