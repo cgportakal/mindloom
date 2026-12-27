@@ -22,9 +22,9 @@ import {
   useAudioRecorder,
   useAudioRecorderState,
 } from 'expo-audio';
-import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../components/mobile-login';
+import { useLocaleSettings, useMessages } from '../i18n/locale-context';
 import { clearSyncedCaptures, enqueueCapture } from '../db/capture-queue';
 import { subscribeToCaptureQueue } from '../db/capture-events';
 import { useCaptureQueue } from '../hooks/use-capture-queue';
@@ -38,8 +38,6 @@ import {
   documentMimeFor,
 } from '../sync/media';
 import type { WidgetCaptureMode } from '../widgets/capture-intent';
-
-const messages = getMessages('tr');
 
 interface PendingMedia {
   kind: 'voice' | 'image' | 'video' | 'document';
@@ -69,6 +67,8 @@ interface CaptureScreenProps {
 }
 
 export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProps) {
+  const messages = useMessages();
+  const { locale, setLocale } = useLocaleSettings();
   const { session, loading, error: sessionError, retry: retrySession } = useSession();
   const router = useRouter();
   const {
@@ -118,7 +118,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         });
       }
     });
-  }, [refresh, session, syncNow]);
+  }, [messages, refresh, session, syncNow]);
 
   useEffect(() => {
     if (
@@ -174,7 +174,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         recordingStartRef.current = false;
       }
     })();
-  }, [mediaBusy, recorderState.isRecording, session, widgetIntent]);
+  }, [mediaBusy, messages, recorderState.isRecording, session, widgetIntent]);
 
   if (loading) {
     return (
@@ -187,8 +187,16 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
   if (sessionError) {
     return (
       <View style={styles.loading}>
-        <Text style={styles.sessionError}>{messages.mobileSessionLoadFailed}</Text>
-        <Pressable onPress={retrySession} style={styles.retryButton}>
+        <Text style={styles.sessionError} accessibilityLiveRegion="polite">
+          {messages.mobileSessionLoadFailed}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={messages.mobileRetry}
+          hitSlop={8}
+          onPress={retrySession}
+          style={styles.retryButton}
+        >
           <Text style={styles.link}>{messages.mobileRetry}</Text>
         </Pressable>
       </View>
@@ -417,7 +425,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         clientMutationId: Crypto.randomUUID(),
         userId,
         text: cleanText,
-        locale: 'tr',
+        locale,
         captureSource: 'mobile_quick',
         capturedAt: new Date().toISOString(),
         captureKind: pendingMedia?.kind ?? 'text',
@@ -487,10 +495,26 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
             <Text style={styles.muted}>{session.user.email}</Text>
           </View>
           <View style={styles.topbarActions}>
-            <Pressable onPress={() => router.push('/ideas')}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.mobileIdeasTitle}
+              hitSlop={8}
+              onPress={() => router.push('/ideas')}
+            >
               <Text style={styles.link}>{messages.mobileIdeasTitle}</Text>
             </Pressable>
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.language}
+              hitSlop={8}
+              onPress={() => setLocale(locale === 'tr' ? 'en' : 'tr')}
+            >
+              <Text style={styles.link}>{locale === 'tr' ? 'EN' : 'TR'}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.mobileSignOut}
+              hitSlop={8}
               onPress={() => {
                 void signOut().catch(() => {
                   if (mountedRef.current) {
@@ -515,12 +539,13 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           textAlignVertical="top"
           placeholder={messages.mobileCapturePlaceholder}
           placeholderTextColor={colors.mutedText}
+          accessibilityLabel={messages.mobileCapturePlaceholder}
         />
 
         {recorderState.isRecording ? (
           <View style={styles.recordingRow}>
             <View style={styles.recordingDot} />
-            <Text style={styles.recordingText}>
+            <Text style={styles.recordingText} accessibilityLiveRegion="polite">
               {messages.mobileVoiceRecording} {formatDuration(recorderState.durationMillis)}
             </Text>
           </View>
@@ -545,6 +570,9 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
               </Text>
             )}
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.mobileRemoveMedia}
+              hitSlop={8}
               onPress={() => setPendingMedia(null)}
               disabled={mediaBusy}
               style={styles.mediaRemove}
@@ -556,6 +584,10 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
         <View style={styles.mediaButtons}>
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              recorderState.isRecording ? messages.mobileStopRecording : messages.mobileVoice
+            }
             style={[
               styles.mediaButton,
               recorderState.isRecording && styles.mediaButtonRecording,
@@ -569,6 +601,8 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           </Pressable>
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileCamera}
             style={styles.mediaButton}
             onPress={() => void pickImage('camera')}
             disabled={mediaBusy || saving}
@@ -577,6 +611,8 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           </Pressable>
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileLibrary}
             style={styles.mediaButton}
             onPress={() => void pickImage('library')}
             disabled={mediaBusy || saving}
@@ -585,6 +621,8 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           </Pressable>
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileVideo}
             style={styles.mediaButton}
             onPress={() => void pickVideo()}
             disabled={mediaBusy || saving}
@@ -593,6 +631,8 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           </Pressable>
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileDocument}
             style={styles.mediaButton}
             onPress={() => void pickDocument()}
             disabled={mediaBusy || saving}
@@ -601,9 +641,16 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           </Pressable>
         </View>
 
-        {mediaError ? <Text style={styles.mediaError}>{mediaError}</Text> : null}
+        {mediaError ? (
+          <Text style={styles.mediaError} accessibilityLiveRegion="polite">
+            {mediaError}
+          </Text>
+        ) : null}
 
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={messages.mobileSave}
+          accessibilityState={{ disabled: !canSave, busy: saving || mediaBusy }}
           style={[styles.button, !canSave && styles.buttonDisabled]}
           onPress={() => void saveCapture()}
           disabled={!canSave}
@@ -615,7 +662,11 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           )}
         </Pressable>
 
-        {feedback ? <Text style={styles.feedback}>{feedback}</Text> : null}
+        {feedback ? (
+          <Text style={styles.feedback} accessibilityLiveRegion="polite">
+            {feedback}
+          </Text>
+        ) : null}
 
         <View style={styles.queueCard}>
           <View style={styles.topbar}>
@@ -626,14 +677,21 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           </View>
 
           {lastResult?.workspaceError || lastResult?.workspaceErrorCode ? (
-            <Text style={styles.mediaError}>{messages.mobileSyncWorkspaceFailed}</Text>
+            <Text style={styles.mediaError} accessibilityLiveRegion="polite">
+              {messages.mobileSyncWorkspaceFailed}
+            </Text>
           ) : null}
           {lastResult && !lastResult.workspaceError && !lastResult.workspaceErrorCode &&
           (lastResult.error || lastResult.errorCode) ? (
-            <Text style={styles.mediaError}>{messages.mobileSyncError}</Text>
+            <Text style={styles.mediaError} accessibilityLiveRegion="polite">
+              {messages.mobileSyncError}
+            </Text>
           ) : null}
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileSyncNow}
+            accessibilityState={{ disabled: !isOnline || syncing, busy: syncing }}
             style={[styles.secondaryButton, (!isOnline || syncing) && styles.buttonDisabled]}
             onPress={() => {
               void syncNow().catch(() => {
@@ -651,6 +709,9 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
           {summary.synced > 0 ? (
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.mobileClearSynced}
+              hitSlop={8}
               style={styles.clearButton}
               onPress={() => {
                 void clearSynced().catch(() => {
@@ -702,6 +763,9 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                     </Text>
                     {capture.status === 'failed' ? (
                       <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={messages.mobileRetry}
+                        hitSlop={8}
                         onPress={() => {
                           void retry(capture.clientMutationId).catch(() => {
                             if (mountedRef.current) {
@@ -720,6 +784,9 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                     ) : null}
                     {capture.status === 'synced' ? (
                       <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={messages.mobileRemove}
+                        hitSlop={8}
                         onPress={() => {
                           void remove(capture.clientMutationId).catch(() => {
                             if (mountedRef.current) {
