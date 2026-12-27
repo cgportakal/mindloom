@@ -5,6 +5,28 @@ import { useRouter } from 'next/navigation';
 import type { Locale, Messages } from '@mindloom/shared';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
+const CAPTURE_TIMEOUT_MS = 20_000;
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    target.isContentEditable
+  );
+}
+
+function focusableElements(container: HTMLElement): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((element) => element.tabIndex !== -1);
+}
 
 export function CapturePanel({
   locale,
@@ -18,33 +40,88 @@ export function CapturePanel({
   const [text, setText] = useState('');
   const [state, setState] = useState<SaveState>('idle');
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const mutationIdRef = useRef<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const close = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    mutationIdRef.current = null;
     setOpen(false);
     setState('idle');
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        if (event.repeat || isEditableTarget(event.target)) {
+          return;
+        }
         event.preventDefault();
         setOpen(true);
       }
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && open) {
+        event.preventDefault();
         close();
       }
     }
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [close]);
+  }, [close, open]);
 
   useEffect(() => {
-    if (open) {
-      textareaRef.current?.focus();
+    if (!open) {
+      return;
     }
+
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    textareaRef.current?.focus();
+
+    return () => {
+      const previous = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (previous && document.contains(previous)) {
+        previous.focus();
+      }
+    };
   }, [open]);
+
+  function handleDialogKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Tab') {
+      return;
+    }
+    const dialog = dialogRef.current;
+    if (!dialog) {
+      return;
+    }
+    const focusable = focusableElements(dialog);
+    if (focusable.length === 0) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   async function save() {
     const cleanText = text.trim();
@@ -55,6 +132,15 @@ export function CapturePanel({
     if (!mutationIdRef.current) {
       mutationIdRef.current = crypto.randomUUID();
     }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, CAPTURE_TIMEOUT_MS);
 
     setState('saving');
 
@@ -67,18 +153,33 @@ export function CapturePanel({
           clientMutationId: mutationIdRef.current,
           locale,
         }),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
         throw new Error(`CAPTURE_REQUEST_FAILED_${response.status}`);
       }
 
+      if (!mountedRef.current) {
+        return;
+      }
       mutationIdRef.current = null;
       setText('');
       setState('saved');
       router.refresh();
     } catch {
+      if (!mountedRef.current) {
+        return;
+      }
+      if (controller.signal.aborted && !timedOut) {
+        return;
+      }
       setState('error');
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   }
 
@@ -89,16 +190,26 @@ export function CapturePanel({
         Ctrl + K
       </button>
 
-      {state === 'saved' ? <p className="status status-success">{messages.saved}</p> : null}
-      {state === 'error' ? <p className="status status-error">{messages.saveFailed}</p> : null}
+      {state === 'saved' ? (
+        <p className="status status-success" role="status" aria-live="polite">
+          {messages.saved}
+        </p>
+      ) : null}
+      {state === 'error' ? (
+        <p className="status status-error" role="alert" aria-live="assertive">
+          {messages.saveFailed}
+        </p>
+      ) : null}
 
       {open ? (
         <div className="palette-backdrop" role="presentation" onMouseDown={close}>
           <div
+            ref={dialogRef}
             className="card palette"
             role="dialog"
             aria-modal="true"
             onMouseDown={(event) => event.stopPropagation()}
+            onKeyDown={handleDialogKeyDown}
           >
             <textarea
               ref={textareaRef}
@@ -116,7 +227,12 @@ export function CapturePanel({
             <div className="topbar" style={{ marginTop: 16, marginBottom: 0 }}>
               <span className="status">Ctrl/Cmd + Enter</span>
               <div>
-                <button className="button button-secondary" type="button" onClick={close}>
+                <button
+                  className="button button-secondary"
+                  type="button"
+                  onClick={close}
+                  aria-label={messages.mobileCancel}
+                >
                   ESC
                 </button>
                 <span> </span>

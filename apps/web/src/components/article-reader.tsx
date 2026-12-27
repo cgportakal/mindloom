@@ -190,6 +190,7 @@ export function ArticleReader({
     initialHighlightState,
   );
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollFrameRef = useRef<number | null>(null);
   const progressRef = useRef(initialProgress);
   const restoredRef = useRef(false);
   const completedRef = useRef(initialProgress >= 98);
@@ -206,6 +207,42 @@ export function ArticleReader({
 
   const blocks = useMemo(() => parseArticleMarkdown(markdown), [markdown]);
   const chunks = useMemo(() => splitIntoChunks(plainTextFromMarkdown(markdown)), [markdown]);
+  const renderedBlocks = useMemo(
+    () =>
+      blocks.map((block, index) => {
+        const key = `block-${index}`;
+
+        switch (block.type) {
+          case 'heading':
+            return block.level === 3 ? (
+              <h3 key={key}>{renderInline(block.text, key)}</h3>
+            ) : (
+              <h2 key={key}>{renderInline(block.text, key)}</h2>
+            );
+          case 'quote':
+            return <blockquote key={key}>{renderInline(block.text, key)}</blockquote>;
+          case 'list':
+            return (
+              <ul key={key}>
+                {block.items.map((item, itemIndex) => (
+                  <li key={`${key}-${itemIndex}`}>{renderInline(item, `${key}-${itemIndex}`)}</li>
+                ))}
+              </ul>
+            );
+          case 'code':
+            return (
+              <pre key={key}>
+                <code>{block.text}</code>
+              </pre>
+            );
+          case 'divider':
+            return <hr key={key} />;
+          default:
+            return <p key={key}>{renderInline(block.text, key)}</p>;
+        }
+      }),
+    [blocks],
+  );
 
   useEffect(() => {
     listeningRef.current = listening;
@@ -281,7 +318,7 @@ export function ArticleReader({
   }, [focusHighlightId, highlights]);
 
   useEffect(() => {
-    const handleScroll = () => {
+    const updateScrollProgress = () => {
       if (completedRef.current || listeningRef.current) {
         return;
       }
@@ -310,9 +347,23 @@ export function ArticleReader({
       scheduleSave(next);
     };
 
+    const handleScroll = () => {
+      if (scrollFrameRef.current !== null) {
+        return;
+      }
+      scrollFrameRef.current = window.requestAnimationFrame(() => {
+        scrollFrameRef.current = null;
+        updateScrollProgress();
+      });
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      if (scrollFrameRef.current !== null) {
+        window.cancelAnimationFrame(scrollFrameRef.current);
+        scrollFrameRef.current = null;
+      }
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -576,38 +627,7 @@ export function ArticleReader({
         onMouseUp={captureSelection}
         onKeyUp={captureSelection}
       >
-        {blocks.map((block, index) => {
-          const key = `block-${index}`;
-
-          switch (block.type) {
-            case 'heading':
-              return block.level === 3 ? (
-                <h3 key={key}>{renderInline(block.text, key)}</h3>
-              ) : (
-                <h2 key={key}>{renderInline(block.text, key)}</h2>
-              );
-            case 'quote':
-              return <blockquote key={key}>{renderInline(block.text, key)}</blockquote>;
-            case 'list':
-              return (
-                <ul key={key}>
-                  {block.items.map((item, itemIndex) => (
-                    <li key={`${key}-${itemIndex}`}>{renderInline(item, `${key}-${itemIndex}`)}</li>
-                  ))}
-                </ul>
-              );
-            case 'code':
-              return (
-                <pre key={key}>
-                  <code>{block.text}</code>
-                </pre>
-              );
-            case 'divider':
-              return <hr key={key} />;
-            default:
-              return <p key={key}>{renderInline(block.text, key)}</p>;
-          }
-        })}
+        {renderedBlocks}
       </article>
 
       {highlights.length > 0 ? (

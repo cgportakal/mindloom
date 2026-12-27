@@ -6,7 +6,19 @@ import {
   isMalformedIdeaPath,
   resolveLocaleFromCookie,
 } from './lib/idea-route';
+import { hasSupabaseSessionCookie, isProtectedAppPath } from './lib/proxy-route';
 import { getSupabasePublicEnv } from './lib/supabase-env';
+
+function setSecurityHeaders(headers: Headers, contentSecurityPolicy: string) {
+  headers.set('Content-Security-Policy', contentSecurityPolicy);
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Frame-Options', 'DENY');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (process.env.NODE_ENV === 'production') {
+    headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+}
 
 export async function proxy(request: NextRequest) {
   const { url, publishableKey } = getSupabasePublicEnv();
@@ -22,20 +34,14 @@ export async function proxy(request: NextRequest) {
   // Return 404 before a Suspense loading boundary can stream a 200 status.
   if (isMalformedIdeaPath(request.nextUrl.pathname)) {
     const locale = resolveLocaleFromCookie(request.cookies.get('mindloom_locale')?.value);
-    const headers = new Headers({
-      'Content-Type': 'text/html; charset=utf-8',
-      'Content-Security-Policy': contentSecurityPolicy,
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    });
-    if (process.env.NODE_ENV === 'production') {
-      headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-    }
+    const headers = new Headers({ 'Content-Type': 'text/html; charset=utf-8' });
+    setSecurityHeaders(headers, contentSecurityPolicy);
     return new NextResponse(buildNotFoundHtml(locale), { status: 404, headers });
   }
 
+  const pathname = request.nextUrl.pathname;
+  const protectedPath = isProtectedAppPath(pathname);
+  const hasSessionCookie = hasSupabaseSessionCookie(request.cookies.getAll());
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(url, publishableKey, {
@@ -59,9 +65,23 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Verify and refresh the session once per request. Never trust getSession()
-  // in server code; getClaims verifies the JWT signature.
-  await supabase.auth.getClaims();
+  // Verify and refresh the session when one exists, and use the verified
+  // claims to gate protected app routes. Never trust getSession() on server.
+  let authenticated = false;
+  if (hasSessionCookie || protectedPath) {
+    const { data: claimsData } = await supabase.auth.getClaims();
+    authenticated = Boolean(claimsData?.claims);
+  }
+
+  if (protectedPath && !authenticated) {
+    const redirectResponse = NextResponse.redirect(new URL('/login', request.url));
+    for (const cookie of response.cookies.getAll()) {
+      redirectResponse.cookies.set(cookie);
+    }
+    setSecurityHeaders(redirectResponse.headers, contentSecurityPolicy);
+    return redirectResponse;
+  }
+
   response.headers.set('Content-Security-Policy', contentSecurityPolicy);
 
   return response;

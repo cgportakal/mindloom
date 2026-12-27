@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSafeHttpUrl } from './url-safety';
+import { isSafeEmbedUrl, isSafeHttpUrl } from './url-safety';
 
 describe('isSafeHttpUrl', () => {
   it('accepts http and https URLs', () => {
@@ -19,5 +19,23 @@ describe('isSafeHttpUrl', () => {
     expect(isSafeHttpUrl('')).toBe(false);
     expect(isSafeHttpUrl(null)).toBe(false);
     expect(isSafeHttpUrl(42)).toBe(false);
+  });
+});
+
+describe('isSafeEmbedUrl', () => {
+  it('allows only explicit embed hosts', () => {
+    expect(isSafeEmbedUrl('https://www.youtube-nocookie.com/embed/abc')).toBe(true);
+    expect(isSafeEmbedUrl('https://www.youtube.com/embed/abc')).toBe(true);
+    expect(isSafeEmbedUrl('https://open.spotify.com/embed/track/123')).toBe(true);
+    expect(isSafeEmbedUrl('https://www.youtube-nocookie.com./embed/abc')).toBe(true);
+  });
+
+  it('rejects arbitrary hosts, schemes, credentials and invalid values', () => {
+    expect(isSafeEmbedUrl('https://example.com/embed/abc')).toBe(false);
+    expect(isSafeEmbedUrl('https://www.youtube-nocookie.com.evil.example/embed')).toBe(false);
+    expect(isSafeEmbedUrl('http://open.spotify.com/embed/track/1')).toBe(false);
+    expect(isSafeEmbedUrl('javascript:alert(1)')).toBe(false);
+    expect(isSafeEmbedUrl('https://user:pass@www.youtube.com/embed/abc')).toBe(false);
+    expect(isSafeEmbedUrl(null)).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Messages } from '@mindloom/shared';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../lib/document-upload';
 
 type UploadState = 'idle' | 'uploading' | 'error';
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 export function DocumentUpload({
   ideaId,
@@ -19,8 +20,28 @@ export function DocumentUpload({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
   const [state, setState] = useState<UploadState>('idle');
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, []);
+
+  function cancelUpload() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    if (mountedRef.current) {
+      setState('idle');
+      setError(null);
+    }
+  }
 
   async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -43,11 +64,25 @@ export function DocumentUpload({
     formData.append('nodeId', ideaId);
     formData.append('file', file);
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, UPLOAD_TIMEOUT_MS);
+
     try {
       const response = await fetch('/api/documents', {
         method: 'POST',
         body: formData,
+        signal: controller.signal,
       });
+
+      if (!mountedRef.current) {
+        return;
+      }
 
       if (!response.ok) {
         const payload = (await response.json().catch(() => ({}))) as { error?: string };
@@ -65,8 +100,19 @@ export function DocumentUpload({
       setState('idle');
       router.refresh();
     } catch {
+      if (!mountedRef.current) {
+        return;
+      }
+      if (controller.signal.aborted && !timedOut) {
+        return;
+      }
       setState('error');
       setError(messages.documentUploadError);
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   }
 
@@ -87,7 +133,16 @@ export function DocumentUpload({
       >
         {state === 'uploading' ? messages.documentUploading : messages.documentUpload}
       </button>
-      {error ? <span className="status status-error">{error}</span> : null}
+      {state === 'uploading' ? (
+        <button type="button" className="button button-secondary" onClick={cancelUpload}>
+          {messages.mobileCancel}
+        </button>
+      ) : null}
+      {error ? (
+        <span className="status status-error" role="alert" aria-live="assertive">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }
