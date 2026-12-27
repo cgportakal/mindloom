@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -45,6 +45,12 @@ import {
   type MobileAttachment,
 } from '../../src/media/attachments';
 import { useSession } from '../../src/hooks/use-session';
+import {
+  createLatestWinsGuard,
+  refreshTargetsForPanel,
+  shouldApplyLoadedDocument,
+  type IdeaDetailPanel,
+} from '../../src/lib/idea-detail-sync';
 import { getSupabaseClient } from '../../src/lib/supabase';
 import { isVaultUnlocked, lockVault } from '../../src/vault/vault-access';
 import { hasVaultPin, setIdeaVaultFlag } from '../../src/vault/vault-api';
@@ -123,55 +129,69 @@ export default function IdeaDetailScreen() {
   const [vaultLocked, setVaultLocked] = useState(false);
   const [hasPin, setHasPin] = useState(false);
   const [vaultBusy, setVaultBusy] = useState(false);
+  const editingRef = useRef(false);
+  const dirtyRef = useRef(false);
+  const loadGuardRef = useRef(createLatestWinsGuard());
+
+  const clearLoadedIdea = useCallback((message: string | null) => {
+    editingRef.current = false;
+    dirtyRef.current = false;
+    setEditing(false);
+    setIdea(null);
+    setVersions([]);
+    setHeadVersionId(null);
+    setTimeline([]);
+    setRevisions([]);
+    setAttachments([]);
+    setTitle('');
+    setContent('');
+    if (message !== null) {
+      setError(message);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     if (!session || !ideaId) {
       return;
     }
 
+    const token = loadGuardRef.current.begin();
     setBusy(true);
     setError(null);
 
     try {
       const supabase = getSupabaseClient();
       const access = await getIdeaAccess(supabase, ideaId);
+      if (!loadGuardRef.current.isLatest(token)) {
+        return;
+      }
 
       if (!access) {
-        setIdea(null);
-        setVersions([]);
-        setTimeline([]);
-        setRevisions([]);
-        setAttachments([]);
-        setError(messages.mobileIdeasLoadFailed);
+        clearLoadedIdea(messages.mobileIdeasLoadFailed);
         return;
       }
 
       if (access.is_vault && !isVaultUnlocked(session.user.id)) {
+        const pin = await hasVaultPin(supabase);
+        if (!loadGuardRef.current.isLatest(token)) {
+          return;
+        }
         setVaultLocked(true);
-        setHasPin(await hasVaultPin(supabase));
-        setIdea(null);
-        setVersions([]);
-        setTimeline([]);
-        setRevisions([]);
-        setAttachments([]);
-        setTitle('');
-        setContent('');
+        setHasPin(pin);
+        clearLoadedIdea(null);
         return;
       }
 
       const nextIdea = await getIdea(supabase, ideaId);
-
-      if (!nextIdea) {
-        setIdea(null);
-        setVersions([]);
-        setTimeline([]);
-        setRevisions([]);
-        setAttachments([]);
-        setError(messages.mobileIdeasLoadFailed);
+      if (!loadGuardRef.current.isLatest(token)) {
         return;
       }
 
-      setVaultLocked(false);
+      if (!nextIdea) {
+        clearLoadedIdea(messages.mobileIdeasLoadFailed);
+        return;
+      }
+
       const [nextVersions, nextHead, nextTimeline, nextRevisions, nextAttachments] =
         await Promise.all([
           listVersions(supabase, nextIdea.id),
@@ -180,24 +200,106 @@ export default function IdeaDetailScreen() {
           listTimelineRevisions(supabase, nextIdea.id),
           listIdeaAttachments(supabase, nextIdea.id, messages.attachmentFallbackName),
         ]);
+      if (!loadGuardRef.current.isLatest(token)) {
+        return;
+      }
 
+      setVaultLocked(false);
       setIdea(nextIdea);
-      setTitle(nextIdea.title);
-      setContent(nextIdea.current_content_md);
+      if (shouldApplyLoadedDocument({ editing: editingRef.current, dirty: dirtyRef.current })) {
+        setTitle(nextIdea.title);
+        setContent(nextIdea.current_content_md);
+      }
       setVersions(nextVersions);
       setHeadVersionId(nextHead);
       setTimeline(nextTimeline);
       setRevisions(nextRevisions);
       setAttachments(nextAttachments);
     } catch {
-      setError(messages.mobileIdeasLoadFailed);
+      if (loadGuardRef.current.isLatest(token)) {
+        setError(messages.mobileIdeasLoadFailed);
+      }
     } finally {
-      setBusy(false);
+      if (loadGuardRef.current.isLatest(token)) {
+        setBusy(false);
+      }
     }
-  }, [ideaId, session]);
+  }, [clearLoadedIdea, ideaId, session]);
+
+  const refreshAfterPanelChange = useCallback(
+    async (panel: IdeaDetailPanel) => {
+      if (!session || !ideaId) {
+        return;
+      }
+
+      const targets = refreshTargetsForPanel(panel);
+      const token = loadGuardRef.current.begin();
+      setError(null);
+      setBusy(false);
+
+      try {
+        const supabase = getSupabaseClient();
+        const nextIdea = await getIdea(supabase, ideaId);
+        if (!loadGuardRef.current.isLatest(token)) {
+          return;
+        }
+
+        if (!nextIdea) {
+          clearLoadedIdea(messages.mobileIdeasLoadFailed);
+          return;
+        }
+
+        if (nextIdea.is_vault && !isVaultUnlocked(session.user.id)) {
+          const pin = await hasVaultPin(supabase);
+          if (!loadGuardRef.current.isLatest(token)) {
+            return;
+          }
+          setVaultLocked(true);
+          setHasPin(pin);
+          clearLoadedIdea(null);
+          return;
+        }
+
+        const [nextVersions, nextHead, nextTimeline] = await Promise.all([
+          targets.includes('versions') ? listVersions(supabase, nextIdea.id) : Promise.resolve(null),
+          targets.includes('versions')
+            ? getHeadVersionId(supabase, nextIdea.active_branch_id)
+            : Promise.resolve(null),
+          targets.includes('timeline') ? listTimeline(supabase, nextIdea.id) : Promise.resolve(null),
+        ]);
+        if (!loadGuardRef.current.isLatest(token)) {
+          return;
+        }
+
+        setVaultLocked(false);
+        setIdea(nextIdea);
+        if (shouldApplyLoadedDocument({ editing: editingRef.current, dirty: dirtyRef.current })) {
+          setTitle(nextIdea.title);
+          setContent(nextIdea.current_content_md);
+        }
+        if (nextVersions !== null) {
+          setVersions(nextVersions);
+        }
+        if (targets.includes('versions')) {
+          setHeadVersionId(nextHead);
+        }
+        if (nextTimeline !== null) {
+          setTimeline(nextTimeline);
+        }
+      } catch {
+        if (loadGuardRef.current.isLatest(token)) {
+          setError(messages.mobileIdeasLoadFailed);
+        }
+      }
+    },
+    [clearLoadedIdea, ideaId, session],
+  );
 
   useEffect(() => {
     void load();
+    return () => {
+      loadGuardRef.current.invalidate();
+    };
   }, [load]);
 
   useEffect(() => {
@@ -205,20 +307,41 @@ export default function IdeaDetailScreen() {
       if (state === 'background') {
         lockVault();
         if (idea?.is_vault) {
-          setIdea(null);
-          setTitle('');
-          setContent('');
-          setVersions([]);
-          setTimeline([]);
-          setRevisions([]);
-          setAttachments([]);
+          loadGuardRef.current.invalidate();
+          setBusy(false);
+          clearLoadedIdea(null);
           setHasPin(true);
           setVaultLocked(true);
         }
       }
     });
     return () => subscription.remove();
-  }, [idea?.is_vault]);
+  }, [clearLoadedIdea, idea?.is_vault]);
+
+  function startEditing() {
+    dirtyRef.current = false;
+    editingRef.current = true;
+    setEditing(true);
+  }
+
+  function changeTitle(value: string) {
+    dirtyRef.current = true;
+    setTitle(value);
+  }
+
+  function changeContent(value: string) {
+    dirtyRef.current = true;
+    setContent(value);
+  }
+
+  function cancelEditing() {
+    editingRef.current = false;
+    dirtyRef.current = false;
+    setEditing(false);
+    setTitle(idea?.title ?? '');
+    setContent(idea?.current_content_md ?? '');
+    setError(null);
+  }
 
   async function toggleVault() {
     if (!idea || vaultBusy) {
@@ -255,6 +378,8 @@ export default function IdeaDetailScreen() {
 
     try {
       await updateIdeaDocument(getSupabaseClient(), idea.id, title, content);
+      editingRef.current = false;
+      dirtyRef.current = false;
       setEditing(false);
       setFeedback(messages.mobileDocumentSaved);
       await load();
@@ -417,7 +542,7 @@ export default function IdeaDetailScreen() {
           <View style={styles.sectionHeading}>
             <Text style={styles.sectionTitle}>{messages.mobileIdeaDocumentTitle}</Text>
             {!editing ? (
-              <Pressable onPress={() => setEditing(true)}>
+              <Pressable onPress={startEditing}>
                 <Text style={styles.link}>{messages.mobileEdit}</Text>
               </Pressable>
             ) : null}
@@ -432,7 +557,7 @@ export default function IdeaDetailScreen() {
                 maxLength={MAX_MOBILE_IDEA_TITLE_LENGTH}
                 placeholder={messages.mobileIdeaTitlePlaceholder}
                 placeholderTextColor={colors.mutedText}
-                onChangeText={setTitle}
+                onChangeText={changeTitle}
               />
               <Text style={styles.fieldLabel}>{messages.mobileIdeaContentLabel}</Text>
               <TextInput
@@ -442,18 +567,10 @@ export default function IdeaDetailScreen() {
                 maxLength={MAX_MOBILE_IDEA_CONTENT_LENGTH}
                 placeholder={messages.mobileIdeaContentPlaceholder}
                 placeholderTextColor={colors.mutedText}
-                onChangeText={setContent}
+                onChangeText={changeContent}
               />
               <View style={styles.editActions}>
-                <Pressable
-                  onPress={() => {
-                    setEditing(false);
-                    setTitle(idea.title);
-                    setContent(idea.current_content_md);
-                    setError(null);
-                  }}
-                  disabled={saving}
-                >
+                <Pressable onPress={cancelEditing} disabled={saving}>
                   <Text style={styles.link}>{messages.mobileCancel}</Text>
                 </Pressable>
                 <Pressable
@@ -482,7 +599,7 @@ export default function IdeaDetailScreen() {
           allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
           isVault={idea.is_vault}
           messages={messages}
-          onChanged={() => void load()}
+          onChanged={() => void refreshAfterPanelChange('socratic')}
         />
       ) : null}
 
@@ -493,7 +610,7 @@ export default function IdeaDetailScreen() {
           allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
           isVault={idea.is_vault}
           messages={messages}
-          onChanged={() => void load()}
+          onChanged={() => void refreshAfterPanelChange('synthesis')}
         />
       ) : null}
 
@@ -514,7 +631,7 @@ export default function IdeaDetailScreen() {
           allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
           isVault={idea.is_vault}
           messages={messages}
-          onChanged={() => void load()}
+          onChanged={() => void refreshAfterPanelChange('advisoryPivot')}
         />
       ) : null}
 
@@ -525,7 +642,7 @@ export default function IdeaDetailScreen() {
           allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
           isVault={idea.is_vault}
           messages={messages}
-          onChanged={() => void load()}
+          onChanged={() => void refreshAfterPanelChange('actionPlan')}
         />
       ) : null}
 
