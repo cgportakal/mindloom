@@ -1,7 +1,8 @@
+import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import type { MindNodeSummary } from '@mindloom/db';
-import { getMessages, isLocale } from '@mindloom/shared';
+import { getMessages, isLocale, type Messages } from '@mindloom/shared';
 import { CapturePanel } from '../components/capture-panel';
 import { DueReminders, type DueReminderItem } from '../components/due-reminders';
 import { FreeTimePanel } from '../components/free-time-panel';
@@ -9,6 +10,7 @@ import { IdeaFilters } from '../components/idea-filters';
 import { IdeaList } from '../components/idea-list';
 import { LanguageToggle } from '../components/language-toggle';
 import { LoginForm } from '../components/login-form';
+import { ReminderAutoSync } from '../components/reminder-auto-sync';
 import { SerendipityPanel } from '../components/serendipity-panel';
 import { SignOutButton } from '../components/sign-out-button';
 import {
@@ -23,46 +25,54 @@ import {
   parseStageFilter,
 } from '../lib/ideas';
 import { ensureWeeklyOffers } from '../lib/serendipity-data';
-import { ensureSupabaseSuccess, unwrapSupabaseResult } from '../lib/supabase/query';
+import { unwrapSupabaseResult } from '../lib/supabase/query';
 import { createSupabaseServerClient } from '../lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string | string[]; stage?: string | string[] }>;
-}) {
-  const params = await searchParams;
-  const rawQuery = firstParam(params.q) ?? '';
-  const query = buildIdeaSearchQuery(rawQuery);
-  const stage = parseStageFilter(firstParam(params.stage));
-
-  const cookieStore = await cookies();
-  const rawLocale = cookieStore.get('mindloom_locale')?.value;
-  const locale = isLocale(rawLocale) ? rawLocale : 'tr';
-  const messages = getMessages(locale);
-  const dateLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return (
-      <main className="app-shell hero">
-        <LoginForm messages={messages} />
-        <div style={{ marginTop: 24 }}>
-          <LanguageToggle locale={locale} messages={messages} />
+function HomeDashboardSkeleton({ label }: { label: string }) {
+  return (
+    <div aria-busy="true" aria-live="polite">
+      <span className="sr-only">{label}</span>
+      <div className="skeleton skeleton-panel" aria-hidden="true" />
+      <div className="skeleton skeleton-panel" aria-hidden="true" />
+      <section className="workshop" aria-hidden="true">
+        <div className="panel">
+          <div className="skeleton skeleton-title" />
+          <div className="skeleton skeleton-line" />
+          <div className="skeleton skeleton-line" />
         </div>
-      </main>
-    );
-  }
+        <div className="panel">
+          <div className="skeleton skeleton-title" />
+          <div className="skeleton skeleton-line" />
+          <div className="skeleton skeleton-line" />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+async function HomeDashboard({
+  userId,
+  query,
+  stage,
+  locale,
+  dateLocale,
+  messages,
+}: {
+  userId: string;
+  query: string | null;
+  stage: ReturnType<typeof parseStageFilter>;
+  locale: 'tr' | 'en';
+  dateLocale: string;
+  messages: Messages;
+}) {
+  const supabase = await createSupabaseServerClient();
 
   let request = supabase
     .from('mind_nodes')
     .select('id, title, current_content_md, stage, created_at')
-    .eq('created_by', user.id)
+    .eq('created_by', userId)
     .eq('is_vault', false)
     .order('created_at', { ascending: false })
     .limit(50);
@@ -78,45 +88,33 @@ export default async function HomePage({
     });
   }
 
-  const ideasData = await unwrapSupabaseResult(request, {
-    source: 'web',
-    action: 'home.ideas.list',
-    route: '/',
-    routeType: 'page',
-  });
+  const [ideasData, dueData, weeklySeeds, freeTimeCandidates] = await Promise.all([
+    unwrapSupabaseResult(request, {
+      source: 'web',
+      action: 'home.ideas.list',
+      route: '/',
+      routeType: 'page',
+    }),
+    unwrapSupabaseResult(
+      supabase
+        .from('reminders')
+        .select('id, node_id, remind_at, mind_nodes!reminders_node_id_fkey(title, is_vault)')
+        .eq('user_id', userId)
+        .eq('status', 'sent')
+        .order('remind_at', { ascending: true })
+        .limit(5),
+      {
+        source: 'web',
+        action: 'home.reminders.due',
+        route: '/',
+        routeType: 'page',
+      },
+    ),
+    ensureWeeklyOffers(supabase, userId),
+    loadFreeTimeCandidates(supabase),
+  ]);
+
   const ideas = (ideasData ?? []) as MindNodeSummary[];
-
-  const nowIso = new Date().toISOString();
-  await ensureSupabaseSuccess(
-    supabase
-      .from('reminders')
-      .update({ status: 'sent', last_sent_at: nowIso })
-      .eq('user_id', user.id)
-      .eq('status', 'pending')
-      .lte('remind_at', nowIso),
-    {
-      source: 'web',
-      action: 'home.reminders.markDue',
-      route: '/',
-      routeType: 'page',
-    },
-  );
-
-  const dueData = await unwrapSupabaseResult(
-    supabase
-      .from('reminders')
-      .select('id, node_id, remind_at, mind_nodes!reminders_node_id_fkey(title, is_vault)')
-      .eq('user_id', user.id)
-      .eq('status', 'sent')
-      .order('remind_at', { ascending: true })
-      .limit(5),
-    {
-      source: 'web',
-      action: 'home.reminders.due',
-      route: '/',
-      routeType: 'page',
-    },
-  );
 
   const dueReminders: DueReminderItem[] = ((dueData ?? []) as Array<{
     id: string;
@@ -138,8 +136,6 @@ export default async function HomePage({
     };
   });
 
-  const weeklySeeds = await ensureWeeklyOffers(supabase, user.id);
-  const freeTimeCandidates = await loadFreeTimeCandidates(supabase);
   const freeTimeRecommendations = recommendFreeTime({
     candidates: freeTimeCandidates,
     mode: DEFAULT_FREE_TIME_MODE,
@@ -148,36 +144,7 @@ export default async function HomePage({
   });
 
   return (
-    <main className="app-shell wide">
-      <header className="topbar">
-        <div>
-          <div className="brand">{messages.appName}</div>
-          <div className="status">{user.email}</div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link className="status" href="/media">
-            {messages.mediaTitle}
-          </Link>
-          <Link className="status" href="/reader">
-            {messages.readerTitle}
-          </Link>
-          <Link className="status" href="/vault">
-            {messages.vaultTitle}
-          </Link>
-          <Link className="status" href="/settings/ai">
-            {messages.aiSettingsLink}
-          </Link>
-          <Link className="status" href="/settings/channels">
-            {messages.channelsSettingsLink}
-          </Link>
-          <a className="status" href="/api/export" download>
-            {messages.exportLink}
-          </a>
-          <LanguageToggle locale={locale} messages={messages} />
-          <SignOutButton messages={messages} />
-        </div>
-      </header>
-
+    <>
       <CapturePanel locale={locale} messages={messages} />
 
       <DueReminders
@@ -222,6 +189,85 @@ export default async function HomePage({
           </div>
         </section>
       </section>
-    </main>
+    </>
+  );
+}
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string | string[]; stage?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const rawQuery = firstParam(params.q) ?? '';
+  const query = buildIdeaSearchQuery(rawQuery);
+  const stage = parseStageFilter(firstParam(params.stage));
+
+  const cookieStore = await cookies();
+  const rawLocale = cookieStore.get('mindloom_locale')?.value;
+  const locale = isLocale(rawLocale) ? rawLocale : 'tr';
+  const messages = getMessages(locale);
+  const dateLocale = locale === 'tr' ? 'tr-TR' : 'en-US';
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return (
+      <main className="app-shell hero">
+        <LoginForm messages={messages} />
+        <div style={{ marginTop: 24 }}>
+          <LanguageToggle locale={locale} messages={messages} />
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <>
+      <ReminderAutoSync />
+      <main className="app-shell wide">
+        <header className="topbar">
+          <div>
+            <div className="brand">{messages.appName}</div>
+            <div className="status">{user.email}</div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Link className="status" href="/media">
+              {messages.mediaTitle}
+            </Link>
+            <Link className="status" href="/reader">
+              {messages.readerTitle}
+            </Link>
+            <Link className="status" href="/vault">
+              {messages.vaultTitle}
+            </Link>
+            <Link className="status" href="/settings/ai">
+              {messages.aiSettingsLink}
+            </Link>
+            <Link className="status" href="/settings/channels">
+              {messages.channelsSettingsLink}
+            </Link>
+            <a className="status" href="/api/export" download>
+              {messages.exportLink}
+            </a>
+            <LanguageToggle locale={locale} messages={messages} />
+            <SignOutButton messages={messages} />
+          </div>
+        </header>
+
+        <Suspense fallback={<HomeDashboardSkeleton label={messages.loadingLabel} />}>
+          <HomeDashboard
+            userId={user.id}
+            query={query}
+            stage={stage}
+            locale={locale}
+            dateLocale={dateLocale}
+            messages={messages}
+          />
+        </Suspense>
+      </main>
+    </>
   );
 }

@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import JSZip from 'jszip';
 import { NextResponse, type NextRequest } from 'next/server';
 import {
@@ -7,6 +8,7 @@ import {
   ideaFolderName,
   timelineEntryFileName,
 } from '../../../lib/export';
+import { createRateLimiter } from '../../../lib/rate-limit';
 import {
   createSupabaseAccessTokenClient,
   createSupabaseServerClient,
@@ -77,7 +79,9 @@ interface AttachmentRow {
   created_at: string;
 }
 
+// Documented export contract: attachment downloads are capped at 200 MB total.
 const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024;
+const exportRateLimiter = createRateLimiter({ limit: 3, windowMs: 10 * 60 * 1000 });
 
 export async function GET(request: NextRequest): Promise<Response> {
   let supabase = await createSupabaseServerClient();
@@ -104,6 +108,17 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   if (!user) {
     return NextResponse.json({ error: 'UNAUTHORIZED' }, { status: 401 });
+  }
+
+  const rateLimit = exportRateLimiter.check(user.id);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: 'RATE_LIMITED' },
+      {
+        status: 429,
+        headers: { 'retry-after': String(rateLimit.retryAfterSeconds) },
+      },
+    );
   }
 
   const { data: membershipRows, error: membershipError } = await supabase
@@ -400,13 +415,14 @@ export async function GET(request: NextRequest): Promise<Response> {
     ].join('\n'),
   );
 
-  const buffer = await zip.generateAsync({
+  const stream = zip.generateNodeStream({
     type: 'nodebuffer',
+    streamFiles: true,
     compression: 'DEFLATE',
     compressionOptions: { level: 6 },
   });
 
-  return new Response(new Uint8Array(buffer), {
+  return new Response(Readable.toWeb(stream as Readable) as unknown as ReadableStream<Uint8Array>, {
     headers: {
       'content-type': 'application/zip',
       'content-disposition': `attachment; filename="${exportZipName(generatedAt)}"`,
