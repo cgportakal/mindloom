@@ -189,6 +189,7 @@ test('validateRunbook and validateWorkerWorkflow require operational markers', (
         'MINDLOOM_WEB_URL',
         'MINDLOOM_SUPABASE_PUBLISHABLE_KEY',
         'media-worker-once.ts',
+        'NODE_OPTIONS: --conditions=react-server',
         'ffmpeg',
         'libreoffice-writer',
         'libreoffice-calc',
@@ -201,7 +202,7 @@ test('validateRunbook and validateWorkerWorkflow require operational markers', (
     ),
     [],
   );
-  assert.equal(validateWorkerWorkflow('empty').length, 21);
+  assert.equal(validateWorkerWorkflow('empty').length, 22);
 });
 
 test('validateObservability requires scrubbing, Sentry transport and Next request hook', () => {
