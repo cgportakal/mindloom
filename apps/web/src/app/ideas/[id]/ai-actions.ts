@@ -5,6 +5,7 @@ import type { EnrichmentProvider } from '@mindloom/ai';
 import { revalidatePath } from 'next/cache';
 import type { AiPreviewState, ApplyEnrichmentState } from '../../../lib/ai-action-types';
 import { buildAiAnalysisRow, normalizeTags } from '../../../lib/ai-analysis';
+import { enrichmentChangeSummary } from '../../../lib/ai-enrichment-summary';
 import { getAiQuotaError } from '../../../lib/ai-quota';
 import { resolveEnrichmentProvider } from '../../../lib/ai-provider';
 import { isUuid } from '../../../lib/ideas';
@@ -134,6 +135,7 @@ export async function applyIdeaEnrichment(
   ideaId: string,
   title: string,
   tags: unknown,
+  locale: 'tr' | 'en' = 'tr',
 ): Promise<ApplyEnrichmentState> {
   if (!isUuid(ideaId)) {
     return { status: 'error', code: 'INVALID_REQUEST' };
@@ -160,7 +162,7 @@ export async function applyIdeaEnrichment(
 
   const { data: nodeData } = await supabase
     .from('mind_nodes')
-    .select('id, current_content_md')
+    .select('id, current_content_md, allow_ai_processing, is_vault')
     .eq('id', ideaId)
     .eq('created_by', user.id)
     .maybeSingle();
@@ -169,13 +171,22 @@ export async function applyIdeaEnrichment(
     return { status: 'error', code: 'NOT_FOUND' };
   }
 
-  const node = nodeData as { id: string; current_content_md: string };
+  const node = nodeData as {
+    id: string;
+    current_content_md: string;
+    allow_ai_processing: boolean;
+    is_vault: boolean;
+  };
+
+  if (node.is_vault || !node.allow_ai_processing) {
+    return { status: 'error', code: 'AI_BLOCKED' };
+  }
 
   const { error: commitError } = await supabase.rpc('commit_node_version', {
     p_node_id: node.id,
     p_title: cleanTitle,
     p_content_md: node.current_content_md,
-    p_change_summary: 'YZ sentezi uygulandı',
+    p_change_summary: enrichmentChangeSummary(locale),
     p_author_kind: 'ai_synthesis',
   });
 

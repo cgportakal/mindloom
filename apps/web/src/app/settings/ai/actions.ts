@@ -8,10 +8,17 @@ import {
   type AiCredentialActionResult,
   type ByokProvider,
 } from '../../../lib/ai-credentials';
+import { isUuid } from '../../../lib/ideas';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 
 /** BYOK anahtarını Vault'a yazar/günceller; düz metin istemciye dönmez. */
 export async function saveAiCredential(formData: FormData): Promise<AiCredentialActionResult> {
+  const rawWorkspaceId = formData.get('workspaceId');
+  const workspaceId = typeof rawWorkspaceId === 'string' ? rawWorkspaceId.trim() : '';
+  if (!isUuid(workspaceId)) {
+    return { status: 'error', code: 'FAILED' };
+  }
+
   const validation = validateByokInput({
     provider: formData.get('provider'),
     apiKey: formData.get('apiKey'),
@@ -33,6 +40,7 @@ export async function saveAiCredential(formData: FormData): Promise<AiCredential
   }
 
   const { error } = await supabase.rpc('save_ai_credential', {
+    p_workspace_id: workspaceId,
     p_provider: validation.provider,
     p_key: validation.apiKey,
     p_label: validation.label,
@@ -48,6 +56,12 @@ export async function saveAiCredential(formData: FormData): Promise<AiCredential
 }
 
 export async function deleteAiCredential(formData: FormData): Promise<AiCredentialActionResult> {
+  const rawWorkspaceId = formData.get('workspaceId');
+  const workspaceId = typeof rawWorkspaceId === 'string' ? rawWorkspaceId.trim() : '';
+  if (!isUuid(workspaceId)) {
+    return { status: 'error', code: 'FAILED' };
+  }
+
   const rawProvider = formData.get('provider');
   const provider = typeof rawProvider === 'string' ? rawProvider.trim().toLowerCase() : '';
   if (!BYOK_PROVIDERS.includes(provider as ByokProvider)) {
@@ -63,7 +77,10 @@ export async function deleteAiCredential(formData: FormData): Promise<AiCredenti
     return { status: 'error', code: 'UNAUTHENTICATED' };
   }
 
-  const { error } = await supabase.rpc('delete_ai_credential', { p_provider: provider });
+  const { error } = await supabase.rpc('delete_ai_credential', {
+    p_workspace_id: workspaceId,
+    p_provider: provider,
+  });
   if (error) {
     return { status: 'error', code: mapAiCredentialRpcError(error.message) };
   }

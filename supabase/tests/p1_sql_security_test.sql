@@ -1,13 +1,14 @@
 -- ============================================================================
 -- Test: supabase/tests/p1_sql_security_test.sql
--- Açıklama: P1-1b — Telegram link challenge atomik tüketimi ve BYOK sahiplik
---           sınırları (güncelleme/silme) regresyon testleri.
--- Çalıştırma: `supabase test db`
+-- Description: P1-1b security regressions:
+--   - Atomic Telegram link challenge consumption.
+--   - BYOK table/column grants and person-scoped write/delete RPC behavior.
+-- Run: `supabase test db`
 -- ============================================================================
 
 BEGIN;
 
-SELECT plan(21);
+SELECT plan(18);
 
 INSERT INTO auth.users (id, email, raw_user_meta_data)
 VALUES
@@ -21,6 +22,12 @@ VALUES
     'p1-editor@mindloom.test',
     '{"full_name":"P1 Editor"}'::jsonb
   );
+
+SELECT set_config(
+  'test.p1_owner_workspace',
+  (SELECT id::text FROM public.workspaces WHERE owner_id = '33333333-3333-4333-8333-333333333333' LIMIT 1),
+  true
+);
 
 INSERT INTO public.external_identity_link_challenges (
   id, workspace_id, user_id, channel, external_user_id, challenge_code_hash, expires_at
@@ -160,8 +167,14 @@ SELECT ok(
 );
 
 SELECT ok(
-  has_table_privilege('authenticated', 'public.user_ai_credentials', 'SELECT'),
-  'authenticated can still read credential metadata via RLS'
+  NOT has_table_privilege('authenticated', 'public.user_ai_credentials', 'SELECT'),
+  'authenticated has no table-level SELECT on user_ai_credentials'
+);
+
+SELECT ok(
+  has_column_privilege('authenticated', 'public.user_ai_credentials', 'provider', 'SELECT')
+  AND NOT has_column_privilege('authenticated', 'public.user_ai_credentials', 'vault_secret_id', 'SELECT'),
+  'authenticated reads safe BYOK metadata columns only'
 );
 
 DELETE FROM public.workspaces
@@ -182,6 +195,7 @@ SELECT set_config(
 SET LOCAL ROLE authenticated;
 
 SELECT public.save_ai_credential(
+  current_setting('test.p1_owner_workspace')::uuid,
   'gemini',
   'owner-key-1234567890abcd',
   'Owner',
@@ -195,9 +209,10 @@ SELECT is(
     SELECT created_by::text
     FROM public.user_ai_credentials
     WHERE provider = 'gemini'
+      AND created_by = '33333333-3333-4333-8333-333333333333'
   ),
   '33333333-3333-4333-8333-333333333333',
-  'workspace owner creates the credential'
+  'workspace owner creates a credential scoped to created_by'
 );
 
 SELECT is(
@@ -205,6 +220,7 @@ SELECT is(
     SELECT masked_hint
     FROM public.user_ai_credentials
     WHERE provider = 'gemini'
+      AND created_by = '33333333-3333-4333-8333-333333333333'
   ),
   '****abcd',
   'only the masked hint is stored in the table'
@@ -218,35 +234,29 @@ SELECT set_config(
 
 SET LOCAL ROLE authenticated;
 
-SELECT throws_ok(
-  $$
-    SELECT public.save_ai_credential(
-      'gemini',
-      'editor-key-1234567890wxyz',
-      'Editor',
-      null
-    )
-  $$,
-  'P0001',
-  'CREDENTIAL_OWNED_BY_OTHER',
-  'an editor cannot overwrite another user credential'
+SELECT public.save_ai_credential(
+  current_setting('test.p1_owner_workspace')::uuid,
+  'gemini',
+  'editor-key-1234567890wxyz',
+  'Editor',
+  null
 );
 
 RESET ROLE;
 
 SELECT is(
   (
-    SELECT created_by::text
+    SELECT count(*)::int
     FROM public.user_ai_credentials
     WHERE provider = 'gemini'
   ),
-  '33333333-3333-4333-8333-333333333333',
-  'rejected editor write leaves the original owner intact'
+  2,
+  'an editor stores their own same-provider credential without overwriting the owner'
 );
 
 SET LOCAL ROLE authenticated;
 
-SELECT public.delete_ai_credential('gemini');
+SELECT public.delete_ai_credential(current_setting('test.p1_owner_workspace')::uuid, 'gemini');
 
 RESET ROLE;
 
@@ -257,34 +267,7 @@ SELECT is(
     WHERE provider = 'gemini'
   ),
   1,
-  'an editor cannot delete the workspace owner credential'
-);
-
-SELECT set_config(
-  'request.jwt.claims',
-  json_build_object('sub', '44444444-4444-4444-8444-444444444444', 'role', 'authenticated')::text,
-  true
-);
-
-SET LOCAL ROLE authenticated;
-
-SELECT public.save_ai_credential(
-  'openai',
-  'editor-key-1234567890wxyz',
-  'Editor OpenAI',
-  null
-);
-
-RESET ROLE;
-
-SELECT is(
-  (
-    SELECT created_by::text
-    FROM public.user_ai_credentials
-    WHERE provider = 'openai'
-  ),
-  '44444444-4444-4444-8444-444444444444',
-  'an editor can create a new provider credential in the shared workspace'
+  'editor delete removes only the editors own credential'
 );
 
 SELECT set_config(
@@ -295,26 +278,8 @@ SELECT set_config(
 
 SET LOCAL ROLE authenticated;
 
-SELECT public.delete_ai_credential('openai');
-
-RESET ROLE;
-
-SELECT is(
-  (
-    (SELECT count(*)::int FROM public.user_ai_credentials WHERE provider = 'openai')
-    + (
-      SELECT count(*)::int
-      FROM vault.secrets
-      WHERE name = 'mindloom:openai:44444444-4444-4444-8444-444444444444'
-    )
-  ),
-  0,
-  'workspace owner deletes an editor-created credential and its vault secret'
-);
-
-SET LOCAL ROLE authenticated;
-
 SELECT public.save_ai_credential(
+  current_setting('test.p1_owner_workspace')::uuid,
   'gemini',
   'owner-key-updated-567890wxyz',
   'Owner Updated',
@@ -349,7 +314,7 @@ SELECT set_config(
 
 SET LOCAL ROLE authenticated;
 
-SELECT public.delete_ai_credential('gemini');
+SELECT public.delete_ai_credential(current_setting('test.p1_owner_workspace')::uuid, 'gemini');
 
 RESET ROLE;
 

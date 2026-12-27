@@ -358,13 +358,84 @@ const requiredSecurityGrantPatterns = [
       /grant\s+select\s*\(\s*id[\s\S]*?created_at\s*\)\s+on\s+public\.external_identity_link_challenges\s+to\s+authenticated/i,
     description: 'linking challenge reads must exclude challenge_code_hash',
   },
+  {
+    pattern:
+      /alter\s+default\s+privileges\s+for\s+role\s+postgres\s+in\s+schema\s+public\s+revoke\s+select\s*,\s*insert\s*,\s*update\s*,\s*delete\s+on\s+tables\s+from\s+authenticated/i,
+    description: 'authenticated must not receive implicit default table DML',
+  },
+  {
+    pattern:
+      /alter\s+default\s+privileges\s+for\s+role\s+postgres\s+in\s+schema\s+public\s+revoke\s+usage\s*,\s*select\s+on\s+sequences\s+from\s+authenticated/i,
+    description: 'authenticated must not receive implicit default sequence privileges',
+  },
+  {
+    pattern:
+      /revoke\s+select\s*,\s*insert\s*,\s*update\s*,\s*delete\s+on\s+public\.user_ai_credentials\s+from\s+public\s*,\s*anon\s*,\s*authenticated/i,
+    description: 'user_ai_credentials table-level grants must be removed before safe column grants',
+  },
+  {
+    pattern:
+      /grant\s+select\s*\(\s*id[\s\S]*?masked_hint[\s\S]*?updated_at\s*\)\s+on\s+public\.user_ai_credentials\s+to\s+authenticated/i,
+    description: 'user_ai_credentials must expose explicit safe columns only',
+  },
+  {
+    pattern:
+      /create\s+or\s+replace\s+function\s+public\.save_ai_credential\s*\(\s*p_workspace_id\s+uuid/i,
+    description: 'BYOK save RPC must require an explicit workspace id',
+  },
+  {
+    pattern:
+      /create\s+or\s+replace\s+function\s+public\.delete_ai_credential\s*\(\s*p_workspace_id\s+uuid/i,
+    description: 'BYOK delete RPC must require an explicit workspace id',
+  },
 ];
 for (const requirement of requiredSecurityGrantPatterns) {
   if (!requirement.pattern.test(allText)) {
     fail('schema', `Missing required protection: ${requirement.description}.`);
   }
 }
+
+// Default privileges must end in a revocation for authenticated, not a grant.
+const defaultAuthenticatedGrantPattern =
+  /alter\s+default\s+privileges[^;]*?grant[^;]*?to\s+[^;]*\bauthenticated\b[^;]*;/gi;
+const defaultAuthenticatedRevokePattern =
+  /alter\s+default\s+privileges[^;]*?revoke[^;]*?from\s+[^;]*\bauthenticated\b[^;]*;/gi;
+const lastDefaultGrant = [...allText.matchAll(defaultAuthenticatedGrantPattern)].at(-1);
+const lastDefaultRevoke = [...allText.matchAll(defaultAuthenticatedRevokePattern)].at(-1);
+if (lastDefaultGrant && (!lastDefaultRevoke || lastDefaultRevoke.index < lastDefaultGrant.index)) {
+  fail('schema', 'Final default privileges must not grant privileges to authenticated.');
+}
+
+// BYOK SELECT/UPDATE/DELETE policies must be scoped to created_by = auth.uid().
+const credentialPolicies = [...finalPolicies.values()].filter(
+  (policy) => policy.tableName === 'user_ai_credentials',
+);
+if (
+  !credentialPolicies.some(
+    (policy) =>
+      /for\s+select\b/i.test(policy.statement) &&
+      /created_by\s*=\s*\(\s*select\s+auth\.uid\(\)\s*\)/i.test(policy.statement),
+  )
+) {
+  fail('schema', 'user_ai_credentials SELECT policy must scope rows to created_by = (select auth.uid()).');
+}
+for (const policy of credentialPolicies) {
+  if (
+    /for\s+(?:insert|update|delete)\b/i.test(policy.statement) &&
+    !/created_by\s*=\s*\(\s*select\s+auth\.uid\(\)\s*\)/i.test(policy.statement)
+  ) {
+    fail('schema', 'user_ai_credentials write policies must be scoped to created_by = (select auth.uid()).');
+  }
+}
+for (const match of allText.matchAll(
+  /grant\s+select\s*\(([^)]*)\)\s+on\s+public\.user_ai_credentials\s+to\s+authenticated/gi,
+)) {
+  if (/\bvault_secret_id\b/i.test(match[1])) {
+    fail('schema', 'user_ai_credentials column grant must not include vault_secret_id.');
+  }
+}
 checks.push('Checked append-only history and server-only entitlement protections.');
+checks.push('Checked BYOK person-scoped RLS, safe column grants and explicit workspace RPCs.');
 
 // 3.3 Cross-reference integrity constraints must remain in the final schema.
 const requiredCrossReferenceConstraints = new Set([

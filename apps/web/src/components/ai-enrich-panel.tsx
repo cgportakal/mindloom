@@ -64,6 +64,8 @@ export function AiEnrichPanel({
 
   function applyError(code: ApplyEnrichmentErrorCode): string {
     switch (code) {
+      case 'AI_BLOCKED':
+        return messages.aiPrivacyBlocked;
       case 'INVALID_TITLE':
         return messages.aiInvalidTitle;
       case 'INVALID_TAGS':
@@ -103,6 +105,7 @@ export function AiEnrichPanel({
         ideaId,
         preview.preview.title,
         preview.preview.tags,
+        locale,
       );
 
       if (result.status === 'error') {
