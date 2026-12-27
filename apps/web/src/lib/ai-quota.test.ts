@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
 import {
   AI_DAILY_WINDOW_MS,
   DEFAULT_AI_DAILY_USER_LIMIT,

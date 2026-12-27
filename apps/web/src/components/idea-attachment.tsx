@@ -163,6 +163,8 @@ export function IdeaAttachmentViewCard({
           src={attachment.url}
           title={attachment.displayName}
           loading="lazy"
+          sandbox="allow-same-origin"
+          referrerPolicy="no-referrer"
         />
       ) : null}
     </div>

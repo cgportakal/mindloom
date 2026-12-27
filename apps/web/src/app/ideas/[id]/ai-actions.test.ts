@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
   maybeSingle: vi.fn(async () => ({ data: h.node, error: null })),
 }));
 
+vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
 vi.mock('../../../lib/supabase/server', () => ({
   createSupabaseServerClient: vi.fn(async () => ({

@@ -1,11 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Messages } from '@mindloom/shared';
 import { MAX_VIDEO_UPLOAD_BYTES, VIDEO_UPLOAD_ACCEPT } from '../lib/video-upload';
 
 type UploadState = 'idle' | 'uploading' | 'error';
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 export function VideoUpload({
   ideaId,
@@ -16,8 +17,28 @@ export function VideoUpload({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
   const [state, setState] = useState<UploadState>('idle');
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, []);
+
+  function cancelUpload() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    if (mountedRef.current) {
+      setState('idle');
+      setError(null);
+    }
+  }
 
   async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -40,11 +61,25 @@ export function VideoUpload({
     formData.append('nodeId', ideaId);
     formData.append('file', file);
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    let timedOut = false;
+    const timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, UPLOAD_TIMEOUT_MS);
+
     try {
       const response = await fetch('/api/videos', {
         method: 'POST',
         body: formData,
+        signal: controller.signal,
       });
+
+      if (!mountedRef.current) {
+        return;
+      }
 
       if (!response.ok) {
         const payload = (await response.json().catch(() => ({}))) as { error?: string };
@@ -62,8 +97,19 @@ export function VideoUpload({
       setState('idle');
       router.refresh();
     } catch {
+      if (!mountedRef.current) {
+        return;
+      }
+      if (controller.signal.aborted && !timedOut) {
+        return;
+      }
       setState('error');
       setError(messages.videoUploadError);
+    } finally {
+      window.clearTimeout(timeoutId);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   }
 
@@ -84,7 +130,16 @@ export function VideoUpload({
       >
         {state === 'uploading' ? messages.videoUploading : messages.videoUpload}
       </button>
-      {error ? <span className="status status-error">{error}</span> : null}
+      {state === 'uploading' ? (
+        <button type="button" className="button button-secondary" onClick={cancelUpload}>
+          {messages.mobileCancel}
+        </button>
+      ) : null}
+      {error ? (
+        <span className="status status-error" role="alert" aria-live="assertive">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }

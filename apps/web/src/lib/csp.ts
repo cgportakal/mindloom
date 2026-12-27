@@ -1,5 +1,20 @@
 import { SENTRY_INGEST_ORIGIN } from './sentry-config';
 
+const COVER_IMAGE_ORIGINS = [
+  'https://image.tmdb.org',
+  'https://books.google.com',
+  'https://books.googleusercontent.com',
+  'https://covers.openlibrary.org',
+];
+
+const EMBED_FRAME_ORIGINS = [
+  'https://www.youtube-nocookie.com',
+  'https://youtube-nocookie.com',
+  'https://www.youtube.com',
+  'https://youtube.com',
+  'https://open.spotify.com',
+];
+
 export interface CspOptions {
   nonce: string;
   supabaseUrl?: string;
@@ -41,9 +56,11 @@ export function buildContentSecurityPolicy({
   ]
     .filter(Boolean)
     .join(' ');
-  const imageSources = ["'self'", 'https:', 'data:', 'blob:', supabaseOrigin].filter(Boolean).join(' ');
+  const imageSources = ["'self'", 'data:', 'blob:', supabaseOrigin, ...COVER_IMAGE_ORIGINS]
+    .filter(Boolean)
+    .join(' ');
   const mediaSources = ["'self'", 'https:', 'blob:', supabaseOrigin].filter(Boolean).join(' ');
-  const frameSources = ['https:', supabaseOrigin].filter(Boolean).join(' ');
+  const frameSources = [supabaseOrigin, ...EMBED_FRAME_ORIGINS].filter(Boolean).join(' ');
 
   const directives = [
     "default-src 'self'",

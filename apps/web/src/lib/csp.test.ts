@@ -17,10 +17,16 @@ describe('buildContentSecurityPolicy', () => {
     expect(policy).not.toContain("'unsafe-eval'");
     expect(policy).not.toContain("script-src 'self' 'unsafe-inline'");
     expect(policy).toContain("style-src 'self' 'unsafe-inline'");
-    expect(policy).toContain("img-src 'self' https: data: blob: https://project.supabase.co");
+    expect(policy).toContain(
+      "img-src 'self' data: blob: https://project.supabase.co https://image.tmdb.org https://books.google.com https://books.googleusercontent.com https://covers.openlibrary.org",
+    );
+    expect(policy).not.toContain("img-src 'self' https: data:");
     expect(policy).toContain("media-src 'self' https: blob: https://project.supabase.co");
     expect(policy).toContain("connect-src 'self' https://o4512657817796608.ingest.de.sentry.io https://project.supabase.co");
-    expect(policy).toContain("frame-src https: https://project.supabase.co");
+    expect(policy).toContain(
+      'frame-src https://project.supabase.co https://www.youtube-nocookie.com https://youtube-nocookie.com https://www.youtube.com https://youtube.com https://open.spotify.com',
+    );
+    expect(policy).not.toMatch(/frame-src[^;]*\bhttps:(?:\s|;|$)/);
     expect(policy).toContain('upgrade-insecure-requests');
     expect(policy).not.toContain('\n');
   });
@@ -34,8 +40,11 @@ describe('buildContentSecurityPolicy', () => {
 
     expect(policy).toContain("script-src 'self' 'nonce-dev-nonce' 'strict-dynamic' 'unsafe-eval'");
     expect(policy).toContain("connect-src 'self' https://o4512657817796608.ingest.de.sentry.io http://127.0.0.1:54321 ws:");
+    expect(policy).toContain("img-src 'self' data: blob: http://127.0.0.1:54321 https://image.tmdb.org");
     expect(policy).toContain("media-src 'self' https: blob: http://127.0.0.1:54321");
-    expect(policy).toContain("frame-src https: http://127.0.0.1:54321");
+    expect(policy).toContain(
+      'frame-src http://127.0.0.1:54321 https://www.youtube-nocookie.com https://youtube-nocookie.com https://www.youtube.com https://youtube.com https://open.spotify.com',
+    );
     expect(policy).not.toContain('upgrade-insecure-requests');
   });
 

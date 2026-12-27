@@ -14,7 +14,7 @@ import {
   mediaKindForBucket,
   type MediaKind,
 } from '../../lib/media';
-import { isSafeHttpUrl } from '../../lib/url-safety';
+import { isSafeEmbedUrl, isSafeHttpUrl } from '../../lib/url-safety';
 import { createSupabaseServerClient } from '../../lib/supabase/server';
 import { unwrapSupabaseResult } from '../../lib/supabase/query';
 
@@ -320,13 +320,14 @@ export default async function MediaRoomPage({
                     : null,
                 ].filter(Boolean);
                 const providers = providerNames(card.watch_or_listen_providers);
+                const safeCoverUrl = isSafeHttpUrl(card.cover_image_url) ? card.cover_image_url : null;
 
                 return (
                   <li className="media-library-card" key={card.node_id}>
-                    {card.cover_image_url ? (
+                    {safeCoverUrl ? (
                       <img
                         className="media-library-cover"
-                        src={card.cover_image_url}
+                        src={safeCoverUrl}
                         alt={title}
                         loading="lazy"
                         referrerPolicy="no-referrer"
@@ -385,6 +386,7 @@ export default async function MediaRoomPage({
                       : messages.mediaSubtypePodcast;
 
                 const safeSourceUrl = isSafeHttpUrl(link.source_url) ? link.source_url : null;
+                const safeEmbedUrl = isSafeEmbedUrl(link.source_url) ? link.source_url : null;
                 const safeStreamUrl = isSafeHttpUrl(link.playable_stream_url) ? link.playable_stream_url : null;
 
                 return (
@@ -398,13 +400,14 @@ export default async function MediaRoomPage({
 
                     {link.media_subtype === 'podcast' && safeStreamUrl ? (
                       <audio className="media-audio" controls preload="none" src={safeStreamUrl} />
-                    ) : safeSourceUrl ? (
+                    ) : safeEmbedUrl ? (
                       <div className="media-embed-frame">
                         <iframe
-                          src={safeSourceUrl}
+                          src={safeEmbedUrl}
                           title={title}
                           loading="lazy"
-                          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                          sandbox="allow-scripts allow-presentation"
+                          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
                           allowFullScreen
                           referrerPolicy="strict-origin-when-cross-origin"
                         />
