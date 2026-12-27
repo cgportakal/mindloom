@@ -1,5 +1,5 @@
 -- ============================================================================
--- Migration: 20261220000100_media_source_url_scheme.sql
+-- Migration: 20261220201250_media_source_url_scheme.sql
 -- Açıklama : media_items.source_url yalnızca http(s) URL şeması kabul eder.
 -- ============================================================================
 
