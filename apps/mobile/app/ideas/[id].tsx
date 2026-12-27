@@ -10,16 +10,21 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { getMessages } from '@mindloom/shared';
+import type { Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
+import { CollapsibleAiPanel } from '../../src/components/ai/collapsible-ai-panel';
+import {
+  LazyActionPlanPanel,
+  LazyAdvisoryBoardPanel,
+  LazyDocumentSynthesisPanel,
+  LazyMarketResearchPanel,
+  LazySocraticCoachPanel,
+} from '../../src/components/ai/lazy-ai-panels';
 import { MobileAttachmentView } from '../../src/components/mobile-attachment';
 import { MobileLogin } from '../../src/components/mobile-login';
 import { MobileVaultUnlock } from '../../src/components/mobile-vault-unlock';
-import { SocraticCoachPanel } from '../../src/components/ai/socratic-coach-panel';
-import { DocumentSynthesisPanel } from '../../src/components/ai/document-synthesis-panel';
-import { MarketResearchPanel } from '../../src/components/ai/market-research-panel';
-import { AdvisoryBoardPanel } from '../../src/components/ai/advisory-board-panel';
-import { ActionPlanPanel } from '../../src/components/ai/action-plan-panel';
+import { useLocale, useMessages } from '../../src/i18n/locale-context';
+import { formatMobileDateTime } from '../../src/lib/locale';
 import {
   addTimelineRevision,
   deleteIdea,
@@ -56,9 +61,7 @@ import { isVaultUnlocked, lockVault } from '../../src/vault/vault-access';
 import { hasVaultPin, setIdeaVaultFlag } from '../../src/vault/vault-api';
 import { authorKindLabel, versionLabel } from '../../src/versioning/labels';
 
-const messages = getMessages('tr');
-
-function entryTypeLabel(entryType: string): string {
+function entryTypeLabel(entryType: string, messages: Messages): string {
   switch (entryType) {
     case 'voice_memo':
       return messages.entryVoiceMemo;
@@ -87,7 +90,7 @@ function entryTypeLabel(entryType: string): string {
   }
 }
 
-function errorMessage(error: unknown): string {
+function errorMessage(error: unknown, messages: Messages): string {
   const code = error instanceof Error ? error.message : '';
   if (code === 'EMPTY_CONTENT') {
     return messages.mobileDocumentEmpty;
@@ -102,6 +105,8 @@ function errorMessage(error: unknown): string {
 }
 
 export default function IdeaDetailScreen() {
+  const messages = useMessages();
+  const locale = useLocale();
   const { session, loading } = useSession();
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
@@ -129,6 +134,7 @@ export default function IdeaDetailScreen() {
   const [vaultLocked, setVaultLocked] = useState(false);
   const [hasPin, setHasPin] = useState(false);
   const [vaultBusy, setVaultBusy] = useState(false);
+  const [expandedPanels, setExpandedPanels] = useState<Record<string, boolean>>({});
   const editingRef = useRef(false);
   const dirtyRef = useRef(false);
   const loadGuardRef = useRef(createLatestWinsGuard());
@@ -224,7 +230,7 @@ export default function IdeaDetailScreen() {
         setBusy(false);
       }
     }
-  }, [clearLoadedIdea, ideaId, session]);
+  }, [clearLoadedIdea, ideaId, messages, session]);
 
   const refreshAfterPanelChange = useCallback(
     async (panel: IdeaDetailPanel) => {
@@ -292,7 +298,7 @@ export default function IdeaDetailScreen() {
         }
       }
     },
-    [clearLoadedIdea, ideaId, session],
+    [clearLoadedIdea, ideaId, messages, session],
   );
 
   useEffect(() => {
@@ -384,10 +390,14 @@ export default function IdeaDetailScreen() {
       setFeedback(messages.mobileDocumentSaved);
       await load();
     } catch (saveError) {
-      setError(errorMessage(saveError));
+      setError(errorMessage(saveError, messages));
     } finally {
       setSaving(false);
     }
+  }
+
+  function togglePanel(panel: string) {
+    setExpandedPanels((current) => ({ ...current, [panel]: !current[panel] }));
   }
 
   async function saveRevision(entry: MobileTimelineEntry) {
@@ -509,13 +519,28 @@ export default function IdeaDetailScreen() {
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.topbar}>
         <View style={styles.topbarLinks}>
-          <Pressable onPress={() => router.push('/ideas')}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileBack}
+            hitSlop={8}
+            onPress={() => router.push('/ideas')}
+          >
             <Text style={styles.link}>{messages.mobileBack}</Text>
           </Pressable>
-          <Pressable onPress={() => router.push('/')}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileCaptureLink}
+            hitSlop={8}
+            onPress={() => router.push('/')}
+          >
             <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
           </Pressable>
-          <Pressable onPress={() => router.push('/vault')}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileVaultTitle}
+            hitSlop={8}
+            onPress={() => router.push('/vault')}
+          >
             <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
           </Pressable>
         </View>
@@ -526,11 +551,28 @@ export default function IdeaDetailScreen() {
       </Text>
 
       {busy ? <ActivityIndicator color={colors.primary} /> : null}
-      {feedback ? <Text style={styles.success}>{feedback}</Text> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {feedback ? (
+        <Text style={styles.success} accessibilityLiveRegion="polite">
+          {feedback}
+        </Text>
+      ) : null}
+      {error ? (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
 
       {idea ? (
-        <Pressable onPress={() => void toggleVault()} disabled={vaultBusy}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: vaultBusy }}
+          accessibilityLabel={
+            idea.is_vault ? messages.mobileVaultRemoveFromVault : messages.mobileVaultMoveToVault
+          }
+          hitSlop={8}
+          onPress={() => void toggleVault()}
+          disabled={vaultBusy}
+        >
           <Text style={styles.link}>
             {idea.is_vault ? messages.mobileVaultRemoveFromVault : messages.mobileVaultMoveToVault}
           </Text>
@@ -542,7 +584,12 @@ export default function IdeaDetailScreen() {
           <View style={styles.sectionHeading}>
             <Text style={styles.sectionTitle}>{messages.mobileIdeaDocumentTitle}</Text>
             {!editing ? (
-              <Pressable onPress={startEditing}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={messages.mobileEdit}
+                hitSlop={8}
+                onPress={startEditing}
+              >
                 <Text style={styles.link}>{messages.mobileEdit}</Text>
               </Pressable>
             ) : null}
@@ -557,6 +604,7 @@ export default function IdeaDetailScreen() {
                 maxLength={MAX_MOBILE_IDEA_TITLE_LENGTH}
                 placeholder={messages.mobileIdeaTitlePlaceholder}
                 placeholderTextColor={colors.mutedText}
+                accessibilityLabel={messages.mobileIdeaTitleLabel}
                 onChangeText={changeTitle}
               />
               <Text style={styles.fieldLabel}>{messages.mobileIdeaContentLabel}</Text>
@@ -567,13 +615,24 @@ export default function IdeaDetailScreen() {
                 maxLength={MAX_MOBILE_IDEA_CONTENT_LENGTH}
                 placeholder={messages.mobileIdeaContentPlaceholder}
                 placeholderTextColor={colors.mutedText}
+                accessibilityLabel={messages.mobileIdeaContentLabel}
                 onChangeText={changeContent}
               />
               <View style={styles.editActions}>
-                <Pressable onPress={cancelEditing} disabled={saving}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={messages.mobileCancel}
+                  accessibilityState={{ disabled: saving }}
+                  hitSlop={8}
+                  onPress={cancelEditing}
+                  disabled={saving}
+                >
                   <Text style={styles.link}>{messages.mobileCancel}</Text>
                 </Pressable>
                 <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={saving ? messages.mobileSaving : messages.mobileDocumentSave}
+                  accessibilityState={{ disabled: saving, busy: saving }}
                   style={[styles.primaryButton, saving && styles.buttonDisabled]}
                   onPress={() => void saveDocument()}
                   disabled={saving}
@@ -593,57 +652,88 @@ export default function IdeaDetailScreen() {
       ) : null}
 
       {idea ? (
-        <SocraticCoachPanel
-          ideaId={idea.id}
-          locale="tr"
-          allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
-          isVault={idea.is_vault}
-          messages={messages}
-          onChanged={() => void refreshAfterPanelChange('socratic')}
-        />
-      ) : null}
-
-      {idea ? (
-        <DocumentSynthesisPanel
-          ideaId={idea.id}
-          locale="tr"
-          allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
-          isVault={idea.is_vault}
-          messages={messages}
-          onChanged={() => void refreshAfterPanelChange('synthesis')}
-        />
-      ) : null}
-
-      {idea ? (
-        <MarketResearchPanel
-          ideaId={idea.id}
-          locale="tr"
-          allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
-          isVault={idea.is_vault}
-          messages={messages}
-        />
-      ) : null}
-
-      {idea ? (
-        <AdvisoryBoardPanel
-          ideaId={idea.id}
-          locale="tr"
-          allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
-          isVault={idea.is_vault}
-          messages={messages}
-          onChanged={() => void refreshAfterPanelChange('advisoryPivot')}
-        />
-      ) : null}
-
-      {idea ? (
-        <ActionPlanPanel
-          ideaId={idea.id}
-          locale="tr"
-          allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
-          isVault={idea.is_vault}
-          messages={messages}
-          onChanged={() => void refreshAfterPanelChange('actionPlan')}
-        />
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{messages.mobileAiPanelsTitle}</Text>
+          <CollapsibleAiPanel
+            title={messages.socraticCoachTitle}
+            expanded={Boolean(expandedPanels.socratic)}
+            onToggle={() => togglePanel('socratic')}
+            openLabel={messages.mobilePanelOpen}
+            closeLabel={messages.mobilePanelClose}
+          >
+            <LazySocraticCoachPanel
+              ideaId={idea.id}
+              locale={locale}
+              allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
+              isVault={idea.is_vault}
+              messages={messages}
+              onChanged={() => void refreshAfterPanelChange('socratic')}
+            />
+          </CollapsibleAiPanel>
+          <CollapsibleAiPanel
+            title={messages.synthesisPanelTitle}
+            expanded={Boolean(expandedPanels.synthesis)}
+            onToggle={() => togglePanel('synthesis')}
+            openLabel={messages.mobilePanelOpen}
+            closeLabel={messages.mobilePanelClose}
+          >
+            <LazyDocumentSynthesisPanel
+              ideaId={idea.id}
+              locale={locale}
+              allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
+              isVault={idea.is_vault}
+              messages={messages}
+              onChanged={() => void refreshAfterPanelChange('synthesis')}
+            />
+          </CollapsibleAiPanel>
+          <CollapsibleAiPanel
+            title={messages.researchReportTitle}
+            expanded={Boolean(expandedPanels.market)}
+            onToggle={() => togglePanel('market')}
+            openLabel={messages.mobilePanelOpen}
+            closeLabel={messages.mobilePanelClose}
+          >
+            <LazyMarketResearchPanel
+              ideaId={idea.id}
+              locale={locale}
+              allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
+              isVault={idea.is_vault}
+              messages={messages}
+            />
+          </CollapsibleAiPanel>
+          <CollapsibleAiPanel
+            title={messages.advisoryPanelTitle}
+            expanded={Boolean(expandedPanels.advisory)}
+            onToggle={() => togglePanel('advisory')}
+            openLabel={messages.mobilePanelOpen}
+            closeLabel={messages.mobilePanelClose}
+          >
+            <LazyAdvisoryBoardPanel
+              ideaId={idea.id}
+              locale={locale}
+              allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
+              isVault={idea.is_vault}
+              messages={messages}
+              onChanged={() => void refreshAfterPanelChange('advisoryPivot')}
+            />
+          </CollapsibleAiPanel>
+          <CollapsibleAiPanel
+            title={messages.actionPlanPanelTitle}
+            expanded={Boolean(expandedPanels.actionPlan)}
+            onToggle={() => togglePanel('actionPlan')}
+            openLabel={messages.mobilePanelOpen}
+            closeLabel={messages.mobilePanelClose}
+          >
+            <LazyActionPlanPanel
+              ideaId={idea.id}
+              locale={locale}
+              allowAiProcessing={idea.allow_ai_processing && !idea.is_vault}
+              isVault={idea.is_vault}
+              messages={messages}
+              onChanged={() => void refreshAfterPanelChange('actionPlan')}
+            />
+          </CollapsibleAiPanel>
+        </View>
       ) : null}
 
       {idea ? (
@@ -672,9 +762,11 @@ export default function IdeaDetailScreen() {
             return (
               <View style={styles.timelineCard} key={entry.id}>
                 <View style={styles.versionMeta}>
-                  <Text style={styles.timelineType}>{entryTypeLabel(entry.entry_type)}</Text>
+                  <Text style={styles.timelineType}>
+                    {entryTypeLabel(entry.entry_type, messages)}
+                  </Text>
                   <Text style={styles.muted}>
-                    {new Date(entry.created_at).toLocaleString('tr-TR')}
+                    {formatMobileDateTime(entry.created_at, locale)}
                   </Text>
                 </View>
                 {(attachmentGroups.byEntry.get(entry.id) ?? []).length > 0 ? (
@@ -794,7 +886,7 @@ export default function IdeaDetailScreen() {
                   {version.change_summary?.trim() || messages.versionSummaryFallback}
                 </Text>
                 <Text style={styles.muted}>
-                  {new Date(version.created_at).toLocaleString('tr-TR')}
+                  {formatMobileDateTime(version.created_at, locale)}
                 </Text>
 
                 {isHead ? null : (

@@ -1,85 +1,155 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
+  FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../src/components/mobile-login';
 import { MobileVaultUnlock } from '../src/components/mobile-vault-unlock';
 import { ideaDisplayTitle, listVaultIdeas, type MobileIdeaRow } from '../src/db/ideas';
 import { useSession } from '../src/hooks/use-session';
-import { getSupabaseClient } from '../src/lib/supabase';
+import { useLocale, useMessages } from '../src/i18n/locale-context';
 import {
-  isVaultUnlocked,
-  lockVault,
-} from '../src/vault/vault-access';
+  hasMoreIdeaPage,
+  MOBILE_IDEA_PAGE_SIZE,
+  normalizeIdeaSearchQuery,
+} from '../src/lib/ideas-query';
+import { formatMobileDateTime } from '../src/lib/locale';
+import { getSupabaseClient } from '../src/lib/supabase';
+import { isVaultUnlocked, lockVault } from '../src/vault/vault-access';
 import { hasVaultPin } from '../src/vault/vault-api';
-
-const messages = getMessages('tr');
 
 export default function VaultScreen() {
   const { session, loading } = useSession();
   const router = useRouter();
+  const messages = useMessages();
+  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const [hasPin, setHasPin] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [ideas, setIdeas] = useState<MobileIdeaRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const requestSeq = useRef(0);
 
-  const load = useCallback(async () => {
-    if (!session) {
-      return;
-    }
-
-    setBusy(true);
-    setError(null);
-    try {
-      const supabase = getSupabaseClient();
-      const pinConfigured = await hasVaultPin(supabase);
-      setHasPin(pinConfigured);
-      const unlockedNow = isVaultUnlocked(session.user.id);
-      setUnlocked(unlockedNow);
-      if (unlockedNow) {
-        setIdeas(await listVaultIdeas(supabase, session.user.id));
-      } else {
-        setIdeas([]);
+  const loadFirstPage = useCallback(
+    async (query: string) => {
+      if (!session) {
+        return;
       }
-    } catch {
-      setError(messages.mobileVaultFailed);
-    } finally {
-      setBusy(false);
-    }
-  }, [session]);
+
+      const token = ++requestSeq.current;
+      setBusy(true);
+      setError(null);
+      try {
+        const supabase = getSupabaseClient();
+        const pinConfigured = await hasVaultPin(supabase);
+        if (token !== requestSeq.current) {
+          return;
+        }
+        setHasPin(pinConfigured);
+        const unlockedNow = isVaultUnlocked(session.user.id);
+        if (token !== requestSeq.current) {
+          return;
+        }
+        setUnlocked(unlockedNow);
+        if (!unlockedNow) {
+          setIdeas([]);
+          setHasMore(false);
+          return;
+        }
+        const rows = await listVaultIdeas(supabase, session.user.id, {
+          limit: MOBILE_IDEA_PAGE_SIZE,
+          offset: 0,
+          search: query,
+        });
+        if (token !== requestSeq.current) {
+          return;
+        }
+        setIdeas(rows);
+        setHasMore(hasMoreIdeaPage(rows.length));
+      } catch {
+        if (token === requestSeq.current) {
+          setError(messages.mobileVaultFailed);
+        }
+      } finally {
+        if (token === requestSeq.current) {
+          setBusy(false);
+        }
+      }
+    },
+    [messages.mobileVaultFailed, session],
+  );
 
   useFocusEffect(
     useCallback(() => {
-      void load();
-    }, [load]),
+      void loadFirstPage(searchQuery);
+    }, [loadFirstPage, searchQuery]),
   );
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') {
+        requestSeq.current += 1;
         lockVault();
         setUnlocked(false);
         setIdeas([]);
+        setHasMore(false);
+        setBusy(false);
+        setLoadingMore(false);
       }
     });
     return () => subscription.remove();
   }, []);
 
-  function lock() {
+  const lock = () => {
+    requestSeq.current += 1;
     lockVault();
     setUnlocked(false);
     setIdeas([]);
-  }
+    setHasMore(false);
+    setBusy(false);
+    setLoadingMore(false);
+  };
+
+  const loadMore = useCallback(async () => {
+    if (!session || busy || loadingMore || !hasMore || !unlocked) {
+      return;
+    }
+
+    const token = requestSeq.current;
+    setLoadingMore(true);
+    try {
+      const rows = await listVaultIdeas(getSupabaseClient(), session.user.id, {
+        limit: MOBILE_IDEA_PAGE_SIZE,
+        offset: ideas.length,
+        search: searchQuery,
+      });
+      if (token !== requestSeq.current) {
+        return;
+      }
+      setIdeas((current) => [...current, ...rows]);
+      setHasMore(hasMoreIdeaPage(rows.length));
+    } catch {
+      if (token === requestSeq.current) {
+        setError(messages.mobileVaultFailed);
+      }
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [busy, hasMore, ideas.length, loadingMore, messages.mobileVaultFailed, searchQuery, session, unlocked]);
 
   if (loading) {
     return (
@@ -93,60 +163,170 @@ export default function VaultScreen() {
     return <MobileLogin messages={messages} />;
   }
 
-  return (
-    <ScrollView contentContainerStyle={styles.container}>
+  const headerTop = (
+    <>
       <View style={styles.topbar}>
-        <Pressable onPress={() => router.push('/ideas')}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={messages.mobileBack}
+          hitSlop={8}
+          onPress={() => router.push('/ideas')}
+        >
           <Text style={styles.link}>{messages.mobileBack}</Text>
         </Pressable>
-        <Pressable onPress={() => router.push('/')}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={messages.mobileCaptureLink}
+          hitSlop={8}
+          onPress={() => router.push('/')}
+        >
           <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
         </Pressable>
       </View>
-
-      <Text style={styles.title}>{messages.mobileVaultTitle}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {messages.mobileVaultTitle}
+      </Text>
       {busy ? <ActivityIndicator color={colors.primary} /> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <Text style={styles.error} accessibilityLiveRegion="polite">
+          {error}
+        </Text>
+      ) : null}
+    </>
+  );
 
-      {!unlocked ? (
+  if (!unlocked) {
+    return (
+      <ScrollView contentContainerStyle={styles.container}>
+        {headerTop}
         <MobileVaultUnlock
           supabase={getSupabaseClient()}
           userId={session.user.id}
           hasPin={hasPin}
           messages={messages}
-          onUnlocked={() => void load()}
+          onUnlocked={() => void loadFirstPage(searchQuery)}
         />
-      ) : (
-        <View style={styles.content}>
+      </ScrollView>
+    );
+  }
+
+  const applySearch = () => {
+    setSearchQuery(normalizeIdeaSearchQuery(searchInput));
+  };
+
+  const clearSearch = () => {
+    setSearchInput('');
+    setSearchQuery('');
+  };
+
+  return (
+    <FlatList
+      data={ideas}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={styles.container}
+      refreshControl={
+        <RefreshControl
+          refreshing={busy && ideas.length > 0}
+          onRefresh={() => void loadFirstPage(searchQuery)}
+          colors={[colors.primary]}
+          tintColor={colors.primary}
+        />
+      }
+      onEndReached={() => void loadMore()}
+      onEndReachedThreshold={0.4}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          {headerTop}
           <View style={styles.toolbar}>
             <Text style={styles.muted}>{messages.vaultUnlockedNote}</Text>
-            <Pressable onPress={lock}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.mobileVaultLockButton}
+              hitSlop={8}
+              onPress={lock}
+            >
               <Text style={styles.link}>{messages.mobileVaultLockButton}</Text>
             </Pressable>
           </View>
 
-          <Text style={styles.sectionTitle}>{messages.vaultListTitle}</Text>
-          {ideas.length === 0 ? (
-            <Text style={styles.muted}>{messages.mobileVaultEmpty}</Text>
-          ) : (
-            ideas.map((idea) => (
+          <View style={styles.searchRow}>
+            <TextInput
+              style={styles.searchInput}
+              value={searchInput}
+              onChangeText={setSearchInput}
+              onSubmitEditing={applySearch}
+              placeholder={messages.mobileSearchPlaceholder}
+              placeholderTextColor={colors.mutedText}
+              accessibilityLabel={messages.mobileSearchPlaceholder}
+              returnKeyType="search"
+              autoCapitalize="none"
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.mobileSearchAction}
+              hitSlop={8}
+              style={styles.searchButton}
+              onPress={applySearch}
+            >
+              <Text style={styles.searchButtonText}>{messages.mobileSearchAction}</Text>
+            </Pressable>
+            {searchInput || searchQuery ? (
               <Pressable
-                key={idea.id}
-                style={styles.card}
-                onPress={() => router.push(`/ideas/${idea.id}`)}
+                accessibilityRole="button"
+                accessibilityLabel={messages.mobileSearchClear}
+                hitSlop={8}
+                style={styles.clearButton}
+                onPress={clearSearch}
               >
-                <Text style={styles.cardTitle}>
-                  {ideaDisplayTitle(idea, messages.untitledIdea)}
-                </Text>
-                <Text style={styles.muted}>
-                  {new Date(idea.updated_at).toLocaleString('tr-TR')}
-                </Text>
+                <Text style={styles.clearButtonText}>{messages.mobileSearchClear}</Text>
               </Pressable>
-            ))
-          )}
+            ) : null}
+          </View>
+
+          <Text style={styles.sectionTitle}>{messages.vaultListTitle}</Text>
         </View>
-      )}
-    </ScrollView>
+      }
+      ListEmptyComponent={
+        !busy && !error ? (
+          <Text style={styles.muted} accessibilityLiveRegion="polite">
+            {searchQuery ? messages.mobileSearchEmpty : messages.mobileVaultEmpty}
+          </Text>
+        ) : undefined
+      }
+      ListFooterComponent={
+        loadingMore ? (
+          <View style={styles.footer}>
+            <ActivityIndicator color={colors.primary} />
+            <Text style={styles.muted}>{messages.mobileLoadingMore}</Text>
+          </View>
+        ) : hasMore && ideas.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileLoadMore}
+            style={styles.loadMoreButton}
+            onPress={() => void loadMore()}
+          >
+            <Text style={styles.link}>{messages.mobileLoadMore}</Text>
+          </Pressable>
+        ) : undefined
+      }
+      renderItem={({ item }) => {
+        const title = ideaDisplayTitle(item, messages.untitledIdea);
+        const updatedAt = formatMobileDateTime(item.updated_at, locale);
+        return (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${title}, ${updatedAt}`}
+            hitSlop={4}
+            style={styles.card}
+            onPress={() => router.push(`/ideas/${item.id}`)}
+          >
+            <Text style={styles.cardTitle}>{title}</Text>
+            <Text style={styles.muted}>{updatedAt}</Text>
+          </Pressable>
+        );
+      }}
+    />
   );
 }
 
@@ -161,8 +341,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: spacing.lg,
     paddingTop: 64,
+    paddingBottom: spacing.xl,
     gap: spacing.md,
     backgroundColor: colors.background,
+  },
+  header: {
+    gap: spacing.md,
   },
   topbar: {
     flexDirection: 'row',
@@ -180,14 +364,48 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
   },
-  content: {
-    gap: spacing.md,
-  },
   toolbar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.sm,
+  },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    flexWrap: 'wrap',
+  },
+  searchInput: {
+    flexGrow: 1,
+    minWidth: 140,
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: spacing.md,
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
+  searchButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+  },
+  searchButtonText: {
+    color: colors.primaryText,
+    fontWeight: '700',
+  },
+  clearButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+  },
+  clearButtonText: {
+    color: colors.mutedText,
+    fontSize: 12,
   },
   muted: {
     color: colors.mutedText,
@@ -214,5 +432,17 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 16,
     fontWeight: '700',
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+  },
+  loadMoreButton: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -1,52 +1,106 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useRouter } from 'expo-router';
-import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../../src/components/mobile-login';
 import { ideaDisplayTitle, listIdeas, type MobileIdeaRow } from '../../src/db/ideas';
 import { useSession } from '../../src/hooks/use-session';
+import { useLocale, useMessages } from '../../src/i18n/locale-context';
+import {
+  hasMoreIdeaPage,
+  MOBILE_IDEA_PAGE_SIZE,
+  normalizeIdeaSearchQuery,
+} from '../../src/lib/ideas-query';
+import { formatMobileDateTime } from '../../src/lib/locale';
 import { getSupabaseClient } from '../../src/lib/supabase';
-
-const messages = getMessages('tr');
 
 export default function IdeasScreen() {
   const { session, loading } = useSession();
   const router = useRouter();
+  const messages = useMessages();
+  const locale = useLocale();
   const [ideas, setIdeas] = useState<MobileIdeaRow[]>([]);
   const [busy, setBusy] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const requestSeq = useRef(0);
+
+  const loadFirstPage = useCallback(
+    async (query: string) => {
+      if (!session) {
+        return;
+      }
+
+      const token = ++requestSeq.current;
+      setBusy(true);
+      setError(null);
+
+      try {
+        const rows = await listIdeas(getSupabaseClient(), session.user.id, {
+          limit: MOBILE_IDEA_PAGE_SIZE,
+          offset: 0,
+          search: query,
+        });
+        if (token !== requestSeq.current) {
+          return;
+        }
+        setIdeas(rows);
+        setHasMore(hasMoreIdeaPage(rows.length));
+      } catch {
+        if (token === requestSeq.current) {
+          setError(messages.mobileIdeasLoadFailed);
+        }
+      } finally {
+        if (token === requestSeq.current) {
+          setBusy(false);
+        }
+      }
+    },
+    [messages.mobileIdeasLoadFailed, session],
+  );
 
   useEffect(() => {
-    if (!session) {
+    void loadFirstPage(searchQuery);
+  }, [loadFirstPage, searchQuery]);
+
+  const loadMore = useCallback(async () => {
+    if (!session || busy || loadingMore || !hasMore) {
       return;
     }
 
-    let cancelled = false;
-    setBusy(true);
-    setError(null);
-
-    listIdeas(getSupabaseClient(), session.user.id)
-      .then((rows) => {
-        if (!cancelled) {
-          setIdeas(rows);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError(messages.mobileIdeasLoadFailed);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setBusy(false);
-        }
+    const token = requestSeq.current;
+    setLoadingMore(true);
+    try {
+      const rows = await listIdeas(getSupabaseClient(), session.user.id, {
+        limit: MOBILE_IDEA_PAGE_SIZE,
+        offset: ideas.length,
+        search: searchQuery,
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [session]);
+      if (token !== requestSeq.current) {
+        return;
+      }
+      setIdeas((current) => [...current, ...rows]);
+      setHasMore(hasMoreIdeaPage(rows.length));
+    } catch {
+      if (token === requestSeq.current) {
+        setError(messages.mobileIdeasLoadFailed);
+      }
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [busy, hasMore, ideas.length, loadingMore, messages.mobileIdeasLoadFailed, searchQuery, session]);
 
   if (loading) {
     return (
@@ -60,42 +114,141 @@ export default function IdeasScreen() {
     return <MobileLogin messages={messages} />;
   }
 
+  const applySearch = () => {
+    setSearchQuery(normalizeIdeaSearchQuery(searchInput));
+  };
+
+  const clearSearch = () => {
+    setSearchInput('');
+    setSearchQuery('');
+  };
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.topbar}>
-        <View style={styles.topbarLinks}>
-          <Pressable onPress={() => router.push('/')}>
-            <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
-          </Pressable>
-          <Pressable onPress={() => router.push('/vault')}>
-            <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
-          </Pressable>
-        </View>
-        <Text style={styles.muted}>{session.user.email}</Text>
-      </View>
+    <FlatList
+      data={ideas}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={styles.container}
+      refreshControl={
+        <RefreshControl
+          refreshing={busy && ideas.length > 0}
+          onRefresh={() => void loadFirstPage(searchQuery)}
+          colors={[colors.primary]}
+          tintColor={colors.primary}
+        />
+      }
+      onEndReached={() => void loadMore()}
+      onEndReachedThreshold={0.4}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <View style={styles.topbar}>
+            <View style={styles.topbarLinks}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={messages.mobileCaptureLink}
+                hitSlop={8}
+                onPress={() => router.push('/')}
+              >
+                <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={messages.mobileVaultTitle}
+                hitSlop={8}
+                onPress={() => router.push('/vault')}
+              >
+                <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
+              </Pressable>
+            </View>
+            <Text style={styles.muted}>{session.user.email}</Text>
+          </View>
 
-      <Text style={styles.title}>{messages.mobileIdeasTitle}</Text>
-
-      {busy ? <ActivityIndicator color={colors.primary} /> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      {!busy && !error && ideas.length === 0 ? (
-        <Text style={styles.muted}>{messages.mobileIdeasEmpty}</Text>
-      ) : null}
-
-      {ideas.map((idea) => (
-        <Pressable
-          key={idea.id}
-          style={styles.card}
-          onPress={() => router.push(`/ideas/${idea.id}`)}
-        >
-          <Text style={styles.cardTitle}>{ideaDisplayTitle(idea, messages.untitledIdea)}</Text>
-          <Text style={styles.muted}>
-            {new Date(idea.updated_at).toLocaleString('tr-TR')}
+          <Text style={styles.title} accessibilityRole="header">
+            {messages.mobileIdeasTitle}
           </Text>
-        </Pressable>
-      ))}
-    </ScrollView>
+
+          <View style={styles.searchRow}>
+            <TextInput
+              style={styles.searchInput}
+              value={searchInput}
+              onChangeText={setSearchInput}
+              onSubmitEditing={applySearch}
+              placeholder={messages.mobileSearchPlaceholder}
+              placeholderTextColor={colors.mutedText}
+              accessibilityLabel={messages.mobileSearchPlaceholder}
+              returnKeyType="search"
+              autoCapitalize="none"
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={messages.mobileSearchAction}
+              hitSlop={8}
+              style={styles.searchButton}
+              onPress={applySearch}
+            >
+              <Text style={styles.searchButtonText}>{messages.mobileSearchAction}</Text>
+            </Pressable>
+            {searchInput || searchQuery ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={messages.mobileSearchClear}
+                hitSlop={8}
+                style={styles.clearButton}
+                onPress={clearSearch}
+              >
+                <Text style={styles.clearButtonText}>{messages.mobileSearchClear}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          {busy && ideas.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
+          {error ? (
+            <Text style={styles.error} accessibilityLiveRegion="polite">
+              {error}
+            </Text>
+          ) : null}
+        </View>
+      }
+      ListEmptyComponent={
+        !busy && !error ? (
+          <Text style={styles.muted} accessibilityLiveRegion="polite">
+            {searchQuery ? messages.mobileSearchEmpty : messages.mobileIdeasEmpty}
+          </Text>
+        ) : undefined
+      }
+      ListFooterComponent={
+        loadingMore ? (
+          <View style={styles.footer}>
+            <ActivityIndicator color={colors.primary} />
+            <Text style={styles.muted}>{messages.mobileLoadingMore}</Text>
+          </View>
+        ) : hasMore && ideas.length > 0 ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileLoadMore}
+            style={styles.loadMoreButton}
+            onPress={() => void loadMore()}
+          >
+            <Text style={styles.link}>{messages.mobileLoadMore}</Text>
+          </Pressable>
+        ) : undefined
+      }
+      renderItem={({ item }) => {
+        const title = ideaDisplayTitle(item, messages.untitledIdea);
+        const updatedAt = formatMobileDateTime(item.updated_at, locale);
+        return (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${title}, ${updatedAt}`}
+            hitSlop={4}
+            style={styles.card}
+            onPress={() => router.push(`/ideas/${item.id}`)}
+          >
+            <Text style={styles.cardTitle}>{title}</Text>
+            <Text style={styles.muted}>{updatedAt}</Text>
+          </Pressable>
+        );
+      }}
+    />
   );
 }
 
@@ -110,8 +263,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     padding: spacing.lg,
     paddingTop: 64,
+    paddingBottom: spacing.xl,
     gap: spacing.md,
     backgroundColor: colors.background,
+  },
+  header: {
+    gap: spacing.md,
   },
   topbar: {
     flexDirection: 'row',
@@ -138,6 +295,43 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: '600',
   },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    flexWrap: 'wrap',
+  },
+  searchInput: {
+    flexGrow: 1,
+    minWidth: 140,
+    minHeight: 44,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: spacing.md,
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
+  searchButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: 10,
+    backgroundColor: colors.primary,
+  },
+  searchButtonText: {
+    color: colors.primaryText,
+    fontWeight: '700',
+  },
+  clearButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+  },
+  clearButtonText: {
+    color: colors.mutedText,
+    fontSize: 12,
+  },
   error: {
     color: colors.danger,
     fontSize: 13,
@@ -154,5 +348,17 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 16,
     fontWeight: '700',
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+  },
+  loadMoreButton: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
-import { getMessages } from '@mindloom/shared';
+import type { Messages } from '@mindloom/shared';
+import { useLocale, useMessages } from '../i18n/locale-context';
 import { getSupabaseClient } from '../lib/supabase';
 import { isExpoGoClient } from '../lib/runtime';
 import { registerPushToken } from './push-token-registration';
@@ -14,7 +15,6 @@ import {
 
 const CHANNEL_ID = 'reminders';
 const SYNC_THROTTLE_MS = 60_000;
-const messages = getMessages('tr');
 // Expo Go's Android notification proxy cannot create custom channels; the
 // default channel is used there and in development builds.
 const isExpoGo = isExpoGoClient();
@@ -50,7 +50,7 @@ async function ensurePermissions(): Promise<boolean> {
   return requested.status === 'granted';
 }
 
-async function syncReminderNotifications(): Promise<void> {
+async function syncReminderNotifications(messages: Messages): Promise<void> {
   if (Platform.OS === 'web') {
     return;
   }
@@ -146,16 +146,24 @@ async function syncReminderNotifications(): Promise<void> {
 }
 
 export function ReminderNotificationsBridge() {
+  const messages = useMessages();
+  const locale = useLocale();
   const lastSync = useRef(0);
+  const lastLocale = useRef(locale);
 
   useEffect(() => {
+    if (lastLocale.current !== locale) {
+      lastLocale.current = locale;
+      lastSync.current = 0;
+    }
+
     const run = () => {
       const now = Date.now();
       if (now - lastSync.current < SYNC_THROTTLE_MS) {
         return;
       }
       lastSync.current = now;
-      void syncReminderNotifications().catch(() => undefined);
+      void syncReminderNotifications(messages).catch(() => undefined);
       void registerPushToken()
         .then(() => undefined)
         .catch(() => undefined);
@@ -181,7 +189,7 @@ export function ReminderNotificationsBridge() {
       subscription.remove();
       responseSubscription.remove();
     };
-  }, []);
+  }, [locale, messages]);
 
   return null;
 }

@@ -2,18 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ShareIntentProvider, useShareIntentContext } from 'expo-share-intent';
 import * as Crypto from 'expo-crypto';
-import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { enqueueCapture } from '../db/capture-queue';
 import { notifyCaptureQueued } from '../db/capture-events';
+import { useLocale, useMessages } from '../i18n/locale-context';
 import { getSupabaseClient } from '../lib/supabase';
 import { persistMediaFile } from '../media/media-files';
 import { saveSharedCaptureFlow, type ShareFlowError } from './share-intent-flow';
 import { planShareCaptures } from './share-plan';
 
-const messages = getMessages('tr');
-
 function ShareIntentHandler() {
+  const messages = useMessages();
+  const locale = useLocale();
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntentContext();
   const [error, setError] = useState<ShareFlowError | null>(null);
   const [retryTick, setRetryTick] = useState(0);
@@ -48,6 +48,7 @@ function ShareIntentHandler() {
         const result = await saveSharedCaptureFlow({
           userId,
           plan,
+          locale,
           enqueueCapture,
           persistMediaFile,
           nextId: () => {
@@ -85,7 +86,7 @@ function ShareIntentHandler() {
     return () => {
       cancelled = true;
     };
-  }, [hasShareIntent, resetShareIntent, retryTick, shareIntent]);
+  }, [hasShareIntent, locale, resetShareIntent, retryTick, shareIntent]);
 
   if (!error) {
     return null;
@@ -95,12 +96,15 @@ function ShareIntentHandler() {
 
   return (
     <View pointerEvents="box-none" style={styles.overlay}>
-      <View style={styles.card}>
+      <View style={styles.card} accessibilityLiveRegion="polite">
         <Text style={styles.message}>
           {isAuthRequired ? messages.mobileAuthRequired : messages.mobileShareIntentFailed}
         </Text>
         <View style={styles.actions}>
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileShareIntentDiscard}
+            hitSlop={8}
             onPress={() => {
               setError(null);
               stableIdsRef.current = [];
@@ -111,6 +115,9 @@ function ShareIntentHandler() {
             <Text style={styles.secondaryButtonText}>{messages.mobileShareIntentDiscard}</Text>
           </Pressable>
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={messages.mobileRetry}
+            hitSlop={8}
             onPress={() => {
               setError(null);
               setRetryTick((value) => value + 1);
@@ -164,6 +171,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   primaryButtonText: {
     color: colors.primaryText,
@@ -176,6 +185,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   secondaryButtonText: {
     color: colors.text,

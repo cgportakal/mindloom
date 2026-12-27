@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { authErrorMessage, getMessages } from '@mindloom/shared';
+import { authErrorMessage } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
+import { useMessages } from '../../src/i18n/locale-context';
 import { getSupabaseClient } from '../../src/lib/supabase';
 
-const messages = getMessages('tr');
-
 export default function AuthCallbackScreen() {
+  const messages = useMessages();
   const router = useRouter();
   const params = useLocalSearchParams<{ code?: string | string[] }>();
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +72,7 @@ export default function AuthCallbackScreen() {
         setPending(false);
       }
     }
-  }, [params.code, router]);
+  }, [messages, params.code, router]);
 
   useEffect(() => {
     if (handled.current) {
@@ -85,15 +85,18 @@ export default function AuthCallbackScreen() {
         setPending(false);
       }
     });
-  }, [runCallback]);
+  }, [messages, runCallback]);
 
   return (
     <View style={styles.container}>
       {error ? (
         <>
-          <Text style={styles.error}>{error}</Text>
+          <Text style={styles.error} accessibilityLiveRegion="polite">
+            {error}
+          </Text>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={messages.mobileRetry}
             style={styles.retryButton}
             onPress={() => {
               void runCallback().catch(() => {
@@ -111,7 +114,9 @@ export default function AuthCallbackScreen() {
       ) : (
         <>
           <ActivityIndicator color={colors.primary} />
-          <Text style={styles.text}>{messages.authCallbackPending}</Text>
+          <Text style={styles.text} accessibilityLiveRegion="polite">
+            {messages.authCallbackPending}
+          </Text>
         </>
       )}
     </View>

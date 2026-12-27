@@ -1,10 +1,13 @@
 import { lazy, Suspense, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { getLocales } from 'expo-localization';
 import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { getMessages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { BridgeErrorBoundary } from '../src/components/bridge-error-boundary';
+import { LocaleProvider } from '../src/i18n/locale-context';
 import { ReminderNotificationsBridge } from '../src/notifications/reminder-notifications-bridge';
+import { resolveMobileLocale } from '../src/lib/locale';
 import { isExpoGoClient } from '../src/lib/runtime';
 
 const ShareIntentBridge = lazy(() => import('../src/share-intent/share-intent-bridge'));
@@ -13,7 +16,8 @@ const CaptureWidgetBridge = lazy(() => import('../src/widgets/capture-widget-bri
 const isExpoGoStoreClient = isExpoGoClient();
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
-  const messages = getMessages('tr');
+  const deviceLanguage = getLocales()[0]?.languageCode ?? null;
+  const messages = getMessages(resolveMobileLocale(null, deviceLanguage));
   const [retrying, setRetrying] = useState(false);
 
   async function handleRetry() {
@@ -52,7 +56,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 
 export default function RootLayout() {
   return (
-    <>
+    <LocaleProvider>
       <Stack screenOptions={{ headerShown: false }} />
       <ReminderNotificationsBridge />
       {isExpoGoStoreClient ? null : (
@@ -69,7 +73,7 @@ export default function RootLayout() {
           </Suspense>
         </BridgeErrorBoundary>
       )}
-    </>
+    </LocaleProvider>
   );
 }
 

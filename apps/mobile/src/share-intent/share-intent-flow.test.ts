@@ -70,6 +70,19 @@ describe('saveSharedCaptureFlow', () => {
     });
   });
 
+  it('uses the active locale for shared captures', async () => {
+    const { deps, enqueueCapture } = baseDeps(
+      { text: 'Shared text', images: [] },
+      { locale: 'en' },
+    );
+
+    await expect(saveSharedCaptureFlow(deps)).resolves.toEqual({ ok: true });
+
+    expect(enqueueCapture).toHaveBeenCalledWith(
+      expect.objectContaining({ locale: 'en', text: 'Shared text' }),
+    );
+  });
+
   it('returns a failure result when enqueue rejects so the caller keeps the intent', async () => {
     const { deps, enqueueCapture } = baseDeps(
       { text: 'Kaybolmamalı', images: [] },

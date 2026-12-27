@@ -55,17 +55,43 @@ export const MAX_MOBILE_IDEA_CONTENT_LENGTH = 50_000;
 
 const IDEA_COLUMNS = 'id, title, current_content_md, updated_at';
 
+export interface IdeaListOptions {
+  limit?: number;
+  offset?: number;
+  search?: string;
+}
+
+function resolveListWindow(options: IdeaListOptions | undefined, defaultLimit: number) {
+  const rawLimit = options?.limit ?? defaultLimit;
+  const rawOffset = options?.offset ?? 0;
+  const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(Math.floor(rawLimit), 1), 100) : defaultLimit;
+  const offset = Number.isFinite(rawOffset) ? Math.max(Math.floor(rawOffset), 0) : 0;
+  const search = (options?.search ?? '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  return { limit, offset, search };
+}
+
 export async function listIdeas(
   supabase: SupabaseClient,
   userId: string,
+  options?: IdeaListOptions,
 ): Promise<MobileIdeaRow[]> {
-  const { data, error } = await supabase
+  const { limit, offset, search } = resolveListWindow(options, 50);
+  let request = supabase
     .from('mind_nodes')
     .select(IDEA_COLUMNS)
     .eq('created_by', userId)
-    .eq('is_vault', false)
+    .eq('is_vault', false);
+
+  if (search) {
+    request = request.textSearch('search_vector', search, {
+      type: 'websearch',
+      config: 'simple',
+    });
+  }
+
+  const { data, error } = await request
     .order('updated_at', { ascending: false })
-    .limit(50);
+    .range(offset, offset + limit - 1);
 
   if (error) {
     throw error;
@@ -77,14 +103,25 @@ export async function listIdeas(
 export async function listVaultIdeas(
   supabase: SupabaseClient,
   userId: string,
+  options?: IdeaListOptions,
 ): Promise<MobileIdeaRow[]> {
-  const { data, error } = await supabase
+  const { limit, offset, search } = resolveListWindow(options, 100);
+  let request = supabase
     .from('mind_nodes')
     .select(IDEA_COLUMNS)
     .eq('created_by', userId)
-    .eq('is_vault', true)
+    .eq('is_vault', true);
+
+  if (search) {
+    request = request.textSearch('search_vector', search, {
+      type: 'websearch',
+      config: 'simple',
+    });
+  }
+
+  const { data, error } = await request
     .order('updated_at', { ascending: false })
-    .limit(100);
+    .range(offset, offset + limit - 1);
 
   if (error) {
     throw error;

@@ -125,9 +125,13 @@ export function MobileLogin({ messages }: { messages: Messages }) {
         keyboardType="email-address"
         placeholder={messages.mobileEmailPlaceholder}
         placeholderTextColor={colors.mutedText}
+        accessibilityLabel={messages.emailLabel}
       />
 
       <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={pending ? messages.saving : messages.mobileSendLink}
+        accessibilityState={{ disabled: pending, busy: pending }}
         style={styles.button}
         onPress={() => {
           void submit().catch(() => {
@@ -144,8 +148,16 @@ export function MobileLogin({ messages }: { messages: Messages }) {
         )}
       </Pressable>
 
-      {status ? <Text style={styles.success}>{status}</Text> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {status ? (
+        <Text style={styles.success} accessibilityLiveRegion="polite">
+          {status}
+        </Text>
+      ) : null}
+      {error ? (
+        <Text style={styles.error} accessibilityLiveRegion="assertive">
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }

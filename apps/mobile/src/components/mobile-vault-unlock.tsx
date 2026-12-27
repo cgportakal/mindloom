@@ -107,7 +107,14 @@ export function MobileVaultUnlock({
         {hasPin ? messages.mobileVaultLockedDescription : messages.mobileVaultPinSetupDescription}
       </Text>
 
-      <Pressable style={styles.primaryButton} onPress={() => void biometric()} disabled={busy}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={messages.mobileVaultBiometricButton}
+        accessibilityState={{ disabled: busy, busy }}
+        style={styles.primaryButton}
+        onPress={() => void biometric()}
+        disabled={busy}
+      >
         <Text style={styles.primaryText}>{messages.mobileVaultBiometricButton}</Text>
       </Pressable>
 
@@ -120,6 +127,7 @@ export function MobileVaultUnlock({
         maxLength={6}
         placeholder={messages.vaultPinPlaceholder}
         placeholderTextColor={colors.mutedText}
+        accessibilityLabel={messages.mobileVaultPinLabel}
         onChangeText={(value) => setPin(value.replace(/\D/g, '').slice(0, 6))}
       />
 
@@ -134,14 +142,28 @@ export function MobileVaultUnlock({
             maxLength={6}
             placeholder={messages.vaultPinPlaceholder}
             placeholderTextColor={colors.mutedText}
+            accessibilityLabel={messages.mobileVaultPinConfirmLabel}
             onChangeText={(value) => setConfirmPin(value.replace(/\D/g, '').slice(0, 6))}
           />
         </>
       ) : null}
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? (
+        <Text style={styles.error} accessibilityLiveRegion="assertive">
+          {error}
+        </Text>
+      ) : null}
 
-      <Pressable style={styles.secondaryButton} onPress={() => void submitPin()} disabled={busy}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          hasPin ? messages.mobileVaultPinUnlockButton : messages.mobileVaultPinSetupButton
+        }
+        accessibilityState={{ disabled: busy, busy }}
+        style={styles.secondaryButton}
+        onPress={() => void submitPin()}
+        disabled={busy}
+      >
         {busy ? (
           <ActivityIndicator color={colors.primary} />
         ) : (

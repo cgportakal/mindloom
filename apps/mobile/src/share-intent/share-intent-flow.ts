@@ -1,3 +1,4 @@
+import type { Locale } from '@mindloom/shared';
 import type { EnqueueCaptureInput } from '../db/capture-queue';
 import type { ShareCapturePlan } from './share-plan';
 
@@ -15,6 +16,7 @@ export interface ShareCaptureFlowDeps {
   ) => Promise<{ uri: string; sizeBytes: number }>;
   nextId: () => string;
   nowIso?: () => string;
+  locale?: Locale;
 }
 
 export async function saveSharedCaptureFlow(
@@ -29,6 +31,7 @@ export async function saveSharedCaptureFlow(
   }
 
   const now = deps.nowIso ?? (() => new Date().toISOString());
+  const locale = deps.locale ?? 'tr';
 
   try {
     if (deps.plan.images.length === 0) {
@@ -36,7 +39,7 @@ export async function saveSharedCaptureFlow(
         clientMutationId: deps.nextId(),
         userId: deps.userId,
         text: deps.plan.text ?? '',
-        locale: 'tr',
+        locale,
         captureSource: 'mobile_quick',
         capturedAt: now(),
       });
@@ -49,7 +52,7 @@ export async function saveSharedCaptureFlow(
         clientMutationId: deps.nextId(),
         userId: deps.userId,
         text: image.caption,
-        locale: 'tr',
+        locale,
         captureSource: 'mobile_quick',
         capturedAt: now(),
         captureKind: 'image',
