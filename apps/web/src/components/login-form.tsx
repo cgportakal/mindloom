@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { Messages } from '@mindloom/shared';
+import { authErrorMessage, type Messages } from '@mindloom/shared';
 import { createSupabaseBrowserClient } from '../lib/supabase/client';
 
 export function LoginForm({ messages }: { messages: Messages }) {
@@ -34,22 +34,28 @@ export function LoginForm({ messages }: { messages: Messages }) {
           return;
         }
         if (authError) {
-          setError(authError.message);
+          setError(authErrorMessage(authError, messages, messages.mobileAutoLoginFailed));
           setAutoPending(false);
           return;
         }
         window.location.assign('/');
-      } catch {
+      } catch (autoLoginError) {
         if (!cancelled) {
+          setError(authErrorMessage(autoLoginError, messages, messages.mobileAutoLoginFailed));
           setAutoPending(false);
         }
       }
-    })();
+    })().catch(() => {
+      if (!cancelled) {
+        setError(messages.mobileAutoLoginFailed);
+        setAutoPending(false);
+      }
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [autoLoginEnabled, devEmail, devPassword]);
+  }, [autoLoginEnabled, devEmail, devPassword, messages]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,10 +73,12 @@ export function LoginForm({ messages }: { messages: Messages }) {
       });
 
       if (signInError) {
-        setError(signInError.message);
+        setError(authErrorMessage(signInError, messages));
       } else {
         setNotice(messages.checkEmail);
       }
+    } catch (submitError) {
+      setError(authErrorMessage(submitError, messages));
     } finally {
       setPending(false);
     }

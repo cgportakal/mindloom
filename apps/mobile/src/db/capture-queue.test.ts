@@ -82,6 +82,9 @@ const h = vi.hoisted(() => {
       if (sql.includes('COUNT(*)')) {
         return { count: 1 };
       }
+      if (sql.includes('MIN(next_retry_at)')) {
+        return { next_retry_at: 1234 };
+      }
       return null;
     }),
     getAllAsync: vi.fn(async (sql: string, ...args: unknown[]) => {
@@ -107,6 +110,7 @@ vi.mock('expo-sqlite', () => ({ openDatabaseAsync: h.openDatabaseAsync }));
 
 import {
   enqueueCapture,
+  getNextCaptureRetryAt,
   getQueueDatabase,
   getQueueSummary,
   hasDueCaptures,
@@ -170,12 +174,21 @@ describe('capture queue account isolation', () => {
 
   it('scopes reads and updates to the provided user id', async () => {
     await hasDueCaptures('user-a', 100);
+    await getNextCaptureRetryAt('user-a');
     await listDueCaptures('user-a', 100);
     await getQueueSummary('user-a');
     await listRecentCaptures('user-a', 5);
 
     expect(h.calls.getFirst.some((call) => call.sql.includes('user_id = ?') && call.args[0] === 'user-a')).toBe(true);
+    expect(h.calls.getFirst.some((call) => call.sql.includes('MIN(next_retry_at)') && call.args[0] === 'user-a')).toBe(true);
     expect(h.calls.getAll.some((call) => call.sql.includes('user_id = ?') && call.args[0] === 'user-a')).toBe(true);
     expect(h.calls.getAll.some((call) => call.sql.includes('user_id = ?') && call.args[0] === 'user-a' && call.args[1] === 5)).toBe(true);
+  });
+
+  it('reads the earliest planned retry timestamp for the active user', async () => {
+    await expect(getNextCaptureRetryAt('user-a')).resolves.toBe(1234);
+    const call = h.calls.getFirst.find((entry) => entry.sql.includes('MIN(next_retry_at)'));
+    expect(call?.sql).toContain("status IN ('pending', 'retry_wait')");
+    expect(call?.args).toEqual(['user-a']);
   });
 });

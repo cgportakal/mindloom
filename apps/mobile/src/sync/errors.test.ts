@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { classifySyncError } from './errors';
+import { MAX_SYNC_ATTEMPTS } from './backoff';
+import { classifySyncError, normalizeSyncError } from './errors';
 
 describe('classifySyncError', () => {
   it('treats timeouts and rate limits as transient', () => {
@@ -37,9 +38,46 @@ describe('classifySyncError', () => {
     expect(classifySyncError({ message: 'offline' })).toBe('transient');
   });
 
-  it('keeps unknown errors retryable so captures are not dropped', () => {
+  it('keeps unknown errors retryable until the max attempt limit', () => {
     expect(classifySyncError({})).toBe('transient');
     expect(classifySyncError({ code: 'PGRST000' })).toBe('transient');
     expect(classifySyncError({ message: 'unexpected shape' })).toBe('transient');
+    expect(classifySyncError({}, MAX_SYNC_ATTEMPTS - 1)).toBe('transient');
+    expect(classifySyncError({}, MAX_SYNC_ATTEMPTS)).toBe('permanent');
+    expect(classifySyncError({ status: 503 }, MAX_SYNC_ATTEMPTS)).toBe('permanent');
+    expect(classifySyncError({ code: 'PGRST000' }, MAX_SYNC_ATTEMPTS)).toBe('permanent');
+  });
+});
+
+describe('normalizeSyncError', () => {
+  it('extracts error codes from PostgREST and error messages', () => {
+    expect(normalizeSyncError({ code: 'PGRST204', message: 'bad column' })).toEqual({
+      code: 'PGRST204',
+      message: 'bad column',
+      kind: 'permanent',
+    });
+    expect(normalizeSyncError(new Error('MEDIA_URI_MISSING'))).toEqual({
+      code: 'MEDIA_URI_MISSING',
+      message: 'MEDIA_URI_MISSING',
+      kind: 'permanent',
+    });
+  });
+
+  it('falls back to a retryable unknown error code', () => {
+    expect(normalizeSyncError(new Error('unexpected shape'))).toEqual({
+      code: 'SYNC_ERROR',
+      message: 'unexpected shape',
+      kind: 'transient',
+    });
+    expect(normalizeSyncError(undefined)).toEqual({
+      code: 'SYNC_ERROR',
+      message: 'UNKNOWN_SYNC_ERROR',
+      kind: 'transient',
+    });
+  });
+
+  it('escalates repeated transient errors to permanent at the limit', () => {
+    expect(normalizeSyncError({ status: 503 }, MAX_SYNC_ATTEMPTS - 1).kind).toBe('transient');
+    expect(normalizeSyncError({ status: 503 }, MAX_SYNC_ATTEMPTS).kind).toBe('permanent');
   });
 });

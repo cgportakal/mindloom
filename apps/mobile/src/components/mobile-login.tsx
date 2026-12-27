@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import * as Linking from 'expo-linking';
 import Constants from 'expo-constants';
-import type { Messages } from '@mindloom/shared';
+import { authErrorMessage, type Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { isExpoGoClient } from '../lib/runtime';
 import { getSupabaseClient } from '../lib/supabase';
@@ -51,22 +51,27 @@ export function MobileLogin({ messages }: { messages: Messages }) {
         });
         if (!cancelled) {
           if (authError) {
-            setError(authError.message);
+            setError(authErrorMessage(authError, messages, messages.mobileAutoLoginFailed));
           }
           setAutoPending(false);
         }
-      } catch {
+      } catch (autoLoginError) {
         if (!cancelled) {
-          setError(messages.mobileAutoLoginFailed);
+          setError(authErrorMessage(autoLoginError, messages, messages.mobileAutoLoginFailed));
           setAutoPending(false);
         }
       }
-    })();
+    })().catch(() => {
+      if (!cancelled) {
+        setError(messages.mobileAutoLoginFailed);
+        setAutoPending(false);
+      }
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [autoLoginEnabled, devEmail, devPassword, messages.mobileAutoLoginFailed]);
+  }, [autoLoginEnabled, devEmail, devPassword, messages]);
 
   async function submit() {
     if (!email.trim() || pending) {
@@ -86,10 +91,12 @@ export function MobileLogin({ messages }: { messages: Messages }) {
       });
 
       if (authError) {
-        setError(authError.message);
+        setError(authErrorMessage(authError, messages));
       } else {
         setStatus(messages.mobileCheckEmail);
       }
+    } catch (submitError) {
+      setError(authErrorMessage(submitError, messages));
     } finally {
       setPending(false);
     }
@@ -120,7 +127,16 @@ export function MobileLogin({ messages }: { messages: Messages }) {
         placeholderTextColor={colors.mutedText}
       />
 
-      <Pressable style={styles.button} onPress={() => void submit()} disabled={pending}>
+      <Pressable
+        style={styles.button}
+        onPress={() => {
+          void submit().catch(() => {
+            setError(messages.authErrorGeneric);
+            setPending(false);
+          });
+        }}
+        disabled={pending}
+      >
         {pending ? (
           <ActivityIndicator color={colors.primaryText} />
         ) : (
