@@ -56,21 +56,45 @@ export async function ensureWeeklyOffers(
 ): Promise<WeeklySeedItem[]> {
   const currentWeekStart = weekStart(now);
 
-  const offerData = await unwrapSupabaseResult(
-    supabase
-      .from('serendipity_offers')
-      .select('id, node_id, status, week_start, snooze_until')
-      .eq('user_id', userId),
-    {
-      source: 'web',
-      action: 'serendipity.offers.list',
-      route: '/',
-      routeType: 'page',
-    },
-  );
+  const [currentWeekData, snoozedData] = await Promise.all([
+    unwrapSupabaseResult(
+      supabase
+        .from('serendipity_offers')
+        .select('id, node_id, status, week_start, snooze_until')
+        .eq('user_id', userId)
+        .eq('week_start', currentWeekStart),
+      {
+        source: 'web',
+        action: 'serendipity.offers.currentWeek',
+        route: '/',
+        routeType: 'page',
+      },
+    ),
+    unwrapSupabaseResult(
+      supabase
+        .from('serendipity_offers')
+        .select('id, node_id, status, week_start, snooze_until')
+        .eq('user_id', userId)
+        .eq('status', 'snoozed')
+        .gt('snooze_until', now.toISOString()),
+      {
+        source: 'web',
+        action: 'serendipity.offers.snoozed',
+        route: '/',
+        routeType: 'page',
+      },
+    ),
+  ]);
 
-  const offers = (offerData ?? []) as OfferRow[];
-  const currentWeekOffers = offers.filter((offer) => offer.week_start === currentWeekStart);
+  const currentWeekOffers = (currentWeekData ?? []) as OfferRow[];
+  const mergedOffers = new Map<string, OfferRow>();
+  for (const offer of [
+    ...currentWeekOffers,
+    ...((snoozedData ?? []) as OfferRow[]),
+  ]) {
+    mergedOffers.set(offer.id, offer);
+  }
+  const offers = [...mergedOffers.values()];
 
   if (currentWeekOffers.length > 0) {
     return await hydrateOffers(supabase, currentWeekOffers.filter((offer) => offer.status === 'pending'));

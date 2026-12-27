@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { getMessages, isLocale } from '@mindloom/shared';
-import { ArticleReader, type HighlightTarget } from '../../../components/article-reader';
+import type { HighlightTarget } from '../../../components/article-reader';
+import { LazyArticleReader } from '../../../components/lazy-article-reader';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { SignOutButton } from '../../../components/sign-out-button';
 import { VaultLockedView } from '../../../components/vault-locked-view';
@@ -227,7 +228,7 @@ export default async function ReaderDetailPage({
         ) : null}
 
         {markdown ? (
-          <ArticleReader
+          <LazyArticleReader
             nodeId={article.node_id}
             title={title}
             locale={locale}

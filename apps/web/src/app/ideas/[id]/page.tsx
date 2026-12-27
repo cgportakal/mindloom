@@ -3,20 +3,22 @@ import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale } from '@mindloom/shared';
-import { ActionPlanPanel } from '../../../components/action-plan-panel';
-import { AdvisoryBoardPanel } from '../../../components/advisory-board-panel';
-import { AiEnrichPanel } from '../../../components/ai-enrich-panel';
-import { DocumentSynthesisPanel } from '../../../components/document-synthesis-panel';
+import {
+  LazyActionPlanPanel as ActionPlanPanel,
+  LazyAdvisoryBoardPanel as AdvisoryBoardPanel,
+  LazyAiEnrichPanel as AiEnrichPanel,
+  LazyDocumentSynthesisPanel as DocumentSynthesisPanel,
+  LazyMarketResearchPanel as MarketResearchPanel,
+} from '../../../components/lazy-ai-panels';
 import { DocumentUpload } from '../../../components/document-upload';
 import { VideoUpload } from '../../../components/video-upload';
 import { IdeaAttachmentViewCard } from '../../../components/idea-attachment';
-import { MarketResearchPanel } from '../../../components/market-research-panel';
 import { IdeaDocument } from '../../../components/idea-document';
 import { IdeaList } from '../../../components/idea-list';
 import { LanguageToggle } from '../../../components/language-toggle';
 import { NoteComposer } from '../../../components/note-composer';
 import { ProjectTaskList, type ProjectTaskItem } from '../../../components/project-task-list';
-import { SocraticCoachPanel } from '../../../components/socratic-coach-panel';
+import { LazySocraticCoachPanel as SocraticCoachPanel } from '../../../components/lazy-ai-panels';
 import { TimelineRevisionEditor } from '../../../components/timeline-revision-editor';
 import { ReminderPanel, type ReminderItem } from '../../../components/reminder-panel';
 import { SignOutButton } from '../../../components/sign-out-button';
