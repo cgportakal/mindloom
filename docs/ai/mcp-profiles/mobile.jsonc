@@ -1,0 +1,18 @@
+// Mobil QA profil: Android emülatör/cihaz smoke testi (Expo/RN, Kotlin, Swift).
+// Eski arşivlenmiş maestro-mcp paketini KULLANMA. Android platform-tools/emulator gerekir; iOS için macOS/Xcode.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "mobile": {
+        "type": "local",
+        "disabled": false,
+        "command": [
+          "npx",
+          "-y",
+          "@mobilenext/mobile-mcp@latest"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+// Flutter/Dart profil: yalnızca Flutter SDK tespit edilirse etkinleştir.
+// Resmi Dart & Flutter MCP sunucusu: `dart mcp-server` (Dart SDK ile birlikte gelir).
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "dart": {
+        "type": "local",
+        "disabled": false,
+        "command": ["dart", "mcp-server"]
+      }
+    }
+  }
+}

@@ -206,6 +206,41 @@
       "effect": "ask"
     },
     {
+      "action": "read",
+      "resource": "**/.env",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/.env.*",
+      "effect": "deny"
+    },
+    {
+      "action": "read",
+      "resource": "**/.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "**/.env.local.example",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.pem",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "**/*.key",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "**/secrets*",
+      "effect": "ask"
+    },
+    {
       "action": "shell",
       "resource": "rm -rf *",
       "effect": "ask"
