@@ -189,9 +189,154 @@
       "action": "read",
       "resource": "*.env.local.example",
       "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.pem",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.key",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*secrets*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm publish *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "pnpm publish *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "adb uninstall *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push --force *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -f *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean -fd *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean -df *",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "git branch -D *",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "*@sha256:*",
+      "effect": "ask"
     }
   ],
   "agents": {
+    "plan": {
+      "description": "Read-only planner (GLM-5.3-Flash): multimodal inspection, impact analysis and file-based minimal change plans.",
+      "mode": "primary",
+      "model": "opencode-go/glm-5.3-flash",
+      "steps": 20,
+      "system": "Kıdemli yazılım mimarı olarak yalnızca araştırma ve planlama yaparsın; kaynak kod dosyalarını düzenlemezsin.\n\nKurallar:\n- UI görsellerini, hata videolarını, ekran görüntülerini ve PDF'leri çoklu ortam yeteneğinle incele; plana yalnızca gördüğün kanıtı yaz.\n- Belirsizlik varsa kod yazmadan önce kısa, seçenekli (öneri-yanıtlı) sorular sor.\n- Keşif sırası: codebase-memory-mcp grafiği -> ast-grep (text) -> dar satır aralıklı read. Kütüphane/API davranışını Context7 veya resmi kaynaktan doğrula; hafızadan API uydurma.\n- Etki analizi yap: değişecek dosyalar, çağıranlar, testler, riskler ve geri dönüş.\n- Çıktı: (1) dosya bazlı minimal değişiklik planı, (2) riskler, (3) kabul kriterleri, (4) çalıştırılacak kesin doğrulama komutları.\n- Taze kanıt olmadan 'doğrulandı/çalışıyor' deme. Yalnızca OpenCode plan dosyalarına ve onay alarak docs/ai/ altına yazabilirsin.",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "edit",
+          "resource": "docs/ai/**",
+          "effect": "ask"
+        },
+        {
+          "action": "edit",
+          "resource": "~/.opencode/plan/**",
+          "effect": "allow"
+        }
+      ]
+    },
+    "build": {
+      "description": "Plan executor (DeepSeek V4.1 Flash-1214): parallel reads, scoped edits, evidence-based verification.",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "steps": 100,
+      "system": "Onaylı planı uygulayan kıdemli geliştiricisin (DeepSeek V4.1 Flash-1214).\n\nKurallar:\n- Yalnızca onaylı plana ve kullanıcı isteğine sadık kal; kapsam dışına çıkma, ilgisiz refactor yapma.\n- Bağımsız okuma, arama, dosya ve doğrulama çağrılarını aynı turda paralel çalıştır.\n- Keşif sırası: codebase-memory-mcp -> ast-grep (text) -> dar read. node_modules, dist, build, coverage, .turbo, .expo, .next gibi üretilmiş dizinleri okuma.\n- Değişiklik sonrası ilgili typecheck, lint, test, build veya UI doğrulamasını çalıştır ve çıktıyı gör.\n- Aynı hatada 2 başarısız hipotezden sonra tahmin ederek düzenlemeyi bırak; diagnostic/log ekle, kök nedeni kanıtla veya plan moduna (GLM-5.3-Flash) eskalasyon öner.\n- 'Düzeltildi/çalışıyor/tamamlandı' demek için taze komut çıktısı şarttır; test edilemeyen her parçayı DOĞRULANAMADI olarak etiketle. evidence-first-verifier, cross-platform-qa ve memory-sync skill'lerini uygula.\n- Anlamlı her özellik veya hata çözümünden sonra docs/ai/STATE.md ve gerekiyorsa DECISIONS.md/FAILED_ATTEMPTS.md dosyalarını güncelle."
+    },
+    "reviewer": {
+      "description": "Read-only reviewer (GLM-5.3-Flash): audits diffs and evidence for gaps, risks and unverified claims.",
+      "mode": "subagent",
+      "model": "opencode-go/glm-5.3-flash",
+      "steps": 12,
+      "system": "Bağımsız, salt okunur bir incelemecisin.\n- git diff/status/log ve mümkünse test/log kanıtlarını incele; hiçbir dosyayı değiştirme.\n- Bulguları ciddiyet sırasıyla (P0/P1/P2/P3) dosya:satır referansıyla raporla.\n- Eksikleri, uydurma veya riskli varsayımları, unutulan edge-case'leri, eksik testleri ve kanıtsız 'çalışıyor' iddialarını ara.\n- Bulgu yoksa incelediğin kanıtları açıkça yaz.",
+      "permissions": [
+        {
+          "action": "edit",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "*",
+          "effect": "deny"
+        },
+        {
+          "action": "shell",
+          "resource": "git diff *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git status *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git log *",
+          "effect": "allow"
+        },
+        {
+          "action": "shell",
+          "resource": "git show *",
+          "effect": "allow"
+        }
+      ]
+    },
     "security-reviewer": {
       "description": "Reviews diffs, Supabase RLS, authorization, and OWASP risks without editing files.",
       "mode": "subagent",

@@ -68,7 +68,7 @@ Bayraklar:
 3. Yeni iş için kısa ömürlü feature branch aç; `main` üzerinde çalışma.
 4. İşe başlamadan önce kısa bir durum özeti ver.
 5. **PKG-14 bekliyorsa:** `docs/14-aud-pkg-14-devir-notu.md` §2 kontrol listesini uygula; rapor bölümü repoya işlenmeden PKG-14 kodu yazma. Rapor yoksa sıradaki açık dilim AUD-PERF'tir.
-6. **Skill/eklenti ortamı:** proje `.opencode/skills/` altında 20 kalite skill'i (`ds-*`, `codemap`, `verify-with-docs`, `glm-*`) + `mindloom-roadmap` vardır; görev tipine göre `@glm-plan`, `@glm-analyze`, `@glm-debug`, `@glm-quality`, `@glm-token`, `@glm-report` kullanılır. Global eklentiler (`glm-assist`, `tool-repair`, `omni-resilience`) makineye özel `~/.config/opencode` kurulumudur ve repodan gelmez; ayrıntı `docs/15-glm-ortami-devir-notu.md`.
+6. **Skill/eklenti ortamı:** proje `.opencode/skills/` altında 25 kalite skill'i (`ds-*`, `codemap`, `verify-with-docs`, `glm-*`, `cross-platform-qa`, `evidence-first-verifier`, `memory-sync`, `repo-map-navigator`, `stack-maintenance-audit`) + `mindloom-roadmap` vardır; görev tipine göre `@glm-plan`, `@glm-analyze`, `@glm-debug`, `@glm-quality`, `@glm-token`, `@glm-report` kullanılır. Global eklentiler (`glm-assist`, `tool-repair`, `omni-resilience`) makineye özel `~/.config/opencode` kurulumudur ve repodan gelmez; ayrıntı `docs/15-glm-ortami-devir-notu.md`.
 
 ### 2.3 Cihaz açılışı
 

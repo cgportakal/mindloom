@@ -38,9 +38,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1
 - DeepSeek/OpenCode: `ds-mode`, `ds-principles`, `ds-plan-loop`, `ds-verify-loop`, `ds-tdd`, `ds-review-loop`, `ds-blast-radius`, `ds-v41-guardrails`, `ds-token-economy`, `ds-ledger`
 - Yardımcı: `codemap`, `verify-with-docs`, `ds-design-audit`, `ds-unslop`
 - GLM kalite paketi: `glm-analyze`, `glm-debug`, `glm-plan`, `glm-quality`, `glm-report`, `glm-token`
+- QA/hafıza/altyapı: `cross-platform-qa`, `evidence-first-verifier`, `memory-sync`, `repo-map-navigator`, `stack-maintenance-audit`
 - Mevcut `mindloom-roadmap` skill'i korunur.
 
-Toplam 20 yeni kalite skill'i + `mindloom-roadmap`.
+Toplam 25 yeni kalite skill'i + `mindloom-roadmap`.
 
 Kullanım: kod yazmadan önce `ds-mode` + `ds-plan-loop`; doğrulamada `ds-verify-loop`; hata düzeltmede `ds-tdd`; riskli değişiklikte `ds-blast-radius`; PR öncesi `ds-review-loop` + `ds-design-audit` (UI değişimlerinde); bağlam yönetiminde `ds-token-economy` + `ds-ledger`.
 

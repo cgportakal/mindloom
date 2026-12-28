@@ -75,6 +75,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1   #
 
 ## 8. Skill ve eklenti ortamı (2026-12-28)
 
-- Proje skill seti: 20 kalite skill'i (`ds-*`, `codemap`, `verify-with-docs`, `glm-plan`, `glm-analyze`, `glm-debug`, `glm-quality`, `glm-token`, `glm-report`) + `mindloom-roadmap` (+ pnpm ile gelen `expo-sqlite`). Bu skill'ler kod dilimi değildir; dilim seçimi Bölüm 3 kuralına göre yapılır.
+- Proje skill seti: 25 kalite skill'i (`ds-*`, `codemap`, `verify-with-docs`, `glm-*`, `cross-platform-qa`, `evidence-first-verifier`, `memory-sync`, `repo-map-navigator`, `stack-maintenance-audit`) + `mindloom-roadmap` (+ pnpm ile gelen `expo-sqlite`). Bu skill'ler kod dilimi değildir; dilim seçimi Bölüm 3 kuralına göre yapılır.
 - Global (repo dışı, makineye özel) eklentiler: `glm-assist` (GLM oturumlarında araç çağrısı kontrolü ve döngü uyarısı), `tool-repair` (bozuk araç çağrısı onarımı), `omni-resilience` (yalnız DeepSeek Super Free modeli). Bunlar repodan gelmez; yoklukları devri engellemez.
 - Ortam ayrıntısı ve kullanım tablosu: `docs/15-glm-ortami-devir-notu.md`.
