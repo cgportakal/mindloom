@@ -67,6 +67,7 @@ Bayraklar:
 2. Açık Issue/PR varsa GitHub’dan doğrula.
 3. Yeni iş için kısa ömürlü feature branch aç; `main` üzerinde çalışma.
 4. İşe başlamadan önce kısa bir durum özeti ver.
+5. **PKG-14 bekliyorsa:** `docs/14-aud-pkg-14-devir-notu.md` §2 kontrol listesini uygula; rapor bölümü repoya işlenmeden PKG-14 kodu yazma. Rapor yoksa sıradaki açık dilim AUD-PERF'tir.
 
 ### 2.3 Cihaz açılışı
 
