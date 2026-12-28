@@ -224,6 +224,8 @@
 - (2026-12-28) Derin denetim AUD-PKG-10 (PERF-1+PERF-2+PERF-7, PR #246, `1533bd8`): homepage reminders UPDATE moved from GET render to `markDueReminders` action + `ReminderAutoSync`; `Promise.all` + `Suspense` streaming dashboard; bounded serendipity queries; lazy AI panels + ArticleReader/TTS split + PanelSkeleton; export node stream + 3/10 min rate limit + 200 MB cap; 8 new web tests, 675 Vitest + 69 node:test; export measurement and device smoke NOT_RUN.
 - (2026-12-28) Derin denetim AUD-PKG-11 (ARC-1+UI-3+UI-8, PR #249, `c1bb7ae`): mobil `expo-localization` + `LocaleProvider`/`useMessages`, hardcoded tr sözlük/tarih temizliği, widget/reminder/share/capture locale-aware, fikir/vault FlatList + pagination/search, lazy/collapsible AI panelleri, a11y rolleri/liveRegion; 9 yeni tr/en anahtar, 11 yeni mobile test, 686 Vitest + 69 node:test; cihaz smoke NOT_RUN.
 - (2026-12-28) Derin denetim AUD-PKG-12 (SEC-6+UI-7+UI-9+PERF-4+PERF-9+ARC-8, PR #251, `41e1645`): CSP host allowlist, iframe sandbox/referrerPolicy + embed whitelist, capture/upload guard + abort/timeout, reader rAF+memo, proxy claims/session gating, server-only admin; 6 yeni web test, 692 Vitest + 69 node:test; cihaz smoke NOT_RUN.
+- (2026-12-28) Derin denetim AUD-PKG-13 (RES-5+RES-8+PERF-3+PERF-5+PERF-6+RES-9, PR #256, `6782f24`): mobil native streaming signed-URL upload + boyut ön kontrolü + 180 sn cancel timeout; web documents/videos raw stream upload + 60 sn timeout + gerçek bayt sayacı; sync/discard/clear/replace sonrası yerel medya silme + açılışta orphan sweep; share-intent hata temizliği; mobil/web signed URL batch (100) + sınırlı eşzamanlılık (4); mobil fikir detayı FlatList + RefreshControl, memo satır/ekler, player mount-on-play; 27 yeni Vitest, 719 Vitest + 69 node:test; cihaz smoke `NOT_RUN`.
+- (2026-12-28) Kalite skill'leri + AUD-PKG-14 devir kaydı: 20 kalite skill'i proje düzeyinde `.opencode/skills/` altına eklendi; kullanıcı PKG-14'ü AUD-PERF'ten önce istedi ancak `DERIN_DENETIM_RAPORU_BIRLESIK.md` diğer bilgisayarda olduğu için PKG-14 `BLOCKED_OTHER_MACHINE`; rapor bölümü `docs/14-aud-pkg-14-devir-notu.md` §2–§3'te kontrol edilip repoya işlenecek; bu sırada ilk açık kod dilimi AUD-PERF kalır.
 
 ---
 
@@ -243,9 +245,9 @@
 
 ---
 
-## 8. Build-Ready Sıradaki Atomik Adım — AUD-PERF performans remediasyonu
+## 8. Build-Ready Sıradaki Atomik Adım — AUD-PKG-14 (diğer bilgisayar) veya AUD-PERF performans remediasyonu
 
-> **Başka oturumda build moduna geçince doğrudan bu bölümden başla.** P0-4, P0-5, P1-1..P1-5, P1-7 M-AI-1..5 native UI, derin denetim A1, P1-6 NFR ve AUD-PKG-02..AUD-PKG-13 (PR #229/#231/#233/#235/#237/#240/#242/#244/#246/#248/#249/#251/#256) kapandı. Sıradaki dilim **AUD-PERF (PKG-10/13; PERF-1/2/5/6/10/13 + birleşik hibrit arama)**'dir; kaynak `docs/13-nfr-olcum-raporu.md` / `PROJECT_STATE.md` §4. AUD-PKG-13 medya dayanıklılığı ve fan-out PR #256 ile kapandı (27 yeni Vitest, 719 Vitest + 69 node:test; cihaz smoke `NOT_RUN`).
+> **Başka oturumda build moduna geçince doğrudan bu bölümden başla.** P0-4, P0-5, P1-1..P1-5, P1-7 M-AI-1..5 native UI, derin denetim A1, P1-6 NFR ve AUD-PKG-02..AUD-PKG-13 (PR #229/#231/#233/#235/#237/#240/#242/#244/#246/#248/#249/#251/#256) kapandı; kalite skill'leri proje düzeyinde aktif (20 skill). **Kullanıcı önceliği AUD-PKG-14'tür**, ancak kaynak `DERIN_DENETIM_RAPORU_BIRLESIK.md` diğer bilgisayarda olduğu için PKG-14 `BLOCKED_OTHER_MACHINE` durumundadır. Diğer bilgisayarda önce `docs/14-aud-pkg-14-devir-notu.md` §2 kontrol listesi uygulanır; rapor bölümü repoya işlenirse sıradaki dilim **AUD-PKG-14** olur. Rapor bulunamazsa sıradaki açık dilim **AUD-PERF (PKG-10/13; PERF-1/2/5/6/10/13 + birleşik hibrit arama)**'dir; kaynak `docs/13-nfr-olcum-raporu.md` / `PROJECT_STATE.md` §4. AUD-PKG-13 medya dayanıklılığı ve fan-out PR #256 ile kapandı (27 yeni Vitest, 719 Vitest + 69 node:test; cihaz smoke `NOT_RUN`).
 
 ### Başlangıç komutları
 ```powershell
@@ -254,14 +256,18 @@ git switch main
 git pull --ff-only
 git status --short --branch
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1
+# 1) PKG-14 kontrolü: docs/14-aud-pkg-14-devir-notu.md §2; rapor bölümü varsa repoya işle, docs/10 §6/§8'i güncelle:
+#    git switch -c fix/aud-pkg-14-<kapsam>
+# 2) Rapor yoksa AUD-PERF:
 git switch -c fix/aud-perf-remediation
 ```
 
 ### Kaynak ve kapsam
-- **Kaynak:** `docs/13-nfr-olcum-raporu.md`, `docs/10` §4/§8, `PROJECT_STATE.md` §4; NFR-PERF-02 FAILED (`HYBRID_SEARCH_NOT_IMPLEMENTED`), text/vector ayrı P95 2.05 ms / 247.06 ms.
+- **AUD-PKG-14 (diğer bilgisayar önceliği):** kaynak diğer bilgisayardaki `DERIN_DENETIM_RAPORU_BIRLESIK.md` PKG-14 bölümü; bulgular ve kabul kriterleri bu makinede bilinmiyor → `BLOCKED_OTHER_MACHINE`. Önce `docs/14-aud-pkg-14-devir-notu.md` §2 kontrol listesi uygulanır; rapor bölümü repoya işlenmeden kod yazılmaz, tahminle kapsam oluşturulmaz.
+- **AUD-PERF (PKG-14 raporu bulunamazsa açık kalan dilim):** kaynak `docs/13-nfr-olcum-raporu.md`, `docs/10` §4/§8, `PROJECT_STATE.md` §4; NFR-PERF-02 FAILED (`HYBRID_SEARCH_NOT_IMPLEMENTED`), text/vector ayrı P95 2.05 ms / 247.06 ms.
 - **AUD-PERF kapsamı:** birleşik metin + vektör hibrit arama (P95 <250 ms hedefi) ve kalan performans bulguları (PERF-1/2/5/6/10/13); `docs/13` ölçümünü yeniden çalıştırıp sonucu raporlamak. AUD-PKG-10 (web streaming/lazy) ve AUD-PKG-13 (mobil FlatList/memo/player mount-on-play) tamamlanmış durumda; yeniden ölçüm ve eksik kalanlar bu dilimde ele alınır.
-- **Kabul:** Birleşik hibrit arama P95 <250 ms ölçümü; ilgili regresyon/route testleri; NFR raporu güncel; tüm kapılar PASSED ya da açıkça NOT_RUN.
-- **Sonraki dilimler:** AUD-PERF sonrası audit Faz 1: AUD-PKG-14..; kalan audit PKG'leri `DERIN_DENETIM_RAPORU_BIRLESIK.md` §4/§5 ve `docs/10` §4 sırası.
+- **Kabul:** PKG-14 için rapor bölümü repoya işlenmiş ve o dilimin kabul kriterleri karşılanmış olmalı; AUD-PERF için birleşik hibrit arama P95 <250 ms ölçümü, ilgili regresyon/route testleri, NFR raporu güncel ve tüm kapılar PASSED ya da açıkça NOT_RUN olmalı.
+- **Sonraki dilimler:** AUD-PKG-14 (rapor bulunursa) veya AUD-PERF sonrası audit Faz 1: AUD-PKG-15..; kalan audit PKG'leri `DERIN_DENETIM_RAPORU_BIRLESIK.md` §4/§5 ve `docs/10` §4 sırası.
 - **Kapsam dışı:** yeni AI özelliği, FR-REM-03, iOS/Siri (Park), diğer audit dilimleri, `main`'e doğrudan push, production DB'de test.
 ### P1-1 yapılacaklar ve kabul kriterleri (tamamlandı — PR #192–#196)
 1. `VAULT_UNLOCK_SECRET` fallback'inin kaldırılması; eksikse açık hata.
