@@ -1,14 +1,4 @@
-:root {
-  color-scheme: dark;
-  --background: #0b1020;
-  --surface: #121a2e;
-  --primary: #7c5cff;
-  --text: #e8ecff;
-  --muted: #aab4d4;
-  --border: #273354;
-  --success: #4ade80;
-  --danger: #f87171;
-}
+/* Design tokens are generated from @mindloom/ui-tokens and injected by RootLayout. */
 
 * {
   box-sizing: border-box;

@@ -1,6 +1,6 @@
 'use client';
 
-import type { Messages } from '@mindloom/shared';
+import { formatMoney, type Messages } from '@mindloom/shared';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { runMarketResearchAction } from '../app/ideas/[id]/market-research-actions';
@@ -11,18 +11,6 @@ import {
   type MarketResearchView,
 } from '../lib/market-research';
 import type { MarketResearchErrorCode } from '../lib/market-research-action-types';
-
-function formatMoney(amount: number, currency: string, locale: 'tr' | 'en'): string {
-  try {
-    return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  } catch {
-    return `${Math.round(amount)} ${currency}`;
-  }
-}
 
 function priceLevelLabel(value: string | null): string | null {
   if (!value) {

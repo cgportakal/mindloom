@@ -1,4 +1,5 @@
 import type { Messages } from '@mindloom/shared';
+export { entryTypeLabel, entryTypeLabelKey, type EntryTypeLabelKey } from '@mindloom/shared';
 
 export const IDEA_STAGES = ['seed', 'sprout', 'project', 'archived'] as const;
 
@@ -10,40 +11,11 @@ export type StageLabelKey =
   | 'stageProject'
   | 'stageArchived';
 
-export type EntryTypeLabelKey =
-  | 'entryTextNote'
-  | 'entryVoiceMemo'
-  | 'entryImageCapture'
-  | 'entryVideo'
-  | 'entryDocument'
-  | 'entryWebClip'
-  | 'entryAiInsight'
-  | 'entrySocraticQa'
-  | 'entryStageChange'
-  | 'entryVersionSnapshot'
-  | 'entryBranchFork'
-  | 'entryBranchMerge';
-
 const STAGE_LABEL_KEYS: Record<IdeaStage, StageLabelKey> = {
   seed: 'stageSeed',
   sprout: 'stageSprout',
   project: 'stageProject',
   archived: 'stageArchived',
-};
-
-const ENTRY_TYPE_LABEL_KEYS: Record<string, EntryTypeLabelKey> = {
-  text_note: 'entryTextNote',
-  voice_memo: 'entryVoiceMemo',
-  image_capture: 'entryImageCapture',
-  video_capture: 'entryVideo',
-  document_capture: 'entryDocument',
-  web_clip: 'entryWebClip',
-  ai_insight: 'entryAiInsight',
-  socratic_qa: 'entrySocraticQa',
-  stage_change: 'entryStageChange',
-  version_snapshot: 'entryVersionSnapshot',
-  branch_fork: 'entryBranchFork',
-  branch_merge: 'entryBranchMerge',
 };
 
 /** Zaman tünelinde uzun belge metninin yalnızca başını göster. */
@@ -84,10 +56,6 @@ export function parseStageFilter(value: string | undefined): IdeaStage | null {
 
 export function stageLabelKey(stage: string): StageLabelKey | null {
   return isIdeaStage(stage) ? STAGE_LABEL_KEYS[stage] : null;
-}
-
-export function entryTypeLabelKey(entryType: string): EntryTypeLabelKey | null {
-  return ENTRY_TYPE_LABEL_KEYS[entryType] ?? null;
 }
 
 export function getIdeaTitle(title: string, contentMd: string): string {
@@ -140,9 +108,4 @@ export function buildIdeaHref(stage: IdeaStage | null, rawQuery: string | undefi
 export function stageLabel(stage: string, messages: Messages): string | null {
   const key = stageLabelKey(stage);
   return key ? messages[key] : null;
-}
-
-export function entryTypeLabel(entryType: string, messages: Messages): string {
-  const key = entryTypeLabelKey(entryType);
-  return key ? messages[key] : entryType;
 }

@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import type { MindNodeSummary } from '@mindloom/db';
 import { getMessages, isLocale, type Messages } from '@mindloom/shared';
 import { CapturePanel } from '../components/capture-panel';
 import { DueReminders, type DueReminderItem } from '../components/due-reminders';
@@ -114,7 +113,7 @@ async function HomeDashboard({
     loadFreeTimeCandidates(supabase),
   ]);
 
-  const ideas = (ideasData ?? []) as MindNodeSummary[];
+  const ideas = ideasData ?? [];
 
   const dueReminders: DueReminderItem[] = ((dueData ?? []) as Array<{
     id: string;

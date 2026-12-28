@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { isLocale } from '@mindloom/shared';
+import { buildTokenCss } from '@mindloom/ui-tokens';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -29,6 +30,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={locale}>
+      <head>
+        <style>{buildTokenCss()}</style>
+      </head>
       <body>{children}</body>
     </html>
   );

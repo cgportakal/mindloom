@@ -3,6 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
+      "@mindloom/db": ["../../packages/db/src/index.ts"],
       "@mindloom/shared": ["../../packages/shared/src/index.ts"],
       "@mindloom/ui-tokens": ["../../packages/ui-tokens/src/index.ts"]
     }

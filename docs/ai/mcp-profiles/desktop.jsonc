@@ -1,9 +1,0 @@
-// Masaüstü profil: Electron, Tauri, Qt, Rust/C# projeleri genellikle ek MCP gerektirmez.
-// Electron icin Playwright MCP (playwright.jsonc) veya uygulamanin kendi smoke testi kullanilabilir.
-// Tauri: cargo test + frontend test + tauri build. Qt/.NET/Rust/C#: build + unit test + process/console/IPC log kontrolu.
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {}
-  }
-}

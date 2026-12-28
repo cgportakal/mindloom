@@ -24,15 +24,6 @@ interface OfferRow {
   snooze_until: string | null;
 }
 
-interface SeedNodeRow {
-  id: string;
-  title: string;
-  current_content_md: string;
-  workspace_id: string;
-  stage: string;
-  updated_at: string;
-}
-
 function offerSnapshot(row: OfferRow): SerendipityOfferSnapshot {
   return {
     nodeId: row.node_id,
@@ -86,11 +77,11 @@ export async function ensureWeeklyOffers(
     ),
   ]);
 
-  const currentWeekOffers = (currentWeekData ?? []) as OfferRow[];
+  const currentWeekOffers = (currentWeekData ?? []);
   const mergedOffers = new Map<string, OfferRow>();
   for (const offer of [
     ...currentWeekOffers,
-    ...((snoozedData ?? []) as OfferRow[]),
+    ...((snoozedData ?? [])),
   ]) {
     mergedOffers.set(offer.id, offer);
   }
@@ -118,7 +109,7 @@ export async function ensureWeeklyOffers(
     },
   );
 
-  const nodes = (nodeData ?? []) as SeedNodeRow[];
+  const nodes = (nodeData ?? []);
   const candidates: SeedCandidate[] = nodes.map((node) => ({
     id: node.id,
     title: node.title ?? '',
@@ -187,7 +178,7 @@ export async function ensureWeeklyOffers(
       },
     );
 
-    return await hydrateOffers(supabase, (retried ?? []) as OfferRow[]);
+    return await hydrateOffers(supabase, (retried ?? []));
   }
 
   const titleByNode = new Map(nodes.map((node) => [node.id, node.title]));

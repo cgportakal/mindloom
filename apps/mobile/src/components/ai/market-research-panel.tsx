@@ -8,7 +8,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import type { Messages } from '@mindloom/shared';
+import { formatMoney, type Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import {
   runMobileMarketResearch,
@@ -18,18 +18,6 @@ import {
 
 const DEFAULT_RADIUS_METERS = '1500';
 const MAX_FIELD_LENGTH = 160;
-
-function formatMoney(amount: number, currency: string, locale: MobileAiLocale): string {
-  try {
-    return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  } catch {
-    return `${Math.round(amount)} ${currency}`;
-  }
-}
 
 function priceLevelLabel(value: string | null): string | null {
   if (!value) {
