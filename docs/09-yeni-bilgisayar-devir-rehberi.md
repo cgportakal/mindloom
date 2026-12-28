@@ -13,7 +13,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `7068ea1` (AUD-PKG-13 kapanış PR #257; kod `6782f24` PR #256; önceki `41e1645` AUD-PKG-12 PR #251; önceki `c1bb7ae` AUD-PKG-11 PR #249; production health 200) |
+| Son doğrulanan ana commit | `ced572f` (kalite skill'leri + AUD-PKG-14 devir kaydı PR #258; önceki `7068ea1` AUD-PKG-13 kapanış PR #257; kod `6782f24` PR #256; production health 200) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug, P1-5 kapsam kararı, P1-7 M-AI-1..5 native UI, P1-6 NFR ölçümleri, derin denetim A1 xlsx, AUD-PKG-02..AUD-PKG-13 kapandı; kalite skill'leri proje düzeyinde aktif (20 skill); AUD-PKG-14 `BLOCKED_OTHER_MACHINE` (rapor diğer bilgisayarda, `docs/14-aud-pkg-14-devir-notu.md`); sıradaki açık dilim AUD-PERF; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
