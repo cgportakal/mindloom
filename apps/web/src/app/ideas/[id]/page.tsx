@@ -49,6 +49,7 @@ import { parseStoredMarketResearchRow } from '../../../lib/market-research';
 import { formatDurationSeconds } from '../../../lib/media';
 import { parseStoredSocraticSession, toSocraticSessionView } from '../../../lib/socratic';
 import { isVaultUnlocked } from '../../../lib/vault-server';
+import { signStoragePaths, signedUrlKey } from '../../../lib/signed-urls';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 import { unwrapSupabaseResult } from '../../../lib/supabase/query';
 
@@ -397,20 +398,23 @@ export default async function IdeaDetailPage({
     ? toSocraticSessionView(storedSocraticSession)
     : null;
   const attachmentRows = (attachmentData ?? []) as IdeaAttachmentRow[];
-  const signedAttachments = await Promise.all(
-    attachmentRows.map(async (row) => {
-      const signed = await unwrapSupabaseResult(
-        supabase.storage
-          .from(row.bucket_id)
-          .createSignedUrl(row.storage_path, ATTACHMENT_SIGNED_URL_TTL_SECONDS),
-        { ...context, action: 'idea.attachments.sign' },
-      );
-      return buildIdeaAttachmentView(
-        row,
-        signed?.signedUrl ?? null,
-        messages.attachmentFallbackName,
-      );
-    }),
+  const signedUrlMap = await unwrapSupabaseResult(
+    signStoragePaths(
+      supabase,
+      attachmentRows.map((row) => ({
+        bucketId: row.bucket_id,
+        storagePath: row.storage_path,
+      })),
+      ATTACHMENT_SIGNED_URL_TTL_SECONDS,
+    ),
+    { ...context, action: 'idea.attachments.sign' },
+  );
+  const signedAttachments = attachmentRows.map((row) =>
+    buildIdeaAttachmentView(
+      row,
+      signedUrlMap?.get(signedUrlKey(row.bucket_id, row.storage_path)) ?? null,
+      messages.attachmentFallbackName,
+    ),
   );
   const { byEntry: attachmentsByEntry, unlinked: unlinkedAttachments } =
     groupAttachmentsByTimelineEntry(signedAttachments);

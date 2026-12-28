@@ -193,4 +193,43 @@ describe('saveSharedCaptureFlow', () => {
     expect(enqueueCapture).toHaveBeenCalledTimes(1);
     expect(persistMediaFile).toHaveBeenCalledTimes(2);
   });
+
+  it('deletes a freshly persisted image when enqueue fails, keeping earlier enqueued images', async () => {
+    const plan: ShareCapturePlan = {
+      text: null,
+      images: [
+        {
+          path: 'file:///share/one.jpg',
+          mimeType: 'image/jpeg',
+          size: 500,
+          width: null,
+          height: null,
+          caption: 'birinci',
+        },
+        {
+          path: 'file:///share/two.jpg',
+          mimeType: 'image/jpeg',
+          size: 600,
+          width: null,
+          height: null,
+          caption: 'ikinci',
+        },
+      ],
+    };
+    const removeMediaFile = vi.fn(async () => true);
+    const { deps, enqueueCapture, persistMediaFile } = baseDeps(plan, { removeMediaFile });
+    persistMediaFile
+      .mockResolvedValueOnce({ uri: 'file:///mindloom-media/one.jpg', sizeBytes: 500 })
+      .mockResolvedValueOnce({ uri: 'file:///mindloom-media/two.jpg', sizeBytes: 600 });
+    enqueueCapture
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('QUEUE_INSERT_FAILED'));
+
+    await expect(saveSharedCaptureFlow(deps)).resolves.toEqual({
+      ok: false,
+      code: 'SHARE_CAPTURE_FAILED',
+    });
+    expect(removeMediaFile).toHaveBeenCalledTimes(1);
+    expect(removeMediaFile).toHaveBeenCalledWith('file:///mindloom-media/two.jpg');
+  });
 });

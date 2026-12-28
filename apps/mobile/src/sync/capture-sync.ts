@@ -1,4 +1,3 @@
-import { File } from 'expo-file-system';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { QueuedCapture } from '../db/capture-queue';
 import { buildMindNodeRow, buildTimelineEntryRow } from './capture-rows';
@@ -7,8 +6,11 @@ import {
   buildStoragePath,
   documentMimeFor,
   extensionForMime,
+  extensionFromUri,
+  maxMediaBytesForKind,
   normalizeExtension,
 } from './media';
+import { uploadPersistedMedia } from './media-upload';
 
 interface CreatedNode {
   id: string;
@@ -49,13 +51,11 @@ async function uploadCaptureMedia(
     throw new Error('MEDIA_URI_MISSING');
   }
 
-  const file = new File(capture.mediaUri);
-  if (!file.exists) {
-    throw new Error('MEDIA_FILE_MISSING');
-  }
-
   const fileExtension =
-    normalizeExtension(file.extension) || extensionForMime(capture.mediaMimeType) || '.bin';
+    normalizeExtension(extensionFromUri(capture.mediaFileName)) ||
+    extensionFromUri(capture.mediaUri) ||
+    extensionForMime(capture.mediaMimeType) ||
+    '.bin';
   const storagePath = buildStoragePath({
     workspaceId,
     nodeId,
@@ -63,17 +63,15 @@ async function uploadCaptureMedia(
     extension: fileExtension,
   });
   const mimeType = capture.mediaMimeType ?? defaultMimeType(capture);
-  const body = await file.arrayBuffer();
 
-  const { error: uploadError } = await supabase.storage
-    .from(bucket)
-    .upload(storagePath, body, { contentType: mimeType, upsert: true });
-
-  if (uploadError) {
-    throw uploadError;
-  }
-
-  const fileSize = file.size > 0 ? file.size : body.byteLength;
+  const { sizeBytes: fileSize } = await uploadPersistedMedia({
+    supabase,
+    bucket,
+    storagePath,
+    fileUri: capture.mediaUri,
+    mimeType,
+    maxBytes: maxMediaBytesForKind(capture.captureKind),
+  });
 
   const { error: attachmentError } = await supabase.from('attachments').upsert(
     {

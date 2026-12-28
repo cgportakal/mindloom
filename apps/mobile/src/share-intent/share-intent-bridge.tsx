@@ -7,7 +7,7 @@ import { enqueueCapture } from '../db/capture-queue';
 import { notifyCaptureQueued } from '../db/capture-events';
 import { useLocale, useMessages } from '../i18n/locale-context';
 import { getSupabaseClient } from '../lib/supabase';
-import { persistMediaFile } from '../media/media-files';
+import { persistMediaFile, removePersistedMediaFile } from '../media/media-files';
 import { saveSharedCaptureFlow, type ShareFlowError } from './share-intent-flow';
 import { planShareCaptures } from './share-plan';
 
@@ -51,6 +51,7 @@ function ShareIntentHandler() {
           locale,
           enqueueCapture,
           persistMediaFile,
+          removeMediaFile: removePersistedMediaFile,
           nextId: () => {
             const index = nextIdCursor;
             nextIdCursor += 1;

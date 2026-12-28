@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -28,11 +28,36 @@ import { getSupabaseClient } from '../src/lib/supabase';
 import { isVaultUnlocked, lockVault } from '../src/vault/vault-access';
 import { hasVaultPin } from '../src/vault/vault-api';
 
+const VaultIdeaRow = memo(function VaultIdeaRow({
+  item,
+  onOpen,
+}: {
+  item: MobileIdeaRow;
+  onOpen: (id: string) => void;
+}) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const title = ideaDisplayTitle(item, messages.untitledIdea);
+  const updatedAt = formatMobileDateTime(item.updated_at, locale);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${updatedAt}`}
+      hitSlop={4}
+      style={styles.card}
+      onPress={() => onOpen(item.id)}
+    >
+      <Text style={styles.cardTitle}>{title}</Text>
+      <Text style={styles.muted}>{updatedAt}</Text>
+    </Pressable>
+  );
+});
+
 export default function VaultScreen() {
   const { session, loading } = useSession();
   const router = useRouter();
   const messages = useMessages();
-  const locale = useLocale();
   const [busy, setBusy] = useState(false);
   const [hasPin, setHasPin] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
@@ -219,6 +244,15 @@ export default function VaultScreen() {
     setSearchQuery('');
   };
 
+  const openIdea = useCallback((id: string) => {
+    router.push(`/ideas/${id}`);
+  }, [router]);
+
+  const renderIdea = useCallback(
+    ({ item }: { item: MobileIdeaRow }) => <VaultIdeaRow item={item} onOpen={openIdea} />,
+    [openIdea],
+  );
+
   return (
     <FlatList
       data={ideas}
@@ -310,22 +344,7 @@ export default function VaultScreen() {
           </Pressable>
         ) : undefined
       }
-      renderItem={({ item }) => {
-        const title = ideaDisplayTitle(item, messages.untitledIdea);
-        const updatedAt = formatMobileDateTime(item.updated_at, locale);
-        return (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${title}, ${updatedAt}`}
-            hitSlop={4}
-            style={styles.card}
-            onPress={() => router.push(`/ideas/${item.id}`)}
-          >
-            <Text style={styles.cardTitle}>{title}</Text>
-            <Text style={styles.muted}>{updatedAt}</Text>
-          </Pressable>
-        );
-      }}
+      renderItem={renderIdea}
     />
   );
 }

@@ -57,9 +57,7 @@ export function VideoUpload({
     setState('uploading');
     setError(null);
 
-    const formData = new FormData();
-    formData.append('nodeId', ideaId);
-    formData.append('file', file);
+    const params = new URLSearchParams({ nodeId: ideaId, fileName: file.name });
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -71,9 +69,10 @@ export function VideoUpload({
     }, UPLOAD_TIMEOUT_MS);
 
     try {
-      const response = await fetch('/api/videos', {
+      const response = await fetch(`/api/videos?${params.toString()}`, {
         method: 'POST',
-        body: formData,
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file,
         signal: controller.signal,
       });
 

@@ -6,6 +6,7 @@ import {
   markCaptureSynced,
   markCaptureSyncing,
 } from '../db/capture-queue';
+import { removePersistedMediaFile } from '../media/media-files';
 import { retryDelayMs } from './backoff';
 import { normalizeSyncError } from './errors';
 import { syncCapture } from './capture-sync';
@@ -115,6 +116,9 @@ async function runSync(): Promise<SyncResult> {
       try {
         await syncCapture(supabase, workspaceId, user.id, capture);
         await markCaptureSynced(user.id, capture.clientMutationId);
+        if (capture.mediaUri) {
+          await removePersistedMediaFile(capture.mediaUri);
+        }
         result.synced += 1;
       } catch (error) {
         const attemptCount = capture.attemptCount + 1;

@@ -77,6 +77,7 @@ const h = vi.hoisted(() => {
     },
   );
   const syncCapture = vi.fn(async () => undefined);
+  const removePersistedMediaFile = vi.fn(async () => true);
   const getSupabaseClient = vi.fn(() => ({
     auth: {
       getSession: vi.fn(async () => ({
@@ -105,6 +106,7 @@ const h = vi.hoisted(() => {
     markCaptureRetry,
     markCaptureFailed,
     syncCapture,
+    removePersistedMediaFile,
     getSupabaseClient,
   };
 });
@@ -118,6 +120,9 @@ vi.mock('../db/capture-queue', () => ({
   markCaptureFailed: h.markCaptureFailed,
 }));
 vi.mock('./capture-sync', () => ({ syncCapture: h.syncCapture }));
+vi.mock('../media/media-files', () => ({
+  removePersistedMediaFile: h.removePersistedMediaFile,
+}));
 
 import { emptySyncResult, syncPendingCaptures } from './sync-engine';
 
@@ -160,6 +165,7 @@ describe('syncPendingCaptures account isolation', () => {
     h.markCaptureSynced.mockClear();
     h.markCaptureRetry.mockClear();
     h.markCaptureFailed.mockClear();
+    h.removePersistedMediaFile.mockClear();
     h.syncCapture.mockReset();
     h.syncCapture.mockImplementation(async () => undefined);
   });
@@ -184,6 +190,50 @@ describe('syncPendingCaptures account isolation', () => {
     expect(h.markCaptureSynced).toHaveBeenCalledWith('user-a', 'cap-a');
     expect(result).toEqual(emptySyncResult({ synced: 1 }));
     expect(h.state.captures[0]?.status).toBe('synced');
+  });
+
+  it('deletes managed local media only after the capture is marked synced', async () => {
+    h.state.activeUserId = 'user-a';
+    h.state.captures = [
+      createCapture({
+        clientMutationId: 'cap-media',
+        captureKind: 'image',
+        mediaUri: 'file:///docs/mindloom-media/image-1.jpg',
+      }),
+    ];
+    const order: string[] = [];
+    h.markCaptureSynced.mockImplementationOnce(async () => {
+      order.push('synced');
+    });
+    h.removePersistedMediaFile.mockImplementationOnce(async () => {
+      order.push('media');
+      return true;
+    });
+
+    const result = await syncPendingCaptures();
+
+    expect(result.synced).toBe(1);
+    expect(h.removePersistedMediaFile).toHaveBeenCalledWith(
+      'file:///docs/mindloom-media/image-1.jpg',
+    );
+    expect(order).toEqual(['synced', 'media']);
+  });
+
+  it('does not delete local media when upload fails and capture stays retryable', async () => {
+    h.state.activeUserId = 'user-a';
+    h.state.captures = [
+      createCapture({
+        clientMutationId: 'cap-media',
+        captureKind: 'video',
+        mediaUri: 'file:///docs/mindloom-media/video-1.mp4',
+      }),
+    ];
+    h.syncCapture.mockRejectedValueOnce({ status: 503 });
+
+    const result = await syncPendingCaptures();
+
+    expect(result.retried).toBe(1);
+    expect(h.removePersistedMediaFile).not.toHaveBeenCalled();
   });
 
   it('returns authRequired without a session and does not touch queue rows', async () => {
