@@ -75,4 +75,4 @@ döngü önleyen ve kalıcı hafızalı OpenCode mühendislik altyapısını bu 
 
 1. Haftalık `-Check` görevi için Task Scheduler komutunu kullanıcı onayıyla kaydet (gözetimsiz `-Apply` yok).
 2. Kullanıcı gerektiğinde `-Apply` çalıştırıp yedek/geri alma akışını gerçek bir güncellemede doğrula.
-3. Ortam dosyaları (`opencode.jsonc`, `.opencode/scripts/maintain-stack.ps1`, 5 skill, `docs/ai/`) proje PR'ı ile kayda geçir.
+3. Ortam dosyaları (`opencode.jsonc`, `.opencode/scripts/maintain-stack.ps1`, 5 skill, `docs/ai/`) PR #261 ile kayda geçirildi (`1531df7`, `handoff/opencode-env`).
