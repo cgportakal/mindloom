@@ -4,6 +4,11 @@ import {
   type MobileAttachment,
   type MobileAttachmentRow,
 } from '../media/attachments';
+import {
+  resolveSignedUrls,
+  signedUrlKey,
+  type SignedUrlItem,
+} from '../media/signed-urls';
 
 export interface MobileIdeaRow {
   id: string;
@@ -231,17 +236,24 @@ export async function listIdeaAttachments(
   }
 
   const rows = (data ?? []) as MobileAttachmentRow[];
-  return Promise.all(
-    rows.map(async (row) => {
-      let signedUrl: string | null = null;
-      if (row.bucket_id && row.storage_path) {
-        const { data: signed } = await supabase.storage
-          .from(row.bucket_id)
-          .createSignedUrl(row.storage_path, ATTACHMENT_URL_TTL_SECONDS);
-        signedUrl = signed?.signedUrl ?? null;
-      }
-      return buildMobileAttachment(row, signedUrl, fallbackName);
-    }),
+  const signedUrls = await resolveSignedUrls(
+    rows.map((row) => ({ bucketId: row.bucket_id, storagePath: row.storage_path })),
+    async (bucketId, paths) => {
+      const { data: signedRows } = await supabase.storage
+        .from(bucketId)
+        .createSignedUrls(paths, ATTACHMENT_URL_TTL_SECONDS);
+      return (signedRows ?? []) as SignedUrlItem[];
+    },
+  );
+
+  return rows.map((row) =>
+    buildMobileAttachment(
+      row,
+      row.bucket_id && row.storage_path
+        ? signedUrls.get(signedUrlKey(row.bucket_id, row.storage_path)) ?? null
+        : null,
+      fallbackName,
+    ),
   );
 }
 

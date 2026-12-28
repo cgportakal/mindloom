@@ -36,7 +36,12 @@ export function classifySyncError(
     return 'permanent';
   }
 
-  if (error.code === 'MEDIA_FILE_MISSING' || error.code === 'MEDIA_URI_MISSING') {
+  if (
+    error.code === 'MEDIA_FILE_MISSING' ||
+    error.code === 'MEDIA_URI_MISSING' ||
+    error.code === 'MEDIA_TOO_LARGE' ||
+    error.code === 'MEDIA_FILE_EMPTY'
+  ) {
     return 'permanent';
   }
 

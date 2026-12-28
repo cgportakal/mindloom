@@ -25,15 +25,18 @@ import {
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { MobileLogin } from '../components/mobile-login';
 import { useLocaleSettings, useMessages } from '../i18n/locale-context';
-import { clearSyncedCaptures, enqueueCapture } from '../db/capture-queue';
+import { enqueueCapture } from '../db/capture-queue';
 import { subscribeToCaptureQueue } from '../db/capture-events';
 import { useCaptureQueue } from '../hooks/use-capture-queue';
 import { useSession } from '../hooks/use-session';
 import { getSupabaseClient } from '../lib/supabase';
-import { persistMediaFile } from '../media/media-files';
+import { clearSyncedCapturesWithMedia } from '../media/capture-media-cleanup';
+import { persistMediaFile, removePersistedMediaFile } from '../media/media-files';
 import {
   DOCUMENT_PICKER_MIME_TYPES,
+  MAX_AUDIO_BYTES,
   MAX_DOCUMENT_BYTES,
+  MAX_IMAGE_BYTES,
   MAX_VIDEO_BYTES,
   documentMimeFor,
 } from '../sync/media';
@@ -87,6 +90,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
   const [feedback, setFeedback] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [pendingMedia, setPendingMedia] = useState<PendingMedia | null>(null);
+  const pendingMediaRef = useRef<PendingMedia | null>(null);
   const [mediaBusy, setMediaBusy] = useState(false);
   const [mediaError, setMediaError] = useState<string | null>(null);
   const handledWidgetIntentRef = useRef<number | null>(null);
@@ -96,6 +100,30 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
+
+  function replacePendingMedia(next: PendingMedia | null) {
+    const previous = pendingMediaRef.current;
+    pendingMediaRef.current = next;
+    setPendingMedia(next);
+    if (previous && previous.uri !== next?.uri) {
+      void removePersistedMediaFile(previous.uri);
+    }
+  }
+
+  function clearPendingMedia(removeFile: boolean) {
+    const previous = pendingMediaRef.current;
+    pendingMediaRef.current = null;
+    setPendingMedia(null);
+    if (removeFile && previous) {
+      void removePersistedMediaFile(previous.uri);
+    }
+  }
+
+  function mediaErrorMessage(error: unknown): string {
+    return error instanceof Error && error.message === 'MEDIA_TOO_LARGE'
+      ? messages.mobileMediaTooLarge
+      : messages.mobileMediaError;
+  }
 
   useEffect(() => {
     return () => {
@@ -227,8 +255,10 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           throw new Error('RECORDING_URI_MISSING');
         }
 
-        const media = await persistMediaFile(uri, Crypto.randomUUID());
-        setPendingMedia({
+        const media = await persistMediaFile(uri, Crypto.randomUUID(), {
+          maxBytes: MAX_AUDIO_BYTES,
+        });
+        replacePendingMedia({
           kind: 'voice',
           uri: media.uri,
           mimeType: 'audio/mp4',
@@ -238,8 +268,8 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
           width: null,
           height: null,
         });
-      } catch {
-        setMediaError(messages.mobileMediaError);
+      } catch (error) {
+        setMediaError(mediaErrorMessage(error));
       } finally {
         setMediaBusy(false);
       }
@@ -289,8 +319,10 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         return;
       }
 
-      const media = await persistMediaFile(asset.uri, Crypto.randomUUID());
-      setPendingMedia({
+      const media = await persistMediaFile(asset.uri, Crypto.randomUUID(), {
+        maxBytes: MAX_IMAGE_BYTES,
+      });
+      replacePendingMedia({
         kind: 'image',
         uri: media.uri,
         mimeType: asset.mimeType ?? 'image/jpeg',
@@ -300,8 +332,8 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         width: asset.width || null,
         height: asset.height || null,
       });
-    } catch {
-      setMediaError(messages.mobileMediaError);
+    } catch (error) {
+      setMediaError(mediaErrorMessage(error));
     } finally {
       setMediaBusy(false);
     }
@@ -330,13 +362,11 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         return;
       }
 
-      const media = await persistMediaFile(asset.uri, Crypto.randomUUID());
-      if (media.sizeBytes > MAX_VIDEO_BYTES) {
-        setMediaError(messages.mobileVideoTooLarge);
-        return;
-      }
+      const media = await persistMediaFile(asset.uri, Crypto.randomUUID(), {
+        maxBytes: MAX_VIDEO_BYTES,
+      });
 
-      setPendingMedia({
+      replacePendingMedia({
         kind: 'video',
         uri: media.uri,
         mimeType: asset.mimeType ?? 'video/mp4',
@@ -346,8 +376,12 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         width: asset.width || null,
         height: asset.height || null,
       });
-    } catch {
-      setMediaError(messages.mobileMediaError);
+    } catch (error) {
+      setMediaError(
+        error instanceof Error && error.message === 'MEDIA_TOO_LARGE'
+          ? messages.mobileVideoTooLarge
+          : mediaErrorMessage(error),
+      );
     } finally {
       setMediaBusy(false);
     }
@@ -382,8 +416,10 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         return;
       }
 
-      const media = await persistMediaFile(asset.uri, Crypto.randomUUID());
-      setPendingMedia({
+      const media = await persistMediaFile(asset.uri, Crypto.randomUUID(), {
+        maxBytes: MAX_DOCUMENT_BYTES,
+      });
+      replacePendingMedia({
         kind: 'document',
         uri: media.uri,
         mimeType: asset.mimeType ?? documentMimeFor(asset.name),
@@ -393,8 +429,12 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         width: null,
         height: null,
       });
-    } catch {
-      setMediaError(messages.mobileMediaError);
+    } catch (error) {
+      setMediaError(
+        error instanceof Error && error.message === 'MEDIA_TOO_LARGE'
+          ? messages.mobileDocumentTooLarge
+          : mediaErrorMessage(error),
+      );
     } finally {
       setMediaBusy(false);
     }
@@ -439,7 +479,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
       });
 
       setText('');
-      setPendingMedia(null);
+      clearPendingMedia(false);
       setFeedback(messages.mobileSavedLocal);
       await refresh();
       const result = await syncNow();
@@ -466,7 +506,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
     try {
       const userId = session?.user.id;
       if (userId) {
-        await clearSyncedCaptures(userId);
+        await clearSyncedCapturesWithMedia(userId);
       }
       const { error: signOutError } = await getSupabaseClient().auth.signOut();
       if (signOutError) {
@@ -573,7 +613,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
               accessibilityRole="button"
               accessibilityLabel={messages.mobileRemoveMedia}
               hitSlop={8}
-              onPress={() => setPendingMedia(null)}
+              onPress={() => clearPendingMedia(true)}
               disabled={mediaBusy}
               style={styles.mediaRemove}
             >
@@ -782,7 +822,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                         </Text>
                       </Pressable>
                     ) : null}
-                    {capture.status === 'synced' ? (
+                    {capture.status === 'synced' || capture.status === 'failed' ? (
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={messages.mobileRemove}

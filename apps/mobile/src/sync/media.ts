@@ -68,6 +68,23 @@ export function buildStoragePath(params: {
 
 export const MAX_DOCUMENT_BYTES = 25 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
+export const MAX_AUDIO_BYTES = 50 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
+
+export function maxMediaBytesForKind(kind: CaptureKind): number {
+  if (kind === 'document') return MAX_DOCUMENT_BYTES;
+  if (kind === 'video') return MAX_VIDEO_BYTES;
+  if (kind === 'image') return MAX_IMAGE_BYTES;
+  if (kind === 'voice') return MAX_AUDIO_BYTES;
+  return 0;
+}
+
+export function extensionFromUri(uri: string | null | undefined): string {
+  if (!uri) return '';
+  const clean = uri.split('?')[0]?.split('#')[0] ?? '';
+  const match = /\.([a-z0-9]{1,8})$/i.exec(clean);
+  return match ? `.${match[1].toLowerCase()}` : '';
+}
 
 export const DOCUMENT_EXTENSION_MIMES: Record<string, string> = {
   '.pdf': 'application/pdf',

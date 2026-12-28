@@ -336,7 +336,8 @@ export async function markCaptureSynced(
   const now = Date.now();
   await db.runAsync(
     `UPDATE capture_queue
-     SET status = 'synced', synced_at = ?, updated_at = ?, last_error_code = NULL
+     SET status = 'synced', synced_at = ?, updated_at = ?, last_error_code = NULL,
+         media_uri = NULL
      WHERE client_mutation_id = ? AND user_id = ?`,
     now,
     now,
@@ -399,6 +400,36 @@ export async function retryCapture(userId: string, clientMutationId: string): Pr
   );
 
   return result.changes > 0;
+}
+
+export async function getCapture(
+  userId: string,
+  clientMutationId: string,
+): Promise<QueuedCapture | null> {
+  const db = await getQueueDatabase();
+  const row = await db.getFirstAsync<CaptureQueueRow>(
+    'SELECT * FROM capture_queue WHERE client_mutation_id = ? AND user_id = ?',
+    clientMutationId,
+    userId,
+  );
+  return row ? mapRow(row) : null;
+}
+
+export async function listQueuedMediaUris(): Promise<string[]> {
+  const db = await getQueueDatabase();
+  const rows = await db.getAllAsync<{ media_uri: string }>(
+    "SELECT DISTINCT media_uri FROM capture_queue WHERE media_uri IS NOT NULL AND status != 'synced'",
+  );
+  return rows.map((row) => row.media_uri);
+}
+
+export async function listSyncedMediaUris(userId: string): Promise<string[]> {
+  const db = await getQueueDatabase();
+  const rows = await db.getAllAsync<{ media_uri: string }>(
+    "SELECT DISTINCT media_uri FROM capture_queue WHERE user_id = ? AND status = 'synced' AND media_uri IS NOT NULL",
+    userId,
+  );
+  return rows.map((row) => row.media_uri);
 }
 
 export async function removeCapture(userId: string, clientMutationId: string): Promise<boolean> {

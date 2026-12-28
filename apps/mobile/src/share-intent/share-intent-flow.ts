@@ -14,6 +14,7 @@ export interface ShareCaptureFlowDeps {
     sourceUri: string,
     fileId: string,
   ) => Promise<{ uri: string; sizeBytes: number }>;
+  removeMediaFile?: (uri: string) => Promise<boolean>;
   nextId: () => string;
   nowIso?: () => string;
   locale?: Locale;
@@ -32,6 +33,7 @@ export async function saveSharedCaptureFlow(
 
   const now = deps.nowIso ?? (() => new Date().toISOString());
   const locale = deps.locale ?? 'tr';
+  let pendingPersistedUri: string | null = null;
 
   try {
     if (deps.plan.images.length === 0) {
@@ -48,6 +50,7 @@ export async function saveSharedCaptureFlow(
 
     for (const image of deps.plan.images) {
       const media = await deps.persistMediaFile(image.path, deps.nextId());
+      pendingPersistedUri = media.uri;
       await deps.enqueueCapture({
         clientMutationId: deps.nextId(),
         userId: deps.userId,
@@ -62,10 +65,14 @@ export async function saveSharedCaptureFlow(
         mediaWidth: image.width ?? undefined,
         mediaHeight: image.height ?? undefined,
       });
+      pendingPersistedUri = null;
     }
 
     return { ok: true };
   } catch {
+    if (pendingPersistedUri && deps.removeMediaFile) {
+      await deps.removeMediaFile(pendingPersistedUri).catch(() => false);
+    }
     return { ok: false, code: 'SHARE_CAPTURE_FAILED' };
   }
 }

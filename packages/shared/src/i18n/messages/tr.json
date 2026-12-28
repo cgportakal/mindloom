@@ -73,6 +73,7 @@
   "mobileDocument": "Belge",
   "mobileDocumentTooLarge": "Belge 25 MB sınırını aşıyor.",
   "mobileMediaError": "Medya eklenemedi.",
+  "mobileMediaTooLarge": "Medya 50 MB sınırını aşıyor.",
   "mobileMicrophonePermission": "Mikrofon izni gerekli.",
   "mobileCameraPermission": "Kamera izni gerekli.",
   "mobileIdeasTitle": "Fikirler",

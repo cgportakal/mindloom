@@ -1,3 +1,4 @@
+import { memo, useEffect, useState } from 'react';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Messages } from '@mindloom/shared';
@@ -27,7 +28,7 @@ function metaParts(attachment: MobileAttachment, messages: Messages): string[] {
   return parts;
 }
 
-function MobileAudioAttachment({
+function MobileAudioPlayer({
   attachment,
   src,
   messages,
@@ -41,6 +42,17 @@ function MobileAudioAttachment({
   const duration =
     status.duration > 0 ? status.duration : (attachment.durationSeconds ?? 0);
   const current = Math.min(status.currentTime ?? 0, duration > 0 ? duration : status.currentTime ?? 0);
+
+  useEffect(() => {
+    player.play();
+    return () => {
+      try {
+        player.pause();
+      } catch {
+        // The native player may already be released on screen unmount.
+      }
+    };
+  }, [player]);
 
   function togglePlayback() {
     if (status.playing) {
@@ -77,6 +89,47 @@ function MobileAudioAttachment({
       {metaParts(attachment, messages).length > 0 ? (
         <Text style={styles.meta}>{metaParts(attachment, messages).join(' · ')}</Text>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * Audio players are native resources. Keep the card lightweight until the
+ * user explicitly taps play, then mount and start the player on demand.
+ */
+function MobileAudioAttachment({
+  attachment,
+  messages,
+}: {
+  attachment: MobileAttachment;
+  messages: Messages;
+}) {
+  const [activated, setActivated] = useState(false);
+  const src = attachment.signedUrl;
+
+  if (activated && src) {
+    return <MobileAudioPlayer attachment={attachment} src={src} messages={messages} />;
+  }
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.row}>
+        <Pressable
+          style={styles.playButton}
+          onPress={() => setActivated(true)}
+          accessibilityRole="button"
+          accessibilityLabel={messages.attachmentPlay}
+          hitSlop={4}
+        >
+          <Text style={styles.playButtonText}>{messages.attachmentPlay}</Text>
+        </Pressable>
+        <View style={styles.info}>
+          <Text style={styles.name}>{attachment.displayName}</Text>
+          {metaParts(attachment, messages).length > 0 ? (
+            <Text style={styles.meta}>{metaParts(attachment, messages).join(' · ')}</Text>
+          ) : null}
+        </View>
+      </View>
     </View>
   );
 }
@@ -145,7 +198,7 @@ function MobileExternalAttachment({
   );
 }
 
-export function MobileAttachmentView({
+export const MobileAttachmentView = memo(function MobileAttachmentView({
   attachment,
   messages,
 }: {
@@ -162,13 +215,7 @@ export function MobileAttachmentView({
   }
 
   if (attachment.kind === 'audio') {
-    return (
-      <MobileAudioAttachment
-        attachment={attachment}
-        src={attachment.signedUrl}
-        messages={messages}
-      />
-    );
+    return <MobileAudioAttachment attachment={attachment} messages={messages} />;
   }
 
   if (attachment.kind === 'image') {
@@ -188,7 +235,7 @@ export function MobileAttachmentView({
       messages={messages}
     />
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {

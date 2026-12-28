@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
+  FlatList,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -507,16 +509,35 @@ export default function IdeaDetailScreen() {
     );
   }
 
-  const latestRevisionByEntry = new Map<string, string>();
-  for (const revision of revisions) {
-    if (!latestRevisionByEntry.has(revision.timeline_entry_id)) {
-      latestRevisionByEntry.set(revision.timeline_entry_id, revision.corrected_text);
+  const latestRevisionByEntry = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const revision of revisions) {
+      if (!map.has(revision.timeline_entry_id)) {
+        map.set(revision.timeline_entry_id, revision.corrected_text);
+      }
     }
-  }
-  const attachmentGroups = groupMobileAttachments(attachments);
+    return map;
+  }, [revisions]);
+  const attachmentGroups = useMemo(() => groupMobileAttachments(attachments), [attachments]);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <FlatList
+      data={idea ? timeline : []}
+      keyExtractor={(item) => item.id}
+      contentContainerStyle={styles.container}
+      refreshControl={
+        <RefreshControl
+          refreshing={busy}
+          onRefresh={() => void load()}
+          colors={[colors.primary]}
+          tintColor={colors.primary}
+        />
+      }
+      initialNumToRender={6}
+      maxToRenderPerBatch={6}
+      windowSize={7}
+      ListHeaderComponent={
+        <View style={styles.listBlock}>
       <View style={styles.topbar}>
         <View style={styles.topbarLinks}>
           <Pressable
@@ -742,25 +763,29 @@ export default function IdeaDetailScreen() {
           {!busy && timeline.length === 0 ? (
             <Text style={styles.muted}>{messages.mobileTimelineEmpty}</Text>
           ) : null}
-          {timeline.map((entry) => {
-            const revision = latestRevisionByEntry.get(entry.id);
-            const sourceText =
-              revision ??
-              entry.transcript_text ??
-              entry.ocr_text ??
-              entry.extracted_text ??
-              '';
-            const sourceLabel = revision
-              ? messages.mobileRevisionLabel
-              : entry.transcript_text
-                ? messages.mobileTranscriptLabel
-                : entry.ocr_text
-                  ? messages.mobileOcrLabel
-                  : messages.mobileExtractedLabel;
-            const editingThis = editingEntryId === entry.id;
+        </View>
+      ) : null}
+        </View>
+      }
+      renderItem={({ item: entry }) => {
+        const revision = latestRevisionByEntry.get(entry.id);
+        const sourceText =
+          revision ??
+          entry.transcript_text ??
+          entry.ocr_text ??
+          entry.extracted_text ??
+          '';
+        const sourceLabel = revision
+          ? messages.mobileRevisionLabel
+          : entry.transcript_text
+            ? messages.mobileTranscriptLabel
+            : entry.ocr_text
+              ? messages.mobileOcrLabel
+              : messages.mobileExtractedLabel;
+        const editingThis = editingEntryId === entry.id;
 
-            return (
-              <View style={styles.timelineCard} key={entry.id}>
+        return (
+          <View style={styles.timelineCard}>
                 <View style={styles.versionMeta}>
                   <Text style={styles.timelineType}>
                     {entryTypeLabel(entry.entry_type, messages)}
@@ -840,12 +865,11 @@ export default function IdeaDetailScreen() {
                     )}
                   </View>
                 ) : null}
-              </View>
-            );
-          })}
-        </View>
-      ) : null}
-
+          </View>
+        );
+      }}
+      ListFooterComponent={
+        <View style={styles.listBlock}>
       {idea && attachmentGroups.unlinked.length > 0 ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{messages.attachmentsTitle}</Text>
@@ -933,7 +957,9 @@ export default function IdeaDetailScreen() {
           )}
         </View>
       ) : null}
-    </ScrollView>
+        </View>
+      }
+    />
   );
 }
 
@@ -951,6 +977,9 @@ const styles = StyleSheet.create({
     paddingBottom: 160,
     gap: spacing.md,
     backgroundColor: colors.background,
+  },
+  listBlock: {
+    gap: spacing.md,
   },
   topbar: {
     flexDirection: 'row',

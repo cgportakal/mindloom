@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -23,11 +23,36 @@ import {
 import { formatMobileDateTime } from '../../src/lib/locale';
 import { getSupabaseClient } from '../../src/lib/supabase';
 
+const IdeaListRow = memo(function IdeaListRow({
+  item,
+  onOpen,
+}: {
+  item: MobileIdeaRow;
+  onOpen: (id: string) => void;
+}) {
+  const messages = useMessages();
+  const locale = useLocale();
+  const title = ideaDisplayTitle(item, messages.untitledIdea);
+  const updatedAt = formatMobileDateTime(item.updated_at, locale);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}, ${updatedAt}`}
+      hitSlop={4}
+      style={styles.card}
+      onPress={() => onOpen(item.id)}
+    >
+      <Text style={styles.cardTitle}>{title}</Text>
+      <Text style={styles.muted}>{updatedAt}</Text>
+    </Pressable>
+  );
+});
+
 export default function IdeasScreen() {
   const { session, loading } = useSession();
   const router = useRouter();
   const messages = useMessages();
-  const locale = useLocale();
   const [ideas, setIdeas] = useState<MobileIdeaRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -122,6 +147,15 @@ export default function IdeasScreen() {
     setSearchInput('');
     setSearchQuery('');
   };
+
+  const openIdea = useCallback((id: string) => {
+    router.push(`/ideas/${id}`);
+  }, [router]);
+
+  const renderIdea = useCallback(
+    ({ item }: { item: MobileIdeaRow }) => <IdeaListRow item={item} onOpen={openIdea} />,
+    [openIdea],
+  );
 
   return (
     <FlatList
@@ -232,22 +266,7 @@ export default function IdeasScreen() {
           </Pressable>
         ) : undefined
       }
-      renderItem={({ item }) => {
-        const title = ideaDisplayTitle(item, messages.untitledIdea);
-        const updatedAt = formatMobileDateTime(item.updated_at, locale);
-        return (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${title}, ${updatedAt}`}
-            hitSlop={4}
-            style={styles.card}
-            onPress={() => router.push(`/ideas/${item.id}`)}
-          >
-            <Text style={styles.cardTitle}>{title}</Text>
-            <Text style={styles.muted}>{updatedAt}</Text>
-          </Pressable>
-        );
-      }}
+      renderItem={renderIdea}
     />
   );
 }

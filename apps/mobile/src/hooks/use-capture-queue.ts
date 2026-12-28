@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNetworkState } from 'expo-network';
 import {
-  clearSyncedCaptures,
   getNextCaptureRetryAt,
   getQueueSummary,
   hasDueCaptures,
   listRecentCaptures,
-  removeCapture as removeCaptureRow,
   retryCapture as retryCaptureRow,
   type QueuedCapture,
   type QueueSummary,
 } from '../db/capture-queue';
+import {
+  cleanupOrphanCaptureMedia,
+  clearSyncedCapturesWithMedia,
+  discardCaptureWithMedia,
+} from '../media/capture-media-cleanup';
 import { nextSyncPollDelayMs, SYNC_IDLE_POLL_MS } from '../sync/backoff';
 import {
   emptySyncResult,
@@ -113,7 +116,7 @@ export function useCaptureQueue(sessionUserId?: string) {
         return;
       }
 
-      await removeCaptureRow(sessionUserId, clientMutationId);
+      await discardCaptureWithMedia(sessionUserId, clientMutationId);
       await refresh();
     },
     [refresh, sessionUserId],
@@ -124,9 +127,16 @@ export function useCaptureQueue(sessionUserId?: string) {
       return;
     }
 
-    await clearSyncedCaptures(sessionUserId);
+    await clearSyncedCapturesWithMedia(sessionUserId);
     await refresh();
   }, [refresh, sessionUserId]);
+
+  useEffect(() => {
+    if (!sessionUserId) {
+      return;
+    }
+    void cleanupOrphanCaptureMedia().catch(() => undefined);
+  }, [sessionUserId]);
 
   useEffect(() => {
     void refresh().catch(() => undefined);

@@ -15,6 +15,7 @@ import {
   type MediaKind,
 } from '../../lib/media';
 import { isSafeEmbedUrl, isSafeHttpUrl } from '../../lib/url-safety';
+import { signStoragePaths, signedUrlKey } from '../../lib/signed-urls';
 import { createSupabaseServerClient } from '../../lib/supabase/server';
 import { unwrapSupabaseResult } from '../../lib/supabase/query';
 
@@ -173,22 +174,20 @@ export default async function MediaRoomPage({
     (row) => !relationIsVault(row.mind_nodes),
   );
 
-  const entries: MediaEntry[] = await Promise.all(
-    rows.map(async (row) => {
-      const signed = await unwrapSupabaseResult(
-        supabase.storage
-          .from(row.bucket_id)
-          .createSignedUrl(row.storage_path, SIGNED_URL_TTL_SECONDS),
-        { ...context, action: 'media.attachments.sign' },
-      );
-
-      return {
-        ...row,
-        kind: mediaKindForBucket(row.bucket_id),
-        url: signed?.signedUrl ?? null,
-      };
-    }),
+  const signedUrlMap = await unwrapSupabaseResult(
+    signStoragePaths(
+      supabase,
+      rows.map((row) => ({ bucketId: row.bucket_id, storagePath: row.storage_path })),
+      SIGNED_URL_TTL_SECONDS,
+    ),
+    { ...context, action: 'media.attachments.sign' },
   );
+
+  const entries: MediaEntry[] = rows.map((row) => ({
+    ...row,
+    kind: mediaKindForBucket(row.bucket_id),
+    url: signedUrlMap?.get(signedUrlKey(row.bucket_id, row.storage_path)) ?? null,
+  }));
 
   const audioEntries = entries.filter((entry) => entry.kind === 'audio');
   const imageEntries = entries.filter((entry) => entry.kind === 'image');
