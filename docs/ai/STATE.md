@@ -27,7 +27,9 @@ döngü önleyen ve kalıcı hafızalı OpenCode mühendislik altyapısını bu 
   `522986d`), `rtk` (local `plugins/rtk.ts`), `anti-loop-v2` (local `plugins/anti-loop-v2`),
   `opencode-beads 0.9.0`, `cc-safety-net 2.12.7`, `opencode-github-sync 4.1.1`.
   - `opencode-anti-loop@0.2.2` V1 API nedeniyle V2'de yüklenmiyor; yerine `anti-loop-v2` yazıldı ve
-    `node --test` ile **13/13** test geçti.
+    `node --test` ile **13/13** test geçti. Canlı smoke (`opencode run --standalone --auto --model
+    opencode-go/glm-5.3-flash`): `echo anti-loop-probe` 3 kez başarılı, 4. çağrı
+    `anti-loop: "echo anti-loop-probe" already ran 3 time(s) without a file change (limit 4)...` ile engellendi.
   - DCP (`@tarquinen/opencode-dcp@latest`) global config'ten **kaldırıldı** (prompt-cache kararı).
 - **RTK:** `rtk --version` -> `rtk 1.4.0`; `rtk gain` paneli çalışıyor ("No tracking data yet");
   `rtk init -g --opencode --no-patch` OpenCode plugin'ini kurdu, `rtk init --show` OpenCode satırı `[ok]`.
@@ -56,6 +58,8 @@ döngü önleyen ve kalıcı hafızalı OpenCode mühendislik altyapısını bu 
 - **Bakım scripti:** `.opencode/scripts/maintain-stack.ps1 -Check` -> **12 PASS, 1 WARN, 0 FAIL**
   (WARN: `AGENTS.md` 281 satır > 150). `-Apply` onay isteminde `NO` ile abort testi: `exit=1`,
   `configUnchanged=True`, mesaj `Aborted (no changes).` — gerçek güncelleme kullanıcı onayı ister (UNVERIFIED).
+  Windows Task Scheduler görevi **`OpenCode Stack Check (Weekly)`** kayıtlı (haftalık Pazartesi 09:00,
+  yalnız `-Check`); manuel tetikleme sonucu `LastTaskResult: 0`, log `~/.config/opencode/stack-check.log`.
 - **MCP kullanım kanıtı:** `codebase-memory` `index_status` -> `ready` (6021 node, 14871 edge);
   `ast-grep` `find_code` -> 1 eşleşme (`apps/web/next.config.ts`); `context7` `resolve-library-id`
   (Next.js) -> `/vercel/next.js` sonucu döndü.
@@ -70,13 +74,16 @@ döngü önleyen ve kalıcı hafızalı OpenCode mühendislik altyapısını bu 
 - `opencode debug agents`: plan/build/reviewer model ve steps değerleri doğru.
 - `rtk gain`: panel açılıyor (2 komut, 21/21 token, 0 tasarruf — başlangıç verisi).
 - `bd setup opencode --check`: current; `bd stats`: 0 issue (yeni stealth workspace).
+- Canlı anti-loop smoke: `opencode run --standalone --auto --model opencode-go/glm-5.3-flash` ->
+  4. `echo anti-loop-probe` çağrısı `anti-loop-v2` tarafından engellendi (çıktı yukarıda).
+- Task Scheduler `OpenCode Stack Check (Weekly)` çalıştırıldı: `LastTaskResult: 0`; log son satırı
+  `Summary: 12 PASS, 1 WARN, 0 FAIL`.
 - `markdownlint-cli`: `docs/ai/**/*.md` + `AGENTS.md` exit 0; `git diff --check` exit 0.
-- `git status`: yalnızca beklenen AGENTS.md, opencode.jsonc, maintain-stack.ps1, docs/ai değişiklikleri.
+- `git status`: feature branch üzerinde commit'li (`1df11b7` + bu doğrulama commit'i).
 
 ## Yarım kalan / doğrulanacak
 
 - OpenCode Desktop/CLI oturumunun yeniden başlatılması (yeni MCP/plugin/PATH/instructions tam etki).
-- Task Scheduler haftalık `-Check` kaydı kullanıcı onayı olmadan eklenmedi; hazır komut raporda.
 - `maintain-stack.ps1 -Apply` mutasyon yolu kullanıcı onayı gerektirdiği için çalıştırılmadı (UNVERIFIED).
 - Repo genelinde `pnpm typecheck/lint/test/build` bu altyapı işi için çalıştırılmadı (yalnızca config/docs).
 
@@ -95,5 +102,5 @@ döngü önleyen ve kalıcı hafızalı OpenCode mühendislik altyapısını bu 
 ## Sıradaki ilk 3 adım
 
 1. OpenCode'u yeniden başlat ve 3 smoke-test sorusunu sor (grafik, anti-loop, kanıt kapısı).
-2. Haftalık `-Check` Task Scheduler komutunu kullanıcı onayıyla kaydet (gözetimsiz `-Apply` yok).
-3. Feature branch commit'ini gözden geçir; push + PR akışını kullanıcı onayıyla tamamla.
+2. PR CI kontrollerini izle ve gerekirse düzelt; merge sonrası geçici branch'i temizle.
+3. Haftalık `~/.config/opencode/stack-check.log` raporunu incele; `-Apply` gerekiyorsa yedek/geri alma ile uygula.

@@ -49,6 +49,7 @@ function Invoke-Cmd {
   $psi.RedirectStandardError = $true
   $psi.UseShellExecute = $false
   $psi.CreateNoWindow = $true
+  $psi.WorkingDirectory = (Get-Location).Path
   try {
     $p = [System.Diagnostics.Process]::Start($psi)
   } catch {
