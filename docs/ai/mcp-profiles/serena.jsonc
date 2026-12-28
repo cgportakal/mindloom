@@ -1,0 +1,21 @@
+// Serena / LSP profil: büyük tipli repolarda sembolik gezinme ve düzenleme için proje bazında etkinleştir.
+// Globalde disabled; Serena 2.1.0'da `opencode` context'i yok, `ide` kullanılır.
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "serena": {
+        "type": "local",
+        "codemode": false,
+        "disabled": false,
+        "command": [
+          "serena",
+          "start-mcp-server",
+          "--context",
+          "ide",
+          "--project-from-cwd"
+        ]
+      }
+    }
+  }
+}

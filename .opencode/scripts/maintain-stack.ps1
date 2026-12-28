@@ -67,8 +67,21 @@ function Invoke-Cmd {
 }
 
 function Get-ToolPath([string]$Name) {
-  $cmd = Get-Command $Name -ErrorAction SilentlyContinue
-  if ($cmd) { return $cmd.Source }
+  # Prefer real executables over PowerShell/cmd shims so ProcessStartInfo can launch them directly.
+  if ($Name -eq 'ast-grep') {
+    $cand = Join-Path $env:APPDATA 'npm\node_modules\@ast-grep\cli\ast-grep.exe'
+    if (Test-Path $cand) { return $cand }
+  }
+  if ($Name -eq 'bd') {
+    $cand = Join-Path $env:APPDATA 'npm\node_modules\@beads\bd\bin\bd.exe'
+    if (Test-Path $cand) { return $cand }
+  }
+  $cmds = @(Get-Command $Name -All -ErrorAction SilentlyContinue)
+  foreach ($ext in @('.exe', '.cmd', '.bat')) {
+    $hit = $cmds | Where-Object { $_.Source -and $_.Source.ToLowerInvariant().EndsWith($ext) } | Select-Object -First 1
+    if ($hit) { return $hit.Source }
+  }
+  if ($cmds.Count -gt 0 -and $cmds[0].Source) { return $cmds[0].Source }
   return $null
 }
 
@@ -113,7 +126,7 @@ function Invoke-StackChecks {
   # 2. Plugins
   if ($oc) {
     $pl = Invoke-Cmd $oc @('plugin', 'list')
-    $required = @('superpowers', 'opencode-beads', 'rtk', 'anti-loop-v2', 'tool-repair', 'glm-assist', 'omni-resilience', 'notify')
+    $required = @('superpowers', 'opencode-beads', 'rtk', 'anti-loop-v2', 'cc-safety-net', 'opencode-github-sync')
     $missing = @($required | Where-Object { $pl.Output -notmatch ("(?m)^" + [regex]::Escape($_) + "\s") })
     if ($pl.ExitCode -eq 0 -and $missing.Count -eq 0) {
       Add-Result 'plugins' 'PASS' ($required -join ', ')
@@ -162,8 +175,9 @@ function Invoke-StackChecks {
   }
 
   # 5. ast-grep
-  if (Get-ToolPath 'ast-grep') {
-    $av = Invoke-Cmd 'ast-grep' @('--version')
+  $astGrepExe = Get-ToolPath 'ast-grep'
+  if ($astGrepExe) {
+    $av = Invoke-Cmd $astGrepExe @('--version')
     if ($av.ExitCode -eq 0) { Add-Result 'ast-grep' 'PASS' $av.Output }
     else { Add-Result 'ast-grep' 'FAIL' $av.Output }
   } else {
@@ -185,10 +199,11 @@ function Invoke-StackChecks {
   }
 
   # 7. bd
-  if (Get-ToolPath 'bd') {
-    $bv = Invoke-Cmd 'bd' @('--version')
+  $bdExe = Get-ToolPath 'bd'
+  if ($bdExe) {
+    $bv = Invoke-Cmd $bdExe @('--version')
     Push-Location $projectRoot
-    try { $bc = Invoke-Cmd 'bd' @('setup', 'opencode', '--check') } finally { Pop-Location }
+    try { $bc = Invoke-Cmd $bdExe @('setup', 'opencode', '--check') } finally { Pop-Location }
     if ($bv.ExitCode -eq 0 -and $bc.ExitCode -eq 0) {
       Add-Result 'bd' 'PASS' ("{0}; setup opencode --check ok" -f (($bv.Output -split "`n")[0]))
     } else {
@@ -292,15 +307,19 @@ function Invoke-Apply {
   $steps = @()
   if ($oc) { $steps += @{ Name = 'opencode plugins'; Action = { & $oc plugin update 2>&1 | Out-Host } } }
   if (Get-ToolPath 'uv') {
-    $steps += @{ Name = 'uv serena-agent'; Action = { & uv tool upgrade serena-agent 2>&1 | Out-Host } }
-    $steps += @{ Name = 'uv sg-mcp'; Action = { & uv tool upgrade sg-mcp 2>&1 | Out-Host } }
+    $steps += @{ Name = 'uv tools'; Action = { & uv tool upgrade --all 2>&1 | Out-Host } }
   }
-  if (Get-ToolPath 'winget') {
+  $winget = Get-ToolPath 'winget'
+  if (-not $winget) {
+    $wingetCandidate = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
+    if (Test-Path $wingetCandidate) { $winget = $wingetCandidate }
+  }
+  if ($winget) {
     foreach ($id in @('rtk-ai.rtk', 'GasTownHall.Beads', 'ast-grep.ast-grep', 'astral-sh.uv')) {
       $pkg = $id
       $steps += @{
         Name = "winget $pkg"
-        Action = { & winget upgrade --id $pkg -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity 2>&1 | Out-Host }
+        Action = { & $winget upgrade --id $pkg -e --silent --accept-source-agreements --accept-package-agreements --disable-interactivity 2>&1 | Out-Host }
       }
     }
   }
@@ -311,10 +330,13 @@ function Invoke-Apply {
     Name = 'refresh ~/.local/bin shims'
     Action = {
       # The OpenCode service may keep a stale PATH; refresh copies it can resolve.
-      foreach ($name in @('rtk', 'bd')) {
+      $binDir = Join-Path $env:USERPROFILE '.local\bin'
+      New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+      foreach ($name in @('rtk', 'uv', 'uvx')) {
         $src = Get-ToolPath $name
-        if ($src -and ($src -ne (Join-Path $env:USERPROFILE (".local\bin\" + $name + ".exe")))) {
-          Copy-Item $src (Join-Path $env:USERPROFILE (".local\bin\" + $name + ".exe")) -Force
+        $dest = Join-Path $binDir ($name + '.exe')
+        if ($src -and ($src -match '\.exe$') -and ($src -ne $dest)) {
+          Copy-Item $src $dest -Force
           Write-Host "Refreshed $name.exe"
         }
       }
