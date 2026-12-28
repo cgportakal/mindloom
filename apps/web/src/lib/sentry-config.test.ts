@@ -45,7 +45,7 @@ describe('scrubSentryEvent', () => {
           },
         ],
       },
-      extra: { note: 'token=abc', password: 'hunter2' },
+      extra: { note: 'token=abc', password: 'hunter2', route: '/ideas/1' },
       tags: { route: '/ideas/1?token=abc' },
       breadcrumbs: [{ message: 'mail user@example.com', data: { authorization: 'Bearer x' } }],
     });
@@ -56,11 +56,29 @@ describe('scrubSentryEvent', () => {
     expect(event.request?.cookies).toBeUndefined();
     expect(event.message).toBe('failed for [redacted-email]');
     expect(event.exception?.values?.[0]?.value).toBe('Bearer [redacted]');
-    expect(event.extra).toEqual({ note: 'token=[redacted]', password: '[redacted]' });
+    expect(event.extra).toEqual({ route: '/ideas/1' });
     expect(event.tags).toEqual({ route: '/ideas/1?token=[redacted]' });
     expect(JSON.stringify(event)).not.toContain('user@example.com');
     expect(JSON.stringify(event)).not.toContain('hunter2');
     expect(JSON.stringify(event)).not.toContain('session=secret');
+    expect(JSON.stringify(event)).not.toContain('private note');
+  });
+
+  it('drops free-form extra fields that are not allowlisted telemetry context', () => {
+    const event = scrubSentryEvent({
+      extra: {
+        note: 'private note content',
+        email: 'leak@example.com',
+        authorization: 'Bearer topsecret',
+        source: 'action',
+        action: 'save',
+      },
+    });
+
+    expect(event.extra).toEqual({ source: 'action', action: 'save' });
+    expect(JSON.stringify(event)).not.toContain('private note content');
+    expect(JSON.stringify(event)).not.toContain('leak@example.com');
+    expect(JSON.stringify(event)).not.toContain('topsecret');
   });
 });
 
@@ -72,7 +90,7 @@ describe('sentry-config', () => {
     expect(resolveSentryTracesSampleRate({ NODE_ENV: 'development' })).toBe(1);
     expect(SENTRY_DSN).toContain(SENTRY_INGEST_ORIGIN.replace('https://', '@'));
     expect(SENTRY_INGEST_ORIGIN).toBe('https://o4512657817796608.ingest.de.sentry.io');
-    expect(SENTRY_ORG).toBe('skymen-iu');
+    expect(SENTRY_ORG).toBe('skymen');
     expect(SENTRY_PROJECT).toBe('mindloom');
   });
 });
