@@ -68,6 +68,7 @@ Bayraklar:
 3. Yeni iş için kısa ömürlü feature branch aç; `main` üzerinde çalışma.
 4. İşe başlamadan önce kısa bir durum özeti ver.
 5. **PKG-14 bekliyorsa:** `docs/14-aud-pkg-14-devir-notu.md` §2 kontrol listesini uygula; rapor bölümü repoya işlenmeden PKG-14 kodu yazma. Rapor yoksa sıradaki açık dilim AUD-PERF'tir.
+6. **Skill/eklenti ortamı:** proje `.opencode/skills/` altında 20 kalite skill'i (`ds-*`, `codemap`, `verify-with-docs`, `glm-*`) + `mindloom-roadmap` vardır; görev tipine göre `@glm-plan`, `@glm-analyze`, `@glm-debug`, `@glm-quality`, `@glm-token`, `@glm-report` kullanılır. Global eklentiler (`glm-assist`, `tool-repair`, `omni-resilience`) makineye özel `~/.config/opencode` kurulumudur ve repodan gelmez; ayrıntı `docs/15-glm-ortami-devir-notu.md`.
 
 ### 2.3 Cihaz açılışı
 
@@ -159,6 +160,7 @@ Bayraklar:
 | `PROJECT_STATE.md` | Canlı durum ve devir kaydı. |
 | `HANDOFF.md` | Bu playbook. |
 | `docs/09-yeni-bilgisayar-devir-rehberi.md` | İnsan odaklı kurulum ve sorun giderme rehberi. |
+| `docs/15-glm-ortami-devir-notu.md` | Skill/eklenti ortamı devir notu (repo dışı global kurulum + proje senkronu). |
 | `scripts/handoff-open.ps1` | Açılış otomasyonu. |
 | `scripts/handoff-close.ps1` | Kapanış otomasyonu. |
 | `scripts/session-start.ps1` | Durum ve branch özeti. |

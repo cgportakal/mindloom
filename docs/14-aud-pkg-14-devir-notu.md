@@ -43,3 +43,5 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/handoff-open.ps1
 Toplam 20 yeni kalite skill'i + `mindloom-roadmap`.
 
 Kullanım: kod yazmadan önce `ds-mode` + `ds-plan-loop`; doğrulamada `ds-verify-loop`; hata düzeltmede `ds-tdd`; riskli değişiklikte `ds-blast-radius`; PR öncesi `ds-review-loop` + `ds-design-audit` (UI değişimlerinde); bağlam yönetiminde `ds-token-economy` + `ds-ledger`.
+
+Global OpenCode kurulumu (eklenti + compaction) ve proje senkronu ayrıntısı `docs/15-glm-ortami-devir-notu.md` dosyasındadır.
