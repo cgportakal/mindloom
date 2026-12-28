@@ -1,6 +1,6 @@
 # 14 — AUD-PKG-14 Devir Kaydı ve Kalite Skill'leri
 
-> **Durum:** ✅ TAMAMLANDI — 2026-12-29. AUD-PKG-14 (ARC-2 + ARC-3 + ARC-4 + ARC-6 + ARC-7) bu makinedeki denetim raporundan çıkarılarak uygulandı; PR #264, kod commit `746c5a2`; 725 Vitest (web 420, mobile 149, shared 33, ai 114, db 5, ui 4) + 69 node:test, `lint`/`typecheck`/`test`/`build` ve `verify:sql`/`verify:production 13/13` PASSED.
+> **Durum:** ✅ TAMAMLANDI — 2026-12-29. AUD-PKG-14 (ARC-2 + ARC-3 + ARC-4 + ARC-6 + ARC-7) bu makinedeki denetim raporundan çıkarılarak uygulandı; PR #264, kod commit `746c5a2`, merge `3a9ecb7`; 725 Vitest (web 420, mobile 149, shared 33, ai 114, db 5, ui 4) + 69 node:test, `lint`/`typecheck`/`test`/`build` ve `verify:sql`/`verify:production 13/13` PASSED.
 
 ## 1. Kapsam ve sonuç
 
