@@ -29,6 +29,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/**
+ * Only structured telemetry context fields may reach Sentry's `extra` bag.
+ * Free-form extras are dropped because note text or user content cannot be
+ * reliably detected by pattern redaction.
+ */
+const SAFE_EXTRA_KEYS = new Set([
+  'source',
+  'action',
+  'route',
+  'method',
+  'routeType',
+  'routerKind',
+  'renderSource',
+  'code',
+  'status',
+]);
+
 function scrubValue(value: unknown, depth: number, seen: WeakSet<object>): unknown {
   if (typeof value === 'string') {
     return sanitizeSentryText(value);
@@ -112,7 +129,24 @@ export function scrubSentryEvent<T extends object>(event: T): T {
   }
 
   const seen = new WeakSet<object>();
-  for (const key of ['extra', 'contexts', 'tags', 'breadcrumbs']) {
+  if ('extra' in copy) {
+    if (isRecord(copy.extra)) {
+      const safeExtra: Record<string, unknown> = {};
+      for (const [key, item] of Object.entries(copy.extra)) {
+        if (SAFE_EXTRA_KEYS.has(key)) {
+          safeExtra[key] = scrubValue(item, 0, seen);
+        }
+      }
+      if (Object.keys(safeExtra).length > 0) {
+        copy.extra = safeExtra;
+      } else {
+        delete copy.extra;
+      }
+    } else {
+      delete copy.extra;
+    }
+  }
+  for (const key of ['contexts', 'tags', 'breadcrumbs']) {
     if (key in copy) {
       copy[key] = scrubValue(copy[key], 0, seen);
     }
