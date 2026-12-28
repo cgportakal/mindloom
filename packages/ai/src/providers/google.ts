@@ -33,7 +33,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 const BASE64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
-/** Buffer/btoa olmadan Ã§alÄ±ÅŸan base64; Node ve tarayÄ±cÄ±da aynÄ± sonucu verir. */
+/** Buffer/btoa olmadan çalışan base64; Node ve tarayıcıda aynı sonucu verir. */
 export function bytesToBase64(bytes: ArrayBuffer): string {
   const view = new Uint8Array(bytes);
   let result = '';
@@ -144,7 +144,7 @@ async function generateContent(
   return { payload, text: readGeneratedText(payload) };
 }
 
-/** Katman-1 zenginleÅŸtirme: JSON ÅŸemalÄ± yanÄ±t, sÄ±caklÄ±k 0.2. */
+/** Katman-1 zenginleştirme: JSON şemalı yanıt, sıcaklık 0.2. */
 export function createGoogleEnrichmentProvider(options: GoogleOptions): EnrichmentProvider {
   const model = options.model?.trim() || DEFAULT_TEXT_MODEL;
 
@@ -202,7 +202,7 @@ function inlinePart(input: MediaProviderInput): Record<string, unknown> {
   };
 }
 
-/** STT + OCR: ses/gÃ¶rsel baytlarÄ±nÄ± satÄ±r iÃ§i (inline) parÃ§a olarak gÃ¶nderir. */
+/** STT + OCR: ses/görsel baytlarını satır içi (inline) parça olarak gönderir. */
 export function createGoogleMediaProvider(options: GoogleOptions): MediaProvider {
   const model = options.model?.trim() || DEFAULT_TEXT_MODEL;
 
@@ -245,7 +245,7 @@ interface GoogleEmbeddingResponse {
   embedding?: { values?: unknown };
 }
 
-/** 1536 boyutlu embedding; `gemini-embedding-001` Matryoshka Ã§Ä±ktÄ±sÄ±nÄ± kullanÄ±r. */
+/** 1536 boyutlu embedding; gemini-embedding-001 Matryoshka çıktısını kullanır. */
 export function createGoogleEmbeddingProvider(options: GoogleOptions): EmbeddingProvider {
   const model = options.model?.trim() || DEFAULT_EMBEDDING_MODEL;
   const apiKey = options.apiKey.trim();

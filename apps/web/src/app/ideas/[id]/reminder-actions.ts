@@ -1,5 +1,6 @@
 'use server';
 
+import type { Database } from '@mindloom/db';
 import { revalidatePath } from 'next/cache';
 import { isUuid } from '../../../lib/ideas';
 import { parseReminderText } from '../../../lib/reminder-nlp';
@@ -97,7 +98,7 @@ export async function createReminderForIdea(
 
 async function updateOwnReminder(
   reminderId: unknown,
-  patch: Record<string, unknown>,
+  patch: Database['public']['Tables']['reminders']['Update'],
 ): Promise<boolean> {
   if (typeof reminderId !== 'string' || !isUuid(reminderId)) {
     return false;

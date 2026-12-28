@@ -1,3 +1,5 @@
+export * from './database.types';
+
 export const PUBLIC_TABLES = [
   'profiles',
   'workspaces',

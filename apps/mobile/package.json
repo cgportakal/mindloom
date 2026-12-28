@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@expo/ui": "~58.1.2",
+    "@mindloom/db": "workspace:*",
     "@mindloom/shared": "workspace:*",
     "@mindloom/ui-tokens": "workspace:*",
     "@supabase/supabase-js": "2.120.0",

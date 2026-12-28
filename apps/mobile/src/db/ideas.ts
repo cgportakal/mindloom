@@ -2,7 +2,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   buildMobileAttachment,
   type MobileAttachment,
-  type MobileAttachmentRow,
 } from '../media/attachments';
 import {
   resolveSignedUrls,
@@ -102,7 +101,7 @@ export async function listIdeas(
     throw error;
   }
 
-  return (data ?? []) as MobileIdeaRow[];
+  return (data ?? []);
 }
 
 export async function listVaultIdeas(
@@ -132,7 +131,7 @@ export async function listVaultIdeas(
     throw error;
   }
 
-  return (data ?? []) as MobileIdeaRow[];
+  return (data ?? []);
 }
 
 export async function getIdeaAccess(
@@ -184,7 +183,7 @@ export async function listVersions(
     throw error;
   }
 
-  return (data ?? []) as MobileVersionRow[];
+  return (data ?? []);
 }
 
 export async function listTimeline(
@@ -204,7 +203,7 @@ export async function listTimeline(
     throw error;
   }
 
-  return (data ?? []) as MobileTimelineEntry[];
+  return (data ?? []);
 }
 
 const ATTACHMENT_BUCKETS = [
@@ -235,7 +234,7 @@ export async function listIdeaAttachments(
     throw error;
   }
 
-  const rows = (data ?? []) as MobileAttachmentRow[];
+  const rows = (data ?? []);
   const signedUrls = await resolveSignedUrls(
     rows.map((row) => ({ bucketId: row.bucket_id, storagePath: row.storage_path })),
     async (bucketId, paths) => {
@@ -272,7 +271,7 @@ export async function listTimelineRevisions(
     throw error;
   }
 
-  return (data ?? []) as MobileTimelineRevision[];
+  return (data ?? []);
 }
 
 export async function addTimelineRevision(

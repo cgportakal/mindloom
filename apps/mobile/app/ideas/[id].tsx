@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import type { Messages } from '@mindloom/shared';
+import { entryTypeLabel, type Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import { CollapsibleAiPanel } from '../../src/components/ai/collapsible-ai-panel';
 import {
@@ -62,35 +62,6 @@ import { getSupabaseClient } from '../../src/lib/supabase';
 import { isVaultUnlocked, lockVault } from '../../src/vault/vault-access';
 import { hasVaultPin, setIdeaVaultFlag } from '../../src/vault/vault-api';
 import { authorKindLabel, versionLabel } from '../../src/versioning/labels';
-
-function entryTypeLabel(entryType: string, messages: Messages): string {
-  switch (entryType) {
-    case 'voice_memo':
-      return messages.entryVoiceMemo;
-    case 'image_capture':
-      return messages.entryImageCapture;
-    case 'video_capture':
-      return messages.entryVideo;
-    case 'document_capture':
-      return messages.entryDocument;
-    case 'web_clip':
-      return messages.entryWebClip;
-    case 'ai_insight':
-      return messages.entryAiInsight;
-    case 'socratic_qa':
-      return messages.entrySocraticQa;
-    case 'stage_change':
-      return messages.entryStageChange;
-    case 'version_snapshot':
-      return messages.entryVersionSnapshot;
-    case 'branch_fork':
-      return messages.entryBranchFork;
-    case 'branch_merge':
-      return messages.entryBranchMerge;
-    default:
-      return messages.entryTextNote;
-  }
-}
 
 function errorMessage(error: unknown, messages: Messages): string {
   const code = error instanceof Error ? error.message : '';

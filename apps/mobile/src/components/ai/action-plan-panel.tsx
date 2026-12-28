@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Messages } from '@mindloom/shared';
+import { formatMoney, type Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
 import {
   importMobileActionPlan,
@@ -8,18 +8,6 @@ import {
   type ActionPlanView,
   type MobileAiLocale,
 } from '../../api/mobile-ai';
-
-function formatMoney(amount: number, currency: string, locale: MobileAiLocale): string {
-  try {
-    return new Intl.NumberFormat(locale === 'tr' ? 'tr-TR' : 'en-US', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  } catch {
-    return `${Math.round(amount)} ${currency}`;
-  }
-}
 
 function errorForCode(code: string, messages: Messages): string {
   switch (code) {
