@@ -79,7 +79,8 @@ döngü önleyen ve kalıcı hafızalı OpenCode mühendislik altyapısını bu 
 - Task Scheduler `OpenCode Stack Check (Weekly)` çalıştırıldı: `LastTaskResult: 0`; log son satırı
   `Summary: 12 PASS, 1 WARN, 0 FAIL`.
 - `markdownlint-cli`: `docs/ai/**/*.md` + `AGENTS.md` exit 0; `git diff --check` exit 0.
-- `git status`: feature branch üzerinde commit'li (`1df11b7` + bu doğrulama commit'i).
+- `git status`: feature branch üzerinde commit'li (`1df11b7` + bu doğrulama commit'i); PR **#266**
+  açıldı (`https://github.com/cgportakal/mindloom/pull/266`), mergeable; CI kuyruğa alındı.
 
 ## Yarım kalan / doğrulanacak
 
