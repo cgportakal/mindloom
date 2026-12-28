@@ -79,8 +79,8 @@ döngü önleyen ve kalıcı hafızalı OpenCode mühendislik altyapısını bu 
 - Task Scheduler `OpenCode Stack Check (Weekly)` çalıştırıldı: `LastTaskResult: 0`; log son satırı
   `Summary: 12 PASS, 1 WARN, 0 FAIL`.
 - `markdownlint-cli`: `docs/ai/**/*.md` + `AGENTS.md` exit 0; `git diff --check` exit 0.
-- `git status`: feature branch üzerinde commit'li (`1df11b7` + bu doğrulama commit'i); PR **#266**
-  açıldı (`https://github.com/cgportakal/mindloom/pull/266`), mergeable; CI kuyruğa alındı.
+- `git status`: `main` @ `d288160`; PR **#266** squash merge edildi (`d288160`, CI quality +
+  Vercel PASSED), geçici branch yerelden ve uzaktan silindi.
 
 ## Yarım kalan / doğrulanacak
 
@@ -103,5 +103,5 @@ döngü önleyen ve kalıcı hafızalı OpenCode mühendislik altyapısını bu 
 ## Sıradaki ilk 3 adım
 
 1. OpenCode'u yeniden başlat ve 3 smoke-test sorusunu sor (grafik, anti-loop, kanıt kapısı).
-2. PR CI kontrollerini izle ve gerekirse düzelt; merge sonrası geçici branch'i temizle.
-3. Haftalık `~/.config/opencode/stack-check.log` raporunu incele; `-Apply` gerekiyorsa yedek/geri alma ile uygula.
+2. Haftalık `~/.config/opencode/stack-check.log` raporunu incele; `-Apply` gerekiyorsa yedek/geri alma ile uygula.
+3. Yeni kod diliminde `docs/ai/STATE.md` aktif hedefini güncelle; altyapı kurulumu PR #266 ile kapandı.
