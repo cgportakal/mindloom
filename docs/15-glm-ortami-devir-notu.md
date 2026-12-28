@@ -32,9 +32,13 @@ Bu kurulum Git'e girmez; yeni bilgisayarda opsiyoneldir ve tekrar kurulabilir:
 - 6 `glm-*` skill'i projeye eklendi; 14 mevcut proje kopyası (`codemap`, `ds-*`
   kümesi, `verify-with-docs`) Türkçe açıklamalı güncel sürümlerle yenilendi
   (`ds-token-economy/references` dahil).
-- **Dokunulmayanlar:** `mindloom-roadmap`, `expo-sqlite`, `AGENTS.md`,
-  `PROJECT_STATE.md`, `HANDOFF.md` (bu notla birlikte eklenen bölüm hariç),
-  proje `opencode.jsonc`, `.omo/state.md`.
+- 5 ek proje skill'i eklendi: `cross-platform-qa`, `evidence-first-verifier`, `memory-sync`,
+  `repo-map-navigator`, `stack-maintenance-audit`; toplam 25 kalite skill'i + `mindloom-roadmap`.
+- `.opencode/scripts/maintain-stack.ps1`, `docs/ai/` proje hafızası ve `opencode.jsonc`
+  güvenlik izinleri + `plan`/`build`/`reviewer` ajan tanımları ortam PR'ı ile kayda geçirildi.
+- **Dokunulmayanlar / geri alınanlar:** `AGENTS.md` (Beads bloğu 2026-12-28'de geri alındı),
+  `.beads` (kaldırıldı), `expo-sqlite`, `.omo/state.md`. `mindloom-roadmap` §8, `HANDOFF`,
+  `PROJECT_STATE`, `docs/14` ve `opencode.jsonc` bu notla birlikte güncellendi.
 - Proje `opencode.jsonc` kendi `compaction`/izin ayarlarını korur; global
   compaction ayarları proje oturumlarında geçersizdir.
 - Global eklentiler proje oturumlarında otomatik geçerlidir; proje tarafında ek
@@ -71,6 +75,11 @@ Bu kurulum Git'e girmez; yeni bilgisayarda opsiyoneldir ve tekrar kurulabilir:
 | Anlaşılır rapor | `@glm-report` |
 | Tanımsız repo | `codemap` |
 | Hızlı değişen kütüphane/API | `verify-with-docs` |
+| Web/mobil/masaüstü doğrulama | `cross-platform-qa` |
+| Kanıt kapısı / doğrulanamayan işaretleme | `evidence-first-verifier` |
+| Kalıcı hafıza güncelleme | `memory-sync` |
+| Token tasarruflu keşif | `repo-map-navigator` |
+| Altyapı sağlık denetimi | `stack-maintenance-audit` |
 
 ## 6. Kapsam notu
 
