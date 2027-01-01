@@ -10,6 +10,7 @@ import { VaultLockedView } from '../../../components/vault-locked-view';
 import { isUuid } from '../../../lib/ideas';
 import type { ArticleHighlight } from '../../../lib/highlight';
 import { countWords } from '../../../lib/reader';
+import { isSafeHttpUrl } from '../../../lib/url-safety';
 import { isVaultUnlocked } from '../../../lib/vault-server';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
 import { unwrapSupabaseResult } from '../../../lib/supabase/query';
@@ -135,7 +136,8 @@ export default async function ReaderDetailPage({
 
   const title = relationTitle(article.mind_nodes) || messages.untitledIdea;
   const markdown = article.reader_clean_markdown ?? '';
-  const host = sourceHost(article.source_url);
+  const safeSourceUrl = isSafeHttpUrl(article.source_url) ? article.source_url : null;
+  const host = sourceHost(safeSourceUrl);
   const words = countWords(markdown);
 
   const [highlightData, ideaData] = await Promise.all([
@@ -216,10 +218,10 @@ export default async function ReaderDetailPage({
           </span>
         </div>
 
-        {article.source_url ? (
+        {safeSourceUrl ? (
           <a
             className="media-download reader-source"
-            href={article.source_url}
+            href={safeSourceUrl}
             target="_blank"
             rel="noopener noreferrer"
           >

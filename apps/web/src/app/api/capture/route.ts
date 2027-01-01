@@ -1,25 +1,19 @@
 import { after, NextResponse, type NextRequest } from 'next/server';
 import { CaptureRequestSchema } from '@mindloom/shared';
 import { processAiEnrichmentBatch } from '../../../lib/ai-enrichment-worker';
+import { readJsonBodyWithLimit } from '../../../lib/request-body';
+import { isSameOriginRequest } from '../../../lib/request-origin';
 import { createSupabaseServerClient } from '../../../lib/supabase/server';
+
+const MAX_CAPTURE_BODY_BYTES = 64 * 1024;
 
 interface CreatedNode {
   id: string;
 }
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
-
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'INVALID_JSON' }, { status: 400 });
-  }
-
-  const parsed = CaptureRequestSchema.safeParse(body);
-
-  if (!parsed.success) {
-    return NextResponse.json({ error: 'INVALID_CAPTURE_REQUEST' }, { status: 400 });
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: 'CROSS_ORIGIN_FORBIDDEN' }, { status: 403 });
   }
 
   const supabase = await createSupabaseServerClient();
@@ -29,6 +23,20 @@ export async function POST(request: NextRequest) {
 
   if (!user) {
     return NextResponse.json({ error: 'UNAUTHENTICATED' }, { status: 401 });
+  }
+
+  const bodyResult = await readJsonBodyWithLimit(request, MAX_CAPTURE_BODY_BYTES);
+  if (!bodyResult.ok) {
+    return NextResponse.json(
+      { error: bodyResult.reason === 'too_large' ? 'PAYLOAD_TOO_LARGE' : 'INVALID_JSON' },
+      { status: bodyResult.reason === 'too_large' ? 413 : 400 },
+    );
+  }
+
+  const parsed = CaptureRequestSchema.safeParse(bodyResult.value);
+
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'INVALID_CAPTURE_REQUEST' }, { status: 400 });
   }
 
   const { data: workspaces, error: workspaceError } = await supabase

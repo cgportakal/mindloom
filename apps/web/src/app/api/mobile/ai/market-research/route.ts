@@ -12,6 +12,11 @@ import {
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  const auth = await authenticateMobileAi(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const parsed = await parseMobileJson(request);
   if (!parsed.ok) {
     return parsed.response;
@@ -30,11 +35,6 @@ export async function POST(request: NextRequest) {
       : typeof rawRadius === 'string' && rawRadius.trim() !== ''
         ? Number(rawRadius)
         : DEFAULT_RESEARCH_RADIUS_METERS;
-
-  const auth = await authenticateMobileAi(request);
-  if (!auth.ok) {
-    return auth.response;
-  }
 
   try {
     const result = await runMarketResearchForUser(auth.supabase, auth.userId, {

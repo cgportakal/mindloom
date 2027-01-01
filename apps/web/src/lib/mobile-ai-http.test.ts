@@ -3,6 +3,7 @@ import {
   extractBearerToken,
   isLocaleValue,
   mobileAiErrorStatus,
+  parseMobileJson,
 } from './mobile-ai-http';
 
 describe('extractBearerToken', () => {
@@ -51,5 +52,38 @@ describe('isLocaleValue', () => {
     expect(isLocaleValue('en')).toBe(true);
     expect(isLocaleValue('de')).toBe(false);
     expect(isLocaleValue(null)).toBe(false);
+  });
+});
+
+describe('parseMobileJson', () => {
+  it('parses bounded JSON object bodies', async () => {
+    const result = await parseMobileJson(
+      new Request('http://localhost/api/mobile/ai', {
+        method: 'POST',
+        body: JSON.stringify({ ideaId: 'idea-1', locale: 'tr' }),
+      }),
+    );
+    expect(result).toEqual({ ok: true, body: { ideaId: 'idea-1', locale: 'tr' } });
+  });
+
+  it('rejects oversized and non-object payloads', async () => {
+    const oversized = await parseMobileJson(
+      new Request('http://localhost/api/mobile/ai', {
+        method: 'POST',
+        body: JSON.stringify({ text: 'x'.repeat(70 * 1024) }),
+      }),
+    );
+    expect(oversized.ok).toBe(false);
+    if (!oversized.ok) {
+      expect(oversized.response.status).toBe(413);
+    }
+
+    const arrayBody = await parseMobileJson(
+      new Request('http://localhost/api/mobile/ai', { method: 'POST', body: '[]' }),
+    );
+    expect(arrayBody.ok).toBe(false);
+    if (!arrayBody.ok) {
+      expect(arrayBody.response.status).toBe(400);
+    }
   });
 });

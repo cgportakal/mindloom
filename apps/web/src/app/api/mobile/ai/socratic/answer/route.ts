@@ -11,6 +11,11 @@ import {
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
+  const auth = await authenticateMobileAi(request);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const parsed = await parseMobileJson(request);
   if (!parsed.ok) {
     return parsed.response;
@@ -25,11 +30,6 @@ export async function POST(request: NextRequest) {
     !isLocaleValue(locale)
   ) {
     return mobileAiError('INVALID_REQUEST', 400);
-  }
-
-  const auth = await authenticateMobileAi(request);
-  if (!auth.ok) {
-    return auth.response;
   }
 
   try {

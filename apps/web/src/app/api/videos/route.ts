@@ -1,6 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
 import { isUuid } from '../../../lib/ideas';
+import { isSameOriginRequest } from '../../../lib/request-origin';
 import {
   DEFAULT_UPLOAD_TIMEOUT_MS,
   createMeteredUploadStream,
@@ -14,6 +15,10 @@ import {
 } from '../../../lib/video-upload';
 
 export async function POST(request: NextRequest) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ error: 'CROSS_ORIGIN_FORBIDDEN' }, { status: 403 });
+  }
+
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },

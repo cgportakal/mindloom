@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { readJsonBodyWithLimit } from './request-body';
 import { createSupabaseAccessTokenClient } from './supabase/server';
+
+export const MAX_MOBILE_AI_BODY_BYTES = 64 * 1024;
 
 export type MobileAiErrorCode =
   | 'INVALID_REQUEST'
@@ -94,12 +97,14 @@ export function extractBearerToken(header: string | null): string | null {
 export async function parseMobileJson(
   request: Request,
 ): Promise<{ ok: true; body: Record<string, unknown> } | { ok: false; response: NextResponse }> {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return { ok: false, response: mobileAiError('INVALID_REQUEST', 400) };
+  const result = await readJsonBodyWithLimit(request, MAX_MOBILE_AI_BODY_BYTES);
+  if (!result.ok) {
+    return {
+      ok: false,
+      response: mobileAiError('INVALID_REQUEST', result.reason === 'too_large' ? 413 : 400),
+    };
   }
+  const body = result.value;
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
     return { ok: false, response: mobileAiError('INVALID_REQUEST', 400) };
   }

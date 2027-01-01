@@ -95,7 +95,16 @@ jobs:
             --data-binary "{invalid" \
             http://127.0.0.1:3005/api/capture)
 
-          test "$status" = "400"
+          test "$status" = "401"
+
+          cross_origin=$(curl -s -o /dev/null -w "%{http_code}" \
+            -X POST \
+            -H "content-type: application/json" \
+            -H "origin: https://evil.example" \
+            --data-binary "{}" \
+            http://127.0.0.1:3005/api/capture)
+
+          test "$cross_origin" = "403"
 
           missing_idea=$(curl -s -o /dev/null -w "%{http_code}" \
             http://127.0.0.1:3005/ideas/not-a-uuid)

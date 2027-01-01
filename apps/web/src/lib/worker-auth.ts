@@ -28,6 +28,7 @@ export interface WorkerAuthInput {
   headerValue: string | null | undefined;
   secret: string | null | undefined;
   nodeEnv: string | undefined;
+  allowUserFallback?: boolean;
   getUser?: () => Promise<boolean>;
 }
 
@@ -35,19 +36,17 @@ export async function authorizeWorkerRequest(input: WorkerAuthInput): Promise<Wo
   const secret = (input.secret ?? '').trim();
   const production = input.nodeEnv === 'production';
 
-  if (production && !secret) {
-    return { status: 'secret_required' };
-  }
-
-  if (secret && isWorkerSecretValid(input.headerValue, secret)) {
-    return { status: 'authorized' };
+  if (secret) {
+    return isWorkerSecretValid(input.headerValue, secret)
+      ? { status: 'authorized' }
+      : { status: 'unauthorized' };
   }
 
   if (production) {
-    return { status: 'unauthorized' };
+    return { status: 'secret_required' };
   }
 
-  if (!input.getUser) {
+  if (!input.allowUserFallback || !input.getUser) {
     return { status: 'unauthorized' };
   }
 
