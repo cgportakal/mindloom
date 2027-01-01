@@ -13,7 +13,7 @@ Bu rehber, MindLoom (ZihinOS) projesine **ikinci bilgisayardan** devam edecek ge
 | :--- | :--- |
 | Depo (repository) | `https://github.com/cgportakal/mindloom` — public; lisans yok, tüm haklar saklı |
 | Ana dal (branch) | `main` |
-| Son doğrulanan ana commit | `b4b5d14` (Derin denetim AUD-PKG-15 UI-4+UI-5+UI-6+UX-2+UX-4+UX-6+UX-7 PR #272; önceki `6b9c845` closure state sync PR #270; önceki `a8cb71a` PR #268; önceki kod `14ff642` Sentry PR #269; production health 200) |
+| Son doğrulanan ana commit | `26c1926` (Derin denetim AUD-PKG-15 UI-4+UI-5+UI-6+UX-2+UX-4+UX-6+UX-7 PR #272 merge; kod `b4b5d14`; önceki `6b9c845` closure state sync PR #270; önceki `a8cb71a` PR #268; önceki kod `14ff642` Sentry PR #269; production health 200; 2027-01-01 kapanış kapıları PASSED) |
 | Aktif milestone (kilometre taşı) | **FAZ 4 production + server media runtime tamam; P0-1/P0-2/P0-4/P0-5, P1-1 güvenlik paketi, P1-2 canlı kabul, P1-3 gözlemlenebilirlik, P1-4 özel SMTP, Sentry SDK + org slug, P1-5 kapsam kararı, P1-7 M-AI-1..5 native UI, P1-6 NFR ölçümleri, derin denetim A1 xlsx, AUD-PKG-02..AUD-PKG-15 kapandı; kalite skill'leri proje düzeyinde aktif; sıradaki AUD-PKG-16 (SEC-7+SEC-8+SEC-9+SEC-10+SEC-13+SEC-14+SEC-15) API ve platform güvenlik sertleştirmesi; AUD-PERF kuyrukta; FAZ 5 yalnızca F5e WhatsApp (hesap yok) açık** |
 | Aktif GitHub Issue | Yok — açık Issue yok |
 | Açık PR (pull request) | Yok |
