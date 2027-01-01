@@ -13,8 +13,11 @@ import {
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { colors, spacing } from '@mindloom/ui-tokens';
+import { AppHeader } from '../src/components/app-header';
+import { ListSkeleton } from '../src/components/list-skeleton';
 import { MobileLogin } from '../src/components/mobile-login';
 import { MobileVaultUnlock } from '../src/components/mobile-vault-unlock';
+import { StatusBanner } from '../src/components/status-banner';
 import { ideaDisplayTitle, listVaultIdeas, type MobileIdeaRow } from '../src/db/ideas';
 import { useSession } from '../src/hooks/use-session';
 import { useLocale, useMessages } from '../src/i18n/locale-context';
@@ -178,8 +181,9 @@ export default function VaultScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={styles.loadingShell}>
+        <AppHeader title={messages.mobileVaultTitle} />
+        <ListSkeleton label={messages.loadingLabel} />
       </View>
     );
   }
@@ -190,32 +194,15 @@ export default function VaultScreen() {
 
   const headerTop = (
     <>
-      <View style={styles.topbar}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={messages.mobileBack}
-          hitSlop={8}
-          onPress={() => router.push('/ideas')}
-        >
-          <Text style={styles.link}>{messages.mobileBack}</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={messages.mobileCaptureLink}
-          hitSlop={8}
-          onPress={() => router.push('/')}
-        >
-          <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
-        </Pressable>
-      </View>
-      <Text style={styles.title} accessibilityRole="header">
-        {messages.mobileVaultTitle}
-      </Text>
-      {busy ? <ActivityIndicator color={colors.primary} /> : null}
+      <AppHeader backTo="/ideas" title={messages.mobileVaultTitle} links={['/']} />
+      {busy ? <ListSkeleton count={2} label={messages.loadingLabel} /> : null}
       {error ? (
-        <Text style={styles.error} accessibilityLiveRegion="polite">
-          {error}
-        </Text>
+        <StatusBanner
+          message={error}
+          tone="error"
+          retryLabel={messages.mobileRetry}
+          onRetry={() => void loadFirstPage(searchQuery)}
+        />
       ) : null}
     </>
   );
@@ -350,11 +337,12 @@ export default function VaultScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: {
+  loadingShell: {
     flex: 1,
     backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: spacing.lg,
+    paddingTop: 64,
+    gap: spacing.md,
   },
   container: {
     flexGrow: 1,

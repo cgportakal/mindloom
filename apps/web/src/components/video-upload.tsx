@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Messages } from '@mindloom/shared';
+import { LiveStatus } from './live-status';
 import { MAX_VIDEO_UPLOAD_BYTES, VIDEO_UPLOAD_ACCEPT } from '../lib/video-upload';
 
 type UploadState = 'idle' | 'uploading' | 'error';
@@ -134,11 +135,7 @@ export function VideoUpload({
           {messages.mobileCancel}
         </button>
       ) : null}
-      {error ? (
-        <span className="status status-error" role="alert" aria-live="assertive">
-          {error}
-        </span>
-      ) : null}
+      {error ? <LiveStatus message={error} tone="error" /> : null}
     </div>
   );
 }

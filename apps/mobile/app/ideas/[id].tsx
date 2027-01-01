@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   AppState,
   FlatList,
   Pressable,
@@ -14,6 +13,7 @@ import {
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { entryTypeLabel, type Messages } from '@mindloom/shared';
 import { colors, spacing } from '@mindloom/ui-tokens';
+import { AppHeader } from '../../src/components/app-header';
 import { CollapsibleAiPanel } from '../../src/components/ai/collapsible-ai-panel';
 import {
   LazyActionPlanPanel,
@@ -22,8 +22,10 @@ import {
   LazyMarketResearchPanel,
   LazySocraticCoachPanel,
 } from '../../src/components/ai/lazy-ai-panels';
+import { ListSkeleton } from '../../src/components/list-skeleton';
 import { MobileAttachmentView } from '../../src/components/mobile-attachment';
 import { MobileLogin } from '../../src/components/mobile-login';
+import { StatusBanner } from '../../src/components/status-banner';
 import { MobileVaultUnlock } from '../../src/components/mobile-vault-unlock';
 import { useLocale, useMessages } from '../../src/i18n/locale-context';
 import { formatMobileDateTime } from '../../src/lib/locale';
@@ -445,8 +447,9 @@ export default function IdeaDetailScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={styles.loadingShell}>
+        <AppHeader backTo="/ideas" />
+        <ListSkeleton label={messages.loadingLabel} />
       </View>
     );
   }
@@ -458,17 +461,17 @@ export default function IdeaDetailScreen() {
   if (vaultLocked) {
     return (
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.topbar}>
-          <Pressable onPress={() => router.push('/ideas')}>
-            <Text style={styles.link}>{messages.mobileBack}</Text>
-          </Pressable>
-          <Pressable onPress={() => router.push('/vault')}>
-            <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
-          </Pressable>
-        </View>
+        <AppHeader backTo="/ideas" links={['/vault', '/']} />
         <Text style={styles.title}>{messages.mobileVaultLockedTitle}</Text>
-        {busy ? <ActivityIndicator color={colors.primary} /> : null}
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {busy ? <ListSkeleton count={2} label={messages.loadingLabel} /> : null}
+        {error ? (
+          <StatusBanner
+            message={error}
+            tone="error"
+            retryLabel={messages.mobileRetry}
+            onRetry={() => void load()}
+          />
+        ) : null}
         <MobileVaultUnlock
           supabase={getSupabaseClient()}
           userId={session.user.id}
@@ -509,49 +512,21 @@ export default function IdeaDetailScreen() {
       windowSize={7}
       ListHeaderComponent={
         <View style={styles.listBlock}>
-      <View style={styles.topbar}>
-        <View style={styles.topbarLinks}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={messages.mobileBack}
-            hitSlop={8}
-            onPress={() => router.push('/ideas')}
-          >
-            <Text style={styles.link}>{messages.mobileBack}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={messages.mobileCaptureLink}
-            hitSlop={8}
-            onPress={() => router.push('/')}
-          >
-            <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={messages.mobileVaultTitle}
-            hitSlop={8}
-            onPress={() => router.push('/vault')}
-          >
-            <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
-          </Pressable>
-        </View>
-      </View>
+      <AppHeader backTo="/ideas" links={['/', '/vault']} />
 
       <Text style={styles.title}>
         {idea ? ideaDisplayTitle(idea, messages.untitledIdea) : messages.mobileVersionsTitle}
       </Text>
 
-      {busy ? <ActivityIndicator color={colors.primary} /> : null}
-      {feedback ? (
-        <Text style={styles.success} accessibilityLiveRegion="polite">
-          {feedback}
-        </Text>
-      ) : null}
+      {busy ? <ListSkeleton count={2} label={messages.loadingLabel} /> : null}
+      {feedback ? <StatusBanner message={feedback} tone="success" /> : null}
       {error ? (
-        <Text style={styles.error} accessibilityLiveRegion="polite">
-          {error}
-        </Text>
+        <StatusBanner
+          message={error}
+          tone="error"
+          retryLabel={messages.mobileRetry}
+          onRetry={() => void load()}
+        />
       ) : null}
 
       {idea ? (
@@ -935,11 +910,12 @@ export default function IdeaDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: {
+  loadingShell: {
     flex: 1,
     backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: spacing.lg,
+    paddingTop: 64,
+    gap: spacing.md,
   },
   container: {
     flexGrow: 1,

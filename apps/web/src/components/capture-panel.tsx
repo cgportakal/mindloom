@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Locale, Messages } from '@mindloom/shared';
+import { LiveStatus } from './live-status';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 const CAPTURE_TIMEOUT_MS = 20_000;
@@ -190,15 +191,14 @@ export function CapturePanel({
         Ctrl + K
       </button>
 
-      {state === 'saved' ? (
-        <p className="status status-success" role="status" aria-live="polite">
-          {messages.saved}
-        </p>
-      ) : null}
+      {state === 'saved' ? <LiveStatus message={messages.saved} tone="success" /> : null}
       {state === 'error' ? (
-        <p className="status status-error" role="alert" aria-live="assertive">
-          {messages.saveFailed}
-        </p>
+        <LiveStatus
+          message={messages.saveFailed}
+          tone="error"
+          retryLabel={messages.mobileRetry}
+          onRetry={() => void save()}
+        />
       ) : null}
 
       {open ? (

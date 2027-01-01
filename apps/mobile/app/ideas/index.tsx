@@ -11,7 +11,10 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { colors, spacing } from '@mindloom/ui-tokens';
+import { AppHeader } from '../../src/components/app-header';
+import { ListSkeleton } from '../../src/components/list-skeleton';
 import { MobileLogin } from '../../src/components/mobile-login';
+import { StatusBanner } from '../../src/components/status-banner';
 import { ideaDisplayTitle, listIdeas, type MobileIdeaRow } from '../../src/db/ideas';
 import { useSession } from '../../src/hooks/use-session';
 import { useLocale, useMessages } from '../../src/i18n/locale-context';
@@ -129,8 +132,9 @@ export default function IdeasScreen() {
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={styles.loadingShell}>
+        <AppHeader title={messages.mobileIdeasTitle} />
+        <ListSkeleton label={messages.loadingLabel} />
       </View>
     );
   }
@@ -174,31 +178,11 @@ export default function IdeasScreen() {
       onEndReachedThreshold={0.4}
       ListHeaderComponent={
         <View style={styles.header}>
-          <View style={styles.topbar}>
-            <View style={styles.topbarLinks}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={messages.mobileCaptureLink}
-                hitSlop={8}
-                onPress={() => router.push('/')}
-              >
-                <Text style={styles.link}>{messages.mobileCaptureLink}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={messages.mobileVaultTitle}
-                hitSlop={8}
-                onPress={() => router.push('/vault')}
-              >
-                <Text style={styles.link}>{messages.mobileVaultTitle}</Text>
-              </Pressable>
-            </View>
-            <Text style={styles.muted}>{session.user.email}</Text>
-          </View>
-
-          <Text style={styles.title} accessibilityRole="header">
-            {messages.mobileIdeasTitle}
-          </Text>
+          <AppHeader
+            title={messages.mobileIdeasTitle}
+            subtitle={session.user.email}
+            links={['/', '/vault']}
+          />
 
           <View style={styles.searchRow}>
             <TextInput
@@ -234,11 +218,16 @@ export default function IdeasScreen() {
             ) : null}
           </View>
 
-          {busy && ideas.length === 0 ? <ActivityIndicator color={colors.primary} /> : null}
+          {busy && ideas.length === 0 ? (
+            <ListSkeleton count={3} label={messages.loadingLabel} />
+          ) : null}
           {error ? (
-            <Text style={styles.error} accessibilityLiveRegion="polite">
-              {error}
-            </Text>
+            <StatusBanner
+              message={error}
+              tone="error"
+              retryLabel={messages.mobileRetry}
+              onRetry={() => void loadFirstPage(searchQuery)}
+            />
           ) : null}
         </View>
       }
@@ -272,11 +261,12 @@ export default function IdeasScreen() {
 }
 
 const styles = StyleSheet.create({
-  loading: {
+  loadingShell: {
     flex: 1,
     backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: spacing.lg,
+    paddingTop: 64,
+    gap: spacing.md,
   },
   container: {
     flexGrow: 1,
