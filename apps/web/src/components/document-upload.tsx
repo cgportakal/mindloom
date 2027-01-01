@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Messages } from '@mindloom/shared';
+import { LiveStatus } from './live-status';
 import {
   DOCUMENT_UPLOAD_ACCEPT,
   MAX_DOCUMENT_UPLOAD_BYTES,
@@ -137,11 +138,7 @@ export function DocumentUpload({
           {messages.mobileCancel}
         </button>
       ) : null}
-      {error ? (
-        <span className="status status-error" role="alert" aria-live="assertive">
-          {error}
-        </span>
-      ) : null}
+      {error ? <LiveStatus message={error} tone="error" /> : null}
     </div>
   );
 }

@@ -35,12 +35,7 @@ function HomeDashboardSkeleton({ label }: { label: string }) {
       <span className="sr-only">{label}</span>
       <div className="skeleton skeleton-panel" aria-hidden="true" />
       <div className="skeleton skeleton-panel" aria-hidden="true" />
-      <section className="workshop" aria-hidden="true">
-        <div className="panel">
-          <div className="skeleton skeleton-title" />
-          <div className="skeleton skeleton-line" />
-          <div className="skeleton skeleton-line" />
-        </div>
+      <section className="workshop workshop-single" aria-hidden="true">
         <div className="panel">
           <div className="skeleton skeleton-title" />
           <div className="skeleton skeleton-line" />
@@ -162,7 +157,7 @@ async function HomeDashboard({
 
       <SerendipityPanel items={weeklySeeds} messages={messages} />
 
-      <section className="workshop">
+      <section className="workshop workshop-single">
         <aside className="panel workshop-sidebar">
           <div className="panel-heading">
             <h1 className="panel-title">{messages.workshopTitle}</h1>
@@ -180,13 +175,6 @@ async function HomeDashboard({
             emptyMessage={query || stage ? messages.noSearchResults : messages.emptyInbox}
           />
         </aside>
-
-        <section className="panel workshop-main">
-          <div className="empty-state">
-            <h2>{messages.selectIdea}</h2>
-            <p className="status">{messages.selectIdeaHint}</p>
-          </div>
-        </section>
       </section>
     </>
   );
@@ -232,7 +220,7 @@ export default async function HomePage({
             <div className="brand">{messages.appName}</div>
             <div className="status">{user.email}</div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <nav className="topbar-nav">
             <Link className="status" href="/media">
               {messages.mediaTitle}
             </Link>
@@ -253,7 +241,7 @@ export default async function HomePage({
             </a>
             <LanguageToggle locale={locale} messages={messages} />
             <SignOutButton messages={messages} />
-          </div>
+          </nav>
         </header>
 
         <Suspense fallback={<HomeDashboardSkeleton label={messages.loadingLabel} />}>

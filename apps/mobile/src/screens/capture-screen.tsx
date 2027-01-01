@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Image,
@@ -23,7 +22,10 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { colors, spacing } from '@mindloom/ui-tokens';
+import { AppHeader } from '../components/app-header';
+import { ListSkeleton } from '../components/list-skeleton';
 import { MobileLogin } from '../components/mobile-login';
+import { StatusBanner } from '../components/status-banner';
 import { useLocaleSettings, useMessages } from '../i18n/locale-context';
 import { enqueueCapture } from '../db/capture-queue';
 import { subscribeToCaptureQueue } from '../db/capture-events';
@@ -69,11 +71,19 @@ interface CaptureScreenProps {
   widgetIntent?: WidgetCaptureIntent | null;
 }
 
+type FeedbackVariant = 'success' | 'error' | 'warning' | 'info';
+type FeedbackRetry = 'sync' | 'save';
+
+interface CaptureFeedback {
+  message: string;
+  variant: FeedbackVariant;
+  retry?: FeedbackRetry;
+}
+
 export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProps) {
   const messages = useMessages();
   const { locale, setLocale } = useLocaleSettings();
   const { session, loading, error: sessionError, retry: retrySession } = useSession();
-  const router = useRouter();
   const {
     summary,
     recent,
@@ -87,7 +97,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
     clearSynced,
   } = useCaptureQueue(session?.user.id);
   const [text, setText] = useState('');
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<CaptureFeedback | null>(null);
   const [saving, setSaving] = useState(false);
   const [pendingMedia, setPendingMedia] = useState<PendingMedia | null>(null);
   const pendingMediaRef = useRef<PendingMedia | null>(null);
@@ -97,6 +107,12 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
   const recordingStartRef = useRef(false);
   const mountedRef = useRef(true);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+
+  function showFeedback(message: string, variant: FeedbackVariant, retry?: FeedbackRetry) {
+    if (mountedRef.current) {
+      setFeedback({ message, variant, retry });
+    }
+  }
 
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder);
@@ -135,13 +151,13 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
     return subscribeToCaptureQueue(() => {
       void refresh().catch(() => {
         if (mountedRef.current) {
-          setFeedback(messages.mobileQueueActionFailed);
+          showFeedback(messages.mobileQueueActionFailed, 'error', 'sync');
         }
       });
       if (session) {
         void syncNow().catch(() => {
           if (mountedRef.current) {
-            setFeedback(messages.mobileSyncError);
+            showFeedback(messages.mobileSyncError, 'error', 'sync');
           }
         });
       }
@@ -206,8 +222,9 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.primary} />
+      <View style={styles.loadingShell}>
+        <AppHeader title={messages.appName} />
+        <ListSkeleton label={messages.loadingLabel} />
       </View>
     );
   }
@@ -453,7 +470,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
     const userId = session?.user.id;
     if (!userId) {
-      setFeedback(messages.mobileAuthRequired);
+      showFeedback(messages.mobileAuthRequired, 'warning');
       return;
     }
 
@@ -480,23 +497,23 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
       setText('');
       clearPendingMedia(false);
-      setFeedback(messages.mobileSavedLocal);
+      showFeedback(messages.mobileSavedLocal, 'success');
       await refresh();
       const result = await syncNow();
 
       if (result.authRequired) {
-        setFeedback(messages.mobileAuthRequired);
+        showFeedback(messages.mobileAuthRequired, 'warning');
       } else if (result.workspaceError || result.workspaceErrorCode) {
-        setFeedback(messages.mobileSyncWorkspaceFailed);
+        showFeedback(messages.mobileSyncWorkspaceFailed, 'error', 'sync');
       } else if (result.error || result.errorCode) {
-        setFeedback(messages.mobileSyncError);
+        showFeedback(messages.mobileSyncError, 'error', 'sync');
       } else if (result.failed > 0) {
-        setFeedback(messages.mobileSyncFailedFinal);
+        showFeedback(messages.mobileSyncFailedFinal, 'error', 'sync');
       } else if (result.synced > 0) {
-        setFeedback(messages.mobileSynced);
+        showFeedback(messages.mobileSynced, 'success');
       }
     } catch {
-      setFeedback(messages.mobileSyncError);
+      showFeedback(messages.mobileSyncError, 'error', 'sync');
     } finally {
       setSaving(false);
     }
@@ -510,11 +527,11 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
       }
       const { error: signOutError } = await getSupabaseClient().auth.signOut();
       if (signOutError) {
-        setFeedback(messages.mobileSignOutFailed);
+        showFeedback(messages.mobileSignOutFailed, 'error');
       }
     } catch {
       if (mountedRef.current) {
-        setFeedback(messages.mobileSignOutFailed);
+        showFeedback(messages.mobileSignOutFailed, 'error');
       }
     }
   }
@@ -529,44 +546,37 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
       style={styles.flex}
     >
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.topbar}>
-          <View>
-            <Text style={styles.brand}>{messages.appName}</Text>
-            <Text style={styles.muted}>{session.user.email}</Text>
-          </View>
-          <View style={styles.topbarActions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={messages.mobileIdeasTitle}
-              hitSlop={8}
-              onPress={() => router.push('/ideas')}
-            >
-              <Text style={styles.link}>{messages.mobileIdeasTitle}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={messages.language}
-              hitSlop={8}
-              onPress={() => setLocale(locale === 'tr' ? 'en' : 'tr')}
-            >
-              <Text style={styles.link}>{locale === 'tr' ? 'EN' : 'TR'}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={messages.mobileSignOut}
-              hitSlop={8}
-              onPress={() => {
-                void signOut().catch(() => {
-                  if (mountedRef.current) {
-                    setFeedback(messages.mobileSignOutFailed);
-                  }
-                });
-              }}
-            >
-              <Text style={styles.link}>{messages.mobileSignOut}</Text>
-            </Pressable>
-          </View>
-        </View>
+        <AppHeader
+          title={messages.appName}
+          subtitle={session.user.email}
+          links={['/ideas']}
+          right={
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={messages.language}
+                hitSlop={8}
+                onPress={() => setLocale(locale === 'tr' ? 'en' : 'tr')}
+              >
+                <Text style={styles.link}>{locale === 'tr' ? 'EN' : 'TR'}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={messages.mobileSignOut}
+                hitSlop={8}
+                onPress={() => {
+                  void signOut().catch(() => {
+                    if (mountedRef.current) {
+                      setFeedback({ message: messages.mobileSignOutFailed, variant: 'error' });
+                    }
+                  });
+                }}
+              >
+                <Text style={styles.link}>{messages.mobileSignOut}</Text>
+              </Pressable>
+            </>
+          }
+        />
 
         <Text style={styles.title}>{messages.mobileCaptureTitle}</Text>
 
@@ -703,9 +713,25 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
         </Pressable>
 
         {feedback ? (
-          <Text style={styles.feedback} accessibilityLiveRegion="polite">
-            {feedback}
-          </Text>
+          <StatusBanner
+            message={feedback.message}
+            tone={feedback.variant}
+            retryLabel={feedback.retry ? messages.mobileRetry : undefined}
+            onRetry={
+              feedback.retry === 'sync'
+                ? () => {
+                    void syncNow().catch(() => {
+                      showFeedback(messages.mobileSyncError, 'error', 'sync');
+                    });
+                  }
+                : feedback.retry === 'save'
+                  ? () => {
+                      void saveCapture();
+                    }
+                  : undefined
+            }
+            retryDisabled={feedback.retry === 'sync' ? !isOnline || syncing : saving}
+          />
         ) : null}
 
         <View style={styles.queueCard}>
@@ -736,7 +762,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
             onPress={() => {
               void syncNow().catch(() => {
                 if (mountedRef.current) {
-                  setFeedback(messages.mobileSyncError);
+                  showFeedback(messages.mobileSyncError, 'error', 'sync');
                 }
               });
             }}
@@ -756,7 +782,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
               onPress={() => {
                 void clearSynced().catch(() => {
                   if (mountedRef.current) {
-                    setFeedback(messages.mobileQueueActionFailed);
+                    showFeedback(messages.mobileQueueActionFailed, 'error', 'sync');
                   }
                 });
               }}
@@ -809,7 +835,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                         onPress={() => {
                           void retry(capture.clientMutationId).catch(() => {
                             if (mountedRef.current) {
-                              setFeedback(messages.mobileQueueActionFailed);
+                              showFeedback(messages.mobileQueueActionFailed, 'error', 'sync');
                             }
                           });
                         }}
@@ -830,7 +856,7 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
                         onPress={() => {
                           void remove(capture.clientMutationId).catch(() => {
                             if (mountedRef.current) {
-                              setFeedback(messages.mobileQueueActionFailed);
+                              showFeedback(messages.mobileQueueActionFailed, 'error', 'sync');
                             }
                           });
                         }}
@@ -851,6 +877,13 @@ export default function CaptureScreen({ widgetIntent = null }: CaptureScreenProp
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
+  loadingShell: {
+    flex: 1,
+    backgroundColor: colors.background,
+    padding: spacing.lg,
+    paddingTop: 64,
+    gap: spacing.md,
+  },
   loading: {
     flex: 1,
     backgroundColor: colors.background,

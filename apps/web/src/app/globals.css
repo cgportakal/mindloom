@@ -105,8 +105,16 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 32px;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .brand {
@@ -126,6 +134,23 @@ textarea {
 
 .status-error {
   color: var(--danger);
+}
+
+.status-warning {
+  color: #fbbf24;
+}
+
+.live-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.live-status-retry {
+  padding: 6px 10px;
+  font-size: 0.8rem;
 }
 
 .idea-list {
@@ -182,6 +207,10 @@ textarea {
 
 .workshop.detail {
   grid-template-columns: minmax(220px, 280px) minmax(0, 1fr) minmax(240px, 340px);
+}
+
+.workshop.workshop-single {
+  grid-template-columns: minmax(0, 820px);
 }
 
 .panel {
@@ -2574,7 +2603,23 @@ textarea {
 
 @media (max-width: 1024px) {
   .workshop,
-  .workshop.detail {
+  .workshop.detail,
+  .workshop.workshop-single {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell.wide {
+    padding: 24px 16px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .topbar-nav {
+    width: 100%;
+    gap: 8px 12px;
   }
 }

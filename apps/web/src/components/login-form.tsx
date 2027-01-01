@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { authErrorMessage, type Messages } from '@mindloom/shared';
 import { createSupabaseBrowserClient } from '../lib/supabase/client';
+import { LiveStatus } from './live-status';
 
 export function LoginForm({ messages }: { messages: Messages }) {
   const [email, setEmail] = useState('');
@@ -114,8 +115,8 @@ export function LoginForm({ messages }: { messages: Messages }) {
         {pending ? messages.saving : messages.sendMagicLink}
       </button>
 
-      {notice ? <p className="status status-success">{notice}</p> : null}
-      {error ? <p className="status status-error">{error}</p> : null}
+      <LiveStatus message={notice} tone="success" />
+      <LiveStatus message={error} tone="error" />
     </form>
   );
 }
