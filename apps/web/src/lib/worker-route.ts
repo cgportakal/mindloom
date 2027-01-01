@@ -6,10 +6,15 @@ export function createWorkerRoute<T extends object>(
   run: () => Promise<T>,
 ): (request: NextRequest) => Promise<NextResponse> {
   return async function workerPost(request: NextRequest): Promise<NextResponse> {
+    const hostname = request.nextUrl.hostname;
+    const loopbackDevelopment =
+      process.env.NODE_ENV === 'development' &&
+      (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1');
     const auth = await authorizeWorkerRequest({
       headerValue: request.headers.get(WORKER_SECRET_HEADER),
       secret: process.env.AI_WORKER_SECRET,
       nodeEnv: process.env.NODE_ENV,
+      allowUserFallback: loopbackDevelopment,
       getUser: async () => {
         const supabase = await createSupabaseServerClient();
         const {

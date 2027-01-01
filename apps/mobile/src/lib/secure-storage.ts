@@ -1,6 +1,5 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import Storage from 'expo-sqlite/kv-store';
 import { createChunkedStorage, type ChunkedKeyValueStore } from './chunked-storage';
 
 const KEY_PREFIX = 'mindloom.auth.';
@@ -15,15 +14,18 @@ const secureStore: ChunkedKeyValueStore = {
   removeItem: (key) => SecureStore.deleteItemAsync(key, SECURE_OPTIONS),
 };
 
-// expo-secure-store is not available on web; keep the SQLite key-value store
-// fallback so the shared client still builds for every platform.
-const sqliteStore: ChunkedKeyValueStore = {
-  getItem: (key) => Storage.getItem(key),
-  setItem: (key, value) => Storage.setItem(key, value),
-  removeItem: (key) => Storage.removeItem(key),
+// expo-secure-store is unavailable on web. Never persist auth tokens in a
+// plaintext SQLite/IndexedDB store there; fail closed and require an SSR
+// httpOnly-cookie flow instead.
+const webUnsupportedStore: ChunkedKeyValueStore = {
+  getItem: async () => null,
+  setItem: async () => {
+    throw new Error('AUTH_STORAGE_UNSUPPORTED_ON_WEB');
+  },
+  removeItem: async () => undefined,
 };
 
 export const authStorage: ChunkedKeyValueStore = createChunkedStorage(
-  Platform.OS === 'web' ? sqliteStore : secureStore,
+  Platform.OS === 'web' ? webUnsupportedStore : secureStore,
   { keyPrefix: KEY_PREFIX },
 );

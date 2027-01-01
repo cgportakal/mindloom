@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { getSupabasePublicEnv } from '../supabase-env';
+import { SUPABASE_COOKIE_OPTIONS } from './cookie-options';
 
 export function createSupabaseAccessTokenClient(accessToken: string) {
   const { url, publishableKey } = getSupabasePublicEnv();
@@ -18,6 +19,7 @@ export async function createSupabaseServerClient() {
   const { url, publishableKey } = getSupabasePublicEnv();
 
   return createServerClient<Database>(url, publishableKey, {
+    cookieOptions: SUPABASE_COOKIE_OPTIONS,
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (cookiesToSet) => {

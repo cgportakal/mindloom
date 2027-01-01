@@ -8,6 +8,7 @@ import {
 } from './lib/idea-route';
 import { hasSupabaseSessionCookie, isProtectedAppPath } from './lib/proxy-route';
 import { getSupabasePublicEnv } from './lib/supabase-env';
+import { SUPABASE_COOKIE_OPTIONS } from './lib/supabase/cookie-options';
 
 function setSecurityHeaders(headers: Headers, contentSecurityPolicy: string) {
   headers.set('Content-Security-Policy', contentSecurityPolicy);
@@ -45,6 +46,7 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(url, publishableKey, {
+    cookieOptions: SUPABASE_COOKIE_OPTIONS,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (cookiesToSet, headers) => {

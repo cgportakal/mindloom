@@ -42,12 +42,25 @@ describe('authorizeWorkerRequest', () => {
     ).resolves.toEqual({ status: 'authorized' });
   });
 
-  it('keeps the session fallback outside production', async () => {
+  it('never falls back to a user session when a secret is configured, even outside production', async () => {
+    await expect(
+      authorizeWorkerRequest({
+        headerValue: 'wrong',
+        secret: 'worker-secret',
+        nodeEnv: 'development',
+        allowUserFallback: true,
+        getUser: async () => true,
+      }),
+    ).resolves.toEqual({ status: 'unauthorized' });
+  });
+
+  it('keeps the session fallback only for loopback development', async () => {
     await expect(
       authorizeWorkerRequest({
         headerValue: null,
         secret: '',
         nodeEnv: 'development',
+        allowUserFallback: true,
         getUser: async () => true,
       }),
     ).resolves.toEqual({ status: 'authorized' });
@@ -57,6 +70,17 @@ describe('authorizeWorkerRequest', () => {
         headerValue: null,
         secret: '',
         nodeEnv: 'development',
+        allowUserFallback: false,
+        getUser: async () => true,
+      }),
+    ).resolves.toEqual({ status: 'unauthorized' });
+
+    await expect(
+      authorizeWorkerRequest({
+        headerValue: null,
+        secret: '',
+        nodeEnv: 'development',
+        allowUserFallback: true,
         getUser: async () => false,
       }),
     ).resolves.toEqual({ status: 'unauthorized' });

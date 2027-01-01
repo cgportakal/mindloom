@@ -14,6 +14,7 @@ import type {
   FreeTimeMode,
   FreeTimeRecommendation,
 } from '../lib/free-time-types';
+import { isSafeHttpUrl } from '../lib/url-safety';
 
 function modeLabel(mode: FreeTimeMode, messages: Messages): string {
   switch (mode) {
@@ -170,12 +171,13 @@ export function FreeTimePanel({
         <ul className="free-time-results">
           {recommendations.map((item) => {
             const duration = durationLabel(item.estimated_duration_minutes, messages);
+            const safeCoverUrl = isSafeHttpUrl(item.cover_image_url) ? item.cover_image_url : null;
             return (
               <li className="free-time-card" key={item.node_id}>
-                {item.cover_image_url ? (
+                {safeCoverUrl ? (
                   <img
                     className="free-time-cover"
-                    src={item.cover_image_url}
+                    src={safeCoverUrl}
                     alt={item.title}
                     loading="lazy"
                     referrerPolicy="no-referrer"
