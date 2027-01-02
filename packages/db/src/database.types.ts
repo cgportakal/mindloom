@@ -446,6 +446,27 @@ export interface Database {
         Returns: Json;
       };
       health_ping: { Args: Record<string, never>; Returns: number };
+      hybrid_search_nodes: {
+        Args: {
+          p_query: string;
+          p_query_embedding?: string | null;
+          p_workspace_id?: string | null;
+          p_stage?: string | null;
+          p_include_vault?: boolean | null;
+          p_similarity_threshold?: number | null;
+          p_match_count?: number | null;
+        };
+        Returns: Array<{
+          id: string;
+          title: string;
+          current_content_md: string;
+          stage: string;
+          created_at: string;
+          text_score: number | null;
+          vector_score: number | null;
+          hybrid_score: number;
+        }>;
+      };
       match_related_nodes: { Args: Record<string, unknown>; Returns: unknown };
       [key: string]: { Args: Record<string, unknown>; Returns: unknown };
     };

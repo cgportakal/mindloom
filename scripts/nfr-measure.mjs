@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import {
   NFR_DEFAULTS,
   buildFirstWorkspaceQueryUrl,
+  buildHybridSearchRpcUrl,
   buildNfrReport,
   buildTextSearchQueryUrl,
   buildVectorSearchRpcUrl,
@@ -54,6 +55,7 @@ if (args.captureFile) {
 
 let textSearch = { status: 'NOT_RUN', durations: [] };
 let vectorSearch = { status: 'NOT_RUN', durations: [] };
+let hybridSearch = { status: 'NOT_RUN', durations: [] };
 let tier1Cost = summarizeTier1Cost([]);
 
 try {
@@ -98,22 +100,56 @@ try {
       }
       if (workspaceId) {
         const embedding = Array.from({ length: 1536 }, (_, index) => ((index % 10) + 1) / 1000);
-        const vectorDurations = await measureHttpRequest({
-          url: buildVectorSearchRpcUrl({ supabaseUrl }),
-          init: {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              p_workspace_id: workspaceId,
-              p_query_embedding: embedding,
-              p_similarity_threshold: 0.65,
-              p_match_count: 8,
-            }),
-          },
-          warmup: args.warmup,
-          samples: args.samples,
-        });
-        vectorSearch = { status: 'MEASURED', durations: vectorDurations };
+        try {
+          const vectorDurations = await measureHttpRequest({
+            url: buildVectorSearchRpcUrl({ supabaseUrl }),
+            init: {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({
+                p_workspace_id: workspaceId,
+                p_query_embedding: embedding,
+                p_similarity_threshold: 0.65,
+                p_match_count: 8,
+              }),
+            },
+            warmup: args.warmup,
+            samples: args.samples,
+          });
+          vectorSearch = { status: 'MEASURED', durations: vectorDurations };
+        } catch (error) {
+          vectorSearch = {
+            status: 'NOT_RUN',
+            durations: [],
+            reason: error instanceof Error ? error.message : 'VECTOR_BENCHMARK_FAILED',
+          };
+        }
+
+        try {
+          const hybridDurations = await measureHttpRequest({
+            url: buildHybridSearchRpcUrl({ supabaseUrl }),
+            init: {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({
+                p_workspace_id: workspaceId,
+                p_query: args.query,
+                p_query_embedding: embedding,
+                p_similarity_threshold: 0.65,
+                p_match_count: 8,
+              }),
+            },
+            warmup: args.warmup,
+            samples: args.samples,
+          });
+          hybridSearch = { status: 'MEASURED', durations: hybridDurations };
+        } catch (error) {
+          hybridSearch = {
+            status: 'NOT_RUN',
+            durations: [],
+            reason: error instanceof Error ? error.message : 'HYBRID_BENCHMARK_FAILED',
+          };
+        }
       }
     } catch (error) {
       vectorSearch = {
@@ -121,10 +157,15 @@ try {
         durations: [],
         reason: error instanceof Error ? error.message : 'VECTOR_BENCHMARK_FAILED',
       };
+      hybridSearch = {
+        status: 'NOT_RUN',
+        durations: [],
+        reason: error instanceof Error ? error.message : 'HYBRID_BENCHMARK_FAILED',
+      };
     }
   }
 
-  const report = buildNfrReport({ textSearch, vectorSearch, tier1Cost, capture });
+  const report = buildNfrReport({ hybridSearch, textSearch, vectorSearch, tier1Cost, capture });
   console.log(`[nfr-measure] ${JSON.stringify(report, null, 2)}`);
 } catch (error) {
   console.error(

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   NFR_THRESHOLDS,
+  buildHybridSearchRpcUrl,
   buildNfrReport,
   buildTextSearchQueryUrl,
   buildTier1CostQueryUrl,
@@ -90,6 +91,10 @@ test('build query URLs encode REST filters safely', () => {
     buildVectorSearchRpcUrl({ supabaseUrl: 'http://127.0.0.1:55321' }),
     'http://127.0.0.1:55321/rest/v1/rpc/match_related_nodes',
   );
+  assert.equal(
+    buildHybridSearchRpcUrl({ supabaseUrl: 'http://127.0.0.1:55321' }),
+    'http://127.0.0.1:55321/rest/v1/rpc/hybrid_search_nodes',
+  );
   assert.throws(() => buildTier1CostQueryUrl({ supabaseUrl: '' }), /SUPABASE_URL_MISSING/);
 });
 
@@ -133,8 +138,9 @@ test('parseCaptureMetricsFile evaluates open/save P95 thresholds', () => {
   assert.equal(parseCaptureMetricsFile({ captureOpenMs: [] }).status, 'NOT_RUN');
 });
 
-test('buildNfrReport marks hybrid search failed when not implemented', () => {
+test('buildNfrReport passes hybrid search when P95 is below threshold', () => {
   const report = buildNfrReport({
+    hybridSearch: { durations: [40, 60, 80] },
     textSearch: { durations: [10, 20, 30] },
     vectorSearch: { durations: [15, 25, 35] },
     tier1Cost: summarizeTier1Cost([
@@ -143,10 +149,23 @@ test('buildNfrReport marks hybrid search failed when not implemented', () => {
     capture: { status: 'NOT_RUN', reason: 'NO_CAPTURE_METRICS' },
   });
 
-  assert.equal(report.nfrPerf02HybridSearch.status, 'FAILED');
-  assert.equal(report.nfrPerf02HybridSearch.reason, 'HYBRID_SEARCH_NOT_IMPLEMENTED');
+  assert.equal(report.nfrPerf02HybridSearch.status, 'PASSED');
+  assert.equal(report.nfrPerf02HybridSearch.p95Ms, 80);
+  assert.equal(report.nfrPerf02HybridSearch.hybridSearch.p95, 80);
   assert.equal(report.nfrPerf02HybridSearch.textSearch.p95, 30);
   assert.equal(report.nfrPerf02HybridSearch.vectorSearch.p95, 35);
   assert.equal(report.nfrCost01Tier1.status, 'PASSED');
   assert.equal(report.nfrPerf01Capture.status, 'NOT_RUN');
+});
+
+test('buildNfrReport marks hybrid search failed above threshold and not_run without samples', () => {
+  const failed = buildNfrReport({ hybridSearch: { durations: [300, 260, 255] } });
+  assert.equal(failed.nfrPerf02HybridSearch.status, 'FAILED');
+  assert.equal(failed.nfrPerf02HybridSearch.reason, 'HYBRID_SEARCH_P95_EXCEEDED');
+  assert.equal(failed.nfrPerf02HybridSearch.p95Ms, 300);
+
+  const notRun = buildNfrReport({});
+  assert.equal(notRun.nfrPerf02HybridSearch.status, 'NOT_RUN');
+  assert.equal(notRun.nfrPerf02HybridSearch.reason, 'HYBRID_SEARCH_NOT_MEASURED');
+  assert.equal(notRun.nfrPerf02HybridSearch.p95Ms, null);
 });

@@ -150,6 +150,14 @@ export function buildVectorSearchRpcUrl({ supabaseUrl }) {
   return `${base}/rest/v1/rpc/match_related_nodes`;
 }
 
+export function buildHybridSearchRpcUrl({ supabaseUrl }) {
+  const base = String(supabaseUrl ?? '').trim().replace(/\/+$/, '');
+  if (!base) {
+    throw new Error('SUPABASE_URL_MISSING');
+  }
+  return `${base}/rest/v1/rpc/hybrid_search_nodes`;
+}
+
 export function buildFirstWorkspaceQueryUrl({ supabaseUrl }) {
   const base = String(supabaseUrl ?? '').trim().replace(/\/+$/, '');
   if (!base) {
@@ -282,13 +290,19 @@ export function parseCaptureMetricsFile(data) {
 }
 
 export function buildNfrReport({
+  hybridSearch = { status: 'NOT_RUN', durations: [] },
   textSearch = { status: 'NOT_RUN', samples: [] },
   vectorSearch = { status: 'NOT_RUN', samples: [] },
   tier1Cost = summarizeTier1Cost([]),
   capture = { status: 'NOT_RUN', reason: 'NO_CAPTURE_METRICS' },
 } = {}) {
+  const hybridSummary = summarizeLatencies(hybridSearch.durations ?? []);
   const textSummary = summarizeLatencies(textSearch.durations ?? []);
   const vectorSummary = summarizeLatencies(vectorSearch.durations ?? []);
+  const hybridStatus = evaluateLatencyStatus(
+    hybridSummary.p95,
+    NFR_THRESHOLDS.hybridSearchP95Ms,
+  );
   const textStatus = evaluateLatencyStatus(textSummary.p95, NFR_THRESHOLDS.hybridSearchP95Ms);
   const vectorStatus = evaluateLatencyStatus(vectorSummary.p95, NFR_THRESHOLDS.hybridSearchP95Ms);
 
@@ -297,10 +311,20 @@ export function buildNfrReport({
     thresholds: { ...NFR_THRESHOLDS },
     nfrPerf01Capture: capture,
     nfrPerf02HybridSearch: {
-      status: 'FAILED',
-      reason: 'HYBRID_SEARCH_NOT_IMPLEMENTED',
+      status: hybridStatus,
+      reason:
+        hybridStatus === 'NOT_RUN'
+          ? 'HYBRID_SEARCH_NOT_MEASURED'
+          : hybridStatus === 'FAILED'
+            ? 'HYBRID_SEARCH_P95_EXCEEDED'
+            : null,
       thresholdMs: NFR_THRESHOLDS.hybridSearchP95Ms,
-      p95Ms: null,
+      p95Ms: hybridSummary.p95,
+      hybridSearch: {
+        ...hybridSummary,
+        thresholdMs: NFR_THRESHOLDS.hybridSearchP95Ms,
+        status: hybridStatus,
+      },
       textSearch: {
         ...textSummary,
         thresholdMs: NFR_THRESHOLDS.hybridSearchP95Ms,
@@ -311,7 +335,7 @@ export function buildNfrReport({
         thresholdMs: NFR_THRESHOLDS.hybridSearchP95Ms,
         status: vectorStatus,
       },
-      note: 'Uygulama yalnızca textSearch kullanıyor; birleşik hybrid (text + HNSW vector) uç noktası yok. Bileşen ölçümleri ayrı raporlanır.',
+      note: 'Birleşik hybrid (metin GIN + HNSW vektör, RRF) hybrid_search_nodes RPC üzerinden ölçülür; text/vector bileşenleri bağlam içindir.',
     },
     nfrCost01Tier1: tier1Cost,
   };
