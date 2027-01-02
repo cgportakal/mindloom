@@ -18,6 +18,7 @@ import {
   recommendFreeTime,
 } from '../lib/free-time';
 import { loadFreeTimeCandidates } from '../lib/free-time-data';
+import { HYBRID_SEARCH_LIMIT, searchHybridIdeas } from '../lib/hybrid-search';
 import {
   buildIdeaSearchQuery,
   firstParam,
@@ -82,13 +83,24 @@ async function HomeDashboard({
     });
   }
 
-  const [ideasData, dueData, weeklySeeds, freeTimeCandidates] = await Promise.all([
+  const fallbackIdeas = () =>
     unwrapSupabaseResult(request, {
       source: 'web',
       action: 'home.ideas.list',
       route: '/',
       routeType: 'page',
-    }),
+    });
+  const ideasPromise = query
+    ? searchHybridIdeas({
+        supabase,
+        query,
+        stage,
+        limit: HYBRID_SEARCH_LIMIT,
+      }).then((hybridIdeas) => hybridIdeas ?? fallbackIdeas())
+    : fallbackIdeas();
+
+  const [ideasData, dueData, weeklySeeds, freeTimeCandidates] = await Promise.all([
+    ideasPromise,
     unwrapSupabaseResult(
       supabase
         .from('reminders')

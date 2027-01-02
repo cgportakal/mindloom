@@ -1,6 +1,6 @@
 # 13 — P1-6 Nicel NFR Ölçüm Raporu
 
-> **Tarih:** 2026-12-27 · **Durum:** Ölçüm betiği ve ilk yerel ölçümler tamamlandı; P1-6 kapandı. Hibrit arama hedefi kod yolu olmadığı için `FAILED`; iyileştirme dilimi **AUD-PERF** açıldı.
+> **Tarih:** 2026-12-27 (güncelleme 2027-01-02) · **Durum:** Ölçüm betiği ve ilk yerel ölçümler tamamlandı; P1-6 kapandı. AUD-PERF ile `hybrid_search_nodes` RPC ve hibrit arama yolu eklendi; yeniden P95 ölçümü Supabase runtime/service role olmadığı için bu makinede `NOT_RUN`.
 
 ## 1. Amaç ve hedefler
 
@@ -62,3 +62,11 @@ pnpm nfr:measure --mode=all --capture-file=./capture-metrics.json
 ```
 
 Ortamda `SUPABASE_URL` (veya `NEXT_PUBLIC_SUPABASE_URL`) ve `SUPABASE_SERVICE_ROLE_KEY` yoksa betik `NOT_RUN` döner.
+
+## 7. AUD-PERF sonrası güncelleme (2027-01-02)
+
+- **Hibrit arama yolu:** `public.hybrid_search_nodes` RPC'si metin GIN (`search_vector` + `websearch_to_tsquery('simple', ...)`) ve HNSW vektör (`node_embeddings` cosine) sonuçlarını RRF ile tek turda birleştirir; `SECURITY INVOKER`, workspace/auth kapsamı, `is_vault` ve `allow_ai_processing=false` filtreleri uygulanır.
+- **Uygulama:** Web ana sayfa araması `searchHybridIdeas` üzerinden hibrit RPC'yi kullanır; embedding sağlayıcı hatası veya sonuç yokluğunda mevcut metin araması fallback'i çalışır.
+- **Ölçüm:** `scripts/nfr-measure.mjs` artık `hybrid_search_nodes` RPC P95 ölçer; `buildNfrReport` `hybridSearch` sonuçlarına göre `PASSED` (<250 ms), `FAILED` (>=250 ms) veya `NOT_RUN` (`HYBRID_SEARCH_NOT_MEASURED`) üretir.
+- **Yerel yeniden ölçüm:** `pnpm nfr:measure --mode=search` bu makinede Supabase runtime / `SUPABASE_SERVICE_ROLE_KEY` olmadığı için `NOT_RUN` döndü; hedef P95 <250 ms ölçümü runtime ortamında yeniden çalıştırılmalıdır.
+- **PERF-1/2/5/6/10/13:** Web streaming/lazy chunk/export ve mobil FlatList/memo/player iyileştirmeleri AUD-PKG-10/13 ile zaten uygulanmış ve doğrulanmıştır.
