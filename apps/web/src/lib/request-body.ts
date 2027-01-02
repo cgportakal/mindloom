@@ -1,3 +1,7 @@
+export type TextBodyResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: 'too_large' | 'read_failed' };
+
 export type JsonBodyResult =
   | { ok: true; value: unknown }
   | { ok: false; reason: 'invalid_json' | 'too_large' };
@@ -12,10 +16,10 @@ function concatChunks(chunks: Uint8Array[], total: number): Uint8Array {
   return merged;
 }
 
-export async function readJsonBodyWithLimit(
+export async function readTextBodyWithLimit(
   request: Request,
   maxBytes: number,
-): Promise<JsonBodyResult> {
+): Promise<TextBodyResult> {
   const declared = request.headers.get('content-length');
   if (declared) {
     const parsed = Number.parseInt(declared, 10);
@@ -25,7 +29,7 @@ export async function readJsonBodyWithLimit(
   }
 
   if (!request.body) {
-    return { ok: false, reason: 'invalid_json' };
+    return { ok: false, reason: 'read_failed' };
   }
 
   const reader = request.body.getReader();
@@ -49,12 +53,30 @@ export async function readJsonBodyWithLimit(
       chunks.push(value);
     }
   } catch {
-    return { ok: false, reason: 'invalid_json' };
+    return { ok: false, reason: 'read_failed' };
   }
 
   try {
-    const text = new TextDecoder().decode(concatChunks(chunks, total));
-    return { ok: true, value: JSON.parse(text) as unknown };
+    return { ok: true, text: new TextDecoder().decode(concatChunks(chunks, total)) };
+  } catch {
+    return { ok: false, reason: 'read_failed' };
+  }
+}
+
+export async function readJsonBodyWithLimit(
+  request: Request,
+  maxBytes: number,
+): Promise<JsonBodyResult> {
+  const result = await readTextBodyWithLimit(request, maxBytes);
+  if (!result.ok) {
+    return {
+      ok: false,
+      reason: result.reason === 'too_large' ? 'too_large' : 'invalid_json',
+    };
+  }
+
+  try {
+    return { ok: true, value: JSON.parse(result.text) as unknown };
   } catch {
     return { ok: false, reason: 'invalid_json' };
   }

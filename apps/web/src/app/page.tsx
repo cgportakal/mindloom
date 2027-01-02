@@ -242,6 +242,9 @@ export default async function HomePage({
             <Link className="status" href="/vault">
               {messages.vaultTitle}
             </Link>
+            <Link className="status" href="/settings/plan">
+              {messages.planTitle}
+            </Link>
             <Link className="status" href="/settings/ai">
               {messages.aiSettingsLink}
             </Link>

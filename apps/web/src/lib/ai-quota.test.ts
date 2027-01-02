@@ -7,6 +7,7 @@ import {
   DEFAULT_AI_DAILY_USER_LIMIT,
   getAiQuotaError,
   resolveAiDailyUserLimit,
+  resolveUserPlanTier,
 } from './ai-quota';
 
 function fakeAdmin(result: { count: number | null; error: unknown }): {
@@ -35,6 +36,38 @@ describe('resolveAiDailyUserLimit', () => {
       DEFAULT_AI_DAILY_USER_LIMIT,
     );
     expect(resolveAiDailyUserLimit({})).toBe(DEFAULT_AI_DAILY_USER_LIMIT);
+  });
+
+  it('uses plan tier daily limits when no env override exists', () => {
+    expect(resolveAiDailyUserLimit({}, 'free_byok')).toBe(10);
+    expect(resolveAiDailyUserLimit({}, 'personal_pro')).toBe(50);
+    expect(resolveAiDailyUserLimit({}, 'team_studio')).toBe(200);
+    expect(resolveAiDailyUserLimit({ AI_DAILY_USER_LIMIT: '25' }, 'team_studio')).toBe(25);
+  });
+});
+
+describe('resolveUserPlanTier', () => {
+  it('reads the workspace plan and falls back safely', async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: { plan_tier: 'team_studio' }, error: null });
+    const chain = {
+      select: vi.fn(),
+      eq: vi.fn(),
+      order: vi.fn(),
+      limit: vi.fn(),
+      maybeSingle,
+    };
+    chain.select.mockReturnValue(chain);
+    chain.eq.mockReturnValue(chain);
+    chain.order.mockReturnValue(chain);
+    chain.limit.mockReturnValue(chain);
+    const admin = { from: vi.fn().mockReturnValue(chain) } as unknown as SupabaseClient;
+    await expect(resolveUserPlanTier(admin, 'user-1')).resolves.toBe('team_studio');
+
+    maybeSingle.mockResolvedValue({ data: null, error: new Error('missing') });
+    await expect(resolveUserPlanTier(admin, 'user-1')).resolves.toBe('personal_pro');
+
+    const broken = { from: vi.fn().mockImplementation(() => { throw new Error('db down'); }) } as unknown as SupabaseClient;
+    await expect(resolveUserPlanTier(broken, 'user-1')).resolves.toBe('personal_pro');
   });
 });
 
