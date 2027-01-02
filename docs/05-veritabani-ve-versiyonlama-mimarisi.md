@@ -196,7 +196,7 @@ alanları istemci tarafından yazılamaz. `authenticated` rolü workspace oluşt
 - `default_currency`
 - `default_ai_enabled`
 
-Güncellemede yalnızca `name`, `slug`, `default_locale`, `default_currency` ve `default_ai_enabled` alanları açıktır. Plan ve kredi değişiklikleri ileride server-side RPC/entitlement iş akışıyla yapılacaktır.
+Güncellemede yalnızca `name`, `slug`, `default_locale`, `default_currency` ve `default_ai_enabled` alanları açıktır. Plan ve kredi değişiklikleri **P2-1** ile `public.apply_billing_subscription` service-only RPC’si üzerinden yapılır; `billing_subscriptions` / `billing_events` tabloları workspace üyelerine yalnızca SELECT açıktır, yazma yalnızca `service_role` ve Stripe webhook imza doğrulamasından geçen server-side akıştadır.
 
 **AI analiz kaydı:**
 
