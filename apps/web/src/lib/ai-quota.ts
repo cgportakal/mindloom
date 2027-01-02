@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { DEFAULT_PLAN_TIER, parsePlanTier, planDailyAiLimit, type PlanTier } from '@mindloom/shared';
 import { createSupabaseAdminClient } from './supabase/admin';
 
 export const DEFAULT_AI_DAILY_USER_LIMIT = 50;
@@ -14,26 +15,50 @@ export interface AiQuotaOptions {
   env?: Record<string, string | undefined>;
   nowMs?: number;
   admin?: SupabaseClient;
+  planTier?: PlanTier;
 }
 
 export function resolveAiDailyUserLimit(
   env: Record<string, string | undefined> = process.env,
+  planTier: PlanTier = DEFAULT_PLAN_TIER,
 ): number {
   const raw = env.AI_DAILY_USER_LIMIT?.trim();
-  if (!raw) {
-    return DEFAULT_AI_DAILY_USER_LIMIT;
+  if (raw) {
+    const parsed = Number(raw);
+    if (Number.isInteger(parsed) && parsed > 0) {
+      return parsed;
+    }
   }
+  return planDailyAiLimit(planTier);
+}
 
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : DEFAULT_AI_DAILY_USER_LIMIT;
+export async function resolveUserPlanTier(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<PlanTier> {
+  try {
+    const { data, error } = await admin
+      .from('workspaces')
+      .select('plan_tier')
+      .eq('owner_id', userId)
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (error || !data) {
+      return DEFAULT_PLAN_TIER;
+    }
+    return parsePlanTier((data as { plan_tier?: unknown }).plan_tier);
+  } catch {
+    return DEFAULT_PLAN_TIER;
+  }
 }
 
 export async function checkAiQuota(
   admin: SupabaseClient,
   userId: string,
-  options: Pick<AiQuotaOptions, 'env' | 'nowMs'> = {},
+  options: Pick<AiQuotaOptions, 'env' | 'nowMs' | 'planTier'> = {},
 ): Promise<AiQuotaResult> {
-  const limit = resolveAiDailyUserLimit(options.env);
+  const limit = resolveAiDailyUserLimit(options.env, options.planTier);
   const since = new Date((options.nowMs ?? Date.now()) - AI_DAILY_WINDOW_MS).toISOString();
 
   try {
@@ -60,7 +85,7 @@ export async function enforceAiQuota(
   userId: string,
   options: AiQuotaOptions = {},
 ): Promise<AiQuotaResult> {
-  const { admin: injectedAdmin, ...queryOptions } = options;
+  const { admin: injectedAdmin, planTier: injectedPlanTier, ...queryOptions } = options;
   let admin: SupabaseClient;
   try {
     admin = injectedAdmin ?? createSupabaseAdminClient();
@@ -68,7 +93,8 @@ export async function enforceAiQuota(
     return { ok: false, code: 'AI_FAILED' };
   }
 
-  return checkAiQuota(admin, userId, queryOptions);
+  const planTier = injectedPlanTier ?? (await resolveUserPlanTier(admin, userId));
+  return checkAiQuota(admin, userId, { ...queryOptions, planTier });
 }
 
 /**

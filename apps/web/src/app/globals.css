@@ -2252,6 +2252,74 @@ textarea {
   flex-wrap: wrap;
 }
 
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.plan-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(5, 10, 24, 0.35);
+}
+
+.plan-card-current {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.plan-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plan-card-heading h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.plan-badge {
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(124, 92, 255, 0.2);
+  color: #cfc4ff;
+}
+
+.plan-price {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.plan-features {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.plan-checkout {
+  margin-top: auto;
+}
+
+.plan-subscription {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+
 .vault-shell {
   display: flex;
   justify-content: center;

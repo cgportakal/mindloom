@@ -348,6 +348,29 @@ export interface Database {
         user_id: string;
         workspace_id: string;
       }>;
+      billing_events: Table<{
+        event_id: string;
+        event_type: string;
+        id: string;
+        payload: Json;
+        processed_at: string;
+        provider: string;
+        workspace_id: string;
+      }>;
+      billing_subscriptions: Table<{
+        cancel_at_period_end: boolean;
+        created_at: string;
+        current_period_end: string | null;
+        id: string;
+        plan_tier: string;
+        provider: string;
+        provider_customer_id: string | null;
+        provider_price_id: string | null;
+        provider_subscription_id: string;
+        status: string;
+        updated_at: string;
+        workspace_id: string;
+      }>;
       workspaces: Table<{
         created_at: string;
         default_ai_enabled: boolean;
@@ -381,6 +404,24 @@ export interface Database {
       };
     };
     Functions: {
+      apply_billing_subscription: {
+        Args: {
+          p_provider: string;
+          p_event_id: string;
+          p_event_type: string;
+          p_workspace_id: string;
+          p_provider_subscription_id: string;
+          p_provider_customer_id: string | null;
+          p_provider_price_id: string | null;
+          p_plan_tier: string;
+          p_status: string;
+          p_monthly_ai_credit_limit_usd: number;
+          p_current_period_end: string | null;
+          p_cancel_at_period_end: boolean;
+          p_payload?: Json;
+        };
+        Returns: boolean;
+      };
       has_vault_pin: { Args: Record<string, never>; Returns: boolean | null };
       save_ai_credential: {
         Args: {
